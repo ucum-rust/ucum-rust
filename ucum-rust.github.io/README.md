@@ -66,8 +66,8 @@ Actions" in Settings → Pages.
 
 ## License
 
-Site source is licensed [Apache-2.0](LICENSE). The crate is MIT OR
-Apache-2.0. The UCUM table shown by the unit browser is the UCUM Work,
+Site source and the crate are both licensed
+`MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`, at your option; see [LICENSE.md](LICENSE.md). The UCUM table shown by the unit browser is the UCUM Work,
 copyright Regenstrief Institute, Inc., under the
 [UCUM License, Version 1.1](https://unitsofmeasure.org/license). The Lily
 Design System packages are MIT; see

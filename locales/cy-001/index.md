@@ -101,7 +101,7 @@ Mae'r manylion normadol yn [`spec/`](../../spec/README.md) (yn Saesneg).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, rhyddhawyd ddiwethaf yn 2020 | Rhannol: tablau unedau 6–23 ac unedau mympwyol heb eu gweithredu; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; yn dibynnu ar `thiserror`; yn darllen yr XML gyda `roxmltree` wrth adeiladu |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; wedi'i anelu at FHIRPath; `rust_decimal`, CLI, WASM; tua dwsin o ddibyniaethau |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0`; dim dibyniaethau; yn ymgorffori'r tabl swyddogol heb ei newid; yn pasio'r gyfres profion swyddogaethol gyfan |
+| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; dim dibyniaethau; yn ymgorffori'r tabl swyddogol heb ei newid; yn pasio'r gyfres profion swyddogaethol gyfan |
 
 ## Datblygu
 
@@ -116,7 +116,7 @@ Gweler [`CLAUDE.md`](../../CLAUDE.md) ac [`AGENTS.md`](../../AGENTS.md) am reola
 
 ## Trwydded
 
-Mae'r cod yn y storfa hon wedi'i drwyddedu o dan naill ai [Drwydded MIT](../../LICENSE-MIT) neu [Drwydded Apache, Fersiwn 2.0](../../LICENSE-APACHE), yn ôl eich dewis.
+Mae'r cod yn y storfa hon wedi'i drwyddedu o dan unrhyw un o'r canlynol, yn ôl eich dewis: [Trwydded MIT](../../LICENSES/mit/index.md), [Trwydded Apache 2.0](../../LICENSES/apache-2.0/index.md), [Trwydded BSD 3-Cymal](../../LICENSES/bsd-3-clause/index.md), [Trwydded Gyhoeddus Gyffredinol GNU v2.0](../../LICENSES/gpl-2.0-only/index.md) neu [Trwydded Gyhoeddus Gyffredinol GNU v3.0](../../LICENSES/gpl-3.0-only/index.md). Gweler [LICENSE.md](../../LICENSE.md) am y manylion.
 
 **Nid yw tabl UCUM o dan y trwyddedau hynny.** Mae `data/ucum-essence.xml` yn Waith UCUM (UCUM Work). Dyma'i hysbysiad trwydded, yn y Saesneg gwreiddiol:
 

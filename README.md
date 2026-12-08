@@ -126,7 +126,7 @@ The normative details are in [`spec/`](spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, last released 2020 | Partial: unit tables 6–23 and arbitrary units not implemented; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depends on `thiserror`, reads the XML with `roxmltree` at build time |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-oriented, `rust_decimal`, CLI, WASM; about a dozen dependencies |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
+| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
 
 ## Development
 
@@ -142,9 +142,13 @@ project's rules, and [`CHANGELOG.md`](CHANGELOG.md) for history.
 
 ## License
 
-The code in this repository is licensed under either of the
-[MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE),
-at your option.
+The code in this repository is licensed under any one of the
+[MIT License](LICENSES/mit/index.md), the
+[Apache License 2.0](LICENSES/apache-2.0/index.md), the
+[BSD 3-Clause License](LICENSES/bsd-3-clause/index.md), the
+[GNU General Public License v2.0](LICENSES/gpl-2.0-only/index.md), or the
+[GNU General Public License v3.0](LICENSES/gpl-3.0-only/index.md), at your
+option (`MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`). See [LICENSE.md](LICENSE.md) for the details.
 
 **The UCUM table is not under those licenses.** `data/ucum-essence.xml` is
 the UCUM Work:

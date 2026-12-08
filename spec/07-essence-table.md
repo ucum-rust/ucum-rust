@@ -13,7 +13,8 @@ replace the file with a new official release and run the tests.
 license text, version 1.1), the notice in `UCUM_COPYRIGHT_NOTICE` (the
 license's own boilerplate: copyright, license reference, disclaimer, URL),
 the `ucum license` command, and the README and website. The crate's own
-code is `MIT OR Apache-2.0`; that license does not extend to the table.
+code is `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` (see `LICENSE.md`); none of those licenses extends to
+the table.
 
 **Rule 3.** The XML reader handles exactly what the table uses, with no
 dependency: the XML declaration, comments, processing instructions, a

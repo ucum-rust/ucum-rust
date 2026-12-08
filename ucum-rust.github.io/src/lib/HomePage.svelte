@@ -97,7 +97,7 @@ canonical:     0.0254 m`;
 						<Tag label={t.tagLanguage}>Rust</Tag>
 						<Tag label={t.tagStandard}>UCUM {ucumTable.ucumVersion}</Tag>
 						<Tag label={t.tagDependencies}>{t.tagZeroDependencies}</Tag>
-						<Tag label={t.tagLicense}>MIT OR Apache-2.0</Tag>
+						<Tag label={t.tagLicense}>MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</Tag>
 					</TagGroup>
 				{/snippet}
 				<h1>{h.headline}</h1>

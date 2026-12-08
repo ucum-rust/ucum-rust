@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, अंतिम रिलीज़ 2020 | आंशिक: इकाई तालिकाएँ 6–23 और स्वेच्छ इकाइयाँ लागू नहीं; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` पर निर्भर; बिल्ड के समय `roxmltree` से XML पढ़ता है |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-केंद्रित; `rust_decimal`, CLI, WASM; लगभग एक दर्जन निर्भरताएँ |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0`; शून्य निर्भरताएँ; अपरिवर्तित आधिकारिक तालिका शामिल; पूरा कार्यात्मक परीक्षण सूट पास करता है |
+| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; शून्य निर्भरताएँ; अपरिवर्तित आधिकारिक तालिका शामिल; पूरा कार्यात्मक परीक्षण सूट पास करता है |
 
 ## विकास
 
@@ -116,7 +116,7 @@ make publish                          # push the website subtree to the pages re
 
 ## लाइसेंस
 
-इस रिपॉज़िटरी का कोड आपकी पसंद के अनुसार [MIT लाइसेंस](../../LICENSE-MIT) या [Apache लाइसेंस, संस्करण 2.0](../../LICENSE-APACHE) के अंतर्गत लाइसेंस प्राप्त है।
+इस रिपॉज़िटरी का कोड आपकी पसंद के अनुसार इनमें से किसी एक लाइसेंस के अंतर्गत लाइसेंस प्राप्त है: [MIT लाइसेंस](../../LICENSES/mit/index.md), [Apache लाइसेंस 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-क्लॉज़ लाइसेंस](../../LICENSES/bsd-3-clause/index.md), [GNU जनरल पब्लिक लाइसेंस v2.0](../../LICENSES/gpl-2.0-only/index.md) या [GNU जनरल पब्लिक लाइसेंस v3.0](../../LICENSES/gpl-3.0-only/index.md)। विवरण के लिए [LICENSE.md](../../LICENSE.md) देखें।
 
 **UCUM तालिका इन लाइसेंसों के अंतर्गत नहीं है।** `data/ucum-essence.xml` UCUM कृति (UCUM Work) है। इसकी लाइसेंस सूचना, मूल अंग्रेज़ी में:
 

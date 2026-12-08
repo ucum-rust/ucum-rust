@@ -35,7 +35,7 @@ const EN = {
 	shareCopied: 'Link copied',
 	shareCopyFailed: "Couldn't copy link",
 	footerLicenseHtml:
-		'Crate licensed MIT OR Apache-2.0 · Site licensed <a href="https://github.com/ucum-rust/ucum-rust/blob/main/ucum-rust.github.io/LICENSE">Apache-2.0</a> · Built with <a href="https://svelte.dev">SvelteKit</a> and the <a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
+		'Crate and site licensed <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> · Built with <a href="https://svelte.dev">SvelteKit</a> and the <a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
 	footerData:
 		'Unit data: the UCUM table, version {version} (revision {date}), reproduced unmodified. Its license notice, in the original English:',
 	footerIndependent:
@@ -115,11 +115,11 @@ const EN = {
 	notes3Html:
 		'Apache-2.0; FHIRPath-oriented; <code>rust_decimal</code>, CLI, WASM; about a dozen dependencies',
 	notes4:
-		'MIT OR Apache-2.0; zero dependencies; embeds the unmodified official table; passes the full functional test suite',
+		'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only; zero dependencies; embeds the unmodified official table; passes the full functional test suite',
 	licenseHeading: 'Licensing',
 	licenseAlertHeading: 'The UCUM table has its own license',
 	licenseBodyHtml:
-		'The crate\'s code is MIT OR Apache-2.0. The embedded UCUM table is the UCUM Work, copyright Regenstrief Institute, Inc., used unmodified under the <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, which allows redistribution but not modified or derivative versions of the table. The crate never edits it, and neither does this site, whose unit browser displays the table as the crate reads it.',
+		'The crate\'s code is MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. The embedded UCUM table is the UCUM Work, copyright Regenstrief Institute, Inc., used unmodified under the <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, which allows redistribution but not modified or derivative versions of the table. The crate never edits it, and neither does this site, whose unit browser displays the table as the crate reads it.',
 
 	// Units page
 	unitsHeading: 'UCUM units',
@@ -197,7 +197,7 @@ const ZH: Partial<Strings> = {
 	shareCopied: '链接已复制',
 	shareCopyFailed: '无法复制链接',
 	footerLicenseHtml:
-		'Crate 采用 MIT OR Apache-2.0 许可 · 网站采用 <a href="https://github.com/ucum-rust/ucum-rust/blob/main/ucum-rust.github.io/LICENSE">Apache-2.0</a> 许可 · 使用 <a href="https://svelte.dev">SvelteKit</a> 和 <a href="https://lilydesignsystem.github.io/">Lily Design System</a> 构建',
+		'Crate 和网站均采用 <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> 许可 · 使用 <a href="https://svelte.dev">SvelteKit</a> 和 <a href="https://lilydesignsystem.github.io/">Lily Design System</a> 构建',
 	footerData: '单位数据：UCUM 表 {version} 版（修订日期 {date}），未经修改地转载。其许可声明的英文原文如下：',
 	footerIndependent:
 		'ucum-rust 是独立实现，与 Regenstrief Institute, Inc. 或 The UCUM Organization 没有隶属关系，也未获得其认可或认证。',
@@ -270,11 +270,11 @@ const ZH: Partial<Strings> = {
 	notes1: '不完整：未实现单位表 6–23 和任意单位；CeCILL-B',
 	notes2Html: 'MIT；依赖 <code>thiserror</code>；构建时用 <code>roxmltree</code> 读取 XML',
 	notes3Html: 'Apache-2.0；面向 FHIRPath；<code>rust_decimal</code>、命令行、WASM；约十几个依赖',
-	notes4: 'MIT OR Apache-2.0；零依赖；嵌入未经修改的官方表；通过完整的功能测试套件',
+	notes4: 'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only；零依赖；嵌入未经修改的官方表；通过完整的功能测试套件',
 	licenseHeading: '许可',
 	licenseAlertHeading: 'UCUM 表有自己的许可证',
 	licenseBodyHtml:
-		'本 crate 的代码采用 MIT OR Apache-2.0 许可。嵌入的 UCUM 表属于 UCUM 作品，版权归 Regenstrief Institute, Inc. 所有，依据 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> 未经修改地使用。该许可证允许再分发，但不允许该表的修改版或衍生版本。本 crate 从不编辑该表，本网站也不编辑：单位浏览器按 crate 读取的原样显示该表。',
+		'本 crate 的代码采用 MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only 许可。嵌入的 UCUM 表属于 UCUM 作品，版权归 Regenstrief Institute, Inc. 所有，依据 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> 未经修改地使用。该许可证允许再分发，但不允许该表的修改版或衍生版本。本 crate 从不编辑该表，本网站也不编辑：单位浏览器按 crate 读取的原样显示该表。',
 	unitsHeading: 'UCUM 单位',
 	unitsIntroHtml:
 		'UCUM {version}（修订日期 {date}）中的全部单位原子，由 <code>ucum-rust</code> crate 读取。代码区分大小写；在<em>公制</em>单位前加前缀即可缩放（<code>mg</code>、<code>kPa</code>、<code>uL</code>）。规范列由 crate 计算：一个该单位等于多少 UCUM 基本单位。名称和属性按 UCUM 表原样以英文显示。',
@@ -335,7 +335,7 @@ const HI: Partial<Strings> = {
 	shareCopied: 'लिंक कॉपी हो गया',
 	shareCopyFailed: 'लिंक कॉपी नहीं हो सका',
 	footerLicenseHtml:
-		'Crate का लाइसेंस MIT OR Apache-2.0 · साइट का लाइसेंस <a href="https://github.com/ucum-rust/ucum-rust/blob/main/ucum-rust.github.io/LICENSE">Apache-2.0</a> · <a href="https://svelte.dev">SvelteKit</a> और <a href="https://lilydesignsystem.github.io/">Lily Design System</a> से निर्मित',
+		'Crate और साइट का लाइसेंस <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> · <a href="https://svelte.dev">SvelteKit</a> और <a href="https://lilydesignsystem.github.io/">Lily Design System</a> से निर्मित',
 	footerData:
 		'इकाई डेटा: UCUM तालिका, संस्करण {version} (संशोधन {date}), बिना बदलाव के पुनः प्रस्तुत। इसकी लाइसेंस सूचना, मूल अंग्रेज़ी में:',
 	footerIndependent:
@@ -411,11 +411,11 @@ const HI: Partial<Strings> = {
 	notes1: 'आंशिक: इकाई तालिकाएँ 6–23 और स्वेच्छ इकाइयाँ लागू नहीं; CeCILL-B',
 	notes2Html: 'MIT; <code>thiserror</code> पर निर्भर; बिल्ड के समय <code>roxmltree</code> से XML पढ़ता है',
 	notes3Html: 'Apache-2.0; FHIRPath-केंद्रित; <code>rust_decimal</code>, CLI, WASM; लगभग एक दर्जन निर्भरताएँ',
-	notes4: 'MIT OR Apache-2.0; शून्य निर्भरताएँ; अपरिवर्तित आधिकारिक तालिका शामिल; पूरा कार्यात्मक परीक्षण सूट पास करता है',
+	notes4: 'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only; शून्य निर्भरताएँ; अपरिवर्तित आधिकारिक तालिका शामिल; पूरा कार्यात्मक परीक्षण सूट पास करता है',
 	licenseHeading: 'लाइसेंसिंग',
 	licenseAlertHeading: 'UCUM तालिका का अपना लाइसेंस है',
 	licenseBodyHtml:
-		'crate का कोड MIT OR Apache-2.0 के अंतर्गत है। शामिल की गई UCUM तालिका UCUM कृति है, जिसका कॉपीराइट Regenstrief Institute, Inc. के पास है, और इसका उपयोग <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> के अंतर्गत बिना बदलाव के किया गया है। यह लाइसेंस पुनर्वितरण की अनुमति देता है, लेकिन तालिका के संशोधित या व्युत्पन्न संस्करणों की नहीं। crate इसे कभी संपादित नहीं करता, और न ही यह साइट: इसका इकाई ब्राउज़र तालिका को वैसे ही दिखाता है जैसे crate उसे पढ़ता है।',
+		'crate का कोड MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only के अंतर्गत है। शामिल की गई UCUM तालिका UCUM कृति है, जिसका कॉपीराइट Regenstrief Institute, Inc. के पास है, और इसका उपयोग <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> के अंतर्गत बिना बदलाव के किया गया है। यह लाइसेंस पुनर्वितरण की अनुमति देता है, लेकिन तालिका के संशोधित या व्युत्पन्न संस्करणों की नहीं। crate इसे कभी संपादित नहीं करता, और न ही यह साइट: इसका इकाई ब्राउज़र तालिका को वैसे ही दिखाता है जैसे crate उसे पढ़ता है।',
 	unitsHeading: 'UCUM इकाइयाँ',
 	unitsIntroHtml:
 		'UCUM {version} (संशोधन {date}) का हर इकाई परमाणु, जैसा <code>ucum-rust</code> crate उसे पढ़ता है। कोड केस-संवेदनशील हैं; किसी <em>मीट्रिक</em> इकाई को स्केल करने के लिए उपसर्ग लगाएँ (<code>mg</code>, <code>kPa</code>, <code>uL</code>)। मानक स्तंभ crate द्वारा गणना किया जाता है: इकाई की एक मात्रा, UCUM की आधार इकाइयों में। नाम और गुण वैसे ही अंग्रेज़ी में दिखाए गए हैं जैसे UCUM तालिका में हैं।',
@@ -477,7 +477,7 @@ const CY: Partial<Strings> = {
 	shareCopied: "Dolen wedi'i chopïo",
 	shareCopyFailed: "Methu copïo'r ddolen",
 	footerLicenseHtml:
-		'Crate dan drwydded MIT OR Apache-2.0 · Gwefan dan drwydded <a href="https://github.com/ucum-rust/ucum-rust/blob/main/ucum-rust.github.io/LICENSE">Apache-2.0</a> · Wedi\'i hadeiladu gyda <a href="https://svelte.dev">SvelteKit</a> a\'r <a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
+		'Crate a gwefan dan drwydded <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> · Wedi\'i hadeiladu gyda <a href="https://svelte.dev">SvelteKit</a> a\'r <a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
 	footerData:
 		"Data unedau: tabl UCUM, fersiwn {version} (diwygiad {date}), wedi'i atgynhyrchu heb ei newid. Dyma'i hysbysiad trwydded, yn y Saesneg gwreiddiol:",
 	footerIndependent:
@@ -554,11 +554,11 @@ const CY: Partial<Strings> = {
 	notes2Html: 'MIT; yn dibynnu ar <code>thiserror</code>; yn darllen yr XML gyda <code>roxmltree</code> wrth adeiladu',
 	notes3Html: "Apache-2.0; wedi'i anelu at FHIRPath; <code>rust_decimal</code>, CLI, WASM; tua dwsin o ddibyniaethau",
 	notes4:
-		"MIT OR Apache-2.0; dim dibyniaethau; yn ymgorffori'r tabl swyddogol heb ei newid; yn pasio'r gyfres profion swyddogaethol gyfan",
+		"MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only; dim dibyniaethau; yn ymgorffori'r tabl swyddogol heb ei newid; yn pasio'r gyfres profion swyddogaethol gyfan",
 	licenseHeading: 'Trwyddedu',
 	licenseAlertHeading: 'Mae gan dabl UCUM ei drwydded ei hun',
 	licenseBodyHtml:
-		'Mae cod y crate dan drwydded MIT OR Apache-2.0. Gwaith UCUM yw\'r tabl UCUM sydd wedi\'i ymgorffori, hawlfraint Regenstrief Institute, Inc., ac fe\'i defnyddir heb ei newid o dan y <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, sy\'n caniatáu ailddosbarthu ond nid fersiynau wedi\'u haddasu na fersiynau deilliadol o\'r tabl. Nid yw\'r crate byth yn ei olygu, na\'r wefan hon chwaith: mae ei phorwr unedau yn dangos y tabl fel y mae\'r crate yn ei ddarllen.',
+		'Mae cod y crate dan drwydded MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Gwaith UCUM yw\'r tabl UCUM sydd wedi\'i ymgorffori, hawlfraint Regenstrief Institute, Inc., ac fe\'i defnyddir heb ei newid o dan y <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, sy\'n caniatáu ailddosbarthu ond nid fersiynau wedi\'u haddasu na fersiynau deilliadol o\'r tabl. Nid yw\'r crate byth yn ei olygu, na\'r wefan hon chwaith: mae ei phorwr unedau yn dangos y tabl fel y mae\'r crate yn ei ddarllen.',
 	unitsHeading: 'Unedau UCUM',
 	unitsIntroHtml:
 		"Pob atom uned yn UCUM {version} (diwygiad {date}), fel y mae'r crate <code>ucum-rust</code> yn eu darllen. Mae codau'n sensitif i briflythrennau; rhowch ragddodiad ar uned <em>fetrig</em> i'w graddio (<code>mg</code>, <code>kPa</code>, <code>uL</code>). Caiff y golofn ganonaidd ei chyfrifo gan y crate: un o'r uned, yn unedau sylfaen UCUM. Dangosir enwau a phriodweddau fel y mae tabl UCUM yn eu rhoi, yn Saesneg.",
@@ -620,7 +620,7 @@ const AR: Partial<Strings> = {
 	shareCopied: 'نُسخ الرابط',
 	shareCopyFailed: 'تعذّر نسخ الرابط',
 	footerLicenseHtml:
-		'الحزمة مرخّصة بموجب MIT OR Apache-2.0 · الموقع مرخّص بموجب <a href="https://github.com/ucum-rust/ucum-rust/blob/main/ucum-rust.github.io/LICENSE">Apache-2.0</a> · مبني باستخدام <a href="https://svelte.dev">SvelteKit</a> و<a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
+		'الحزمة والموقع مرخّصان بموجب <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> · مبني باستخدام <a href="https://svelte.dev">SvelteKit</a> و<a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
 	footerData:
 		'بيانات الوحدات: جدول UCUM، الإصدار {version} (مراجعة {date})، منقول دون تعديل. وهذا إشعار ترخيصه بلغته الإنجليزية الأصلية:',
 	footerIndependent:
@@ -696,11 +696,11 @@ const AR: Partial<Strings> = {
 	notes1: 'جزئية: جداول الوحدات 6–23 والوحدات الاعتباطية غير منفَّذة؛ CeCILL-B',
 	notes2Html: 'MIT؛ تعتمد على <code>thiserror</code>؛ تقرأ XML باستخدام <code>roxmltree</code> وقت البناء',
 	notes3Html: 'Apache-2.0؛ موجّهة إلى FHIRPath؛ <code>rust_decimal</code> وسطر أوامر وWASM؛ نحو اثنتي عشرة اعتمادية',
-	notes4: 'MIT OR Apache-2.0؛ بلا اعتماديات؛ تضمّن الجدول الرسمي دون تعديل؛ تجتاز مجموعة الاختبارات الوظيفية كاملة',
+	notes4: 'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only؛ بلا اعتماديات؛ تضمّن الجدول الرسمي دون تعديل؛ تجتاز مجموعة الاختبارات الوظيفية كاملة',
 	licenseHeading: 'الترخيص',
 	licenseAlertHeading: 'لجدول UCUM ترخيصه الخاص',
 	licenseBodyHtml:
-		'شيفرة الحزمة مرخّصة بموجب MIT OR Apache-2.0. أما جدول UCUM المضمَّن فهو عمل UCUM، وحقوقه محفوظة لـ Regenstrief Institute, Inc.، ويُستخدم دون تعديل بموجب <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>، التي تسمح بإعادة التوزيع لكنها لا تسمح بنسخ معدَّلة أو مشتقة من الجدول. لا تعدّل الحزمة الجدول أبدًا، ولا يعدّله هذا الموقع: إذ يعرض متصفّح الوحدات الجدول كما تقرؤه الحزمة.',
+		'شيفرة الحزمة مرخّصة بموجب MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. أما جدول UCUM المضمَّن فهو عمل UCUM، وحقوقه محفوظة لـ Regenstrief Institute, Inc.، ويُستخدم دون تعديل بموجب <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>، التي تسمح بإعادة التوزيع لكنها لا تسمح بنسخ معدَّلة أو مشتقة من الجدول. لا تعدّل الحزمة الجدول أبدًا، ولا يعدّله هذا الموقع: إذ يعرض متصفّح الوحدات الجدول كما تقرؤه الحزمة.',
 	unitsHeading: 'وحدات UCUM',
 	unitsIntroHtml:
 		'كل ذرات الوحدات في UCUM {version} (مراجعة {date})، كما تقرؤها حزمة <code>ucum-rust</code>. الرموز حساسة لحالة الأحرف؛ أضِف بادئة إلى وحدة <em>مترية</em> لتغيير مقياسها (<code>mg</code> و<code>kPa</code> و<code>uL</code>). تحسب الحزمة العمود القانوني: واحد من الوحدة، بالوحدات الأساسية في UCUM. تظهر الأسماء والخصائص كما يوردها جدول UCUM، بالإنجليزية.',

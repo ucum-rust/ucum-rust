@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0، آخر إصدار في 2020 | جزئية: جداول الوحدات 6–23 والوحدات الاعتباطية غير منفَّذة؛ CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0، 2026 | MIT؛ تعتمد على `thiserror`؛ تقرأ XML باستخدام `roxmltree` وقت البناء |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9، 2026 | Apache-2.0؛ موجّهة إلى FHIRPath؛ `rust_decimal` وسطر أوامر وWASM؛ نحو اثنتي عشرة اعتمادية |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0`؛ بلا اعتماديات؛ تضمّن الجدول الرسمي دون تعديل؛ تجتاز مجموعة الاختبارات الوظيفية كاملة |
+| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ بلا اعتماديات؛ تضمّن الجدول الرسمي دون تعديل؛ تجتاز مجموعة الاختبارات الوظيفية كاملة |
 
 ## التطوير
 
@@ -116,7 +116,7 @@ make publish                          # push the website subtree to the pages re
 
 ## الترخيص
 
-الشيفرة في هذا المستودع مرخّصة بموجب [رخصة MIT](../../LICENSE-MIT) أو [رخصة Apache، الإصدار 2.0](../../LICENSE-APACHE)، حسب اختيارك.
+الشيفرة في هذا المستودع مرخّصة بموجب أيٍّ من الرخص التالية، حسب اختيارك: [رخصة MIT](../../LICENSES/mit/index.md)، أو [رخصة Apache 2.0](../../LICENSES/apache-2.0/index.md)، أو [رخصة BSD ذات البنود الثلاثة](../../LICENSES/bsd-3-clause/index.md)، أو [رخصة GNU العمومية v2.0](../../LICENSES/gpl-2.0-only/index.md)، أو [رخصة GNU العمومية v3.0](../../LICENSES/gpl-3.0-only/index.md). راجع [LICENSE.md](../../LICENSE.md) للتفاصيل.
 
 **جدول UCUM لا يخضع لهاتين الرخصتين.** الملف `data/ucum-essence.xml` هو عمل UCUM ‏(UCUM Work). وهذا إشعار ترخيصه بلغته الإنجليزية الأصلية:
 

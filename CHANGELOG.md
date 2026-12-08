@@ -7,6 +7,13 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Changed
+- License: `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` (was `MIT OR Apache-2.0`), matching assertables.
+  `LICENSE.md` explains the choice; full texts are in `LICENSES/`.
+- Website license: the same five-way choice (was `Apache-2.0` only); the
+  site carries its own `LICENSE.md`, `LICENSES/`, `LICENSE-MIT`, and
+  `LICENSE-APACHE` (formerly `LICENSE`).
+
 ## [0.1.0] — 2026-12-08
 
 ### Added

@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0，最后发布于 2020 年 | 不完整：未实现单位表 6–23 和任意单位；CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0，2026 年 | MIT；依赖 `thiserror`；构建时用 `roxmltree` 读取 XML |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9，2026 年 | Apache-2.0；面向 FHIRPath；`rust_decimal`、命令行、WASM；约十几个依赖 |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0`；零依赖；嵌入未经修改的官方表；通过完整的功能测试套件 |
+| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零依赖；嵌入未经修改的官方表；通过完整的功能测试套件 |
 
 ## 开发
 
@@ -116,7 +116,7 @@ make publish                          # push the website subtree to the pages re
 
 ## 许可证
 
-本仓库中的代码可任选 [MIT 许可证](../../LICENSE-MIT) 或 [Apache 许可证 2.0 版](../../LICENSE-APACHE) 授权。
+本仓库中的代码可任选以下任一许可证授权：[MIT 许可证](../../LICENSES/mit/index.md)、[Apache 许可证 2.0 版](../../LICENSES/apache-2.0/index.md)、[BSD 三条款许可证](../../LICENSES/bsd-3-clause/index.md)、[GNU 通用公共许可证 2.0 版](../../LICENSES/gpl-2.0-only/index.md) 或 [GNU 通用公共许可证 3.0 版](../../LICENSES/gpl-3.0-only/index.md)。详见 [LICENSE.md](../../LICENSE.md)。
 
 **UCUM 表不适用上述许可证。** `data/ucum-essence.xml` 属于 UCUM 作品（UCUM Work），其许可声明的英文原文如下：
 
