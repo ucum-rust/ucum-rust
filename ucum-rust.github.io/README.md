@@ -33,6 +33,15 @@ so the site shows exactly what the crate computes. `dev`, `build`, and
 `check` regenerate it first; this needs `cargo`. The output in
 `src/lib/generated/` is not committed.
 
+## Locales
+
+Every page exists in 11 locales: `/` and `/units/` are `en-us`, and
+`/<code>/` and `/<code>/units/` cover en-us, en-001, en-gb, zh-cn, zh-001,
+hi-in, hi-001, cy-gb, cy-001, ar-eg, and ar-001. The hero text comes from the
+crate repo's `locales/<code>/index.md`; everything else is in
+[`src/lib/i18n.ts`](src/lib/i18n.ts). `build` also writes `sitemap.xml`
+and `<code>/sitemap.xml`. See the crate's `spec/locale/index.md`.
+
 ## Develop
 
 ```sh

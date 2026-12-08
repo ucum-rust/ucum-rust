@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check publish site-table
+.PHONY: check publish github-pages site-table
 
 # Everything CI runs for the crate.
 check:
@@ -30,3 +30,8 @@ publish:
 	git push $(PAGES_REMOTE) \
 		"$$(git subtree split -q --prefix=$(PAGES_PREFIX))":refs/heads/main \
 		--force-with-lease
+
+# The plain `git subtree push` porcelain (spec/monorepo-github-pages/index.md);
+# see bin/make-github-pages. Prefer `publish`.
+github-pages:
+	bin/make-github-pages

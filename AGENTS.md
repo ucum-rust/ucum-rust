@@ -38,3 +38,12 @@ Design System packages (`@lilydesignsystem/svelte-headless` and the theme,
 text-size, and share pickers). Use runes. Check with `pnpm run check` and
 build with `pnpm run build`. It is published as a git subtree with
 `make publish`.
+
+## Locales
+
+`locales/<code>/index.md` holds the translated README for each of en-us,
+en-001, en-gb, zh-cn, zh-001, hi-in, hi-001, cy-gb, cy-001, ar-eg, and ar-001.
+Follow `spec/locales-for-global-sharing-with-svelte/index.md`; the current
+status is in `spec/locale/index.md`. Translate serially, keep proper nouns
+and UCUM data unconverted, and keep each file's H1-plus-two-paragraphs
+opening, which the website uses as its hero.

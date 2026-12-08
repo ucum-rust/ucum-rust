@@ -1,0 +1,136 @@
+# وحدات القياس UCUM للغة Rust
+
+حلّل وحدات القياس وتحقّق من صحتها واختزلها إلى صيغتها القانونية وحوّلها في Rust، مع جدول UCUM الرسمي الكامل ومن دون أي اعتماديات.
+
+تُنفّذ **ucum-rust** [الرمز الموحّد لوحدات القياس](https://ucum.org/) (Unified Code for Units of Measure، UCUM)، وهو نظام الرموز الذي تستخدمه HL7 FHIR وLOINC وأنظمة المختبرات لتبادل وحدات مثل `mg/dL` و`10*3/uL` و`mm[Hg]` و`Cel`. وهي تحلّل تعابير الوحدات وتتحقّق من صحتها، وتختزلها إلى صيغتها القانونية، وتختبر قابلية المقارنة بينها، وتحوّل القيم، بما في ذلك الوحدات الخاصة ذات المقاييس غير النسبية والوحدات الاعتباطية.
+
+- **كاملة.** جميع ذرات الوحدات البالغ عددها 312 والبادئات الـ24 في UCUM 2.2، مقروءة من الملف الرسمي `ucum-essence.xml` غير المعدَّل والمضمَّن في الحزمة.
+- **مطابقة للمعيار.** تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 558 حالة تحقّق، إضافة إلى أسماء العرض والتحويل والضرب والقسمة.
+- **بلا اعتماديات.** لا اعتماديات تشغيل ولا اعتماديات تطوير، ولا شيفرة `unsafe`، ولا انهيار (panic) مع أي مُدخَل (يفرض ذلك clippy).
+- **دقيقة.** تُجمع العوامل العشرية بدقة تامة، فتساوي `1 [in_i]` تمامًا `2.54 cm`، وتساوي `1 [ft_i]` تمامًا `12 [in_i]`.
+- **أخطاء مفيدة.** تحمل الأخطاء محدَّدة النوع مواضع البايت، مثل `missing '.' or '/' operator at position 3`.
+
+الموقع: <https://ucum-rust.github.io/ar-eg/>
+
+اسم الحزمة `ucum-rust` لأن الاسم `ucum` محجوز على crates.io؛ تُستورد المكتبة باسم `ucum_rust`، واسم البرنامج التنفيذي `ucum`.
+
+## التثبيت
+
+```sh
+cargo add ucum-rust            # المكتبة
+cargo install ucum-rust        # أداة سطر الأوامر ucum
+```
+
+## البدء السريع
+
+```rust
+use ucum_rust::{ucum, Quantity};
+
+let ucum = ucum()?;
+
+// التحقّق.
+assert!(ucum.validate("mg/dL").is_ok());
+assert!(ucum.validate("mg/12h").is_err());   // يلزم عامل: mg/(12.h)
+assert!(ucum.validate("k[in_i]").is_err());  // بادئة على وحدة غير مترية
+
+// التحويل، بما في ذلك الوحدات الخاصة.
+assert_eq!(ucum.convert(1.0, "[in_i]", "cm")?, 2.54);
+assert!((ucum.convert(37.0, "Cel", "[degF]")? - 98.6).abs() < 1e-9);
+assert!((ucum.convert(7.0, "[pH]", "mol/L")? - 1e-7).abs() < 1e-20);
+
+// الصيغة القانونية وقابلية المقارنة.
+let joule = ucum.canonical("J")?;
+assert_eq!((joule.magnitude(), joule.unit()), (1000.0, "g.m2.s-2".to_string()));
+assert!(ucum.is_commensurable("mmol/L", "umol/mL")?);
+assert!(!ucum.is_commensurable("[iU]", "[CFU]")?);
+
+// الكميات.
+let speed = ucum.parse_quantity("36 km/h")?;
+assert_eq!(ucum.convert_quantity(&speed, "m/s")?, Quantity::new(10.0, "m/s"));
+
+// أسماء مقروءة.
+assert_eq!(ucum.display_name("m3.kg-1.s-2")?, "(meter ^ 3) * (kilogram ^ -1) * (second ^ -2)");
+```
+
+الرموز غير الحساسة لحالة الأحرف مدعومة أيضًا: تُعيد `ucum.parse_with("MG/DL", Case::Insensitive)?.to_string()` القيمة `"mg/dl"`.
+
+## سطر الأوامر
+
+```console
+$ ucum validate mg/dL 'mg/12h'
+valid	mg/dL
+invalid	mg/12h	invalid unit "mg/12h": unknown unit "12h" at position 3
+
+$ ucum convert 98.6 '[degF]' Cel
+37
+
+$ ucum canonical 'mmol/L'
+6.02214076e23 m-3
+
+$ ucum display '4.[pi].10*-7.N/A2'
+4 * (the number pi) * (the number ten for arbitrary powers ^ -7) * (newton) / (ampère ^ 2)
+
+$ ucum info '[in_i]'
+code:          [in_i]
+code (c/i):    [IN_I]
+name:          inch
+print symbol:  in
+property:      length
+class:         intcust
+kind:          derived
+metric:        no
+definition:    254e-2 cm
+canonical:     0.0254 m
+```
+
+وأيضًا: `ucum commensurable A B` و`ucum search TEXT` و`ucum table [--json]` و`ucum license`. حالة الخروج 0 عند النجاح، و1 عند وحدة غير صالحة أو تحويل فاشل، و2 عند خطأ في الاستخدام.
+
+## معنى قواعد UCUM هنا
+
+- **الوحدات الخاصة** (UCUM §21–§23) تُحوَّل عبر دوالها: `Cel`، `[degF]`، `[degRe]`، `[pH]`، `Np`، و`B` ومتغيّراتها، و`bit_s`، و`[p'diop]`، و`%[slope]`، ووحدات الفاعلية المثلية، و`[m/s2/Hz^(1/2)]`. تُغيّر البادئة أو العدد مقياس القيمة المقيسة (`1 kCel` = 1273.15 K؛ `10 dB` = 1 B). واستخدام إحداها في العمليات الجبرية، كما في `Cel/s` أو `Cel2`، خطأ محدَّد النوع `Error::SpecialUnit`.
+- **الوحدات الاعتباطية** (§24–§26) لكلٍّ منها بُعدها الخاص: تتحوّل `[iU]/L` إلى `[iU]/mL`، لكن `[iU]` لا تتحوّل أبدًا إلى `[CFU]`.
+- **الشرطة المائلة `/` في البداية** تعكس المكوّن الذي يليها مباشرة فقط (§7)، لذا فإن `/s.m` تعني `m/s`.
+- **التعليقات التوضيحية** مثل `{RBC}` يُتحقّق من صياغتها فقط، وتُتجاهَل فيما عدا ذلك.
+
+التفاصيل المعيارية في [`spec/`](../../spec/README.md) (بالإنجليزية).
+
+## مقارنة مع حزم UCUM الأخرى
+
+| الحزمة | الحالة (ديسمبر 2026) | ملاحظات |
+|---|---|---|
+| [`ucum`](https://crates.io/crates/ucum) | 0.1.0، آخر إصدار في 2020 | جزئية: جداول الوحدات 6–23 والوحدات الاعتباطية غير منفَّذة؛ CeCILL-B |
+| [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0، 2026 | MIT؛ تعتمد على `thiserror`؛ تقرأ XML باستخدام `roxmltree` وقت البناء |
+| [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9، 2026 | Apache-2.0؛ موجّهة إلى FHIRPath؛ `rust_decimal` وسطر أوامر وWASM؛ نحو اثنتي عشرة اعتمادية |
+| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0`؛ بلا اعتماديات؛ تضمّن الجدول الرسمي دون تعديل؛ تجتاز مجموعة الاختبارات الوظيفية كاملة |
+
+## التطوير
+
+```sh
+cargo test                            # unit, integration, functional suite, doctests
+cargo clippy --all-targets -- -D warnings
+cargo fmt
+make publish                          # push the website subtree to the pages repo
+```
+
+راجع [`CLAUDE.md`](../../CLAUDE.md) و[`AGENTS.md`](../../AGENTS.md) لقواعد المشروع، و[`CHANGELOG.md`](../../CHANGELOG.md) لسجلّ التغييرات.
+
+## الترخيص
+
+الشيفرة في هذا المستودع مرخّصة بموجب [رخصة MIT](../../LICENSE-MIT) أو [رخصة Apache، الإصدار 2.0](../../LICENSE-APACHE)، حسب اختيارك.
+
+**جدول UCUM لا يخضع لهاتين الرخصتين.** الملف `data/ucum-essence.xml` هو عمل UCUM ‏(UCUM Work). وهذا إشعار ترخيصه بلغته الإنجليزية الأصلية:
+
+> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> use this file except in compliance with the License. You may obtain a copy
+> of the License at <https://unitsofmeasure.org/license>. Unless required by
+> applicable law or agreed to in writing, software distributed under the
+> License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+> CONDITIONS OF ANY KIND, either express or implied. See the License for the
+> specific language governing permissions and limitations under the License.
+
+النص الكامل في [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). وتتضمّن الحزمة الجدول دون تعديل، كما تشترط تلك الرخصة.
+
+مجموعة الاختبارات الوظيفية في `tests/data/UcumFunctionalTests.xml` حقوقها محفوظة © 2008–2009 لـ Grahame Grieve والمساهمين، ومرخّصة بموجب [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). وهي بيانات اختبار فقط، وليست مضمَّنة في الحزمة المنشورة.
+
+هذا المشروع تنفيذ مستقل، وهو غير تابع لـ Regenstrief Institute, Inc. أو The UCUM Organization، وغير معتمد أو مصدَّق منهما.

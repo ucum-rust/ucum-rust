@@ -5,7 +5,9 @@
 - Crate name: ucum-rust (the name "ucum" on crates.io is taken). Library path: ucum_rust. Binary: ucum.
 - Repository: https://github.com/ucum-rust/ucum-rust
 - API documentation: https://docs.rs/ucum-rust
-- Unit browser: https://ucum-rust.github.io/units
+- Unit browser: https://ucum-rust.github.io/units/
+- Translations: https://ucum-rust.github.io/ar-001/, /cy-001/, /en-001/, /hi-001/, /zh-001/ (also en-us, en-gb, zh-cn, hi-in, cy-gb, ar-eg)
+- Sitemap: https://ucum-rust.github.io/sitemap.xml
 
 ## Key API
 

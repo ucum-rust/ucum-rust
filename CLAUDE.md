@@ -15,7 +15,7 @@ quantities, display names. Plus the website in `ucum-rust.github.io/`.
 - Everything CI runs: `make check`
 - Run the CLI: `cargo run -- <subcommand> [args...]`
 - Website: `cd ucum-rust.github.io && pnpm install && pnpm run dev`
-- Publish the website: `make publish` (splits `ucum-rust.github.io/` and
+- Publish the website (spec/monorepo-github-pages/index.md): `make publish` (splits `ucum-rust.github.io/` and
   pushes it to the `pages` remote, which deploys on receipt)
 
 ## Layout
@@ -34,6 +34,9 @@ quantities, display names. Plus the website in `ucum-rust.github.io/`.
   EPL-licensed functional test file.
 - `spec/` — the normative rules. `ucum-rust.github.io/` — the website (a git
   subtree published to the `ucum-rust/ucum-rust.github.io` repo).
+- `locales/<code>/` — the translated README per locale (`index.md`, a
+  `README.md` symlink, `.locale-peer-id`, `sitemap.xml`); status and rules in
+  `spec/locale/index.md`.
 
 ## Rules that matter here
 
@@ -60,5 +63,10 @@ quantities, display names. Plus the website in `ucum-rust.github.io/`.
   (spec/02 rule 4).
 - `validate` accepts `Cel/s`; it is the semantics (`canonical`/`convert`) that
   reject special units in algebra (spec/05 rule 3).
+- Locales: editing the README means editing `locales/en-us/index.md` and the
+  translations too. Each `locales/<code>/index.md` starts with an H1 and two
+  paragraphs (the site's hero); keep that shape. Site UI strings are in
+  `ucum-rust.github.io/src/lib/i18n.ts`. UCUM table data and crate output
+  stay in English (spec/locale/index.md).
 - The site's unit browser JSON comes from `cargo run -- table --json`; change
   that output and you change the site (spec/09 rule 3).

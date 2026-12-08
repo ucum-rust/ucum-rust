@@ -16,7 +16,7 @@ authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
 # for a checkout's `cargo test` only; the website has its own toolchain.
 # Neither ships in the published crate. data/ (the UCUM table and its
 # license) does.
-exclude = ["/tests/", "/ucum-rust.github.io/", "/.github/", "/spec/", "/AGENTS.md", "/CLAUDE.md"]
+exclude = ["/tests/", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/AGENTS.md", "/CLAUDE.md"]
 
 [lib]
 name = "ucum_rust"
