@@ -1,0 +1,32 @@
+# Publishing the website.
+#
+# ucum-rust.github.io/ is a git subtree. `git subtree split` replays that
+# directory's history as a standalone commit whose root is the site itself,
+# which is the shape the pages repo needs; pushing it there fires that
+# repo's deploy workflow. Requires a `pages` remote:
+#
+#   git remote add pages git@github.com:ucum-rust/ucum-rust.github.io.git
+
+PAGES_REMOTE := pages
+PAGES_PREFIX := ucum-rust.github.io
+
+.PHONY: check publish site-table
+
+# Everything CI runs for the crate.
+check:
+	cargo fmt --all -- --check
+	cargo clippy --all-targets -- -D warnings
+	cargo test
+	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+
+# Regenerate the website's unit table from the crate (spec/09 rule 3).
+site-table:
+	cd $(PAGES_PREFIX) && pnpm run gen:units
+
+publish:
+	@git diff --quiet HEAD -- $(PAGES_PREFIX) \
+		|| { echo "error: uncommitted changes in $(PAGES_PREFIX); commit them first"; exit 1; }
+	git fetch $(PAGES_REMOTE)
+	git push $(PAGES_REMOTE) \
+		"$$(git subtree split -q --prefix=$(PAGES_PREFIX))":refs/heads/main \
+		--force-with-lease

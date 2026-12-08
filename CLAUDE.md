@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+Rust crate `ucum-rust` (library `ucum_rust`, binary `ucum`): the Unified
+Code for Units of Measure — parsing, validation, canonical forms,
+commensurability, conversion (including special and arbitrary units),
+quantities, display names. Plus the website in `ucum-rust.github.io/`.
+
+## Commands
+
+- Build: `cargo build`
+- Test everything: `cargo test` (unit, `tests/main.rs` suites, doctests incl. README)
+- One suite: `cargo test --test main functional` (or `api`, `cli`, `spec_citations`)
+- Lint (must stay clean): `cargo clippy --all-targets -- -D warnings`
+- Format: `cargo fmt`
+- Everything CI runs: `make check`
+- Run the CLI: `cargo run -- <subcommand> [args...]`
+- Website: `cd ucum-rust.github.io && pnpm install && pnpm run dev`
+- Publish the website: `make publish` (splits `ucum-rust.github.io/` and
+  pushes it to the `pages` remote, which deploys on receipt)
+
+## Layout
+
+- `src/xml.rs` — minimal XML reader for the essence file (spec/07 rule 3).
+- `src/essence.rs` — table model (`Prefix`, `Atom`, `Definition`), the
+  embedded `ESSENCE_XML`, and `UCUM_COPYRIGHT_NOTICE`.
+- `src/parser.rs` + `src/ast.rs` — grammar and syntax tree (spec/02, spec/03).
+- `src/semantics.rs` — `Magnitude`, evaluation, `Canonical` (spec/04).
+- `src/special.rs` — special-unit functions (spec/05).
+- `src/registry.rs` — `Ucum`: table loading, atom resolution, the public API.
+- `src/display.rs` — display names (spec/08). `src/quantity.rs` — `Quantity`.
+- `src/main.rs` — the CLI (spec/09).
+- `data/` — `ucum-essence.xml` and `UCUM-LICENSE.md`. **Never edit.**
+- `tests/` — `main.rs` plus one module per suite; `tests/data/` holds the
+  EPL-licensed functional test file.
+- `spec/` — the normative rules. `ucum-rust.github.io/` — the website (a git
+  subtree published to the `ucum-rust/ucum-rust.github.io` repo).
+
+## Rules that matter here
+
+1. **Spec-driven:** behavior changes start in `spec/*.md`; code cites rules as
+   `spec/NN rule M`, and `tests/spec_citations` fails on a citation to a rule
+   that does not exist. Renumbering a rule means updating its citations.
+2. **Never modify `data/ucum-essence.xml`** or transcribe it into Rust: the UCUM
+   License forbids modified or derivative versions of the table. Update it
+   only by replacing it with a newer official release (spec/07 rule 1).
+3. **Zero dependencies**, dev-dependencies included (spec/01 rule 2).
+4. **No panics on input:** no `unwrap`/`expect`/indexing/string slicing outside
+   tests (clippy denies them); `#![forbid(unsafe_code)]` (spec/01 rule 4).
+5. Public error enums are `#[non_exhaustive]` with hand-written `Display`
+   (spec/01 rule 5).
+6. Every functional test case must pass (spec/01 rule 3).
+7. Exponent arithmetic is checked; magnitudes stay `mantissa × 10^exponent`
+   until the final `f64` (spec/04 rule 8). Don't collapse them early.
+
+## Gotchas
+
+- `l` and `L` (and `[iU]`/`[IU]`) share a case-insensitive code; the first in
+  table order wins (spec/03 rule 5).
+- A leading `/` inverts only the next component: `/s.m` is `m/s`
+  (spec/02 rule 4).
+- `validate` accepts `Cel/s`; it is the semantics (`canonical`/`convert`) that
+  reject special units in algebra (spec/05 rule 3).
+- The site's unit browser JSON comes from `cargo run -- table --json`; change
+  that output and you change the site (spec/09 rule 3).

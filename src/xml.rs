@@ -1,0 +1,401 @@
+//! A minimal, panic-free XML reader for the subset of XML that
+//! `ucum-essence.xml` uses (spec/07 rule 3): a prolog, comments, elements
+//! with quoted attributes, mixed text content, CDATA, and the five named
+//! entities plus numeric character references. No DTDs, no namespaces
+//! (prefixes are kept as part of the name), no external entities.
+
+use std::fmt;
+
+/// Nesting limit for elements; the essence file nests four deep.
+const MAX_DEPTH: usize = 64;
+
+/// An XML element: name, attributes in document order, child nodes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Element {
+    pub(crate) name: String,
+    pub(crate) attributes: Vec<(String, String)>,
+    pub(crate) children: Vec<Node>,
+}
+
+/// A child node: an element or a run of (entity-decoded) text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Node {
+    Element(Element),
+    Text(String),
+}
+
+impl Element {
+    /// The value of the attribute `name`, if present.
+    pub(crate) fn attribute(&self, name: &str) -> Option<&str> {
+        self.attributes
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.as_str())
+    }
+
+    /// Child elements, in document order.
+    pub(crate) fn elements(&self) -> impl Iterator<Item = &Element> {
+        self.children.iter().filter_map(|node| match node {
+            Node::Element(element) => Some(element),
+            Node::Text(_) => None,
+        })
+    }
+
+    /// Child elements called `name`, in document order.
+    pub(crate) fn elements_named<'a>(
+        &'a self,
+        name: &'a str,
+    ) -> impl Iterator<Item = &'a Element> + 'a {
+        self.children.iter().filter_map(move |node| match node {
+            Node::Element(element) if element.name == name => Some(element),
+            _ => None,
+        })
+    }
+
+    /// The first child element called `name`.
+    pub(crate) fn element<'a>(&'a self, name: &'a str) -> Option<&'a Element> {
+        self.elements_named(name).next()
+    }
+
+    /// All descendant text, concatenated. Line-broken indentation around
+    /// child elements is formatting, not content, so a text run's leading
+    /// and trailing whitespace is dropped when the run contains a newline;
+    /// ASCII whitespace runs then collapse to one space, the ends are
+    /// trimmed, and a no-break space (`&#160;`) becomes a plain space.
+    /// So `m&#160;H<sub>\n<r>2</r>\n</sub>O` reads `m H2O`.
+    pub(crate) fn text(&self) -> String {
+        let mut raw = String::new();
+        self.collect_text(&mut raw);
+        raw.split_ascii_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .replace('\u{a0}', " ")
+    }
+
+    fn collect_text(&self, out: &mut String) {
+        for node in &self.children {
+            match node {
+                Node::Text(text) if text.contains('\n') => {
+                    out.push_str(text.trim_matches(|c: char| c.is_ascii_whitespace()));
+                }
+                Node::Text(text) => out.push_str(text),
+                Node::Element(element) => element.collect_text(out),
+            }
+        }
+    }
+}
+
+/// Why an XML document could not be read. `offset` is a byte offset into
+/// the input.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct XmlError {
+    /// Byte offset of the problem.
+    pub offset: usize,
+    /// What was wrong.
+    pub reason: &'static str,
+}
+
+impl fmt::Display for XmlError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "XML error at byte {}: {}", self.offset, self.reason)
+    }
+}
+
+impl std::error::Error for XmlError {}
+
+/// Parse a whole document and return its root element.
+pub(crate) fn parse(input: &str) -> Result<Element, XmlError> {
+    let mut reader = Reader { input, pos: 0 };
+    reader.skip_misc()?;
+    let root = reader.element(0)?;
+    reader.skip_misc()?;
+    if reader.pos < input.len() {
+        return Err(reader.error("content after the root element"));
+    }
+    Ok(root)
+}
+
+struct Reader<'a> {
+    input: &'a str,
+    pos: usize,
+}
+
+impl Reader<'_> {
+    fn error(&self, reason: &'static str) -> XmlError {
+        XmlError {
+            offset: self.pos,
+            reason,
+        }
+    }
+
+    fn rest(&self) -> &str {
+        self.input.get(self.pos..).unwrap_or("")
+    }
+
+    fn starts_with(&self, prefix: &str) -> bool {
+        self.rest().starts_with(prefix)
+    }
+
+    fn peek(&self) -> Option<char> {
+        self.rest().chars().next()
+    }
+
+    fn advance(&mut self, bytes: usize) {
+        self.pos = self.pos.saturating_add(bytes).min(self.input.len());
+    }
+
+    fn skip_whitespace(&mut self) {
+        let rest = self.rest();
+        let trimmed = rest.trim_start_matches(|c: char| c.is_ascii_whitespace());
+        self.advance(rest.len().saturating_sub(trimmed.len()));
+    }
+
+    /// Skip past `terminator`, which must occur.
+    fn skip_past(&mut self, terminator: &str, reason: &'static str) -> Result<(), XmlError> {
+        match self.rest().find(terminator) {
+            Some(index) => {
+                self.advance(index.saturating_add(terminator.len()));
+                Ok(())
+            }
+            None => Err(self.error(reason)),
+        }
+    }
+
+    /// Whitespace, the XML declaration, processing instructions, comments,
+    /// and a DOCTYPE without an internal subset.
+    fn skip_misc(&mut self) -> Result<(), XmlError> {
+        loop {
+            self.skip_whitespace();
+            if self.starts_with("<?") {
+                self.skip_past("?>", "unterminated processing instruction")?;
+            } else if self.starts_with("<!--") {
+                self.skip_past("-->", "unterminated comment")?;
+            } else if self.starts_with("<!DOCTYPE") {
+                self.skip_past(">", "unterminated DOCTYPE")?;
+            } else {
+                return Ok(());
+            }
+        }
+    }
+
+    fn name(&mut self) -> Result<String, XmlError> {
+        let rest = self.rest();
+        let end = rest
+            .find(|c: char| !(c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | ':')))
+            .unwrap_or(rest.len());
+        let name = rest.get(..end).unwrap_or("");
+        if name.is_empty() {
+            return Err(self.error("expected a name"));
+        }
+        let name = name.to_string();
+        self.advance(end);
+        Ok(name)
+    }
+
+    fn expect(&mut self, c: char, reason: &'static str) -> Result<(), XmlError> {
+        if self.peek() == Some(c) {
+            self.advance(c.len_utf8());
+            Ok(())
+        } else {
+            Err(self.error(reason))
+        }
+    }
+
+    fn element(&mut self, depth: usize) -> Result<Element, XmlError> {
+        if depth > MAX_DEPTH {
+            return Err(self.error("elements nested too deeply"));
+        }
+        self.expect('<', "expected '<'")?;
+        let name = self.name()?;
+        let mut attributes = Vec::new();
+        loop {
+            self.skip_whitespace();
+            if self.starts_with("/>") {
+                self.advance(2);
+                return Ok(Element {
+                    name,
+                    attributes,
+                    children: Vec::new(),
+                });
+            }
+            if self.peek() == Some('>') {
+                self.advance(1);
+                break;
+            }
+            let key = self.name()?;
+            self.skip_whitespace();
+            self.expect('=', "expected '=' after attribute name")?;
+            self.skip_whitespace();
+            let quote = match self.peek() {
+                Some(q @ ('"' | '\'')) => q,
+                _ => return Err(self.error("expected a quoted attribute value")),
+            };
+            self.advance(1);
+            let start = self.pos;
+            let Some(len) = self.rest().find(quote) else {
+                return Err(self.error("unterminated attribute value"));
+            };
+            let raw = self.rest().get(..len).unwrap_or("");
+            let value = decode(raw, start)?;
+            self.advance(len.saturating_add(1));
+            if attributes.iter().any(|(k, _)| *k == key) {
+                return Err(self.error("duplicate attribute"));
+            }
+            attributes.push((key, value));
+        }
+        let mut children = Vec::new();
+        loop {
+            if self.pos >= self.input.len() {
+                return Err(self.error("unclosed element"));
+            }
+            if self.starts_with("</") {
+                self.advance(2);
+                let close = self.name()?;
+                if close != name {
+                    return Err(self.error("mismatched closing tag"));
+                }
+                self.skip_whitespace();
+                self.expect('>', "expected '>' to end the closing tag")?;
+                return Ok(Element {
+                    name,
+                    attributes,
+                    children,
+                });
+            } else if self.starts_with("<!--") {
+                self.skip_past("-->", "unterminated comment")?;
+            } else if self.starts_with("<![CDATA[") {
+                self.advance(9);
+                let Some(len) = self.rest().find("]]>") else {
+                    return Err(self.error("unterminated CDATA section"));
+                };
+                children.push(Node::Text(self.rest().get(..len).unwrap_or("").to_string()));
+                self.advance(len.saturating_add(3));
+            } else if self.starts_with("<?") {
+                self.skip_past("?>", "unterminated processing instruction")?;
+            } else if self.peek() == Some('<') {
+                children.push(Node::Element(self.element(depth.saturating_add(1))?));
+            } else {
+                let start = self.pos;
+                let len = self.rest().find('<').unwrap_or(self.rest().len());
+                let raw = self.rest().get(..len).unwrap_or("");
+                children.push(Node::Text(decode(raw, start)?));
+                self.advance(len);
+            }
+        }
+    }
+}
+
+/// Decode entity and character references in `raw`, which starts at byte
+/// `offset` of the document (for error positions).
+fn decode(raw: &str, offset: usize) -> Result<String, XmlError> {
+    if !raw.contains('&') {
+        return Ok(raw.to_string());
+    }
+    let mut out = String::with_capacity(raw.len());
+    let mut rest = raw;
+    while let Some(amp) = rest.find('&') {
+        out.push_str(rest.get(..amp).unwrap_or(""));
+        let after = rest.get(amp.saturating_add(1)..).unwrap_or("");
+        let here = offset
+            .saturating_add(raw.len().saturating_sub(rest.len()))
+            .saturating_add(amp);
+        let Some(semi) = after.find(';') else {
+            return Err(XmlError {
+                offset: here,
+                reason: "unterminated entity reference",
+            });
+        };
+        let entity = after.get(..semi).unwrap_or("");
+        let c = match entity {
+            "amp" => Some('&'),
+            "lt" => Some('<'),
+            "gt" => Some('>'),
+            "quot" => Some('"'),
+            "apos" => Some('\''),
+            _ => {
+                let code = if let Some(hex) = entity
+                    .strip_prefix("#x")
+                    .or_else(|| entity.strip_prefix("#X"))
+                {
+                    u32::from_str_radix(hex, 16).ok()
+                } else if let Some(dec) = entity.strip_prefix('#') {
+                    dec.parse::<u32>().ok()
+                } else {
+                    None
+                };
+                code.and_then(char::from_u32)
+            }
+        };
+        let Some(c) = c else {
+            return Err(XmlError {
+                offset: here,
+                reason: "unknown entity or invalid character reference",
+            });
+        };
+        out.push(c);
+        rest = after.get(semi.saturating_add(1)..).unwrap_or("");
+    }
+    out.push_str(rest);
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_elements_attributes_text_and_entities() {
+        let doc = r#"<?xml version="1.0"?>
+<!-- comment -->
+<root a="1" b='x &amp; y'>
+  <child>1 &#215; 10<sup>3</sup></child>
+  <empty k="v"/>
+  <![CDATA[<raw>]]>
+</root>"#;
+        let root = parse(doc).unwrap();
+        assert_eq!(root.name, "root");
+        assert_eq!(root.attribute("a"), Some("1"));
+        assert_eq!(root.attribute("b"), Some("x & y"));
+        assert_eq!(root.element("child").unwrap().text(), "1 \u{d7} 103");
+        assert_eq!(root.element("empty").unwrap().attribute("k"), Some("v"));
+        assert!(root.text().contains("<raw>"));
+    }
+
+    #[test]
+    fn formatting_whitespace_is_not_text() {
+        let root = parse("<p>m&#160;H<sub>\n   <r>2</r>\n  </sub>O</p>").unwrap();
+        assert_eq!(root.text(), "m H2O");
+        let wrapped = parse("<p>a<sub>t</sub>\n   </p>").unwrap();
+        assert_eq!(wrapped.text(), "at");
+        let spaced = parse("<p>  degree   Celsius </p>").unwrap();
+        assert_eq!(spaced.text(), "degree Celsius");
+    }
+
+    #[test]
+    fn rejects_malformed_documents() {
+        for bad in [
+            "",
+            "<a>",
+            "<a></b>",
+            "<a x=1/>",
+            "<a x=\"1\" x=\"2\"/>",
+            "<a>&bogus;</a>",
+            "<a>&#xZZ;</a>",
+            "<a>&amp</a>",
+            "<a/><b/>",
+            "<!-- open",
+            "<a><!-- open</a>",
+            "<a><![CDATA[ open</a>",
+            "<a x=\"open/>",
+            "<>",
+        ] {
+            assert!(parse(bad).is_err(), "{bad:?} should not parse");
+        }
+    }
+
+    #[test]
+    fn depth_is_bounded() {
+        let deep = "<a>".repeat(100) + &"</a>".repeat(100);
+        assert!(parse(&deep).is_err());
+    }
+}

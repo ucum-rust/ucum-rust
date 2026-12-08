@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<title>ucum-rust</title>
+	<rect width="64" height="64" rx="12" fill="#3a46a8"/>
+	<!-- a ruler: one long tick per unit, short ticks between -->
+	<rect x="8" y="40" width="48" height="14" rx="3" fill="#ffffff"/>
+	<g stroke="#3a46a8" stroke-width="3" stroke-linecap="round">
+		<line x1="14" y1="40" x2="14" y2="50"/>
+		<line x1="23" y1="40" x2="23" y2="45"/>
+		<line x1="32" y1="40" x2="32" y2="50"/>
+		<line x1="41" y1="40" x2="41" y2="45"/>
+		<line x1="50" y1="40" x2="50" y2="50"/>
+	</g>
+	<text x="32" y="32" font-family="ui-monospace, Menlo, monospace" font-size="24" font-weight="700" text-anchor="middle" fill="#ffffff">u</text>
+	<circle cx="49" cy="15" r="5" fill="#e08a5c"/>
+</svg>

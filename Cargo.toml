@@ -1,0 +1,59 @@
+[package]
+name = "ucum-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+description = "Unified Code for Units of Measure (UCUM): parse, validate, canonicalize, and convert unit expressions, including special and arbitrary units. Zero dependencies; embeds the unmodified official ucum-essence.xml table."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ucum-rust/ucum-rust"
+homepage = "https://ucum-rust.github.io"
+documentation = "https://docs.rs/ucum-rust"
+readme = "README.md"
+keywords = ["ucum", "units", "measurement", "healthcare", "fhir"]
+categories = ["science", "parser-implementations", "encoding"]
+authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
+# The integration tests need the EPL-1.0 functional-test fixture, which is
+# for a checkout's `cargo test` only; the website has its own toolchain.
+# Neither ships in the published crate. data/ (the UCUM table and its
+# license) does.
+exclude = ["/tests/", "/ucum-rust.github.io/", "/.github/", "/spec/", "/AGENTS.md", "/CLAUDE.md"]
+
+[lib]
+name = "ucum_rust"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ucum"
+path = "src/main.rs"
+
+[dependencies]
+
+[dev-dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+# No panics on input: every fallible path returns a typed error (spec/01 rule 4).
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+as_conversions = "deny"
+cast_lossless = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_precision_loss = "deny"
+cast_sign_loss = "deny"
+float_cmp = "deny"
+lossy_float_literal = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+[profile.release]
+overflow-checks = true

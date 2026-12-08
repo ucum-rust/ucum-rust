@@ -1,0 +1,47 @@
+# 05 — Special units
+
+Special units measure on non-ratio scales (§21): temperatures with an
+offset zero, logarithmic levels, and a few others. The table marks them
+`isSpecial="yes"` and defines each as a function of a proper unit,
+`f(value Unit)`.
+
+## Rules
+
+**Rule 1.** The functions are implemented as follows, where `x` is the
+value in the special unit, `r` the value in the function's proper unit
+(`value × Unit`), and `c` the canonical value:
+
+| Function | Units | `r` from `x` |
+|---|---|---|
+| `Cel` | `Cel` | `x + 273.15` (in K) |
+| `degF` | `[degF]` | `x + 459.67` (in 5/9 K) |
+| `degRe` | `[degRe]` | `x + 218.52` (in 5/4 K) |
+| `tanTimes100`, `100tan` | `[p'diop]`, `%[slope]` | `c = atan(x / 100)` radians |
+| `hpX`, `hpC`, `hpM`, `hpQ` | `[hp'_X]` … | `10^-x`, `100^-x`, `1000^-x`, `50000^-x` |
+| `pH` | `[pH]` | `10^-x` (in mol/l) |
+| `ln` | `Np` | `e^x` |
+| `lg` | `B`, `B[W]`, `B[kW]` | `10^x` |
+| `lgTimes2` | `B[SPL]`, `B[V]`, `B[mV]`, `B[uV]`, `B[10.nV]` | `10^(x/2)` |
+| `sqrt` | `[m/s2/Hz^(1/2)]` | `x²` |
+| `ld` | `bit_s` | `2^x` |
+
+For the two tangent functions the canonical unit of angle is the radian,
+so the angle is computed in radians directly whichever proper unit (`rad`
+or `deg`) the table names. A table naming any other function fails to load
+(`EssenceError::UnknownFunction`).
+
+**Rule 2.** A special unit may be scaled by a prefix, by numbers, and by
+dimensionless proper units; together these form the scale α (§22). A value
+`x` converts to canonical as `f⁻¹(α·x)` and back as `f(c) / α`. So
+`1 kCel` is 1273.15 K and `10 dB` is `1 B`.
+
+**Rule 3.** Anything else is `Error::SpecialUnit` with a
+`SpecialUnitMisuse`: an exponent other than 1 (`Exponent`); a special unit
+divided into something or after a leading `/` (`Inverted`); two special
+units (`Multiple`); a special unit times or over a dimensioned unit, such as
+`Cel/s` (`WithDimensionedUnit`). These expressions are still
+syntactically valid; `validate` accepts them.
+
+**Rule 4.** A special unit has no canonical multiple, so `canonical`
+returns `SpecialUnitMisuse::NoRatioScale`; commensurability and conversion
+work.

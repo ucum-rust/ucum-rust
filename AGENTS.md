@@ -1,0 +1,40 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repository.
+
+## Specification-driven development
+
+**The `spec/` directory is the source of truth** for this crate's
+behavior. Read it before changing parsing, evaluation, or the CLI. Where code
+and spec disagree, fix one of them on purpose, in the same change, so they
+never drift.
+
+## What this is
+
+A zero-dependency Rust implementation of UCUM, the Unified Code for Units of
+Measure (<https://ucum.org/>), plus its website. See `CLAUDE.md` for the
+layout and commands.
+
+## Ground rules
+
+1. Run `cargo test` and `cargo clippy --all-targets -- -D warnings` before
+   declaring work done; both must be clean. Run `cargo fmt`.
+2. Never edit `data/ucum-essence.xml` or `data/UCUM-LICENSE.md`, and never copy
+   the table's content into source code: the UCUM License forbids modified
+   and derivative versions. The spec files cite UCUM by section number
+   rather than restating it.
+3. No new dependencies, dev-dependencies included.
+4. No `unsafe`, and no panics on input: return a typed error instead.
+5. Every UCUM functional test case passes; never weaken a test to make a
+   change pass.
+6. Cite rules as `spec/NN rule M`; when you add a rule, add the test that
+   enforces it.
+7. Keep `CHANGELOG.md` current in the same change as the work.
+
+## Website
+
+`ucum-rust.github.io/` is a SvelteKit 3 + Svelte 5 static site using the Lily
+Design System packages (`@lilydesignsystem/svelte-headless` and the theme,
+text-size, and share pickers). Use runes. Check with `pnpm run check` and
+build with `pnpm run build`. It is published as a git subtree with
+`make publish`.

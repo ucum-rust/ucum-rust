@@ -1,0 +1,22 @@
+# ucum-rust
+
+> ucum-rust is a zero-dependency Rust crate implementing UCUM, the Unified Code for Units of Measure: parse and validate unit expressions, reduce them to canonical form, test commensurability, and convert values, including special units (Cel, [degF], [pH], B[SPL]) and arbitrary units ([iU], [CFU]). It embeds the official, unmodified ucum-essence.xml (UCUM 2.2) and passes the UCUM functional test suite.
+
+- Crate name: ucum-rust (the name "ucum" on crates.io is taken). Library path: ucum_rust. Binary: ucum.
+- Repository: https://github.com/ucum-rust/ucum-rust
+- API documentation: https://docs.rs/ucum-rust
+- Unit browser: https://ucum-rust.github.io/units
+
+## Key API
+
+- ucum_rust::ucum() -> Result<&'static Ucum, Error>: the shared registry.
+- Ucum::validate(&str), parse(&str), parse_with(&str, Case)
+- Ucum::convert(f64, from: &str, to: &str) -> Result<f64, Error>
+- Ucum::canonical(&str) -> Result<Canonical, Error>; Canonical::magnitude(), unit()
+- Ucum::is_commensurable(a, b), display_name(&str)
+- Ucum::parse_quantity("36 km/h"), convert_quantity, multiply, divide, compare
+- Ucum::atoms(), prefixes(), atom(code), search(text), from_xml(&str)
+
+## Licensing
+
+Code: MIT OR Apache-2.0. The embedded UCUM table: copyright Regenstrief Institute, Inc., UCUM License 1.1 (https://unitsofmeasure.org/license), unmodified.

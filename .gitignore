@@ -1,0 +1,6 @@
+/target
+Cargo.lock.bak
+.DS_Store
+
+# Shared VS Code configuration only.
+/.vscode/*
