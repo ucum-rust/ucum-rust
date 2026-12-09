@@ -31,6 +31,34 @@ Status of the translated content and the localized website, following
 | `ru-ru` | Русский - Россия | `locales/ru-ru/` (source) | <https://ucum-rust.github.io/ru-ru/> |
 | `ru-001` | Русский | `locales/ru-001/` (copy of `ru-ru`) | <https://ucum-rust.github.io/ru-001/> |
 | `ru-by` | Русский - Беларусь | `locales/ru-by/` (adjusted from `ru-ru`) | <https://ucum-rust.github.io/ru-by/> |
+| `bn-bd` | বাংলা - বাংলাদেশ | `locales/bn-bd/` (source) | <https://ucum-rust.github.io/bn-bd/> |
+| `bn-001` | বাংলা | `locales/bn-001/` (copy of `bn-bd`) | <https://ucum-rust.github.io/bn-001/> |
+| `bn-in` | বাংলা - ভারত | `locales/bn-in/` (copy of `bn-bd`) | <https://ucum-rust.github.io/bn-in/> |
+| `id-id` | Bahasa Indonesia - Indonesia | `locales/id-id/` (source) | <https://ucum-rust.github.io/id-id/> |
+| `id-001` | Bahasa Indonesia | `locales/id-001/` (copy of `id-id`) | <https://ucum-rust.github.io/id-001/> |
+| `id-my` | Bahasa Indonesia - Malaysia | `locales/id-my/` (copy of `id-id`) | <https://ucum-rust.github.io/id-my/> |
+| `ja-jp` | 日本語 - 日本 | `locales/ja-jp/` (source) | <https://ucum-rust.github.io/ja-jp/> |
+| `ja-001` | 日本語 | `locales/ja-001/` (copy of `ja-jp`) | <https://ucum-rust.github.io/ja-001/> |
+| `ko-kr` | 한국어 - 대한민국 | `locales/ko-kr/` (source) | <https://ucum-rust.github.io/ko-kr/> |
+| `ko-001` | 한국어 | `locales/ko-001/` (copy of `ko-kr`) | <https://ucum-rust.github.io/ko-001/> |
+| `sw-tz` | Kiswahili - Tanzania | `locales/sw-tz/` (source) | <https://ucum-rust.github.io/sw-tz/> |
+| `sw-001` | Kiswahili | `locales/sw-001/` (copy of `sw-tz`) | <https://ucum-rust.github.io/sw-001/> |
+| `sv-se` | Svenska - Sverige | `locales/sv-se/` (source) | <https://ucum-rust.github.io/sv-se/> |
+| `sv-001` | Svenska | `locales/sv-001/` (copy of `sv-se`) | <https://ucum-rust.github.io/sv-001/> |
+| `nl-nl` | Nederlands - Nederland | `locales/nl-nl/` (source) | <https://ucum-rust.github.io/nl-nl/> |
+| `nl-001` | Nederlands | `locales/nl-001/` (copy of `nl-nl`) | <https://ucum-rust.github.io/nl-001/> |
+| `vi-vn` | Tiếng Việt - Việt Nam | `locales/vi-vn/` (source) | <https://ucum-rust.github.io/vi-vn/> |
+| `vi-001` | Tiếng Việt | `locales/vi-001/` (copy of `vi-vn`) | <https://ucum-rust.github.io/vi-001/> |
+| `de-de` | Deutsch - Deutschland | `locales/de-de/` (source) | <https://ucum-rust.github.io/de-de/> |
+| `de-001` | Deutsch | `locales/de-001/` (copy of `de-de`) | <https://ucum-rust.github.io/de-001/> |
+| `de-at` | Deutsch - Österreich | `locales/de-at/` (copy of `de-de`) | <https://ucum-rust.github.io/de-at/> |
+| `pt-br` | Português - Brasil | `locales/pt-br/` (source) | <https://ucum-rust.github.io/pt-br/> |
+| `pt-001` | Português | `locales/pt-001/` (copy of `pt-br`) | <https://ucum-rust.github.io/pt-001/> |
+| `pt-pt` | Português - Portugal | `locales/pt-pt/` (adjusted from `pt-br`) | <https://ucum-rust.github.io/pt-pt/> |
+| `ur-001` | اردو | `locales/ur-001/` (source; right-to-left) | <https://ucum-rust.github.io/ur-001/> |
+| `da-001` | Dansk | `locales/da-001/` (source) | <https://ucum-rust.github.io/da-001/> |
+| `it-it` | Italiano - Italia | `locales/it-it/` (source) | <https://ucum-rust.github.io/it-it/> |
+| `it-001` | Italiano | `locales/it-001/` (copy of `it-it`) | <https://ucum-rust.github.io/it-001/> |
 
 ## Content
 
@@ -71,7 +99,7 @@ locale list (`src/lib/locales.ts`) and the content directories disagree.
   `/<code>/` and `/<code>/units/`.
 - UI strings: `src/lib/i18n.ts`, per language, falling back to English per
   key; `en-gb` and `en-001` override the British spellings.
-- `<html lang dir>`: set at prerender by `src/hooks.server.ts`; Arabic is
+- `<html lang dir>`: set at prerender by `src/hooks.server.ts`; Arabic and Urdu are
   `rtl`.
 - Language picker: `@lilydesignsystem/svelte-locale-picker`, labelled with
   endonyms, keeps the current page when switching.

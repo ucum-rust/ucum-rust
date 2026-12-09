@@ -44,7 +44,7 @@ build with `pnpm run build`. It is published as a git subtree with
 `locales/<code>/index.md` holds the translated README for each of en-us,
 en-001, en-gb, zh-cn, zh-001, zh-tw, hi-in, hi-001, hi-np, cy-gb, cy-001,
 cy-ar, ar-eg, ar-001, ar-dz, es-mx, es-001, es-es, fr-fr, fr-001, fr-ca,
-ru-ru, ru-001, and ru-by.
+ru-ru, ru-001, ru-by, bn-bd, bn-001, bn-in, id-id, id-001, id-my, ja-jp, ja-001, ko-kr, ko-001, sw-tz, sw-001, sv-se, sv-001, nl-nl, nl-001, vi-vn, vi-001, de-de, de-001, de-at, pt-br, pt-001, pt-pt, ur-001, da-001, it-it, and it-001.
 Follow `spec/locales-for-global-sharing-with-svelte/index.md`; the current
 status is in `spec/locale/index.md`. Translate serially, keep proper nouns
 and UCUM data unconverted, and keep each file's H1-plus-two-paragraphs

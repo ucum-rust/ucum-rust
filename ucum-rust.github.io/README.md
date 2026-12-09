@@ -35,10 +35,10 @@ so the site shows exactly what the crate computes. `dev`, `build`, and
 
 ## Locales
 
-Every page exists in 24 locales: `/` and `/units/` are `en-us`, and
+Every page exists in 52 locales: `/` and `/units/` are `en-us`, and
 `/<code>/` and `/<code>/units/` cover en-us, en-001, en-gb, zh-cn, zh-001,
 zh-tw, hi-in, hi-001, hi-np, cy-gb, cy-001, cy-ar, ar-eg, ar-001, ar-dz, es-mx,
-es-001, es-es, fr-fr, fr-001, fr-ca, ru-ru, ru-001, and ru-by. The hero text comes from the
+es-001, es-es, fr-fr, fr-001, fr-ca, ru-ru, ru-001, ru-by, bn-bd, bn-001, bn-in, id-id, id-001, id-my, ja-jp, ja-001, ko-kr, ko-001, sw-tz, sw-001, sv-se, sv-001, nl-nl, nl-001, vi-vn, vi-001, de-de, de-001, de-at, pt-br, pt-001, pt-pt, ur-001, da-001, it-it, and it-001. The hero text comes from the
 crate repo's `locales/<code>/index.md`; everything else is in
 [`src/lib/i18n.ts`](src/lib/i18n.ts). `build` also writes `sitemap.xml`
 and `<code>/sitemap.xml`. See the crate's `spec/locale/index.md`.

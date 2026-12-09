@@ -17,6 +17,19 @@ Locale code priority order:
 - es-mx then copy to es-001 and adjust to es-es
 - fr-fr then copy to fr-001 and adjust to fr-ca
 - ru-ru then copy to ru-001 and adjust to ru-by
+- bn-bd then copy to bn-001 and adjust to bn-in
+- id-id then copy to id-001 and adjust to id-my
+- ja-jp then copy to ja-001
+- ko-kr then copy to ko-001
+- sw-tz then copy to sw-001
+- sv-se then copy to sv-001
+- nl-nl then copy to nl-001
+- vi-vn then copy to vi-001
+- de-de then copy to de-001 and adjust to de-at
+- pt-br then copy to pt-001 and adjust to pt-pt
+- ur-001
+- da-001
+- it-it then copy to it-001
 
 ## .locale-peer.id file
 
@@ -156,6 +169,19 @@ For each locale in order:
 - es-mx then copy to es-001 and adjust to es-es
 - fr-fr then copy to fr-001 and adjust to fr-ca
 - ru-ru then copy to ru-001 and adjust to ru-by
+- bn-bd then copy to bn-001 and adjust to bn-in
+- id-id then copy to id-001 and adjust to id-my
+- ja-jp then copy to ja-001
+- ko-kr then copy to ko-001
+- sw-tz then copy to sw-001
+- sv-se then copy to sv-001
+- nl-nl then copy to nl-001
+- vi-vn then copy to vi-001
+- de-de then copy to de-001 and adjust to de-at
+- pt-br then copy to pt-001 and adjust to pt-pt
+- ur-001
+- da-001
+- it-it then copy to it-001
 
 Verify project locale works (and fix any missing or errors)
 

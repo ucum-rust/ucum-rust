@@ -6,7 +6,7 @@
 - Repository: https://github.com/ucum-rust/ucum-rust
 - API documentation: https://docs.rs/ucum-rust
 - Unit browser: https://ucum-rust.github.io/units/
-- Translations: https://ucum-rust.github.io/ar-001/, /cy-001/, /en-001/, /es-001/, /fr-001/, /hi-001/, /ru-001/, /zh-001/ (also en-us, en-gb, zh-cn, zh-tw, hi-in, hi-np, cy-gb, cy-ar, ar-eg, ar-dz, es-mx, es-es, fr-fr, fr-ca, ru-ru, ru-by)
+- Translations: https://ucum-rust.github.io/ar-001/, /bn-001/, /cy-001/, /da-001/, /de-001/, /en-001/, /es-001/, /fr-001/, /hi-001/, /id-001/, /it-001/, /ja-001/, /ko-001/, /nl-001/, /pt-001/, /ru-001/, /sv-001/, /sw-001/, /ur-001/, /vi-001/, /zh-001/ (also regional locales such as en-us, en-gb, zh-cn, zh-tw, hi-in, hi-np, cy-gb, cy-ar, ar-eg, ar-dz, es-mx, es-es, fr-fr, fr-ca, ru-ru, ru-by, bn-bd, bn-in, id-id, id-my, ja-jp, ko-kr, sw-tz, sv-se, nl-nl, vi-vn, de-de, de-at, pt-br, pt-pt, it-it)
 - Sitemap: https://ucum-rust.github.io/sitemap.xml
 
 ## Key API
