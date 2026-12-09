@@ -739,12 +739,730 @@ const AR: Partial<Strings> = {
 		'الوحدات الخاصة ذات مقاييس غير نسبية وليس لها مضاعف قانوني؛ والوحدات الاعتباطية أبعاد قائمة بذاتها. راجع <a href="https://github.com/ucum-rust/ucum-rust/tree/main/spec">مواصفة</a> الحزمة (بالإنجليزية) لمعرفة كيفية معاملة كلٍّ منها.'
 };
 
-const BY_LANGUAGE: Record<string, Partial<Strings>> = { zh: ZH, hi: HI, cy: CY, ar: AR };
+const ES: Partial<Strings> = {
+	siteTitle: 'ucum-rust — unidades de medida UCUM para Rust',
+	unitsTitle: 'Unidades UCUM — ucum-rust',
+	metaHome:
+		'ucum-rust: el Código Unificado para Unidades de Medida (UCUM) para Rust. Analiza, valida, canonicaliza y convierte expresiones de unidades, incluidas las unidades especiales y arbitrarias. Cero dependencias.',
+	metaUnits:
+		'Explora todos los átomos de unidad y prefijos de UCUM: códigos, nombres, propiedades, definiciones y formas canónicas, tal como las calcula el crate ucum-rust.',
+	skipToContent: 'Saltar al contenido',
+	brandTagline: 'UCUM para Rust',
+	siteHeader: 'Encabezado del sitio',
+	siteFooter: 'Pie del sitio',
+	navPrimary: 'Principal',
+	navOverview: 'Resumen',
+	navUnits: 'Unidades',
+	navApiDocs: 'Documentación de la API',
+	pickerTheme: 'Tema de color',
+	pickerTextSize: 'Tamaño del texto',
+	pickerShare: 'Compartir esta página',
+	pickerLanguage: 'Idioma',
+	shareCopyLink: 'Copiar enlace',
+	shareCopied: 'Enlace copiado',
+	shareCopyFailed: 'No se pudo copiar el enlace',
+	footerLicenseHtml:
+		'Crate y sitio con licencia <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> · Creado con <a href="https://svelte.dev">SvelteKit</a> y el <a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
+	footerData:
+		'Datos de unidades: la tabla UCUM, versión {version} (revisión {date}), reproducida sin modificar. Su aviso de licencia, en el inglés original:',
+	footerIndependent:
+		'ucum-rust es una implementación independiente. No está afiliada a Regenstrief Institute, Inc. ni a The UCUM Organization, ni cuenta con su respaldo o certificación.',
+
+	// Home page
+	projectTags: 'Etiquetas del proyecto',
+	tagLanguage: 'Lenguaje',
+	tagStandard: 'Estándar',
+	tagDependencies: 'Dependencias',
+	tagZeroDependencies: 'Cero dependencias',
+	tagLicense: 'Licencia',
+	ctaGitHub: 'Ver en GitHub',
+	ctaUnits: 'Explorar las unidades',
+	ctaDocs: 'Documentación de la API',
+	translations: 'Traducciones:',
+	featuresHeading: 'Lo que obtienes',
+	statUnits: 'átomos de unidad',
+	statPrefixes: 'prefijos',
+	statSpecial: 'unidades especiales',
+	statArbitrary: 'unidades arbitrarias',
+	statDependencies: 'dependencias',
+	cardTableHeading: 'La tabla oficial y completa',
+	cardTableHtml:
+		'El crate incluye el <code>ucum-essence.xml</code> oficial (UCUM {version}, revisión {date}) byte por byte, y puede cargar cualquier otra revisión en tiempo de ejecución.',
+	cardConformanceHeading: 'Probada en conformidad',
+	cardConformanceHtml:
+		'Pasa todos los casos de la suite funcional de pruebas de UCUM: 558 casos de validación, además de nombres para mostrar, conversiones, multiplicación y división.',
+	cardSpecialHeading: 'Unidades especiales',
+	cardSpecialHtml:
+		'Las unidades de escalas no proporcionales se convierten mediante sus funciones: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> y los demás belios, entre otras. El mal uso, como <code>Cel/s</code>, es un error tipado.',
+	cardArbitraryHeading: 'Unidades arbitrarias',
+	cardArbitraryHtml:
+		'Las unidades definidas por un procedimiento, como <code>[iU]</code> y <code>[CFU]</code>, son dimensiones separadas, así que <code>[iU]/L</code> se convierte a <code>[iU]/mL</code>, pero nunca a <code>[CFU]</code>.',
+	cardExactHeading: 'Decimales exactos',
+	cardExactHtml:
+		'Los factores decimales se combinan de forma exacta, así que <code>1 [in_i]</code> es exactamente <code>2.54 cm</code> y <code>1 [ft_i]</code> es exactamente <code>12 [in_i]</code>, sin desvíos de coma flotante.',
+	cardSafeHeading: 'Segura por construcción',
+	cardSafeHtml:
+		'No hay dependencias ni código <code>unsafe</code>, y ninguna entrada puede provocar un pánico (panic). Los errores son tipados e indican la posición del problema.',
+	quickStartHeading: 'Inicio rápido',
+	installLabel: 'Comandos de instalación',
+	installLibrary: 'la biblioteca',
+	installCli: 'la herramienta de línea de comandos ucum',
+	quickStartLabel: 'Ejemplo de inicio rápido en Rust',
+	examplesHeading: 'Cómo interpreta UCUM una expresión',
+	examplesIntroHtml:
+		'Estas columnas son la salida del binario <code>ucum</code> del crate, generada al construir el sitio, por lo que los nombres para mostrar y los mensajes de error están en inglés. Las formas canónicas usan las unidades base de UCUM, así que la masa va en gramos y el mol es un número puro (6.02214076 × 10<sup>23</sup>).',
+	examplesLabel: 'Expresiones UCUM de ejemplo',
+	colExpression: 'Expresión',
+	colDisplayName: 'Nombre para mostrar',
+	colCanonical: 'Forma canónica',
+	conversionsHeading: 'Conversiones',
+	conversionsLabel: 'Conversiones de ejemplo',
+	colFrom: 'De',
+	colTo: 'A',
+	colResult: 'Resultado',
+	errorsHeading: 'Errores',
+	errorsLabel: 'Expresiones no válidas de ejemplo',
+	colError: 'Error',
+	cliHeading: 'Línea de comandos',
+	cliIntroHtml:
+		'<code>cargo install ucum-rust</code> instala <code>ucum</code>, con los subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> y <code>license</code>.',
+	cliLabel: 'Ejemplos de línea de comandos',
+	compareHeading: 'Otros crates de UCUM',
+	compareIntroHtml:
+		'El nombre <code>ucum</code> en crates.io pertenece a una implementación anterior y parcial, por lo que este crate se publica como <code>ucum-rust</code> y se importa como <code>ucum_rust</code>.',
+	compareLabel: 'Comparación de crates de UCUM',
+	colCrate: 'Crate',
+	colStatus: 'Estado (dic. 2026)',
+	colNotes: 'Notas',
+	status1: '0.1.0, última versión en 2020',
+	status2: '0.1.0, 2026',
+	status3: '0.9, 2026',
+	notes1: 'Parcial: las tablas de unidades 6–23 y las unidades arbitrarias no están implementadas; CeCILL-B',
+	notes2Html: 'MIT; depende de <code>thiserror</code>; lee el XML con <code>roxmltree</code> en tiempo de compilación',
+	notes3Html:
+		'Apache-2.0; orientado a FHIRPath; <code>rust_decimal</code>, CLI, WASM; una docena de dependencias',
+	notes4:
+		'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only; cero dependencias; incluye la tabla oficial sin modificar; pasa la suite funcional completa',
+	licenseHeading: 'Licencias',
+	licenseAlertHeading: 'La tabla UCUM tiene su propia licencia',
+	licenseBodyHtml:
+		'El código del crate es MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. La tabla UCUM incluida es la obra UCUM (UCUM Work), con copyright de Regenstrief Institute, Inc., y se usa sin modificar bajo la <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, que permite la redistribución pero no las versiones modificadas o derivadas de la tabla. El crate nunca la edita, y este sitio tampoco: su explorador de unidades muestra la tabla tal como la lee el crate.',
+
+	// Units page
+	unitsHeading: 'Unidades UCUM',
+	unitsIntroHtml:
+		'Todos los átomos de unidad de UCUM {version} (revisión {date}), tal como los lee el crate <code>ucum-rust</code>. Los códigos distinguen mayúsculas y minúsculas; antepón un prefijo a una unidad <em>métrica</em> para escalarla (<code>mg</code>, <code>kPa</code>, <code>uL</code>). La columna canónica la calcula el crate: uno de la unidad, en las unidades base de UCUM. Los nombres y las propiedades se muestran como los da la tabla UCUM, en inglés.',
+	searchLabel: 'Buscar unidades por código, nombre, símbolo o propiedad',
+	searchPlaceholder: 'Buscar: inch, mm[Hg], pressure…',
+	filterKind: 'Filtrar por tipo',
+	allKinds: 'Todos los tipos',
+	filterProperty: 'Filtrar por propiedad',
+	allProperties: 'Todas las propiedades',
+	showing: 'Mostrando {n} de {total}',
+	kindBase: 'base',
+	kindDerived: 'derivada',
+	kindSpecial: 'especial',
+	kindArbitrary: 'arbitraria',
+	unitsTableLabel: 'Átomos de unidad UCUM',
+	colCode: 'Código',
+	colName: 'Nombre',
+	colProperty: 'Propiedad',
+	colKind: 'Tipo',
+	colMetric: 'Métrica',
+	colDefinition: 'Definición',
+	colCanonicalShort: 'Canónica',
+	yes: 'sí',
+	no: 'no',
+	noMatch: 'Ninguna unidad coincide. Prueba con un nombre como “liter” o una propiedad como “mass”.',
+	prefixesHeading: 'Prefijos',
+	prefixesIntroHtml:
+		'Los prefijos solo se aplican a las unidades métricas. El exponente se aplica a ambos: <code>cm3</code> es 10<sup>−6</sup> m³.',
+	prefixesLabel: 'Prefijos UCUM',
+	colCaseInsensitive: 'Sin distinguir mayúsculas',
+	colSymbol: 'Símbolo',
+	colValue: 'Valor',
+	aboutHeading: 'Acerca de estos datos',
+	aboutAlertHeading: 'Reproducido de la tabla UCUM',
+	aboutBodyHtml:
+		'Las unidades especiales están en escalas no proporcionales y no tienen múltiplo canónico; las unidades arbitrarias son dimensiones propias. Consulta la <a href="https://github.com/ucum-rust/ucum-rust/tree/main/spec">especificación</a> del crate (en inglés) para ver cómo se trata cada una.'
+};
+
+// Spain: only the keys whose wording differs from Latin-American Spanish.
+const ES_ES: Partial<Strings> = {
+	cardTableHtml:
+		'El crate incluye el fichero oficial <code>ucum-essence.xml</code> (UCUM {version}, revisión {date}) byte por byte, y puede cargar cualquier otra revisión en tiempo de ejecución.',
+	cardSafeHtml:
+		'No hay dependencias ni código <code>unsafe</code>, y ninguna entrada puede hacer que entre en pánico (panic). Los errores son tipados e indican la posición del problema.'
+};
+
+const FR: Partial<Strings> = {
+	siteTitle:
+		'ucum-rust — unités de mesure UCUM pour Rust',
+	unitsTitle:
+		'Unités UCUM — ucum-rust',
+	metaHome:
+		'ucum-rust : le code unifié pour les unités de mesure (UCUM) pour Rust. Analysez, validez, canonisez et convertissez des expressions d\'unités, y compris les unités spéciales et arbitraires. Zéro dépendance.',
+	metaUnits:
+		'Parcourez tous les atomes d\'unités et préfixes UCUM : codes, noms, propriétés, définitions et formes canoniques, tels que les calcule la crate ucum-rust.',
+	skipToContent:
+		'Aller au contenu',
+	brandTagline:
+		'UCUM pour Rust',
+	siteHeader:
+		'En-tête du site',
+	siteFooter:
+		'Pied de page du site',
+	navPrimary:
+		'Principale',
+	navOverview:
+		'Vue d\'ensemble',
+	navUnits:
+		'Unités',
+	navApiDocs:
+		'Documentation de l\'API',
+	pickerTheme:
+		'Thème de couleurs',
+	pickerTextSize:
+		'Taille du texte',
+	pickerShare:
+		'Partager cette page',
+	pickerLanguage:
+		'Langue',
+	shareCopyLink:
+		'Copier le lien',
+	shareCopied:
+		'Lien copié',
+	shareCopyFailed:
+		'Impossible de copier le lien',
+	footerLicenseHtml:
+		'Crate et site sous licence <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> · Réalisé avec <a href="https://svelte.dev">SvelteKit</a> et le <a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
+	footerData:
+		'Données des unités : la table UCUM, version {version} (révision du {date}), reproduite sans modification. Son avis de licence, dans l\'original anglais :',
+	footerIndependent:
+		'ucum-rust est une implémentation indépendante. Elle n\'est ni affiliée à Regenstrief Institute, Inc. ou à The UCUM Organization, ni approuvée ni certifiée par ceux-ci.',
+	projectTags:
+		'Étiquettes du projet',
+	tagLanguage:
+		'Langage',
+	tagStandard:
+		'Norme',
+	tagDependencies:
+		'Dépendances',
+	tagZeroDependencies:
+		'Zéro dépendance',
+	tagLicense:
+		'Licence',
+	ctaGitHub:
+		'Voir sur GitHub',
+	ctaUnits:
+		'Parcourir les unités',
+	ctaDocs:
+		'Documentation de l\'API',
+	translations:
+		'Traductions :',
+	featuresHeading:
+		'Ce que vous obtenez',
+	statUnits:
+		'atomes d\'unités',
+	statPrefixes:
+		'préfixes',
+	statSpecial:
+		'unités spéciales',
+	statArbitrary:
+		'unités arbitraires',
+	statDependencies:
+		'dépendances',
+	cardTableHeading:
+		'La table officielle complète',
+	cardTableHtml:
+		'La crate intègre le fichier officiel <code>ucum-essence.xml</code> (UCUM {version}, révision du {date}) octet pour octet, et peut charger n\'importe quelle autre révision à l\'exécution.',
+	cardConformanceHeading:
+		'Testée pour la conformité',
+	cardConformanceHtml:
+		'Elle réussit tous les cas de la suite de tests fonctionnels d\'UCUM : 558 cas de validation, ainsi que les noms d\'affichage, les conversions, la multiplication et la division.',
+	cardSpecialHeading:
+		'Unités spéciales',
+	cardSpecialHtml:
+		'Les unités sur des échelles non proportionnelles se convertissent par leurs fonctions : <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> et les autres bels, etc. Une mauvaise utilisation, comme <code>Cel/s</code>, produit une erreur typée.',
+	cardArbitraryHeading:
+		'Unités arbitraires',
+	cardArbitraryHtml:
+		'Les unités définies par une procédure, comme <code>[iU]</code> et <code>[CFU]</code>, sont des dimensions distinctes : <code>[iU]/L</code> se convertit donc en <code>[iU]/mL</code>, mais jamais en <code>[CFU]</code>.',
+	cardExactHeading:
+		'Décimaux exacts',
+	cardExactHtml:
+		'Les facteurs décimaux sont combinés exactement : <code>1 [in_i]</code> vaut exactement <code>2.54 cm</code> et <code>1 [ft_i]</code> vaut exactement <code>12 [in_i]</code>, sans dérive de virgule flottante.',
+	cardSafeHeading:
+		'Sûre par construction',
+	cardSafeHtml:
+		'Aucune dépendance, aucun code <code>unsafe</code>, et aucune entrée ne peut provoquer de panique. Les erreurs sont typées et indiquent la position du problème.',
+	quickStartHeading:
+		'Démarrage rapide',
+	installLabel:
+		'Commandes d\'installation',
+	installLibrary:
+		'la bibliothèque',
+	installCli:
+		'l\'outil en ligne de commande ucum',
+	quickStartLabel:
+		'Exemple de démarrage rapide en Rust',
+	examplesHeading:
+		'Ce qu\'UCUM comprend d\'une expression',
+	examplesIntroHtml:
+		'Ces colonnes sont la sortie du binaire <code>ucum</code> de la crate, générée lors de la construction du site ; les noms d\'affichage et les messages d\'erreur sont donc en anglais. Les formes canoniques utilisent les unités de base d\'UCUM : la masse est donc en grammes et la mole est un nombre pur (6.02214076 × 10<sup>23</sup>).',
+	examplesLabel:
+		'Exemples d\'expressions UCUM',
+	colExpression:
+		'Expression',
+	colDisplayName:
+		'Nom d\'affichage',
+	colCanonical:
+		'Forme canonique',
+	conversionsHeading:
+		'Conversions',
+	conversionsLabel:
+		'Exemples de conversions',
+	colFrom:
+		'De',
+	colTo:
+		'Vers',
+	colResult:
+		'Résultat',
+	errorsHeading:
+		'Erreurs',
+	errorsLabel:
+		'Exemples d\'expressions invalides',
+	colError:
+		'Erreur',
+	cliHeading:
+		'Ligne de commande',
+	cliIntroHtml:
+		'<code>cargo install ucum-rust</code> installe <code>ucum</code>, avec les sous-commandes <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> et <code>license</code>.',
+	cliLabel:
+		'Exemples en ligne de commande',
+	compareHeading:
+		'Autres crates UCUM',
+	compareIntroHtml:
+		'Le nom <code>ucum</code> sur crates.io appartient à une implémentation antérieure et partielle ; cette crate est donc publiée sous le nom <code>ucum-rust</code> et s\'importe sous le nom <code>ucum_rust</code>.',
+	compareLabel:
+		'Comparaison des crates UCUM',
+	colCrate:
+		'Crate',
+	colStatus:
+		'État (déc. 2026)',
+	colNotes:
+		'Remarques',
+	status1:
+		'0.1.0, dernière publication en 2020',
+	status2:
+		'0.1.0, 2026',
+	status3:
+		'0.9, 2026',
+	notes1:
+		'Partielle : tables d\'unités 6–23 et unités arbitraires non implémentées ; CeCILL-B',
+	notes2Html:
+		'MIT ; dépend de <code>thiserror</code> ; lit le XML avec <code>roxmltree</code> à la compilation',
+	notes3Html:
+		'Apache-2.0 ; orientée FHIRPath ; <code>rust_decimal</code>, CLI, WASM ; une douzaine de dépendances environ',
+	notes4:
+		'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only ; zéro dépendance ; intègre la table officielle non modifiée ; réussit toute la suite de tests fonctionnels',
+	licenseHeading:
+		'Licences',
+	licenseAlertHeading:
+		'La table UCUM a sa propre licence',
+	licenseBodyHtml:
+		'Le code de la crate est sous licence MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. La table UCUM intégrée est l\'œuvre UCUM (UCUM Work), protégée par le droit d\'auteur de Regenstrief Institute, Inc., et utilisée sans modification en vertu de la <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, qui autorise la redistribution mais interdit les versions modifiées ou dérivées de la table. La crate ne la modifie jamais, pas plus que ce site, dont le navigateur d\'unités affiche la table telle que la crate la lit.',
+	unitsHeading:
+		'Unités UCUM',
+	unitsIntroHtml:
+		'Tous les atomes d\'unités d\'UCUM {version} (révision du {date}), tels que la crate <code>ucum-rust</code> les lit. Les codes distinguent les majuscules des minuscules ; faites précéder une unité <em>métrique</em> d\'un préfixe pour la mettre à l\'échelle (<code>mg</code>, <code>kPa</code>, <code>uL</code>). La colonne canonique est calculée par la crate : celle d\'une unité, exprimée en unités de base d\'UCUM. Les noms et les propriétés sont affichés tels que la table UCUM les donne, en anglais.',
+	searchLabel:
+		'Rechercher des unités par code, nom, symbole ou propriété',
+	searchPlaceholder:
+		'Rechercher : inch, mm[Hg], pressure…',
+	filterKind:
+		'Filtrer par genre',
+	allKinds:
+		'Tous les genres',
+	filterProperty:
+		'Filtrer par propriété',
+	allProperties:
+		'Toutes les propriétés',
+	showing:
+		'{n} affichées sur {total}',
+	kindBase:
+		'de base',
+	kindDerived:
+		'dérivée',
+	kindSpecial:
+		'spéciale',
+	kindArbitrary:
+		'arbitraire',
+	unitsTableLabel:
+		'Atomes d\'unités UCUM',
+	colCode:
+		'Code',
+	colName:
+		'Nom',
+	colProperty:
+		'Propriété',
+	colKind:
+		'Genre',
+	colMetric:
+		'Métrique',
+	colDefinition:
+		'Définition',
+	colCanonicalShort:
+		'Canonique',
+	yes:
+		'oui',
+	no:
+		'non',
+	noMatch:
+		'Aucune unité ne correspond. Essayez un nom comme « liter » ou une propriété comme « mass ».',
+	prefixesHeading:
+		'Préfixes',
+	prefixesIntroHtml:
+		'Les préfixes ne s\'appliquent qu\'aux unités métriques. L\'exposant s\'applique aux deux : <code>cm3</code> vaut 10<sup>−6</sup> m³.',
+	prefixesLabel:
+		'Préfixes UCUM',
+	colCaseInsensitive:
+		'Insensible à la casse',
+	colSymbol:
+		'Symbole',
+	colValue:
+		'Valeur',
+	aboutHeading:
+		'À propos de ces données',
+	aboutAlertHeading:
+		'Reproduit à partir de la table UCUM',
+	aboutBodyHtml:
+		'Les unités spéciales sont sur des échelles non proportionnelles et n\'ont pas de multiple canonique ; les unités arbitraires sont des dimensions à part entière. Consultez la <a href="https://github.com/ucum-rust/ucum-rust/tree/main/spec">spécification</a> de la crate pour savoir comment chacune est traitée.'
+};
+
+const FR_CA: Partial<Strings> = {
+	metaHome:
+		'ucum-rust : le code unifié pour les unités de mesure (UCUM) pour Rust. Analysez, validez, canonisez et convertissez des expressions d\'unités, y compris les unités spéciales et arbitraires. Aucune dépendance.',
+	tagZeroDependencies:
+		'Aucune dépendance',
+	colStatus:
+		'État (décembre 2026)'
+};
+
+const RU: Partial<Strings> = {
+	siteTitle: 'ucum-rust — единицы измерения UCUM для Rust',
+	unitsTitle: 'Единицы UCUM — ucum-rust',
+	metaHome:
+		'ucum-rust: Унифицированный код единиц измерения (UCUM) для Rust. Разбирайте, проверяйте, приводите к канонической форме и преобразуйте выражения единиц, включая специальные и условные единицы. Ноль зависимостей.',
+	metaUnits:
+		'Просмотр всех атомов единиц и приставок UCUM: коды, названия, свойства, определения и канонические формы, вычисленные крейтом ucum-rust.',
+	skipToContent: 'Перейти к содержимому',
+	brandTagline: 'UCUM для Rust',
+	siteHeader: 'Шапка сайта',
+	siteFooter: 'Подвал сайта',
+	navPrimary: 'Основная',
+	navOverview: 'Обзор',
+	navUnits: 'Единицы',
+	navApiDocs: 'Документация API',
+	pickerTheme: 'Цветовая тема',
+	pickerTextSize: 'Размер текста',
+	pickerShare: 'Поделиться страницей',
+	pickerLanguage: 'Язык',
+	shareCopyLink: 'Копировать ссылку',
+	shareCopied: 'Ссылка скопирована',
+	shareCopyFailed: 'Не удалось скопировать ссылку',
+	footerLicenseHtml:
+		'Крейт и сайт распространяются на условиях <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> · Создано с помощью <a href="https://svelte.dev">SvelteKit</a> и <a href="https://lilydesignsystem.github.io/">Lily Design System</a>',
+	footerData:
+		'Данные единиц: таблица UCUM, версия {version} (редакция {date}), воспроизведена без изменений. Её лицензионное уведомление в оригинале на английском:',
+	footerIndependent:
+		'ucum-rust — независимая реализация. Она не связана с Regenstrief Institute, Inc. или The UCUM Organization, не одобрена и не сертифицирована ими.',
+
+	// Home page
+	projectTags: 'Теги проекта',
+	tagLanguage: 'Язык',
+	tagStandard: 'Стандарт',
+	tagDependencies: 'Зависимости',
+	tagZeroDependencies: 'Ноль зависимостей',
+	tagLicense: 'Лицензия',
+	ctaGitHub: 'Открыть на GitHub',
+	ctaUnits: 'Просмотреть единицы',
+	ctaDocs: 'Документация API',
+	translations: 'Переводы:',
+	featuresHeading: 'Что вы получаете',
+	statUnits: 'атомов единиц',
+	statPrefixes: 'приставки',
+	statSpecial: 'специальных единиц',
+	statArbitrary: 'условных единиц',
+	statDependencies: 'зависимостей',
+	cardTableHeading: 'Полная официальная таблица',
+	cardTableHtml:
+		'Крейт встраивает официальный <code>ucum-essence.xml</code> (UCUM {version}, редакция {date}) байт в байт и может во время выполнения загрузить любую другую редакцию.',
+	cardConformanceHeading: 'Проверено на соответствие',
+	cardConformanceHtml:
+		'Проходит все случаи функционального тестового набора UCUM: 558 случаев проверки, а также отображаемые названия, преобразования, умножение и деление.',
+	cardSpecialHeading: 'Специальные единицы',
+	cardSpecialHtml:
+		'Единицы на неотносительных шкалах преобразуются через свои функции: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> и другие белы, и не только. Неверное использование, например <code>Cel/s</code>, — типизированная ошибка.',
+	cardArbitraryHeading: 'Условные единицы',
+	cardArbitraryHtml:
+		'Единицы, определяемые процедурой, такие как <code>[iU]</code> и <code>[CFU]</code>, — отдельные размерности, поэтому <code>[iU]/L</code> преобразуется в <code>[iU]/mL</code>, но никогда не в <code>[CFU]</code>.',
+	cardExactHeading: 'Точные десятичные дроби',
+	cardExactHtml:
+		'Десятичные множители объединяются точно, поэтому <code>1 [in_i]</code> — это ровно <code>2.54 cm</code>, а <code>1 [ft_i]</code> — ровно <code>12 [in_i]</code>, без накопления погрешности чисел с плавающей запятой.',
+	cardSafeHeading: 'Безопасность по построению',
+	cardSafeHtml:
+		'Нет зависимостей и нет кода <code>unsafe</code>, и никакие входные данные не могут вызвать панику. Ошибки типизированы и указывают позицию проблемы.',
+	quickStartHeading: 'Быстрый старт',
+	installLabel: 'Команды установки',
+	installLibrary: 'библиотека',
+	installCli: 'утилита командной строки ucum',
+	quickStartLabel: 'Пример быстрого старта на Rust',
+	examplesHeading: 'Как UCUM понимает выражение',
+	examplesIntroHtml:
+		'Эти столбцы — вывод бинарного файла <code>ucum</code> из крейта, сформированный при сборке сайта, поэтому отображаемые названия и сообщения об ошибках на английском. Канонические формы используют базовые единицы UCUM, поэтому масса выражается в граммах, а моль — чистое число (6.02214076 × 10<sup>23</sup>).',
+	examplesLabel: 'Примеры выражений UCUM',
+	colExpression: 'Выражение',
+	colDisplayName: 'Отображаемое название',
+	colCanonical: 'Каноническая форма',
+	conversionsHeading: 'Преобразования',
+	conversionsLabel: 'Примеры преобразований',
+	colFrom: 'Из',
+	colTo: 'В',
+	colResult: 'Результат',
+	errorsHeading: 'Ошибки',
+	errorsLabel: 'Примеры недопустимых выражений',
+	colError: 'Ошибка',
+	cliHeading: 'Командная строка',
+	cliIntroHtml:
+		'<code>cargo install ucum-rust</code> устанавливает <code>ucum</code> с подкомандами <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> и <code>license</code>.',
+	cliLabel: 'Примеры командной строки',
+	compareHeading: 'Другие крейты UCUM',
+	compareIntroHtml:
+		'Имя <code>ucum</code> на crates.io принадлежит более ранней частичной реализации, поэтому этот крейт опубликован как <code>ucum-rust</code>, а импортируется как <code>ucum_rust</code>.',
+	compareLabel: 'Сравнение крейтов UCUM',
+	colCrate: 'Крейт',
+	colStatus: 'Состояние (дек. 2026)',
+	colNotes: 'Примечания',
+	status1: '0.1.0, последний выпуск в 2020',
+	status2: '0.1.0, 2026',
+	status3: '0.9, 2026',
+	notes1: 'Частичная: таблицы единиц 6–23 и условные единицы не реализованы; CeCILL-B',
+	notes2Html: 'MIT; зависит от <code>thiserror</code>; читает XML через <code>roxmltree</code> во время сборки',
+	notes3Html:
+		'Apache-2.0; ориентирована на FHIRPath; <code>rust_decimal</code>, CLI, WASM; около дюжины зависимостей',
+	notes4:
+		'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only; ноль зависимостей; встраивает неизменённую официальную таблицу; проходит полный функциональный тестовый набор',
+	licenseHeading: 'Лицензирование',
+	licenseAlertHeading: 'У таблицы UCUM своя лицензия',
+	licenseBodyHtml:
+		'Код крейта распространяется на условиях MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Встроенная таблица UCUM — это UCUM Work, авторские права принадлежат Regenstrief Institute, Inc.; она используется без изменений на условиях <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, которая допускает распространение, но не изменённые или производные версии таблицы. Крейт никогда её не изменяет, как и этот сайт, чей обозреватель единиц показывает таблицу в том виде, в каком её читает крейт.',
+
+	// Units page
+	unitsHeading: 'Единицы UCUM',
+	unitsIntroHtml:
+		'Все атомы единиц UCUM {version} (редакция {date}) в том виде, в каком их читает крейт <code>ucum-rust</code>. Коды чувствительны к регистру; добавьте приставку к <em>метрической</em> единице, чтобы изменить масштаб (<code>mg</code>, <code>kPa</code>, <code>uL</code>). Столбец канонической формы вычисляется крейтом: одна такая единица в базовых единицах UCUM. Названия и свойства показаны так, как их даёт таблица UCUM, на английском.',
+	searchLabel: 'Поиск единиц по коду, названию, символу или свойству',
+	searchPlaceholder: 'Поиск: inch, mm[Hg], pressure…',
+	filterKind: 'Фильтр по виду',
+	allKinds: 'Все виды',
+	filterProperty: 'Фильтр по свойству',
+	allProperties: 'Все свойства',
+	showing: 'Показано {n} из {total}',
+	kindBase: 'базовая',
+	kindDerived: 'производная',
+	kindSpecial: 'специальная',
+	kindArbitrary: 'условная',
+	unitsTableLabel: 'Атомы единиц UCUM',
+	colCode: 'Код',
+	colName: 'Название',
+	colProperty: 'Свойство',
+	colKind: 'Вид',
+	colMetric: 'Метрическая',
+	colDefinition: 'Определение',
+	colCanonicalShort: 'Каноническая',
+	yes: 'да',
+	no: 'нет',
+	noMatch: 'Нет подходящих единиц. Попробуйте название вроде «liter» или свойство вроде «mass».',
+	prefixesHeading: 'Приставки',
+	prefixesIntroHtml:
+		'Приставки применяются только к метрическим единицам. Показатель степени относится к обеим: <code>cm3</code> — это 10<sup>−6</sup> м³.',
+	prefixesLabel: 'Приставки UCUM',
+	colCaseInsensitive: 'Без учёта регистра',
+	colSymbol: 'Символ',
+	colValue: 'Значение',
+	aboutHeading: 'Об этих данных',
+	aboutAlertHeading: 'Воспроизведено из таблицы UCUM',
+	aboutBodyHtml:
+		'Специальные единицы лежат на неотносительных шкалах и не имеют канонического кратного; условные единицы — собственные размерности. Как обрабатывается каждая из них, см. в <a href="https://github.com/ucum-rust/ucum-rust/tree/main/spec">спецификации</a> крейта.'
+};
+
+const RU_BY: Partial<Strings> = {};
+
+const ZH_TW: Partial<Strings> = {
+	siteTitle: 'ucum-rust — 適用於 Rust 的 UCUM 計量單位',
+	unitsTitle: 'UCUM 單位 — ucum-rust',
+	metaHome:
+		'ucum-rust：適用於 Rust 的統一計量單位代碼（UCUM）。解析、驗證、正規化與換算單位運算式，包括特殊單位與任意單位。零相依套件。',
+	metaUnits: '瀏覽全部 UCUM 單位原子與前綴：代碼、名稱、屬性、定義與正規形式，均由 ucum-rust crate 計算得出。',
+	skipToContent: '跳到主要內容',
+	brandTagline: '適用於 Rust 的 UCUM',
+	siteHeader: '網站頁首',
+	siteFooter: '網站頁尾',
+	navPrimary: '主要導覽',
+	navOverview: '總覽',
+	navUnits: '單位',
+	navApiDocs: 'API 文件',
+	pickerTheme: '色彩主題',
+	pickerTextSize: '文字大小',
+	pickerShare: '分享此頁',
+	pickerLanguage: '語言',
+	shareCopyLink: '複製連結',
+	shareCopied: '已複製連結',
+	shareCopyFailed: '無法複製連結',
+	footerLicenseHtml:
+		'Crate 與網站均採用 <a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only</a> 授權 · 使用 <a href="https://svelte.dev">SvelteKit</a> 與 <a href="https://lilydesignsystem.github.io/">Lily Design System</a> 建置',
+	footerData: '單位資料：UCUM 表 {version} 版（修訂日期 {date}），未經修改地轉載。其授權聲明的英文原文如下：',
+	footerIndependent:
+		'ucum-rust 為獨立實作，與 Regenstrief Institute, Inc. 或 The UCUM Organization 沒有隸屬關係，也未獲得其認可或認證。',
+	projectTags: '專案標籤',
+	tagLanguage: '語言',
+	tagStandard: '標準',
+	tagDependencies: '相依套件',
+	tagZeroDependencies: '無相依',
+	tagLicense: '授權',
+	ctaGitHub: '在 GitHub 上檢視',
+	ctaUnits: '瀏覽單位',
+	ctaDocs: 'API 文件',
+	translations: '翻譯版本：',
+	featuresHeading: '功能一覽',
+	statUnits: '個單位原子',
+	statPrefixes: '個前綴',
+	statSpecial: '個特殊單位',
+	statArbitrary: '個任意單位',
+	statDependencies: '個相依套件',
+	cardTableHeading: '完整的官方表',
+	cardTableHtml:
+		'本 crate 逐位元組嵌入官方 <code>ucum-essence.xml</code>（UCUM {version}，修訂日期 {date}），也可以在執行時載入任何其他修訂版。',
+	cardConformanceHeading: '通過一致性測試',
+	cardConformanceHtml: '它通過 UCUM 功能測試套件的每一個案例：558 個驗證案例，以及顯示名稱、換算、乘法與除法案例。',
+	cardSpecialHeading: '特殊單位',
+	cardSpecialHtml:
+		'非比例刻度上的單位透過各自的函式換算：<code>Cel</code>、<code>[degF]</code>、<code>[pH]</code>、<code>Np</code>、<code>B[SPL]</code> 及其他貝爾單位等。誤用（例如 <code>Cel/s</code>）會得到具型別的錯誤。',
+	cardArbitraryHeading: '任意單位',
+	cardArbitraryHtml:
+		'由測定程序定義的單位（如 <code>[iU]</code> 與 <code>[CFU]</code>）各自構成獨立的量綱，因此 <code>[iU]/L</code> 可以換算為 <code>[iU]/mL</code>，但永遠不能換算為 <code>[CFU]</code>。',
+	cardExactHeading: '精確的十進位',
+	cardExactHtml:
+		'十進位因子精確組合，因此 <code>1 [in_i]</code> 正好等於 <code>2.54 cm</code>，<code>1 [ft_i]</code> 正好等於 <code>12 [in_i]</code>，沒有浮點誤差。',
+	cardSafeHeading: '安全的設計',
+	cardSafeHtml: '沒有相依套件，沒有 <code>unsafe</code> 程式碼，任何輸入都不會導致 panic。錯誤具有型別，並指出問題所在的位置。',
+	quickStartHeading: '快速上手',
+	installLabel: '安裝指令',
+	installLibrary: '函式庫',
+	installCli: 'ucum 命令列工具',
+	quickStartLabel: 'Rust 快速上手範例',
+	examplesHeading: 'UCUM 如何理解一個運算式',
+	examplesIntroHtml:
+		'這些欄位是 crate 的 <code>ucum</code> 程式在建置網站時產生的輸出，因此顯示名稱與錯誤訊息為英文。正規形式使用 UCUM 的基本單位，所以質量以公克為單位，莫耳是一個純數（6.02214076 × 10<sup>23</sup>）。',
+	examplesLabel: 'UCUM 運算式範例',
+	colExpression: '運算式',
+	colDisplayName: '顯示名稱',
+	colCanonical: '正規形式',
+	conversionsHeading: '換算',
+	conversionsLabel: '換算範例',
+	colFrom: '從',
+	colTo: '到',
+	colResult: '結果',
+	errorsHeading: '錯誤',
+	errorsLabel: '無效運算式範例',
+	colError: '錯誤',
+	cliHeading: '命令列',
+	cliIntroHtml:
+		'<code>cargo install ucum-rust</code> 會安裝 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code> 與 <code>license</code>。',
+	cliLabel: '命令列範例',
+	compareHeading: '其他 UCUM crate',
+	compareIntroHtml:
+		'crates.io 上的 <code>ucum</code> 名稱屬於一個較早、不完整的實作，因此本 crate 以 <code>ucum-rust</code> 發布，並以 <code>ucum_rust</code> 匯入。',
+	compareLabel: 'UCUM crate 比較',
+	colCrate: 'Crate',
+	colStatus: '狀態（2026 年 12 月）',
+	colNotes: '說明',
+	status1: '0.1.0，最後發布於 2020 年',
+	status2: '0.1.0，2026 年',
+	status3: '0.9，2026 年',
+	notes1: '不完整：未實作單位表 6–23 與任意單位；CeCILL-B',
+	notes2Html: 'MIT；相依 <code>thiserror</code>；建置時用 <code>roxmltree</code> 讀取 XML',
+	notes3Html: 'Apache-2.0；適用於 FHIRPath；<code>rust_decimal</code>、命令列、WASM；約十幾個相依套件',
+	notes4: 'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only；零相依套件；嵌入未經修改的官方表；通過完整的功能測試套件',
+	licenseHeading: '授權',
+	licenseAlertHeading: 'UCUM 表有自己的授權條款',
+	licenseBodyHtml:
+		'本 crate 的程式碼採用 MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only 授權。嵌入的 UCUM 表屬於 UCUM 作品，著作權歸 Regenstrief Institute, Inc. 所有，依據 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> 未經修改地使用。該授權條款允許再散布，但不允許該表的修改版或衍生版本。本 crate 從不編輯該表，本網站也不編輯：單位瀏覽器依 crate 讀取的原樣顯示該表。',
+	unitsHeading: 'UCUM 單位',
+	unitsIntroHtml:
+		'UCUM {version}（修訂日期 {date}）中的全部單位原子，由 <code>ucum-rust</code> crate 讀取。代碼區分大小寫；在<em>公制</em>單位前加上前綴即可縮放（<code>mg</code>、<code>kPa</code>、<code>uL</code>）。正規欄由 crate 計算：一個該單位等於多少 UCUM 基本單位。名稱與屬性依 UCUM 表原樣以英文顯示。',
+	searchLabel: '依代碼、名稱、符號或屬性搜尋單位',
+	searchPlaceholder: '搜尋：inch、mm[Hg]、pressure…',
+	filterKind: '依類別篩選',
+	allKinds: '全部類別',
+	filterProperty: '依屬性篩選',
+	allProperties: '全部屬性',
+	showing: '顯示 {n} / {total}',
+	kindBase: '基本',
+	kindDerived: '導出',
+	kindSpecial: '特殊',
+	kindArbitrary: '任意',
+	unitsTableLabel: 'UCUM 單位原子',
+	colCode: '代碼',
+	colName: '名稱',
+	colProperty: '屬性',
+	colKind: '類別',
+	colMetric: '公制',
+	colDefinition: '定義',
+	colCanonicalShort: '正規形式',
+	yes: '是',
+	no: '否',
+	noMatch: '沒有符合的單位。試試名稱（如 “liter”）或屬性（如 “mass”）。',
+	prefixesHeading: '前綴',
+	prefixesIntroHtml: '前綴只能用於公制單位。指數同時作用於前綴與單位：<code>cm3</code> 等於 10<sup>−6</sup> m³。',
+	prefixesLabel: 'UCUM 前綴',
+	colCaseInsensitive: '不區分大小寫',
+	colSymbol: '符號',
+	colValue: '值',
+	aboutHeading: '關於這些資料',
+	aboutAlertHeading: '轉載自 UCUM 表',
+	aboutBodyHtml:
+		'特殊單位位於非比例刻度上，沒有正規倍數；任意單位各自構成獨立的量綱。各自的處理方式見 crate 的<a href="https://github.com/ucum-rust/ucum-rust/tree/main/spec">規範</a>（英文）。'
+};
+
+const BY_LANGUAGE: Record<string, Partial<Strings>> = {
+	zh: ZH,
+	hi: HI,
+	cy: CY,
+	ar: AR,
+	es: ES,
+	fr: FR,
+	ru: RU
+};
+
+/** Regional overrides, applied over the language's strings. */
+const BY_LOCALE: Partial<Record<Locale, Partial<Strings>>> = {
+	'en-gb': EN_GB,
+	'en-001': EN_GB,
+	'zh-tw': ZH_TW,
+	'es-es': ES_ES,
+	'fr-ca': FR_CA,
+	'ru-by': RU_BY
+};
 
 /** The strings for a locale; any key a translation lacks falls back to English. */
 export function ui(locale: Locale): Strings {
-	const british = locale === 'en-gb' || locale === 'en-001' ? EN_GB : {};
-	return { ...EN, ...british, ...(BY_LANGUAGE[locale.split('-')[0] ?? ''] ?? {}) };
+	return {
+		...EN,
+		...(BY_LANGUAGE[locale.split('-')[0] ?? ''] ?? {}),
+		...(BY_LOCALE[locale] ?? {})
+	};
 }
 
 /** Fill `{name}` placeholders. */

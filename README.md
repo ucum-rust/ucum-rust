@@ -21,8 +21,9 @@ and arbitrary units (`[iU]`, `[CFU]`, …).
 Website: <https://ucum-rust.github.io>
 
 Translations: [العربية](locales/ar-001/index.md), [Cymraeg](locales/cy-001/index.md),
-[English](locales/en-001/index.md), [हिन्दी](locales/hi-001/index.md),
-[中文](locales/zh-001/index.md)
+[English](locales/en-001/index.md), [Español](locales/es-001/index.md),
+[Français](locales/fr-001/index.md), [हिन्दी](locales/hi-001/index.md),
+[Русский](locales/ru-001/index.md), [中文](locales/zh-001/index.md)
 
 The crate is named `ucum-rust` because the `ucum` name on crates.io is
 taken; the library imports as `ucum_rust` and the binary is `ucum`.

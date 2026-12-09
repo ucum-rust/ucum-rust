@@ -10,10 +10,13 @@ Read locales via file `locales.tsv`.
 Locale code priority order:
 
 - en-us then copy to en-001 and adjust to en-gb
-- zh-cn then copy to zh-001
-- hi-in then copy to hi-001
-- cy-gb then copy to cy-001
-- ar-eg then copy to ar-001
+- zh-cn then copy to zh-001 and adjust to zh-tw
+- hi-in then copy to hi-001 and adjust to hi-np
+- cy-gb then copy to cy-001 and adjust to cy-ar
+- ar-eg then copy to ar-001 and adjust to ar-dz
+- es-mx then copy to es-001 and adjust to es-es
+- fr-fr then copy to fr-001 and adjust to fr-ca
+- ru-ru then copy to ru-001 and adjust to ru-by
 
 ## .locale-peer.id file
 
@@ -146,10 +149,13 @@ Verify project website "https://<project>.github.io/" works and page has transla
 For each locale in order:
 
 - en-us then copy to en-001 and adjust to en-gb
-- zh-cn then copy to zh-001
-- hi-in then copy to hi-001
-- cy-gb then copy to cy-001
-- ar-eg then copy to ar-001
+- zh-cn then copy to zh-001 and adjust to zh-tw
+- hi-in then copy to hi-001 and adjust to hi-np
+- cy-gb then copy to cy-001 and adjust to cy-ar
+- ar-eg then copy to ar-001 and adjust to ar-dz
+- es-mx then copy to es-001 and adjust to es-es
+- fr-fr then copy to fr-001 and adjust to fr-ca
+- ru-ru then copy to ru-001 and adjust to ru-by
 
 Verify project locale works (and fix any missing or errors)
 

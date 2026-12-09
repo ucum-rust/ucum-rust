@@ -12,12 +12,25 @@ Status of the translated content and the localized website, following
 | `en-gb` | English - Great Britain | `locales/en-gb/` (British spelling) | <https://ucum-rust.github.io/en-gb/> |
 | `zh-cn` | 中文 - 中国大陆 | `locales/zh-cn/` | <https://ucum-rust.github.io/zh-cn/> |
 | `zh-001` | 中文 | `locales/zh-001/` (copy of `zh-cn`) | <https://ucum-rust.github.io/zh-001/> |
+| `zh-tw` | 中文 - 台灣 | `locales/zh-tw/` (Traditional characters, adjusted from `zh-cn`) | <https://ucum-rust.github.io/zh-tw/> |
 | `hi-in` | हिन्दी - भारत | `locales/hi-in/` | <https://ucum-rust.github.io/hi-in/> |
 | `hi-001` | हिन्दी | `locales/hi-001/` (copy of `hi-in`) | <https://ucum-rust.github.io/hi-001/> |
+| `hi-np` | हिन्दी - नेपाल | `locales/hi-np/` (copy of `hi-in`) | <https://ucum-rust.github.io/hi-np/> |
 | `cy-gb` | Cymraeg - Prydain Fawr | `locales/cy-gb/` | <https://ucum-rust.github.io/cy-gb/> |
 | `cy-001` | Cymraeg | `locales/cy-001/` (copy of `cy-gb`) | <https://ucum-rust.github.io/cy-001/> |
+| `cy-ar` | Cymraeg - Ariannin | `locales/cy-ar/` (copy of `cy-gb`) | <https://ucum-rust.github.io/cy-ar/> |
 | `ar-eg` | العربية - مصر | `locales/ar-eg/` | <https://ucum-rust.github.io/ar-eg/> |
 | `ar-001` | العربية | `locales/ar-001/` (copy of `ar-eg`) | <https://ucum-rust.github.io/ar-001/> |
+| `ar-dz` | العربية - الجزائر | `locales/ar-dz/` (copy of `ar-eg`) | <https://ucum-rust.github.io/ar-dz/> |
+| `es-mx` | Español - México | `locales/es-mx/` (source) | <https://ucum-rust.github.io/es-mx/> |
+| `es-001` | Español | `locales/es-001/` (copy of `es-mx`) | <https://ucum-rust.github.io/es-001/> |
+| `es-es` | Español - España | `locales/es-es/` (adjusted from `es-mx`) | <https://ucum-rust.github.io/es-es/> |
+| `fr-fr` | Français - France | `locales/fr-fr/` (source) | <https://ucum-rust.github.io/fr-fr/> |
+| `fr-001` | Français | `locales/fr-001/` (copy of `fr-fr`) | <https://ucum-rust.github.io/fr-001/> |
+| `fr-ca` | Français - Canada | `locales/fr-ca/` (adjusted from `fr-fr`) | <https://ucum-rust.github.io/fr-ca/> |
+| `ru-ru` | Русский - Россия | `locales/ru-ru/` (source) | <https://ucum-rust.github.io/ru-ru/> |
+| `ru-001` | Русский | `locales/ru-001/` (copy of `ru-ru`) | <https://ucum-rust.github.io/ru-001/> |
+| `ru-by` | Русский - Беларусь | `locales/ru-by/` (adjusted from `ru-ru`) | <https://ucum-rust.github.io/ru-by/> |
 
 ## Content
 
@@ -67,7 +80,7 @@ locale list (`src/lib/locales.ts`) and the content directories disagree.
   `/<code>/sitemap.xml`, written after the build by
   `scripts/build-sitemap.js`.
 
-## Verified (2026-12-08)
+## Verified (2026-12-09)
 
 - Every locale directory has `index.md`, the `README.md` symlink,
   `.locale-peer-id`, and `sitemap.xml`; internal links point to
