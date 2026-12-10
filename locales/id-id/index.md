@@ -6,7 +6,7 @@ Mengurai, memvalidasi, mengkanonikalkan, dan mengonversi satuan ukur di Rust, de
 
 - **Lengkap.** Seluruh 312 atom satuan dan 24 prefiks UCUM 2.2, dibaca dari `ucum-essence.xml` resmi yang tidak dimodifikasi, yang disematkan di dalam crate.
 - **Sesuai standar.** Lulus setiap kasus dalam rangkaian uji fungsional UCUM: 558 kasus validasi, ditambah nama tampilan, konversi, perkalian, dan pembagian.
-- **Tanpa dependensi.** Tanpa dependensi runtime maupun dependensi pengembangan, tanpa kode `unsafe`, dan tanpa panic pada masukan apa pun (ditegakkan oleh clippy).
+- **Tanpa dependensi.** Tanpa dependensi runtime (satu-satunya dependensi pengembangan adalah `criterion`, untuk benchmark), tanpa kode `unsafe`, dan tanpa panic pada masukan apa pun (ditegakkan oleh clippy).
 - **Presisi.** Faktor desimal digabungkan secara tepat, sehingga `1 [in_i]` tepat `2.54 cm` dan `1 [ft_i]` tepat `12 [in_i]`.
 - **Galat yang membantu.** Galat bertipe membawa posisi byte, seperti `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # dorong subtree situs web ke repositori pages
 ```
 

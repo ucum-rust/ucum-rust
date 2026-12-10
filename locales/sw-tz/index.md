@@ -6,7 +6,7 @@ Changanua, thibitisha, rekebisha kuwa umbo la kanuni, na ubadilishe vipimo katik
 
 - **Kamili.** Atomu zote 312 za vipimo na viambishi awali 24 vya UCUM 2.2, vinavyosomwa kutoka `ucum-essence.xml` rasmi isiyobadilishwa, iliyopachikwa ndani ya crate.
 - **Inazingatia viwango.** Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 558 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji.
-- **Bila tegemezi.** Hakuna tegemezi za wakati wa utekelezaji wala za uundaji, hakuna msimbo wa `unsafe`, na hakuna panic kwa pembejeo yoyote (inalazimishwa na clippy).
+- **Bila tegemezi.** Hakuna tegemezi za wakati wa utekelezaji (tegemezi pekee la uundaji ni `criterion`, kwa vipimo vya utendaji), hakuna msimbo wa `unsafe`, na hakuna panic kwa pembejeo yoyote (inalazimishwa na clippy).
 - **Sahihi.** Vipengele vya desimali huunganishwa kwa usahihi kamili, kwa hiyo `1 [in_i]` ni hasa `2.54 cm` na `1 [ft_i]` ni hasa `12 [in_i]`.
 - **Makosa yenye msaada.** Makosa yenye aina hubeba nafasi za baiti, kama vile `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # sukuma subtree ya tovuti kwenye hazina ya pages
 ```
 

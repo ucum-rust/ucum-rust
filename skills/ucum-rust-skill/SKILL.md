@@ -5,7 +5,7 @@ description: Use the ucum-rust crate or the ucum CLI to validate, canonicalize, 
 
 # Using ucum-rust
 
-`ucum-rust` implements UCUM 2.2 with zero dependencies. Library: `ucum_rust`.
+`ucum-rust` implements UCUM 2.2 with zero runtime dependencies. Library: `ucum_rust`.
 CLI binary: `ucum`.
 
 ## Install

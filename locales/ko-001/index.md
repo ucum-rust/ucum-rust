@@ -6,7 +6,7 @@ Rust에서 측정 단위를 파싱, 검증, 정규화, 변환합니다. 공식 U
 
 - **완전함.** UCUM 2.2의 단위 원자 312개와 접두사 24개를 모두 담았으며, 크레이트에 내장된 공식 원본 `ucum-essence.xml`에서 수정 없이 읽습니다.
 - **적합성.** UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 558개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다.
-- **의존성 없음.** 런타임 의존성도 개발 의존성도 없고, `unsafe` 코드도 없으며, 어떤 입력에도 패닉이 발생하지 않습니다(clippy로 강제).
+- **의존성 없음.** 런타임 의존성이 없고(개발 의존성은 벤치마크용 `criterion` 하나뿐), `unsafe` 코드도 없으며, 어떤 입력에도 패닉이 발생하지 않습니다(clippy로 강제).
 - **정밀함.** 십진 계수를 정확하게 결합하므로 `1 [in_i]`는 정확히 `2.54 cm`이고 `1 [ft_i]`는 정확히 `12 [in_i]`입니다.
 - **친절한 오류.** 타입이 있는 오류에 `missing '.' or '/' operator at position 3`처럼 바이트 위치가 포함됩니다.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # 웹사이트 서브트리를 pages 저장소로 푸시
 ```
 

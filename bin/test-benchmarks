@@ -1,0 +1,6 @@
+#!/bin/sh
+# Criterion benchmarks (benches/). Reports go to target/criterion/;
+# pass criterion arguments through, e.g. `bin/test-benchmarks convert`.
+set -eu
+cd "$(dirname "$0")/.."
+cargo bench --bench ucum -- "$@"

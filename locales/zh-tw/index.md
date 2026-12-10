@@ -6,7 +6,7 @@
 
 - **完整。** 包含 UCUM 2.2 的全部 312 個單位原子與 24 個前綴，讀取自嵌入在 crate 中、未經修改的官方 `ucum-essence.xml`。
 - **符合標準。** 通過 UCUM 功能測試套件的每一個案例：558 個驗證案例，以及顯示名稱、換算、乘法與除法案例。
-- **零相依套件。** 沒有執行階段相依套件或開發相依套件，沒有 `unsafe` 程式碼，任何輸入都不會導致 panic（由 clippy 強制檢查）。
+- **零相依套件。** 沒有執行階段相依套件（唯一的開發相依套件是用於基準測試的 `criterion`），沒有 `unsafe` 程式碼，任何輸入都不會導致 panic（由 clippy 強制檢查）。
 - **精確。** 十進位因子精確組合，因此 `1 [in_i]` 正好等於 `2.54 cm`，`1 [ft_i]` 正好等於 `12 [in_i]`。
 - **實用的錯誤訊息。** 具型別的錯誤帶有位元組位置，例如 `missing '.' or '/' operator at position 3`。
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

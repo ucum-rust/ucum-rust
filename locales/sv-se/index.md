@@ -6,7 +6,7 @@ Tolka, validera, kanonisera och konvertera måttenheter i Rust, med den komplett
 
 - **Komplett.** Alla 312 enhetsatomer och 24 prefix i UCUM 2.2, lästa från den officiella, oförändrade `ucum-essence.xml`, som är inbäddad i cratet.
 - **Standardenlig.** Klarar varje fall i UCUM:s funktionella testsvit: 558 valideringsfall, plus visningsnamn, konvertering, multiplikation och division.
-- **Noll beroenden.** Inga körtids- eller utvecklingsberoenden, ingen `unsafe`-kod och inga paniker vid någon indata (säkerställt av clippy).
+- **Noll beroenden.** Inga körtidsberoenden (det enda utvecklingsberoendet är `criterion`, för benchmarks), ingen `unsafe`-kod och inga paniker vid någon indata (säkerställt av clippy).
 - **Exakt.** Decimala faktorer kombineras exakt, så `1 [in_i]` är exakt `2.54 cm` och `1 [ft_i]` är exakt `12 [in_i]`.
 - **Hjälpsamma fel.** Typade fel anger bytepositioner, till exempel `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

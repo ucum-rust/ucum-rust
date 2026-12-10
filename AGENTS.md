@@ -23,7 +23,8 @@ layout and commands.
    the table's content into source code: the UCUM License forbids modified
    and derivative versions. The spec files cite UCUM by section number
    rather than restating it.
-3. No new dependencies, dev-dependencies included.
+3. No runtime dependencies; `criterion` (benchmarks) is the only
+   dev-dependency. Add no others (spec/01 rule 2).
 4. No `unsafe`, and no panics on input: return a typed error instead.
 5. Every UCUM functional test case passes; never weaken a test to make a
    change pass.

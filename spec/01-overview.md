@@ -15,9 +15,11 @@
 case-sensitive expressions are parsed and given meaning; the
 case-insensitive variant is accepted on request (spec/03 rule 5).
 
-**Rule 2.** The crate has no dependencies, including dev-dependencies.
-Adding one is a design decision recorded in `CHANGELOG.md` with a reason,
-not a convenience.
+**Rule 2.** The crate has no runtime dependencies. Its only
+dev-dependency is `criterion`, for the benchmarks in `benches/`, which
+never reach a user's build. Adding any other dependency, runtime or dev, is
+a design decision recorded in `CHANGELOG.md` with a reason, not a
+convenience.
 
 **Rule 3.** Every case in the functional test suite passes: validation,
 display-name generation, conversion, multiplication, and division. The

@@ -6,7 +6,7 @@ Rust-এ পরিমাপ একক পার্স, যাচাই, ক্�
 
 - **সম্পূর্ণ।** UCUM 2.2-এর সবকটি ৩১২টি একক অ্যাটম ও ২৪টি প্রিফিক্স, অফিসিয়াল ও অপরিবর্তিত `ucum-essence.xml` থেকে পড়া, যা ক্রেটের ভেতরেই এমবেড করা আছে।
 - **নিয়মসম্মত।** UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৫৮টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ।
-- **শূন্য নির্ভরতা।** কোনো রানটাইম বা dev-নির্ভরতা নেই, কোনো `unsafe` কোড নেই, এবং কোনো ইনপুটেই প্যানিক (panic) হয় না (clippy দিয়ে নিশ্চিত করা)।
+- **শূন্য নির্ভরতা।** কোনো রানটাইম নির্ভরতা নেই (একমাত্র dev-নির্ভরতা বেঞ্চমার্কের জন্য `criterion`), কোনো `unsafe` কোড নেই, এবং কোনো ইনপুটেই প্যানিক (panic) হয় না (clippy দিয়ে নিশ্চিত করা)।
 - **নিখুঁত।** দশমিক গুণকগুলো সুনির্দিষ্টভাবে যুক্ত হয়, তাই `1 [in_i]` ঠিক `2.54 cm` এবং `1 [ft_i]` ঠিক `12 [in_i]`।
 - **সহায়ক ত্রুটিবার্তা।** টাইপযুক্ত ত্রুটিতে বাইট অবস্থান থাকে, যেমন `missing '.' or '/' operator at position 3`।
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

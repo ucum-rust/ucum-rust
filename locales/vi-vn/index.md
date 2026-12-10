@@ -6,7 +6,7 @@ Phân tích cú pháp, xác thực, chuẩn hóa và quy đổi đơn vị đo l
 
 - **Đầy đủ.** Toàn bộ 312 nguyên tử đơn vị và 24 tiền tố của UCUM 2.2, được đọc từ tệp `ucum-essence.xml` chính thức, chưa sửa đổi, được nhúng sẵn trong crate.
 - **Tuân thủ.** Vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 558 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia.
-- **Không phụ thuộc.** Không có phụ thuộc khi chạy hay khi phát triển, không có mã `unsafe` và không bao giờ panic với bất kỳ đầu vào nào (do clippy bắt buộc).
+- **Không phụ thuộc.** Không có phụ thuộc khi chạy (phụ thuộc phát triển duy nhất là `criterion`, dùng cho benchmark), không có mã `unsafe` và không bao giờ panic với bất kỳ đầu vào nào (do clippy bắt buộc).
 - **Chính xác.** Các hệ số thập phân được kết hợp một cách chính xác tuyệt đối, nên `1 [in_i]` đúng bằng `2.54 cm` và `1 [ft_i]` đúng bằng `12 [in_i]`.
 - **Lỗi hữu ích.** Các lỗi có kiểu cụ thể kèm vị trí theo byte, chẳng hạn `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # đẩy cây con của trang web lên kho pages
 ```
 

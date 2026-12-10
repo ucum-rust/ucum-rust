@@ -11,7 +11,7 @@ and arbitrary units (`[iU]`, `[CFU]`, …).
 - **Conformant.** Passes every case of the UCUM functional test suite: 558
   validation cases, plus display names, conversion, multiplication, and
   division.
-- **Zero dependencies.** No runtime or dev-dependencies, no `unsafe`, no
+- **Zero dependencies.** No runtime dependencies (the only dev-dependency is `criterion`, for benchmarks), no `unsafe`, no
   panics on any input (clippy-enforced).
 - **Precise.** Decimal factors are combined exactly, so `1 [in_i]` is
   exactly `2.54 cm` and `1 [ft_i]` is exactly `12 [in_i]`.
@@ -137,6 +137,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

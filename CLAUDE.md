@@ -16,6 +16,7 @@ quantities, display names. Plus the website in `ucum-rust.github.io/`.
 - Rust N-2 (MSRV, `rust-version`) and N-1: `make ci-minimum-supported-rust-version`
   (`rust-toolchain.toml` pins N, the current stable)
 - Coverage: `make test-coverage` (cargo-llvm-cov)
+- Benchmarks: `make test-benchmarks` (criterion; `benches/ucum.rs`)
 - Run the CLI: `cargo run -- <subcommand> [args...]`
 - Website: `cd ucum-rust.github.io && pnpm install && pnpm run dev`
 - Publish the website (spec/monorepo-github-pages/index.md): `make publish` (splits `ucum-rust.github.io/` and
@@ -51,7 +52,8 @@ quantities, display names. Plus the website in `ucum-rust.github.io/`.
 2. **Never modify `data/ucum-essence.xml`** or transcribe it into Rust: the UCUM
    License forbids modified or derivative versions of the table. Update it
    only by replacing it with a newer official release (spec/07 rule 1).
-3. **Zero dependencies**, dev-dependencies included (spec/01 rule 2).
+3. **Zero runtime dependencies**; the only dev-dependency is `criterion`
+   for `benches/` (spec/01 rule 2). Add no others.
 4. **No panics on input:** no `unwrap`/`expect`/indexing/string slicing outside
    tests (clippy denies them); `#![forbid(unsafe_code)]` (spec/01 rule 4).
 5. Public error enums are `#[non_exhaustive]` with hand-written `Display`

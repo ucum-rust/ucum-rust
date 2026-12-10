@@ -7,6 +7,16 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Added
+- Criterion benchmarks (`benches/ucum.rs`) for table loading, validation,
+  canonical forms, conversion, commensurability, and display names; run
+  with `make test-benchmarks` (`bin/test-benchmarks`).
+
+### Changed
+- spec/01 rule 2: `criterion` is allowed as the sole dev-dependency.
+  Reason: statistically sound benchmarks need it, and a dev-dependency never
+  reaches a user's build, so the crate keeps zero runtime dependencies.
+
 ## [0.1.1] — 2026-12-10
 
 ### Added

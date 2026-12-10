@@ -6,7 +6,7 @@ Rust में माप की इकाइयों को पार्स क
 
 - **पूर्ण।** UCUM 2.2 के सभी 312 इकाई परमाणु और 24 उपसर्ग, जो crate में शामिल आधिकारिक और अपरिवर्तित `ucum-essence.xml` से पढ़े जाते हैं।
 - **मानक के अनुरूप।** UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 558 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग।
-- **शून्य निर्भरताएँ।** कोई रनटाइम या विकास निर्भरता नहीं, कोई `unsafe` कोड नहीं, और किसी भी इनपुट पर panic नहीं (clippy द्वारा लागू)।
+- **शून्य निर्भरताएँ।** कोई रनटाइम निर्भरता नहीं (एकमात्र विकास निर्भरता बेंचमार्क के लिए `criterion` है), कोई `unsafe` कोड नहीं, और किसी भी इनपुट पर panic नहीं (clippy द्वारा लागू)।
 - **सटीक।** दशमलव गुणक बिल्कुल सटीक रूप से जोड़े जाते हैं, इसलिए `1 [in_i]` ठीक `2.54 cm` है और `1 [ft_i]` ठीक `12 [in_i]` है।
 - **उपयोगी त्रुटियाँ।** टाइप की गई त्रुटियों में बाइट स्थिति होती है, जैसे `missing '.' or '/' operator at position 3`।
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

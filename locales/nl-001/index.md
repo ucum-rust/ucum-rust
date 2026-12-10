@@ -6,7 +6,7 @@ Parseer, valideer, canonicaliseer en converteer meeteenheden in Rust, met de vol
 
 - **Compleet.** Alle 312 eenheidsatomen en 24 voorvoegsels van UCUM 2.2, ingelezen uit het officiële, ongewijzigde `ucum-essence.xml`, dat in de crate is ingebed.
 - **Conform.** Slaagt voor elk geval van de functionele testsuite van UCUM: 558 validatiegevallen, plus weergavenamen, conversie, vermenigvuldiging en deling.
-- **Geen afhankelijkheden.** Geen runtime- of dev-afhankelijkheden, geen `unsafe`-code en geen paniek (panic) bij welke invoer dan ook (afgedwongen door clippy).
+- **Geen afhankelijkheden.** Geen runtime-afhankelijkheden (de enige dev-afhankelijkheid is `criterion`, voor benchmarks), geen `unsafe`-code en geen paniek (panic) bij welke invoer dan ook (afgedwongen door clippy).
 - **Nauwkeurig.** Decimale factoren worden exact gecombineerd, dus `1 [in_i]` is exact `2.54 cm` en `1 [ft_i]` is exact `12 [in_i]`.
 - **Behulpzame foutmeldingen.** Getypeerde fouten bevatten byteposities, zoals `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check ci-minimum-supported-rust-version test-coverage publish github-pages site-table
+.PHONY: check ci-minimum-supported-rust-version test-coverage test-benchmarks publish github-pages site-table
 
 # Everything CI runs for the crate.
 check:
@@ -26,6 +26,10 @@ ci-minimum-supported-rust-version:
 # Coverage report via cargo-llvm-cov.
 test-coverage:
 	bin/test-coverage
+
+# Criterion benchmarks.
+test-benchmarks:
+	bin/test-benchmarks
 
 # Regenerate the website's unit table from the crate (spec/09 rule 3).
 site-table:

@@ -6,7 +6,7 @@
 
 - **كاملة.** جميع ذرات الوحدات البالغ عددها 312 والبادئات الـ24 في UCUM 2.2، مقروءة من الملف الرسمي `ucum-essence.xml` غير المعدَّل والمضمَّن في الحزمة.
 - **مطابقة للمعيار.** تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 558 حالة تحقّق، إضافة إلى أسماء العرض والتحويل والضرب والقسمة.
-- **بلا اعتماديات.** لا اعتماديات تشغيل ولا اعتماديات تطوير، ولا شيفرة `unsafe`، ولا انهيار (panic) مع أي مُدخَل (يفرض ذلك clippy).
+- **بلا اعتماديات.** لا اعتماديات تشغيل (اعتمادية التطوير الوحيدة هي `criterion` لقياس الأداء)، ولا شيفرة `unsafe`، ولا انهيار (panic) مع أي مُدخَل (يفرض ذلك clippy).
 - **دقيقة.** تُجمع العوامل العشرية بدقة تامة، فتساوي `1 [in_i]` تمامًا `2.54 cm`، وتساوي `1 [ft_i]` تمامًا `12 [in_i]`.
 - **أخطاء مفيدة.** تحمل الأخطاء محدَّدة النوع مواضع البايت، مثل `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

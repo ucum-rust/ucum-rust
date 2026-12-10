@@ -6,7 +6,7 @@ Mae **ucum-rust** yn gweithredu'r [Cod Unedig ar gyfer Unedau Mesur](https://ucu
 
 - **Cyflawn.** Pob un o 312 atom uned a 24 rhagddodiad UCUM 2.2, wedi'u darllen o'r ffeil swyddogol `ucum-essence.xml`, heb ei newid, sydd wedi'i hymgorffori yn y crate.
 - **Cydymffurfiol.** Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 558 o achosion dilysu, ynghyd ag enwau dangos, trosi, lluosi a rhannu.
-- **Dim dibyniaethau.** Dim dibyniaethau amser rhedeg na datblygu, dim cod `unsafe`, a dim panig ar unrhyw fewnbwn (wedi'i orfodi gan clippy).
+- **Dim dibyniaethau.** Dim dibyniaethau amser rhedeg (yr unig ddibyniaeth ddatblygu yw `criterion`, ar gyfer meincnodau), dim cod `unsafe`, a dim panig ar unrhyw fewnbwn (wedi'i orfodi gan clippy).
 - **Manwl gywir.** Caiff ffactorau degol eu cyfuno'n union, felly mae `1 [in_i]` yn union `2.54 cm` ac mae `1 [ft_i]` yn union `12 [in_i]`.
 - **Gwallau defnyddiol.** Mae gwallau teipiedig yn nodi safleoedd beit, fel `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

@@ -14,9 +14,9 @@ short version.
    `spec/NN rule M`; `tests/spec_citations` fails on a dangling citation.
 2. **Never edit `data/ucum-essence.xml`** or copy its content into Rust (UCUM
    License). Replace it only with a newer official release (spec/07 rule 1).
-3. **Zero dependencies**, dev-dependencies included (spec/01 rule 2). Tools
-   run as cargo subcommands (`cargo llvm-cov`, `cargo mutants`) are fine;
-   crates such as `criterion` are not.
+3. **Zero runtime dependencies**; `criterion` (for `benches/`) is the only
+   dev-dependency (spec/01 rule 2). Tools run as cargo subcommands
+   (`cargo llvm-cov`, `cargo mutants`) are fine; other crates are not.
 4. **No panics on input**, no `unsafe`. Clippy denies unwrap/expect/indexing/
    slicing/`as` outside tests.
 5. Every UCUM functional test case passes; never weaken a test.
@@ -30,6 +30,7 @@ short version.
 | Everything CI runs | `make check` |
 | Rust N-2 (MSRV) and N-1 | `make ci-minimum-supported-rust-version` |
 | Coverage | `make test-coverage` (cargo-llvm-cov) |
+| Benchmarks | `make test-benchmarks` (criterion) |
 | One test suite | `cargo test --test main functional` |
 | Site dev / check | `cd ucum-rust.github.io && pnpm run dev` / `pnpm run check` |
 | Publish the site | `make publish` (subtree split → `pages` remote) |

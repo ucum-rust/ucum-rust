@@ -6,7 +6,7 @@ Fortolk, valider, kanonisér og omregn måleenheder i Rust, med den komplette of
 
 - **Komplet.** Alle 312 enhedsatomer og 24 præfikser i UCUM 2.2, læst fra den officielle, uændrede `ucum-essence.xml`, som er indlejret i crate'n.
 - **Konform.** Består alle tilfælde i UCUM's funktionelle testsuite: 558 valideringstilfælde samt visningsnavne, omregning, multiplikation og division.
-- **Nul afhængigheder.** Ingen afhængigheder, hverken til kørsel eller udvikling, ingen `unsafe`-kode og ingen panics ved nogen form for input (håndhævet af clippy).
+- **Nul afhængigheder.** Ingen afhængigheder til kørsel (den eneste udviklingsafhængighed er `criterion` til benchmarks), ingen `unsafe`-kode og ingen panics ved nogen form for input (håndhævet af clippy).
 - **Præcis.** Decimale faktorer kombineres nøjagtigt, så `1 [in_i]` er præcis `2.54 cm`, og `1 [ft_i]` er præcis `12 [in_i]`.
 - **Hjælpsomme fejl.** Typede fejl angiver byteposition, for eksempel `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

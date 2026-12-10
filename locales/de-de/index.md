@@ -6,7 +6,7 @@ Maßeinheiten in Rust parsen, validieren, kanonisieren und umrechnen – mit der
 
 - **Vollständig.** Alle 312 Einheitenatome und 24 Präfixe von UCUM 2.2, gelesen aus der offiziellen, unveränderten `ucum-essence.xml`, die im Crate eingebettet ist.
 - **Konform.** Besteht jeden Fall der funktionalen UCUM-Testsuite: 558 Validierungsfälle sowie Anzeigenamen, Umrechnung, Multiplikation und Division.
-- **Keine Abhängigkeiten.** Weder Laufzeit- noch Dev-Abhängigkeiten, kein `unsafe`-Code und bei keiner Eingabe Panics (von clippy erzwungen).
+- **Keine Abhängigkeiten.** Keine Laufzeitabhängigkeiten (die einzige Dev-Abhängigkeit ist `criterion` für Benchmarks), kein `unsafe`-Code und bei keiner Eingabe Panics (von clippy erzwungen).
 - **Präzise.** Dezimalfaktoren werden exakt verrechnet, sodass `1 [in_i]` genau `2.54 cm` und `1 [ft_i]` genau `12 [in_i]` ist.
 - **Hilfreiche Fehler.** Typisierte Fehler enthalten Byte-Positionen, etwa `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

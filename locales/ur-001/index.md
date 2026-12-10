@@ -6,7 +6,7 @@ Rust میں پیمائش کی اکائیوں کو پارس، تصدیق، کین
 
 - **مکمل۔** UCUM 2.2 کے تمام 312 یونٹ ایٹم اور 24 سابقے (prefixes)، جو سرکاری اور غیر ترمیم شدہ `ucum-essence.xml` سے پڑھے جاتے ہیں، اور جو crate میں شامل ہے۔
 - **مطابق۔** UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 558 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔
-- **صفر انحصاریاں۔** نہ رن ٹائم انحصاریاں، نہ ڈیولپمنٹ انحصاریاں، نہ `unsafe` کوڈ، اور کسی بھی ان پٹ پر کوئی پینک (panic) نہیں (clippy اسے لازم کرتا ہے)۔
+- **صفر انحصاریاں۔** نہ رن ٹائم انحصاریاں (واحد ڈیولپمنٹ انحصاری بینچ مارک کے لیے `criterion` ہے)، نہ `unsafe` کوڈ، اور کسی بھی ان پٹ پر کوئی پینک (panic) نہیں (clippy اسے لازم کرتا ہے)۔
 - **درست۔** اعشاری عوامل ٹھیک ٹھیک ملائے جاتے ہیں، اس لیے `1 [in_i]` عین `2.54 cm` ہے اور `1 [ft_i]` عین `12 [in_i]` ہے۔
 - **مددگار غلطیاں۔** ٹائپ شدہ غلطیوں میں بائٹ پوزیشنز شامل ہوتی ہیں، جیسے `missing '.' or '/' operator at position 3`۔
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

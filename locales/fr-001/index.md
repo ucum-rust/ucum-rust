@@ -6,7 +6,7 @@ Analysez, validez, canonisez et convertissez des unités de mesure en Rust, avec
 
 - **Complet.** Les 312 atomes d'unités et les 24 préfixes d'UCUM 2.2, lus dans le fichier officiel et non modifié `ucum-essence.xml`, intégré à la crate.
 - **Conforme.** Réussit tous les cas de la suite de tests fonctionnels d'UCUM : 558 cas de validation, ainsi que les noms d'affichage, la conversion, la multiplication et la division.
-- **Zéro dépendance.** Aucune dépendance d'exécution ni de développement, aucun code `unsafe`, et aucune panique (panic) quelle que soit l'entrée (garanti par clippy).
+- **Zéro dépendance.** Aucune dépendance d'exécution (la seule dépendance de développement est `criterion`, pour les benchmarks), aucun code `unsafe`, et aucune panique (panic) quelle que soit l'entrée (garanti par clippy).
 - **Précis.** Les facteurs décimaux sont combinés exactement : `1 [in_i]` vaut exactement `2.54 cm` et `1 [ft_i]` vaut exactement `12 [in_i]`.
 - **Erreurs utiles.** Les erreurs typées indiquent des positions en octets, par exemple `missing '.' or '/' operator at position 3`.
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 

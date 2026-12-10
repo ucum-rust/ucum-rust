@@ -6,7 +6,7 @@ Rust で計量単位の構文解析、検証、正準化、変換を行います
 
 - **網羅的。** UCUM 2.2 の 312 個の単位アトムと 24 個の接頭辞をすべて収録しています。公式の無修正の `ucum-essence.xml` を読み込んでおり、このファイルはクレートに埋め込まれています。
 - **準拠。** UCUM 機能テストスイートの全ケースに合格します。558 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。
-- **依存ゼロ。** 実行時依存も開発時依存もなく、`unsafe` コードも使わず、どんな入力でもパニックしません(clippy で強制)。
+- **依存ゼロ。** 実行時依存はなく(開発時依存はベンチマーク用の `criterion` のみ)、`unsafe` コードも使わず、どんな入力でもパニックしません(clippy で強制)。
 - **高精度。** 10 進数の係数を厳密に組み合わせるため、`1 [in_i]` はちょうど `2.54 cm`、`1 [ft_i]` はちょうど `12 [in_i]` になります。
 - **わかりやすいエラー。** 型付きのエラーにはバイト位置が含まれます(例: `missing '.' or '/' operator at position 3`)。
 
@@ -111,6 +111,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
+make test-benchmarks                  # criterion benchmarks
 make publish                          # push the website subtree to the pages repo
 ```
 
