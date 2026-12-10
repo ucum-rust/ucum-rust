@@ -43,10 +43,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Rust 1.98 and 1.99
+      - name: Install Rust 1.98 (N-2)
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.98, 1.99"
+          toolchain: "1.98"
+
+      - name: Install Rust 1.99 (N-1)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.99"
 
       - name: Check and test on N-2 and N-1
         run: make ci-minimum-supported-rust-version
