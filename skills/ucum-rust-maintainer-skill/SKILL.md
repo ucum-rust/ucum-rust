@@ -1,0 +1,59 @@
+---
+name: ucum-rust-maintainer-skill
+description: Maintain, extend, test, and release the ucum-rust crate and its ucum-rust.github.io website. Use when changing ucum-rust source, spec/ rules, tests, locales, CI, the website, or when cutting a release.
+---
+
+# Maintaining ucum-rust
+
+Read `CLAUDE.md` and `AGENTS.md` first; they are authoritative. This is the
+short version.
+
+## Non-negotiables
+
+1. **Spec first.** Behavior changes start in `spec/*.md`. Code cites
+   `spec/NN rule M`; `tests/spec_citations` fails on a dangling citation.
+2. **Never edit `data/ucum-essence.xml`** or copy its content into Rust (UCUM
+   License). Replace it only with a newer official release (spec/07 rule 1).
+3. **Zero dependencies**, dev-dependencies included (spec/01 rule 2). Tools
+   run as cargo subcommands (`cargo llvm-cov`, `cargo mutants`) are fine;
+   crates such as `criterion` are not.
+4. **No panics on input**, no `unsafe`. Clippy denies unwrap/expect/indexing/
+   slicing/`as` outside tests.
+5. Every UCUM functional test case passes; never weaken a test.
+6. Magnitudes stay `mantissa × 10^exponent` until the final `f64`
+   (spec/04 rule 8).
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Everything CI runs | `make check` |
+| Rust N-2 (MSRV) and N-1 | `make ci-minimum-supported-rust-version` |
+| Coverage | `make test-coverage` (cargo-llvm-cov) |
+| One test suite | `cargo test --test main functional` |
+| Site dev / check | `cd ucum-rust.github.io && pnpm run dev` / `pnpm run check` |
+| Publish the site | `make publish` (subtree split → `pages` remote) |
+
+## Toolchain policy
+
+`rust-toolchain.toml` pins N, the current stable. `rust-version` in
+`Cargo.toml` is N-2; the MSRV script enforces that relation. When N moves,
+bump both, run the MSRV target, and update the CI `msrv` job's toolchains.
+
+## Release
+
+1. All of `make check` and `make ci-minimum-supported-rust-version` pass.
+2. Bump `version` in `Cargo.toml` and `llms.json`; move CHANGELOG
+   `[Unreleased]` under the new version and date.
+3. Commit, push `origin` (it fans out to GitHub, GitLab, Codeberg,
+   Codefloe), then `cargo publish`. If the login is missing or fails, stop
+   and report; do not work around it.
+4. `make publish` if the site changed.
+
+## Gotchas
+
+- `l`/`L` and `[iU]`/`[IU]` share a c/i code; table order wins.
+- `validate` accepts `Cel/s`; semantics reject it.
+- README edits go to `locales/en-us/index.md` and every translation; keep
+  the H1 + two-paragraph opening (the site hero).
+- `ucum table --json` feeds the site's unit browser (spec/09 rule 3).

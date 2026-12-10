@@ -101,7 +101,7 @@ Rincian normatifnya ada di [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, rilis terakhir 2020 | Parsial: tabel satuan 6–23 dan satuan sembarang belum diimplementasikan; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; bergantung pada `thiserror`; membaca XML dengan `roxmltree` saat build |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; berorientasi FHIRPath; `rust_decimal`, CLI, WASM; sekitar selusin dependensi |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; tanpa dependensi; menyematkan tabel resmi yang tidak dimodifikasi; lulus seluruh rangkaian uji fungsional |
+| **`ucum-rust`** | 0.1.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; tanpa dependensi; menyematkan tabel resmi yang tidak dimodifikasi; lulus seluruh rangkaian uji fungsional |
 
 ## Pengembangan
 
@@ -109,6 +109,8 @@ Rincian normatifnya ada di [`spec/`](../../spec/README.md).
 cargo test                            # unit, integrasi, rangkaian fungsional, doctest
 cargo clippy --all-targets -- -D warnings
 cargo fmt
+make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
+make test-coverage                    # cargo-llvm-cov report
 make publish                          # dorong subtree situs web ke repositori pages
 ```
 

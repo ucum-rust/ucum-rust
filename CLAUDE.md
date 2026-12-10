@@ -13,6 +13,9 @@ quantities, display names. Plus the website in `ucum-rust.github.io/`.
 - Lint (must stay clean): `cargo clippy --all-targets -- -D warnings`
 - Format: `cargo fmt`
 - Everything CI runs: `make check`
+- Rust N-2 (MSRV, `rust-version`) and N-1: `make ci-minimum-supported-rust-version`
+  (`rust-toolchain.toml` pins N, the current stable)
+- Coverage: `make test-coverage` (cargo-llvm-cov)
 - Run the CLI: `cargo run -- <subcommand> [args...]`
 - Website: `cd ucum-rust.github.io && pnpm install && pnpm run dev`
 - Publish the website (spec/monorepo-github-pages/index.md): `make publish` (splits `ucum-rust.github.io/` and
@@ -32,6 +35,8 @@ quantities, display names. Plus the website in `ucum-rust.github.io/`.
 - `data/` — `ucum-essence.xml` and `UCUM-LICENSE.md`. **Never edit.**
 - `tests/` — `main.rs` plus one module per suite; `tests/data/` holds the
   EPL-licensed functional test file.
+- `skills/` — agent skills (user and maintainer); `llms.txt`/`llms.json`
+  — machine-readable project summary. Keep both current with the API.
 - `spec/` — the normative rules. `ucum-rust.github.io/` — the website (a git
   subtree published to the `ucum-rust/ucum-rust.github.io` repo).
 - `locales/<code>/` — the translated README per locale (`index.md`, a

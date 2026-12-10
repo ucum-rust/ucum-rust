@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0，最後發布於 2020 年 | 不完整：未實作單位表 6–23 與任意單位；CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0，2026 年 | MIT；相依 `thiserror`；建置時用 `roxmltree` 讀取 XML |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9，2026 年 | Apache-2.0；面向 FHIRPath；`rust_decimal`、命令列、WASM；約十幾個相依套件 |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零相依套件；嵌入未經修改的官方表；通過完整的功能測試套件 |
+| **`ucum-rust`** | 0.1.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零相依套件；嵌入未經修改的官方表；通過完整的功能測試套件 |
 
 ## 開發
 
@@ -109,6 +109,8 @@ canonical:     0.0254 m
 cargo test                            # unit, integration, functional suite, doctests
 cargo clippy --all-targets -- -D warnings
 cargo fmt
+make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
+make test-coverage                    # cargo-llvm-cov report
 make publish                          # push the website subtree to the pages repo
 ```
 

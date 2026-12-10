@@ -101,7 +101,7 @@ De normativa detaljerna finns i [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, senast utgiven 2020 | Partiell: enhetstabellerna 6–23 och godtyckliga enheter är inte implementerade; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; beror på `thiserror`; läser XML med `roxmltree` vid byggtid |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-orienterad; `rust_decimal`, CLI, WASM; ett dussin beroenden |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; noll beroenden; bäddar in den oförändrade officiella tabellen; klarar hela den funktionella testsviten |
+| **`ucum-rust`** | 0.1.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; noll beroenden; bäddar in den oförändrade officiella tabellen; klarar hela den funktionella testsviten |
 
 ## Utveckling
 
@@ -109,6 +109,8 @@ De normativa detaljerna finns i [`spec/`](../../spec/README.md).
 cargo test                            # unit, integration, functional suite, doctests
 cargo clippy --all-targets -- -D warnings
 cargo fmt
+make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
+make test-coverage                    # cargo-llvm-cov report
 make publish                          # push the website subtree to the pages repo
 ```
 

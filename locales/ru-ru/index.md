@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, последний выпуск в 2020 | Частичная: таблицы единиц 6–23 и условные единицы не реализованы; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; зависит от `thiserror`; читает XML через `roxmltree` во время сборки |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; ориентирована на FHIRPath; `rust_decimal`, CLI, WASM; около дюжины зависимостей |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; ноль зависимостей; встраивает неизменённую официальную таблицу; проходит полный функциональный тестовый набор |
+| **`ucum-rust`** | 0.1.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; ноль зависимостей; встраивает неизменённую официальную таблицу; проходит полный функциональный тестовый набор |
 
 ## Разработка
 
@@ -109,6 +109,8 @@ canonical:     0.0254 m
 cargo test                            # unit, integration, functional suite, doctests
 cargo clippy --all-targets -- -D warnings
 cargo fmt
+make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
+make test-coverage                    # cargo-llvm-cov report
 make publish                          # push the website subtree to the pages repo
 ```
 

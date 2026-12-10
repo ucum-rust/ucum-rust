@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test coverage with cargo-llvm-cov (`cargo install cargo-llvm-cov`).
+# Prints a summary and writes an HTML report to target/llvm-cov/html/.
+set -eu
+cd "$(dirname "$0")/.."
+cargo llvm-cov --all-targets --html
+cargo llvm-cov report --summary-only

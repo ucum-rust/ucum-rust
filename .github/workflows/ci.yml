@@ -38,15 +38,15 @@ jobs:
           RUSTDOCFLAGS: -D warnings
 
   msrv:
-    name: MSRV (rust-version in Cargo.toml)
+    name: Rust N-2 (MSRV) and N-1
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Rust 1.98
+      - name: Install Rust 1.98 and 1.99
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.98"
+          toolchain: "1.98, 1.99"
 
-      - name: Build and test on the MSRV
-        run: cargo +1.98 test
+      - name: Check and test on N-2 and N-1
+        run: make ci-minimum-supported-rust-version

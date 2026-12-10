@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check publish github-pages site-table
+.PHONY: check ci-minimum-supported-rust-version test-coverage publish github-pages site-table
 
 # Everything CI runs for the crate.
 check:
@@ -18,6 +18,14 @@ check:
 	cargo clippy --all-targets -- -D warnings
 	cargo test
 	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+
+# Check and test on Rust N-2 (the MSRV) and N-1.
+ci-minimum-supported-rust-version:
+	bin/make-ci-minimum-supported-rust-version
+
+# Coverage report via cargo-llvm-cov.
+test-coverage:
+	bin/test-coverage
 
 # Regenerate the website's unit table from the crate (spec/09 rule 3).
 site-table:

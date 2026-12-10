@@ -1,0 +1,30 @@
+# ucum-rust
+
+> Zero-dependency Rust implementation of UCUM, the Unified Code for Units of Measure: parse, validate, canonicalize, test commensurability, and convert unit expressions, including special units (Cel, [degF], [pH], B[SPL]) and arbitrary units ([iU], [CFU]). Embeds the unmodified official ucum-essence.xml (UCUM 2.2, 2024-06-17). Crate `ucum-rust`, library `ucum_rust`, binary `ucum`. License: MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only.
+
+Key facts:
+
+- Entry point: `ucum_rust::ucum()` returns a shared `&'static Ucum`; methods: `validate`, `parse`, `parse_with(expr, Case::Insensitive)`, `canonical`, `is_commensurable`, `convert`, `display_name`, `parse_quantity`, `convert_quantity`, `multiply`, `divide`, `compare`, `atom`, `prefix`, `search`.
+- Errors are typed (`ucum_rust::Error`, `#[non_exhaustive]`) and carry byte positions; no function panics on input.
+- Special units cannot be used in algebra: `Cel/s` validates but `canonical`/`convert` return `Error::SpecialUnit`.
+- A leading `/` inverts only the next component: `/s.m` is `m/s`.
+- Arbitrary units are each their own dimension: `[iU]` never converts to `[CFU]`.
+- MSRV: Rust 1.98 (edition 2024).
+
+## Docs
+
+- [README](https://github.com/ucum-rust/ucum-rust/blob/main/README.md): install, quick start, CLI, rule notes
+- [API docs](https://docs.rs/ucum-rust): rustdoc
+- [Specification](https://github.com/ucum-rust/ucum-rust/blob/main/spec/README.md): the crate's normative rules, cited as `spec/NN rule M`
+- [Website](https://ucum-rust.github.io): overview and unit browser
+- [CHANGELOG](https://github.com/ucum-rust/ucum-rust/blob/main/CHANGELOG.md)
+
+## Agent skills
+
+- [User skill](https://github.com/ucum-rust/ucum-rust/blob/main/skills/ucum-rust-skill/SKILL.md): using the crate and CLI
+- [Maintainer skill](https://github.com/ucum-rust/ucum-rust/blob/main/skills/ucum-rust-maintainer-skill/SKILL.md): changing and releasing the crate
+
+## Optional
+
+- [UCUM specification](https://ucum.org/ucum)
+- [UCUM table source](https://github.com/ucum-org/ucum)

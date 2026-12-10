@@ -7,7 +7,19 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-12-10
+
+### Added
+- `make ci-minimum-supported-rust-version` (`bin/make-ci-minimum-supported-rust-version`):
+  check and test on Rust N-2 (the MSRV, 1.98) and N-1 (1.99); CI runs it.
+- `make test-coverage` (`bin/test-coverage`), using cargo-llvm-cov.
+- `llms.txt` and `llms.json`; agent skills in `skills/ucum-rust-skill`
+  and `skills/ucum-rust-maintainer-skill`.
+- Cargo profiles: a lighter `[profile.dev]` (line tables only, unpacked
+  split debuginfo) and `[profile.mutants]` for cargo-mutants.
+
 ### Changed
+- Website: `@sveltejs/kit` 3.5.2, `vite` 8.4.2.
 - License: `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` (was `MIT OR Apache-2.0`), matching assertables.
   `LICENSE.md` explains the choice; full texts are in `LICENSES/`.
 - Website license: the same five-way choice (was `Apache-2.0` only); the

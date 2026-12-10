@@ -30,6 +30,10 @@ layout and commands.
 6. Cite rules as `spec/NN rule M`; when you add a rule, add the test that
    enforces it.
 7. Keep `CHANGELOG.md` current in the same change as the work.
+8. Rust N-2 is the MSRV: run `make ci-minimum-supported-rust-version` after
+   touching `rust-version` or `rust-toolchain.toml`.
+9. Agent-facing summaries live in `llms.txt`, `llms.json`, and
+   `skills/*/SKILL.md`; update them when the public API or CLI changes.
 
 ## Website
 

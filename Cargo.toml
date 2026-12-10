@@ -1,6 +1,6 @@
 [package]
 name = "ucum-rust"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.98"
 description = "Unified Code for Units of Measure (UCUM): parse, validate, canonicalize, and convert unit expressions, including special and arbitrary units. Zero dependencies; embeds the unmodified official ucum-essence.xml table."
@@ -16,7 +16,7 @@ authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
 # for a checkout's `cargo test` only; the website has its own toolchain.
 # Neither ships in the published crate. data/ (the UCUM table and its
 # license) does.
-exclude = ["/tests/", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/AGENTS.md", "/CLAUDE.md"]
+exclude = ["/tests/", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/AGENTS.md", "/CLAUDE.md"]
 
 [lib]
 name = "ucum_rust"
@@ -57,3 +57,18 @@ allow_attributes_without_reason = "deny"
 
 [profile.release]
 overflow-checks = true
+
+# Faster debug builds: line tables are enough for backtraces, and
+# dependencies (there are none today) carry no debug info.
+[profile.dev]
+debug = "line-tables-only"
+split-debuginfo = "unpacked"
+
+[profile.dev.package."*"]
+debug = false
+
+# For `cargo mutants --profile mutants`: many short-lived builds.
+[profile.mutants]
+inherits = "test"
+debug = "none"
+incremental = false

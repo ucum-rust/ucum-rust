@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, 2020년 마지막 릴리스 | 부분 구현: 단위 표 6–23과 임의 단위 미구현; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026년 | MIT; `thiserror`에 의존; 빌드 시 `roxmltree`로 XML을 읽음 |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026년 | Apache-2.0; FHIRPath 지향; `rust_decimal`, CLI, WASM; 의존성 약 12개 |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; 의존성 없음; 수정되지 않은 공식 표를 내장; 기능 테스트 스위트 전체 통과 |
+| **`ucum-rust`** | 0.1.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; 의존성 없음; 수정되지 않은 공식 표를 내장; 기능 테스트 스위트 전체 통과 |
 
 ## 개발
 
@@ -109,6 +109,8 @@ canonical:     0.0254 m
 cargo test                            # 단위, 통합, 기능 스위트, 문서 테스트
 cargo clippy --all-targets -- -D warnings
 cargo fmt
+make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
+make test-coverage                    # cargo-llvm-cov report
 make publish                          # 웹사이트 서브트리를 pages 저장소로 푸시
 ```
 

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Check and test the crate on Rust N-2 (the MSRV, `rust-version` in
+# Cargo.toml) and N-1, where N is the toolchain pinned in rust-toolchain.toml.
+# Installs a missing toolchain with rustup.
+set -eu
+cd "$(dirname "$0")/.."
+
+msrv=$(sed -n 's/^rust-version *= *"\(.*\)"/\1/p' Cargo.toml)
+n=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+major=$(echo "$n" | cut -d. -f1)
+minor=$(echo "$n" | cut -d. -f2)
+n1="$major.$((minor - 1))"
+n2="$major.$((minor - 2))"
+
+if [ "$msrv" != "$n2" ]; then
+    echo "error: rust-version is $msrv but N-2 for $n is $n2" >&2
+    exit 1
+fi
+
+for t in "$n2" "$n1"; do
+    echo "== Rust $t"
+    rustup toolchain list | grep -q "^$t" || rustup toolchain install "$t" --profile minimal
+    cargo +"$t" check --all-targets
+    cargo +"$t" test
+done

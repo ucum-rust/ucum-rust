@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0、最終リリースは 2020 年 | 一部のみ: 単位表 6–23 と任意単位は未実装。CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0、2026 年 | MIT。`thiserror` に依存。ビルド時に `roxmltree` で XML を読み込む |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9、2026 年 | Apache-2.0。FHIRPath 指向。`rust_decimal`、CLI、WASM。依存クレートは十数個 |
-| **`ucum-rust`** | 0.1.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`。依存ゼロ。公式の表を無修正で埋め込み。機能テストスイートに全件合格 |
+| **`ucum-rust`** | 0.1.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`。依存ゼロ。公式の表を無修正で埋め込み。機能テストスイートに全件合格 |
 
 ## 開発
 
@@ -109,6 +109,8 @@ canonical:     0.0254 m
 cargo test                            # unit, integration, functional suite, doctests
 cargo clippy --all-targets -- -D warnings
 cargo fmt
+make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
+make test-coverage                    # cargo-llvm-cov report
 make publish                          # push the website subtree to the pages repo
 ```
 

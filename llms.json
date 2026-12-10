@@ -1,0 +1,82 @@
+{
+  "name": "ucum-rust",
+  "version": "0.1.1",
+  "description": "Zero-dependency Rust implementation of UCUM, the Unified Code for Units of Measure: parse, validate, canonicalize, test commensurability, and convert unit expressions, including special and arbitrary units.",
+  "license": "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only",
+  "language": "Rust",
+  "rust_version": "1.98",
+  "crate": "ucum-rust",
+  "library": "ucum_rust",
+  "binary": "ucum",
+  "repository": "https://github.com/ucum-rust/ucum-rust",
+  "homepage": "https://ucum-rust.github.io",
+  "documentation": "https://docs.rs/ucum-rust",
+  "install": {
+    "library": "cargo add ucum-rust",
+    "cli": "cargo install ucum-rust"
+  },
+  "api": {
+    "entry": "ucum_rust::ucum() -> Result<&'static Ucum, Error>",
+    "methods": [
+      "validate",
+      "parse",
+      "parse_with",
+      "canonical",
+      "is_commensurable",
+      "convert",
+      "display_name",
+      "parse_quantity",
+      "convert_quantity",
+      "multiply",
+      "divide",
+      "compare",
+      "atom",
+      "prefix",
+      "search",
+      "atoms",
+      "prefixes",
+      "version",
+      "revision_date"
+    ],
+    "types": [
+      "Ucum",
+      "Quantity",
+      "Canonical",
+      "Case",
+      "Error",
+      "ParseError",
+      "EssenceError",
+      "XmlError",
+      "SpecialUnitMisuse",
+      "SpecialFunction",
+      "Atom",
+      "Prefix",
+      "Definition"
+    ]
+  },
+  "cli": [
+    "validate [--case-insensitive] <EXPRESSION>...",
+    "convert <VALUE> <FROM> <TO>",
+    "canonical <EXPRESSION>",
+    "commensurable <A> <B>",
+    "display <EXPRESSION>",
+    "info <CODE>",
+    "search <TEXT>",
+    "table [--json]",
+    "license"
+  ],
+  "ucum": {
+    "version": "2.2",
+    "table_revision": "2024-06-17"
+  },
+  "docs": {
+    "readme": "https://github.com/ucum-rust/ucum-rust/blob/main/README.md",
+    "spec": "https://github.com/ucum-rust/ucum-rust/blob/main/spec/README.md",
+    "changelog": "https://github.com/ucum-rust/ucum-rust/blob/main/CHANGELOG.md",
+    "llms_txt": "https://github.com/ucum-rust/ucum-rust/blob/main/llms.txt"
+  },
+  "skills": [
+    "skills/ucum-rust-skill/SKILL.md",
+    "skills/ucum-rust-maintainer-skill/SKILL.md"
+  ]
+}
