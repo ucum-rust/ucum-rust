@@ -44,13 +44,23 @@ bump both, run the MSRV target, and update the CI `msrv` job's toolchains.
 
 ## Release
 
-1. All of `make check` and `make ci-minimum-supported-rust-version` pass.
-2. Bump `version` in `Cargo.toml` and `llms.json`; move CHANGELOG
-   `[Unreleased]` under the new version and date.
-3. Commit, push `origin` (it fans out to GitHub, GitLab, Codeberg,
-   Codefloe), then `cargo publish`. If the login is missing or fails, stop
-   and report; do not work around it.
-4. `make publish` if the site changed.
+“Publish” includes both crates.io and the website unless the user
+specifies a narrower scope.
+
+1. Check the latest version on crates.io. Update `Cargo.toml`, `Cargo.lock`,
+   `llms.json`, the README and all localized READMEs. Move the unreleased
+   changelog entries under the new version and date.
+2. Run `make check` and `make ci-minimum-supported-rust-version`. In
+   `ucum-rust.github.io/`, run `pnpm run check` and `pnpm run build`.
+3. Commit, check `cargo publish --locked --dry-run`, and push `origin`.
+   Verify that GitHub has the release commit before deploying the site.
+4. Run `cargo publish --locked` and verify the new version on crates.io.
+   If the login is missing or fails, stop and report the authentication
+   problem. Do not work around it.
+5. Run `make publish` for website changes. If the subtree is unchanged,
+   refresh the generated crate data with
+   `gh workflow run deploy.yml --repo ucum-rust/ucum-rust.github.io --ref main`.
+   Verify the deployment and the crate version on the live homepage.
 
 ## Gotchas
 

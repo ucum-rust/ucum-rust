@@ -7,6 +7,8 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-12-15
+
 ### Added
 - Criterion benchmarks (`benches/ucum.rs`) for table loading, validation,
   canonical forms, conversion, commensurability, and display names; run

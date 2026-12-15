@@ -101,7 +101,7 @@ I dettagli normativi si trovano in [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, ultima versione del 2020 | Parziale: le tabelle di unità 6–23 e le unità arbitrarie non sono implementate; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; dipende da `thiserror`; legge l'XML con `roxmltree` in fase di compilazione |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orientato a FHIRPath; `rust_decimal`, CLI, WASM; circa una dozzina di dipendenze |
-| **`ucum-rust`** | 0.1.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dipendenze; incorpora la tabella ufficiale non modificata; supera l'intera suite di test funzionali |
+| **`ucum-rust`** | 0.1.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dipendenze; incorpora la tabella ufficiale non modificata; supera l'intera suite di test funzionali |
 
 ## Sviluppo
 

@@ -36,6 +36,13 @@ layout and commands.
 9. Agent-facing summaries live in `llms.txt`, `llms.json`, and
    `skills/*/SKILL.md`; update them when the public API or CLI changes.
 
+## Publishing
+
+When the user says “publish”, release the crate to crates.io and deploy
+the website unless they specify a narrower scope. Follow the release
+steps in `skills/ucum-rust-maintainer-skill/SKILL.md` and verify both
+destinations. The `make publish` target handles only the website subtree.
+
 ## Website
 
 `ucum-rust.github.io/` is a SvelteKit 3 + Svelte 5 static site using the Lily

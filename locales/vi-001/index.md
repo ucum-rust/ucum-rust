@@ -101,7 +101,7 @@ Các chi tiết quy phạm nằm trong [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, phát hành lần cuối năm 2020 | Chưa đầy đủ: chưa triển khai các bảng đơn vị 6–23 và đơn vị tùy ý; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; phụ thuộc vào `thiserror`; đọc XML bằng `roxmltree` tại thời điểm biên dịch |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; hướng tới FHIRPath; `rust_decimal`, CLI, WASM; khoảng một chục phụ thuộc |
-| **`ucum-rust`** | 0.1.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; không có phụ thuộc; nhúng bảng chính thức chưa sửa đổi; vượt qua toàn bộ bộ kiểm thử chức năng |
+| **`ucum-rust`** | 0.1.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; không có phụ thuộc; nhúng bảng chính thức chưa sửa đổi; vượt qua toàn bộ bộ kiểm thử chức năng |
 
 ## Phát triển
 

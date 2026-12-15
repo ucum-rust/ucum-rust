@@ -7,6 +7,9 @@ quantities, display names. Plus the website in `ucum-rust.github.io/`.
 
 ## Commands
 
+When the user asks to publish, release the crate and deploy the website
+as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
+
 - Build: `cargo build`
 - Test everything: `cargo test` (unit, `tests/main.rs` suites, doctests incl. README)
 - One suite: `cargo test --test main functional` (or `api`, `cli`, `spec_citations`)
