@@ -244,7 +244,7 @@ impl Ucum {
                 }));
             };
             return Ok(AtomValue {
-                magnitude: Magnitude::from_f64(function.value).mul(value.magnitude)?,
+                magnitude: Magnitude::from_decimal(&function.value_text).mul(value.magnitude)?,
                 dims: value.dims,
                 special: Some(special),
             });
@@ -311,9 +311,9 @@ impl Ucum {
         self.tables.prefix(code)
     }
 
-    /// Atoms whose code, name, print symbol, or property contains `query`,
-    /// ignoring ASCII case. Exact code matches come first, then the rest in
-    /// table order (spec/01 rule 6).
+    /// Atoms whose code, case-insensitive code, name, print symbol, or
+    /// property contains `query`, ignoring case. Exact code matches come
+    /// first, then the rest in table order (spec/01 rule 6).
     pub fn search(&self, query: &str) -> Vec<&Atom> {
         let needle = query.to_lowercase();
         if needle.is_empty() {
@@ -326,6 +326,7 @@ impl Ucum {
             if atom.code.to_lowercase() == needle || atom.code_ci.to_lowercase() == needle {
                 exact.push(atom);
             } else if contains(&atom.code)
+                || contains(&atom.code_ci)
                 || atom.names.iter().any(|n| contains(n))
                 || atom.print_symbol.as_deref().is_some_and(contains)
                 || contains(&atom.property)
@@ -462,17 +463,39 @@ impl Ucum {
     /// errors of [`Ucum::canonical`] other than `NoRatioScale`.
     pub fn convert(&self, value: f64, from: &str, to: &str) -> Result<f64, Error> {
         let source = self.evaluate(from)?;
-        // Preserve the division-by-zero diagnostic for conversions, even
-        // though validation now identifies the offending factor earlier.
-        let target = self.evaluate(to).map_err(|e| match e {
-            Error::Parse {
-                error: ParseError::ZeroFactor { .. },
-                ..
-            } => Error::NonFinite {
-                expression: format!("{value} {from} -> {to}"),
-            },
-            other => other,
-        })?;
+        // Preserve the division-by-zero diagnostic only for an otherwise valid,
+        // commensurable target whose overall scale evaluates to zero.
+        let target = match self.evaluate(to) {
+            Ok(target) => target,
+            Err(
+                zero_err @ Error::Parse {
+                    error: ParseError::ZeroFactor { .. },
+                    ..
+                },
+            ) => {
+                let tree = parser::parse_allowing_zero_factor(&self.tables, to, Case::Sensitive)
+                    .map_err(|error| Error::Parse {
+                        expression: to.to_string(),
+                        error,
+                    })?;
+                let candidate = self.evaluate_tree(to, &tree)?;
+                if source.dims != candidate.dims {
+                    return Err(Error::NotCommensurable {
+                        from: from.to_string(),
+                        to: to.to_string(),
+                        from_dimension: semantics::dims_to_string(&source.dims),
+                        to_dimension: semantics::dims_to_string(&candidate.dims),
+                    });
+                }
+                if candidate.magnitude.is_zero() {
+                    return Err(Error::NonFinite {
+                        expression: format!("{value} {from} -> {to}"),
+                    });
+                }
+                return Err(zero_err);
+            }
+            Err(other) => return Err(other),
+        };
         if source.dims != target.dims {
             return Err(Error::NotCommensurable {
                 from: from.to_string(),
@@ -481,9 +504,15 @@ impl Ucum {
                 to_dimension: semantics::dims_to_string(&target.dims),
             });
         }
+        if !value.is_finite() {
+            return Err(Error::NonFinite {
+                expression: format!("{value} {from} -> {to}"),
+            });
+        }
         let overflow = |_| Error::ExponentOverflow {
             expression: format!("{from} -> {to}"),
         };
+        let inv_target = || Magnitude::ONE.div(target.magnitude).map_err(overflow);
         let result = match (source.special, target.special) {
             // Both proper: one ratio, one rounding (spec/04 rule 8).
             (None, None) => source
@@ -493,15 +522,15 @@ impl Ucum {
                 .scale(value),
             (Some((function, u)), None) => {
                 let canonical = function.to_canonical(source.magnitude.scale(value), u.to_f64());
-                canonical / target.magnitude.to_f64()
+                inv_target()?.scale(canonical)
             }
             (None, Some((function, u))) => {
                 let canonical = source.magnitude.scale(value);
-                function.from_canonical(canonical, u.to_f64()) / target.magnitude.to_f64()
+                inv_target()?.scale(function.from_canonical(canonical, u.to_f64()))
             }
             (Some((f, fu)), Some((g, gu))) => {
                 let canonical = f.to_canonical(source.magnitude.scale(value), fu.to_f64());
-                g.from_canonical(canonical, gu.to_f64()) / target.magnitude.to_f64()
+                inv_target()?.scale(g.from_canonical(canonical, gu.to_f64()))
             }
         };
         if result.is_finite() {
@@ -584,10 +613,13 @@ impl Ucum {
         );
         let combined =
             semantics::combine(left, right, operator).map_err(|f| self.fail(&joined, f))?;
-        let value = match operator {
-            Operator::Multiply => combined.magnitude.scale(a.value * b.value),
-            Operator::Divide => combined.magnitude.scale(a.value / b.value),
-        };
+        if !a.value.is_finite() || !b.value.is_finite() {
+            return Err(Error::NonFinite { expression: joined });
+        }
+        let value =
+            combined
+                .magnitude
+                .combine_values(a.value, b.value, operator == Operator::Divide);
         if !value.is_finite() {
             return Err(Error::NonFinite { expression: joined });
         }
@@ -626,9 +658,24 @@ impl Ucum {
     /// As [`Ucum::convert`], including when the units are not commensurable.
     pub fn compare(&self, a: &Quantity, b: &Quantity) -> Result<Option<Ordering>, Error> {
         if a.value.is_nan() || b.value.is_nan() {
+            let target = self.evaluate(&a.unit)?;
+            let source = self.evaluate(&b.unit)?;
+            if source.dims != target.dims {
+                return Err(Error::NotCommensurable {
+                    from: b.unit.clone(),
+                    to: a.unit.clone(),
+                    from_dimension: semantics::dims_to_string(&source.dims),
+                    to_dimension: semantics::dims_to_string(&target.dims),
+                });
+            }
             return Ok(None);
         }
         let b_in_a = self.convert(b.value, &b.unit, &a.unit)?;
+        if !a.value.is_finite() {
+            return Err(Error::NonFinite {
+                expression: format!("{} {} -> {}", a.value, a.unit, b.unit),
+            });
+        }
         Ok(a.value.partial_cmp(&b_in_a))
     }
 }

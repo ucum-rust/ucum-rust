@@ -75,7 +75,7 @@ impl Element {
     fn collect_text(&self, out: &mut String) {
         for node in &self.children {
             match node {
-                Node::Text(text) if text.contains('\n') => {
+                Node::Text(text) if text.contains(['\n', '\r']) => {
                     out.push_str(text.trim_matches(|c: char| c.is_ascii_whitespace()));
                 }
                 Node::Text(text) => out.push_str(text),
@@ -111,8 +111,13 @@ pub(crate) fn parse(input: &str) -> Result<Element, XmlError> {
             reason: "invalid XML character",
         });
     }
-    let mut reader = Reader { input, pos: 0 };
-    reader.skip_misc()?;
+    let pos = if input.starts_with('\u{feff}') {
+        '\u{feff}'.len_utf8()
+    } else {
+        0
+    };
+    let mut reader = Reader { input, pos };
+    reader.skip_prolog()?;
     let root = reader.element(0)?;
     reader.skip_misc()?;
     if reader.pos < input.len() {
@@ -172,20 +177,96 @@ impl Reader<'_> {
     }
 
     /// Whitespace, the XML declaration, processing instructions, comments,
-    /// and a DOCTYPE without an internal subset.
-    fn skip_misc(&mut self) -> Result<(), XmlError> {
+    /// and at most one DOCTYPE without an internal subset.
+    fn skip_prolog(&mut self) -> Result<(), XmlError> {
+        if self.starts_with("<?xml")
+            && self
+                .input
+                .get(self.pos.saturating_add(5)..)
+                .and_then(|s| s.chars().next())
+                .is_some_and(|c| c.is_ascii_whitespace())
+        {
+            self.advance(5);
+            self.skip_past("?>", "unterminated XML declaration")?;
+        }
+        let mut seen_doctype = false;
         loop {
             self.skip_whitespace();
             if self.starts_with("<?") {
-                self.skip_past("?>", "unterminated processing instruction")?;
+                self.skip_pi()?;
             } else if self.starts_with("<!--") {
-                self.skip_past("-->", "unterminated comment")?;
+                self.skip_comment()?;
             } else if self.starts_with("<!DOCTYPE") {
-                self.skip_past(">", "unterminated DOCTYPE")?;
+                if seen_doctype {
+                    return Err(self.error("duplicate DOCTYPE"));
+                }
+                seen_doctype = true;
+                self.advance(9);
+                if !self.peek().is_some_and(|c| c.is_ascii_whitespace()) {
+                    return Err(self.error("expected whitespace after DOCTYPE"));
+                }
+                self.skip_whitespace();
+                let _ = self.name()?;
+                let Some(end) = self.rest().find('>') else {
+                    return Err(self.error("unterminated DOCTYPE"));
+                };
+                let body = self.rest().get(..end).unwrap_or("");
+                if body.contains('[') || body.contains('<') {
+                    return Err(self.error("DOCTYPE internal subset is not supported"));
+                }
+                self.advance(end.saturating_add(1));
             } else {
                 return Ok(());
             }
         }
+    }
+
+    /// Whitespace, processing instructions, and comments after the root
+    /// element.
+    fn skip_misc(&mut self) -> Result<(), XmlError> {
+        loop {
+            self.skip_whitespace();
+            if self.starts_with("<?") {
+                self.skip_pi()?;
+            } else if self.starts_with("<!--") {
+                self.skip_comment()?;
+            } else {
+                return Ok(());
+            }
+        }
+    }
+
+    fn skip_comment(&mut self) -> Result<(), XmlError> {
+        self.advance(4);
+        let Some(end) = self.rest().find("-->") else {
+            return Err(self.error("unterminated comment"));
+        };
+        let body = self.rest().get(..end).unwrap_or("");
+        if body.contains("--") || body.ends_with('-') {
+            return Err(self.error("invalid '--' in comment"));
+        }
+        self.advance(end.saturating_add(3));
+        Ok(())
+    }
+
+    fn skip_pi(&mut self) -> Result<(), XmlError> {
+        let start = self.pos;
+        self.advance(2);
+        let target = self.name()?;
+        if target.eq_ignore_ascii_case("xml") {
+            return Err(XmlError {
+                offset: start,
+                reason: "unexpected XML declaration or reserved PI target",
+            });
+        }
+        if self.starts_with("?>") {
+            self.advance(2);
+            return Ok(());
+        }
+        if !self.peek().is_some_and(|c| c.is_ascii_whitespace()) {
+            return Err(self.error("expected whitespace after processing instruction target"));
+        }
+        self.skip_past("?>", "unterminated processing instruction")
     }
 
     fn name(&mut self) -> Result<String, XmlError> {
@@ -285,7 +366,7 @@ impl Reader<'_> {
                     children,
                 });
             } else if self.starts_with("<!--") {
-                self.skip_past("-->", "unterminated comment")?;
+                self.skip_comment()?;
             } else if self.starts_with("<![CDATA[") {
                 self.advance(9);
                 let Some(len) = self.rest().find("]]>") else {
@@ -294,7 +375,7 @@ impl Reader<'_> {
                 children.push(Node::Text(self.rest().get(..len).unwrap_or("").to_string()));
                 self.advance(len.saturating_add(3));
             } else if self.starts_with("<?") {
-                self.skip_past("?>", "unterminated processing instruction")?;
+                self.skip_pi()?;
             } else if self.peek() == Some('<') {
                 children.push(Node::Element(self.element(depth.saturating_add(1))?));
             } else {
@@ -372,16 +453,21 @@ mod tests {
     #[test]
     fn parses_elements_attributes_text_and_entities() {
         let doc = r#"<?xml version="1.0"?>
+<?pi?>
+<!DOCTYPE root>
 <!-- comment -->
-<root a="1" b='x &amp; y'>
+<root a="1" b='x &amp; &lt; &gt; &quot; &apos; y'>
+  <?inside arg?>
   <child>1 &#215; 10<sup>3</sup></child>
   <empty k="v"/>
   <![CDATA[<raw>]]>
-</root>"#;
+</root>
+<?trailing?>
+<!-- trailing comment -->"#;
         let root = parse(doc).unwrap();
         assert_eq!(root.name, "root");
         assert_eq!(root.attribute("a"), Some("1"));
-        assert_eq!(root.attribute("b"), Some("x & y"));
+        assert_eq!(root.attribute("b"), Some("x & < > \" ' y"));
         assert_eq!(root.element("child").unwrap().text(), "1 \u{d7} 103");
         assert_eq!(root.element("empty").unwrap().attribute("k"), Some("v"));
         assert!(root.text().contains("<raw>"));
@@ -393,8 +479,13 @@ mod tests {
         assert_eq!(root.text(), "m H2O");
         let wrapped = parse("<p>a<sub>t</sub>\n   </p>").unwrap();
         assert_eq!(wrapped.text(), "at");
+        let cr = parse("<p>a<sub>t</sub>\r   </p>").unwrap();
+        assert_eq!(cr.text(), "at");
+        let bom = parse("\u{feff}<?xml version=\"1.0\"?><a/>").unwrap();
+        assert_eq!(bom.name, "a");
         let spaced = parse("<p>  degree   Celsius </p>").unwrap();
         assert_eq!(spaced.text(), "degree Celsius");
+        assert_eq!(parse("<p>1 <b>2</b> 3</p>").unwrap().text(), "1 2 3");
     }
 
     #[test]
@@ -419,12 +510,33 @@ mod tests {
             "<a>&amp</a>",
             "<a/><b/>",
             "<!-- open",
+            "<!-- a -- b --><a/>",
+            "<!---><a/>",
             "<a><!-- open</a>",
             "<a><![CDATA[ open</a>",
             "<a x=\"open/>",
+            "<??><a/>",
+            "<?pi=1?><a/>",
+            "<?pi open<a/>",
+            "<a/><!DOCTYPE x>",
+            "<!DOCTYPE x><!DOCTYPE y><a/>",
+            "<!DOCTYPE x []><a/>",
+            "<!DOCTYPE x [<!ENTITY a 'b'>]><a/>",
+            "<!DOCTYPE x <a/>",
+            "<!DOCTYPE x",
+            "<!DOCTYPEx><a/>",
+            "<!DOCTYPE ><a/>",
+            "<!DOCTYPE 1><a/>",
+            " <?xml version=\"1.0\"?><a/>",
+            "<?XML version=\"1.0\"?><a/>",
+            "<?xml?><a/>",
+            "<?xml version=\"1.0\"",
+            "<a><?xml version=\"1.0\"?></a>",
+            "<a/><?xml version=\"1.0\"?>",
             "<>",
         ] {
-            assert!(parse(bad).is_err(), "{bad:?} should not parse");
+            let err = parse(bad).unwrap_err();
+            assert!(err.to_string().contains("XML error"), "{bad:?}: {err}");
         }
     }
 

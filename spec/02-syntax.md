@@ -6,16 +6,17 @@ with the one extension in rule 10.
 ## Rules
 
 **Rule 1.** An expression consists only of printable ASCII, bytes 33–126
-(§3). Spaces, control characters, and non-ASCII characters are rejected with
-`ParseError::InvalidCharacter`, inside annotations and square brackets too
-(functional test 1-115a).
+(§3). Spaces, control characters, and non-ASCII characters—as well as
+misplaced `]` outside `[...]`, nested `[` inside `[...]`, and `}` outside
+`{...}`—are rejected with `ParseError::InvalidCharacter`, inside
+annotations and square brackets too (functional test 1-115a).
 
 **Rule 2.** The empty string is not a valid expression
 (`ParseError::Empty`). The display-name function alone treats it as the
 unity, as the functional tests require (spec/08 rule 3).
 
 **Rule 3.** An expression is an optional leading `/` followed by a term;
-a term is components joined by `.` (multiply) and `/` (divide).
+a term is components joined by `.` (multiply) and `/` (divide). `ast::Expression` implements `FromStr` using case-sensitive parsing with the shared registry.
 
 **Rule 4.** An operator stands only between two components, except that
 the very first character may be `/`. A leading `/` inverts the component

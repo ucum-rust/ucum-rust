@@ -137,3 +137,11 @@ impl fmt::Display for Component {
         }
     }
 }
+
+impl std::str::FromStr for Expression {
+    type Err = crate::Error;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        crate::ucum()?.parse(s)
+    }
+}

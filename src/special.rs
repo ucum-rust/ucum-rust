@@ -68,6 +68,9 @@ impl SpecialFunction {
     /// Convert `x`, a value in the special unit, to the canonical value.
     /// `u` is the canonical magnitude of the function's proper unit.
     pub fn to_canonical(self, x: f64, u: f64) -> f64 {
+        if !x.is_finite() || !u.is_finite() || u <= 0.0 {
+            return f64::NAN;
+        }
         match self {
             SpecialFunction::Celsius => (x + 273.15) * u,
             SpecialFunction::Fahrenheit => (x + 459.67) * u,
@@ -83,7 +86,13 @@ impl SpecialFunction {
             SpecialFunction::Ln => x.exp() * u,
             SpecialFunction::Lg => 10f64.powf(x) * u,
             SpecialFunction::LgTimes2 => 10f64.powf(x / 2.0) * u,
-            SpecialFunction::Sqrt => x * x * u,
+            SpecialFunction::Sqrt => {
+                if x < 0.0 {
+                    f64::NAN
+                } else {
+                    x * x * u
+                }
+            }
             SpecialFunction::Ld => 2f64.powf(x) * u,
         }
     }
@@ -91,12 +100,21 @@ impl SpecialFunction {
     /// Convert `c`, a canonical value, to a value in the special unit.
     /// The inverse of [`SpecialFunction::to_canonical`].
     pub fn from_canonical(self, c: f64, u: f64) -> f64 {
+        if !c.is_finite() || !u.is_finite() || u <= 0.0 {
+            return f64::NAN;
+        }
         let r = c / u;
         match self {
             SpecialFunction::Celsius => r - 273.15,
             SpecialFunction::Fahrenheit => r - 459.67,
             SpecialFunction::Reaumur => r - 218.52,
-            SpecialFunction::TanTimes100 => c.tan() * 100.0,
+            SpecialFunction::TanTimes100 => {
+                if c.abs() >= std::f64::consts::FRAC_PI_2 {
+                    f64::NAN
+                } else {
+                    c.tan() * 100.0
+                }
+            }
             SpecialFunction::HomeopathicX => -r.log10(),
             SpecialFunction::HomeopathicC => -r.log10() / 2.0,
             SpecialFunction::HomeopathicM => -r.log10() / 3.0,
@@ -164,5 +182,28 @@ mod tests {
             assert!(SpecialFunction::from_name(name).is_some(), "{name}");
         }
         assert_eq!(SpecialFunction::from_name("cel"), None);
+    }
+
+    #[test]
+    fn rejects_out_of_domain_and_non_finite_inputs() {
+        for f in ALL {
+            for bad in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+                assert!(f.to_canonical(bad, 1.0).is_nan(), "{f:?}({bad})");
+                assert!(f.from_canonical(bad, 1.0).is_nan(), "{f:?}^-1({bad})");
+            }
+            for bad_u in [0.0, -1.0, f64::INFINITY, f64::NAN] {
+                assert!(f.to_canonical(1.0, bad_u).is_nan(), "{f:?} u={bad_u}");
+                assert!(f.from_canonical(1.0, bad_u).is_nan(), "{f:?}^-1 u={bad_u}");
+            }
+        }
+        assert_eq!(SpecialFunction::Sqrt.to_canonical(0.0, 1.0), 0.0);
+        assert_eq!(SpecialFunction::Sqrt.from_canonical(0.0, 1.0), 0.0);
+        assert!(SpecialFunction::Sqrt.to_canonical(-1.0, 1.0).is_nan());
+        assert!(SpecialFunction::Sqrt.from_canonical(-1.0, 1.0).is_nan());
+        assert!(
+            SpecialFunction::TanTimes100
+                .from_canonical(std::f64::consts::FRAC_PI_2, 1.0)
+                .is_nan()
+        );
     }
 }

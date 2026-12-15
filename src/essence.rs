@@ -43,6 +43,8 @@ pub struct FunctionDefinition {
     pub name: String,
     /// The scalar of the function's proper unit.
     pub value: f64,
+    /// That scalar as written in the table.
+    pub(crate) value_text: String,
     /// The function's proper unit, e.g. `K` or `10*-5.Pa`.
     pub unit: String,
 }
@@ -117,6 +119,7 @@ fn required<'a>(
 ) -> Result<&'a str, EssenceError> {
     element
         .attribute(field)
+        .filter(|value| !value.is_empty())
         .ok_or_else(|| EssenceError::Missing {
             element: label.to_string(),
             field,
@@ -126,7 +129,7 @@ fn required<'a>(
 fn number(text: &str, code: &str) -> Result<f64, EssenceError> {
     let trimmed = text.trim();
     match trimmed.parse::<f64>() {
-        Ok(value) if value.is_finite() => Ok(value),
+        Ok(value) if value.is_finite() && value > 0.0 => Ok(value),
         _ => Err(EssenceError::InvalidNumber {
             code: code.to_string(),
             text: text.to_string(),
@@ -136,6 +139,10 @@ fn number(text: &str, code: &str) -> Result<f64, EssenceError> {
 
 fn child_text(element: &Element, name: &str) -> Option<String> {
     element.element(name).map(Element::text)
+}
+
+fn non_empty_child_text(element: &Element, name: &str) -> Option<String> {
+    child_text(element, name).filter(|text| !text.is_empty())
 }
 
 pub(crate) fn parse(xml_text: &str) -> Result<Essence, EssenceError> {
@@ -188,7 +195,7 @@ fn base_unit(element: &Element) -> Result<Atom, EssenceError> {
     let dimension = required(element, "dim", &label)?.chars().next();
     Ok(Atom {
         names: element.elements_named("name").map(Element::text).collect(),
-        print_symbol: child_text(element, "printSymbol"),
+        print_symbol: non_empty_child_text(element, "printSymbol"),
         property: child_text(element, "property").unwrap_or_default(),
         class: None,
         is_base: true,
@@ -219,11 +226,19 @@ fn unit(element: &Element) -> Result<Atom, EssenceError> {
             Some(FunctionDefinition {
                 name: required(function, "name", &label)?.to_string(),
                 value: number(text, &code)?,
+                value_text: text.to_string(),
                 unit: required(function, "Unit", &label)?.to_string(),
             })
         }
         None => None,
     };
+    let is_special = flag("isSpecial");
+    if is_special && function.is_none() {
+        return Err(EssenceError::Missing {
+            element: label,
+            field: "function",
+        });
+    }
     let value_text = value.attribute("value").unwrap_or("1").to_string();
     let definition = Definition {
         unit: required(value, "Unit", &label)?.to_string(),
@@ -234,13 +249,13 @@ fn unit(element: &Element) -> Result<Atom, EssenceError> {
     };
     Ok(Atom {
         names: element.elements_named("name").map(Element::text).collect(),
-        print_symbol: child_text(element, "printSymbol"),
+        print_symbol: non_empty_child_text(element, "printSymbol"),
         property: child_text(element, "property").unwrap_or_default(),
         class: element.attribute("class").map(str::to_string),
         is_base: false,
         dimension: None,
         is_metric: flag("isMetric"),
-        is_special: flag("isSpecial"),
+        is_special: is_special || definition.function.is_some(),
         is_arbitrary: flag("isArbitrary"),
         definition: Some(definition),
         code,
@@ -266,6 +281,8 @@ mod tests {
         assert_eq!(micro.print_symbol, "\u{3bc}");
         let ampere = essence.atoms.iter().find(|a| a.code == "A").unwrap();
         assert_eq!(ampere.name(), "amp\u{e8}re");
+        let feu = essence.atoms.iter().find(|a| a.code == "[FEU]").unwrap();
+        assert_eq!(feu.print_symbol, None);
     }
 
     #[test]
@@ -279,8 +296,25 @@ mod tests {
             Err(EssenceError::Missing { .. })
         ));
         assert!(matches!(
+            parse(r#"<root><prefix Code="" CODE="K"><value value="1000"/></prefix></root>"#),
+            Err(EssenceError::Missing { .. })
+        ));
+        assert!(matches!(
             parse(r#"<root><prefix Code="k" CODE="K"><value value="x"/></prefix></root>"#),
             Err(EssenceError::InvalidNumber { .. })
+        ));
+        assert!(matches!(
+            parse(r#"<root><prefix Code="k" CODE="K"><value value="0"/></prefix></root>"#),
+            Err(EssenceError::InvalidNumber { .. })
+        ));
+        assert!(matches!(
+            parse(
+                r#"<root><unit Code="x" CODE="X" isSpecial="yes"><value Unit="m"/></unit></root>"#
+            ),
+            Err(EssenceError::Missing {
+                field: "function",
+                ..
+            })
         ));
         assert!(parse("<root").is_err());
     }

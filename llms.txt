@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Entry point: `ucum_rust::ucum()` returns a shared `&'static Ucum`; methods: `validate`, `parse`, `parse_with(expr, Case::Insensitive)`, `canonical`, `is_commensurable`, `convert`, `display_name`, `parse_quantity`, `convert_quantity`, `multiply`, `divide`, `compare`, `atom`, `prefix`, `search`.
+- Entry point: `ucum_rust::ucum()` returns a shared `&'static Ucum`; methods: `validate`, `parse`, `parse_with(expr, Case::Insensitive)`, `canonical`, `is_commensurable`, `convert`, `display_name`, `parse_quantity`, `convert_quantity`, `multiply`, `divide`, `compare`, `atom`, `prefix`, `search`. `ast::Expression` and `Quantity` implement `FromStr`, and top-level free functions mirror `validate`, `parse`, `parse_with`, `parse_quantity`, `convert`, `canonical`, `is_commensurable`, and `display_name`.
 - `ucum_rust::Error` is typed and `#[non_exhaustive]`. Parse errors carry byte positions. An all-zero factor gives `ParseError::ZeroFactor`. Zero exponents and zero quantity values are valid.
 - `canonical` returns `Error::NonFinite` for magnitudes outside the positive finite `f64` range. Use `convert` directly so large decimal scales can cancel.
 - `Ucum::from_xml` resolves custom table definitions and reports circular references as `EssenceError::Cycle`.

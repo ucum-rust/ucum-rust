@@ -27,7 +27,11 @@ value in the special unit, `r` the value in the function's proper unit
 
 For the two tangent functions the canonical unit of angle is the radian,
 so the angle is computed in radians directly whichever proper unit (`rad`
-or `deg`) the table names. A table naming any other function fails to load
+or `deg`) the table names. Each function is restricted to its invertible
+domain (`|c| < π/2` for `tanTimes100` / `100tan`, `x ≥ 0` and `r ≥ 0` for
+`sqrt`, and `r > 0` for logarithmic, potency, and `pH` functions); values
+outside those domains yield non-finite results (`Error::NonFinite` in
+conversions). A table naming any other function fails to load
 (`EssenceError::UnknownFunction`).
 
 **Rule 2.** A special unit may be scaled by a prefix, by numbers, and by

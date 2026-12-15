@@ -29,3 +29,11 @@ impl fmt::Display for Quantity {
         write!(f, "{} {}", crate::format_number(self.value), self.unit)
     }
 }
+
+impl std::str::FromStr for Quantity {
+    type Err = crate::Error;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        crate::ucum()?.parse_quantity(s)
+    }
+}

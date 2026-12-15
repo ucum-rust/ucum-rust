@@ -1,6 +1,6 @@
 [package]
 name = "ucum-rust"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 rust-version = "1.98"
 description = "Unified Code for Units of Measure (UCUM): parse, validate, canonicalize, and convert unit expressions, including special and arbitrary units. Zero dependencies; embeds the unmodified official ucum-essence.xml table."

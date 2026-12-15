@@ -87,6 +87,11 @@ fn logarithmic_and_other_special_units() {
     assert!(close(convert(2.0, "[m/s2/Hz^(1/2)]", "m2/s4/Hz"), 4.0));
     // Special to special through the shared proper unit.
     assert!(close(convert(0.0, "Cel", "[degRe]"), 0.0));
+    // Special scaled by dimensionless factor or annotation.
+    assert!(close(convert(2.0, "Cel/2", "K"), 274.15));
+    assert!(close(convert(1.0, "Cel.{air}", "K"), 274.15));
+    // Special to scaled proper unit uses exact decimal inversion.
+    assert_eq!(convert(-7.0, "B", "10*-9"), 100.0);
 }
 
 #[test]
@@ -312,6 +317,42 @@ fn parse_errors_are_specific() {
         }
     ));
     assert!(matches!(
+        parse_error("]"),
+        ParseError::InvalidCharacter {
+            position: 0,
+            character: ']'
+        }
+    ));
+    assert!(matches!(
+        parse_error("m]"),
+        ParseError::InvalidCharacter {
+            position: 1,
+            character: ']'
+        }
+    ));
+    assert!(matches!(
+        parse_error("[in_i]]"),
+        ParseError::InvalidCharacter {
+            position: 6,
+            character: ']'
+        }
+    ));
+    assert!(matches!(
+        parse_error("[a[b]"),
+        ParseError::InvalidCharacter {
+            position: 2,
+            character: '['
+        }
+    ));
+    assert!(matches!(
+        parse_error("{a} m"),
+        ParseError::InvalidCharacter {
+            position: 3,
+            character: ' '
+        }
+    ));
+    assert!(matches!(parse_error("k"), ParseError::UnknownUnit { .. }));
+    assert!(matches!(
         parse_error("[a\u{e9}]"),
         ParseError::InvalidCharacter { position: 2, .. }
     ));
@@ -348,10 +389,13 @@ fn parse_errors_are_specific() {
         "{a{b}",
         "-2",
         "m 2",
+        "m]",
+        "[a[b]",
         "foo",
         "k[in_i]",
         "m{a}{b}",
         "m3000000000",
+        &deep,
     ] {
         let message = ucum().unwrap().validate(bad).unwrap_err().to_string();
         assert!(message.starts_with("invalid unit"), "{message}");
@@ -372,6 +416,88 @@ fn exponent_overflow_and_non_finite_results() {
     assert!(matches!(
         ucum.convert(1.0, "m", "0.m"),
         Err(Error::NonFinite { .. })
+    ));
+    assert!(matches!(
+        ucum.convert(1.0, "m", "0.s"),
+        Err(Error::NotCommensurable { .. })
+    ));
+    assert!(matches!(
+        ucum.convert(1.0, "m", "0.unknown"),
+        Err(Error::Parse {
+            error: ParseError::UnknownUnit { .. },
+            ..
+        })
+    ));
+    assert!(matches!(
+        ucum.convert(1.0, "m", "0..m"),
+        Err(Error::Parse {
+            error: ParseError::UnexpectedOperator { .. },
+            ..
+        })
+    ));
+    assert!(matches!(
+        ucum.convert(1.0, "m", "m/0"),
+        Err(Error::Parse {
+            error: ParseError::ZeroFactor { position: 2 },
+            ..
+        })
+    ));
+    assert!(matches!(
+        ucum.convert(1.0, "m", "0.Cel2"),
+        Err(Error::SpecialUnit {
+            misuse: SpecialUnitMisuse::Exponent,
+            ..
+        })
+    ));
+    assert!(matches!(
+        ucum.convert(f64::INFINITY, "[pH]", "mol/L"),
+        Err(Error::NonFinite { .. })
+    ));
+    assert!(matches!(
+        ucum.convert(f64::INFINITY, "[p'diop]", "rad"),
+        Err(Error::NonFinite { .. })
+    ));
+    for angle in [90.0, -90.0, 180.0] {
+        assert!(matches!(
+            ucum.convert(angle, "deg", "%[slope]"),
+            Err(Error::NonFinite { .. })
+        ));
+    }
+    assert!(matches!(
+        ucum.convert(-2.0, "[m/s2/Hz^(1/2)]", "m2/s4/Hz"),
+        Err(Error::NonFinite { .. })
+    ));
+    assert!(matches!(
+        ucum.convert(1e308, "1000.[p'diop]", "rad"),
+        Err(Error::NonFinite { .. })
+    ));
+    assert!(matches!(
+        ucum.convert(1e308, "1000.[pH]", "mol/L"),
+        Err(Error::NonFinite { .. })
+    ));
+    assert!(matches!(
+        ucum.convert(-1e308, "1000.B", "1"),
+        Err(Error::NonFinite { .. })
+    ));
+    for zero_target in ["1/(1/0).m", "/(m-1/0)", "0.(m/0)"] {
+        assert!(
+            matches!(
+                ucum.convert(1.0, "m", zero_target),
+                Err(Error::Parse {
+                    error: ParseError::ZeroFactor { .. },
+                    ..
+                })
+            ),
+            "{zero_target}"
+        );
+    }
+    assert!(matches!(
+        ucum.convert(1e308, "km", "mm"),
+        Err(Error::NonFinite { .. })
+    ));
+    assert!(matches!(
+        ucum.convert(1.0, "10*2000000000", "10*-2000000000"),
+        Err(Error::ExponentOverflow { .. })
     ));
 }
 
@@ -408,6 +534,16 @@ fn extreme_exponents_cancel_before_the_final_range_check() {
     }
     assert_eq!(convert(1.0, "10*401", "10^400"), 10.0);
     assert_eq!(convert(1.0, "10*-400", "10^-401"), 10.0);
+    // Non-unit mantissas also normalize rather than overflowing prematurely.
+    assert!(close(
+        u.canonical("[in_i]150").unwrap().magnitude(),
+        0.0254_f64.powi(150)
+    ));
+    assert!(u.canonical("[mi_i]50").unwrap().magnitude().is_finite());
+    assert_eq!(convert(1e308, "[in_i]", "m"), 2.54e306);
+    assert_eq!(convert(2.0, "min400", "min400"), 2.0);
+    let huge_one = "1".repeat(400);
+    assert_eq!(convert(2.0, &huge_one, &huge_one), 2.0);
 }
 
 #[test]
@@ -452,6 +588,46 @@ fn case_insensitive_codes() {
         "ug/(24.h)"
     );
     assert!(ucum.parse_with("MG/DL", Case::Sensitive).is_err());
+}
+
+#[test]
+fn every_atom_and_prefixed_metric_atom_resolves_case_insensitively() {
+    let ucum = ucum().unwrap();
+    fn expected_code(code: &str) -> &str {
+        match code {
+            "L" => "l",
+            "[IU]" => "[iU]",
+            _ => code,
+        }
+    }
+    for atom in ucum.atoms() {
+        let expected = expected_code(&atom.code);
+        for input in [
+            atom.code_ci.to_ascii_uppercase(),
+            atom.code_ci.to_ascii_lowercase(),
+        ] {
+            assert_eq!(
+                ucum.parse_with(&input, Case::Insensitive)
+                    .unwrap()
+                    .to_string(),
+                expected,
+                "{} via {input}",
+                atom.code
+            );
+        }
+    }
+    for atom in ucum.atoms().iter().filter(|a| a.is_metric) {
+        let atom_expected = expected_code(&atom.code);
+        for prefix in ucum.prefixes() {
+            let ci = format!("{}{}", prefix.code_ci, atom.code_ci);
+            let cs = format!("{}{}", prefix.code, atom_expected);
+            assert_eq!(
+                ucum.parse_with(&ci, Case::Insensitive).unwrap().to_string(),
+                cs,
+                "{ci}"
+            );
+        }
+    }
 }
 
 #[test]
@@ -501,6 +677,14 @@ fn search_is_ordered_and_deterministic() {
     let found = ucum.search("m");
     assert_eq!(found.first().map(|a| a.code.as_str()), Some("m"));
     assert!(ucum.search("inch").iter().any(|a| a.code == "[in_i]"));
+    assert!(ucum.search("ANN_").iter().any(|a| a.code == "a_t"));
+    assert_eq!(
+        ucum.search("ann").first().map(|a| a.code.as_str()),
+        Some("a")
+    );
+    assert!(ucum.search("[GC").iter().any(|a| a.code == "[G]"));
+    assert!(ucum.search("\u{3a9}").iter().any(|a| a.code == "Ohm"));
+    assert!(ucum.search("illuminance").iter().any(|a| a.code == "lx"));
     assert!(ucum.search("").is_empty());
     assert!(ucum.search("no such unit anywhere").is_empty());
     let again: Vec<_> = ucum.search("m").iter().map(|a| a.code.clone()).collect();
@@ -511,12 +695,25 @@ fn search_is_ordered_and_deterministic() {
 }
 
 #[test]
+fn no_atom_code_ends_in_digit_outside_brackets() {
+    let ucum = ucum().unwrap();
+    let bad =
+        |code: &str| !code.ends_with(']') && code.as_bytes().last().is_some_and(u8::is_ascii_digit);
+    for atom in ucum.atoms() {
+        assert!(!bad(&atom.code), "atom code {}", atom.code);
+        assert!(!bad(&atom.code_ci), "atom code_ci {}", atom.code_ci);
+    }
+}
+
+#[test]
 fn table_metadata() {
     let ucum = ucum().unwrap();
     assert_eq!(ucum.version(), "2.2");
     assert_eq!(ucum.revision_date(), "2024-06-17");
     assert_eq!(ucum.atoms().iter().filter(|a| a.is_base).count(), 7);
+    assert_eq!(ucum.prefixes().len(), 24);
     assert_eq!(ucum.atom("[in_i]").unwrap().name(), "inch");
+    assert_eq!(ucum.atom("[FEU]").unwrap().print_symbol, None);
     assert_eq!(ucum.prefix("k").unwrap().value, 1000.0);
     assert!(ucum.atom("nope").is_none());
     assert!(ucum.prefix("nope").is_none());
@@ -552,6 +749,26 @@ fn quantities() {
     let unknown = Quantity::new(f64::NAN, "m");
     assert_eq!(ucum.compare(&unknown, &km).unwrap(), None);
     assert_eq!(ucum.compare(&km, &unknown).unwrap(), None);
+    assert!(matches!(
+        ucum.compare(&unknown, &Quantity::new(1.0, "s")),
+        Err(Error::NotCommensurable { .. })
+    ));
+    assert!(matches!(
+        ucum.compare(&Quantity::new(1.0, "s"), &unknown),
+        Err(Error::NotCommensurable { .. })
+    ));
+    assert!(matches!(
+        ucum.compare(&Quantity::new(f64::NAN, "bogus"), &km),
+        Err(Error::Parse { .. })
+    ));
+    assert!(matches!(
+        ucum.compare(&Quantity::new(f64::INFINITY, "km"), &km),
+        Err(Error::NonFinite { .. })
+    ));
+    assert!(matches!(
+        ucum.compare(&km, &Quantity::new(f64::INFINITY, "km")),
+        Err(Error::NonFinite { .. })
+    ));
     let m999 = Quantity::new(999.0, "m");
     assert_eq!(ucum.compare(&km, &m999).unwrap(), Some(Ordering::Greater));
     assert_eq!(
@@ -564,9 +781,37 @@ fn quantities() {
         .multiply(&Quantity::new(2.0, "m"), &Quantity::new(3.0, "cm"))
         .unwrap();
     assert!(close(area.value, 0.06) && area.unit == "m2");
+    assert!(close(
+        ucum.multiply(&Quantity::new(1e-165, "Ym"), &Quantity::new(1e-165, "Ym"))
+            .unwrap()
+            .value,
+        1e-282
+    ));
+    assert!(close(
+        ucum.multiply(&Quantity::new(1e160, "nm"), &Quantity::new(1e160, "nm"))
+            .unwrap()
+            .value,
+        1e302
+    ));
+    assert!(close(
+        ucum.divide(&Quantity::new(1e200, "nm"), &Quantity::new(1e-115, "km"))
+            .unwrap()
+            .value,
+        1e303
+    ));
+    assert!(close(
+        ucum.divide(&Quantity::new(1e-170, "Ym"), &Quantity::new(1e165, "ym"))
+            .unwrap()
+            .value,
+        1e-287
+    ));
     assert!(ucum.multiply(&Quantity::new(1.0, "Cel"), &km).is_err());
     assert!(matches!(
         ucum.divide(&Quantity::new(1.0, "m"), &Quantity::new(0.0, "m")),
+        Err(Error::NonFinite { .. })
+    ));
+    assert!(matches!(
+        ucum.divide(&Quantity::new(1.0, "m"), &Quantity::new(f64::INFINITY, "m")),
         Err(Error::NonFinite { .. })
     ));
 }
@@ -574,6 +819,30 @@ fn quantities() {
 #[test]
 fn convenience_functions_use_the_shared_registry() {
     assert!(ucum_rust::validate("mg/dL").is_ok());
+    assert_eq!(ucum_rust::parse("mg/dL").unwrap().to_string(), "mg/dL");
+    assert_eq!(
+        ucum_rust::parse_with("MG/DL", Case::Insensitive)
+            .unwrap()
+            .to_string(),
+        "mg/dl"
+    );
+    assert_eq!(
+        ucum_rust::parse_quantity("36 km/h").unwrap(),
+        Quantity::new(36.0, "km/h")
+    );
+    assert_eq!(
+        "mg/dL"
+            .parse::<ucum_rust::ast::Expression>()
+            .unwrap()
+            .to_string(),
+        "mg/dL"
+    );
+    assert!("".parse::<ucum_rust::ast::Expression>().is_err());
+    assert_eq!(
+        "36 km/h".parse::<Quantity>().unwrap(),
+        Quantity::new(36.0, "km/h")
+    );
+    assert!("nope m".parse::<Quantity>().is_err());
     assert_eq!(ucum_rust::convert(1.0, "km", "m").unwrap(), 1000.0);
     assert_eq!(ucum_rust::canonical("km").unwrap().unit(), "m");
     assert!(ucum_rust::is_commensurable("km", "[mi_i]").unwrap());
@@ -584,13 +853,28 @@ fn convenience_functions_use_the_shared_registry() {
 fn number_formatting() {
     assert_eq!(format_number(f64::MAX), "1.79769313486232e308");
     assert_eq!(format_number(-f64::MAX), "-1.79769313486232e308");
+    assert_eq!(format_number(f64::from_bits(1)), "4.94065645841247e-324");
+    assert_eq!(format_number(f64::MIN_POSITIVE), "2.2250738585072e-308");
     assert_eq!(format_number(98.59999999999997), "98.6");
     assert_eq!(format_number(0.0063), "0.0063");
+    assert_eq!(format_number(1e-6), "0.000001");
+    assert_eq!(
+        format_number(f64::from_bits(1e-6_f64.to_bits() - 1)),
+        "0.000001"
+    );
+    assert_eq!(format_number(1e20), "100000000000000000000");
+    assert_eq!(
+        format_number(f64::from_bits(1e21_f64.to_bits() - 1)),
+        "1e21"
+    );
     assert_eq!(format_number(1e24), "1e24");
     assert_eq!(format_number(1e-7), "1e-7");
     assert_eq!(format_number(0.0), "0");
+    assert_eq!(format_number(-0.0), "0");
     assert_eq!(format_number(-2.5), "-2.5");
     assert_eq!(format_number(f64::INFINITY), "inf");
+    assert_eq!(format_number(f64::NEG_INFINITY), "-inf");
+    assert_eq!(format_number(f64::NAN), "NaN");
 }
 
 const TINY: &str = r#"<?xml version="1.0"?>
@@ -680,12 +964,113 @@ fn loading_other_tables() {
     );
     assert!(matches!(duplicate, Err(EssenceError::DuplicateCode(_))));
 
-    assert!(matches!(Ucum::from_xml("<root"), Err(EssenceError::Xml(_))));
+    let zero_scale = tiny(
+        r#"<unit Code="z" CODE="Z" isMetric="no" class="x"><name>z</name><property>p</property><value Unit="m" UNIT="M" value="0">0</value></unit>"#,
+    );
+    assert!(matches!(
+        zero_scale,
+        Err(EssenceError::InvalidNumber { .. })
+    ));
+
+    let missing_fn = tiny(
+        r#"<unit Code="sp" CODE="SP" isMetric="no" isSpecial="yes" class="x"><name>sp</name><property>p</property><value Unit="m" UNIT="M"/></unit>"#,
+    );
+    assert!(matches!(
+        missing_fn,
+        Err(EssenceError::Missing {
+            field: "function",
+            ..
+        })
+    ));
+
+    let decimal_fn = tiny(
+        r#"<extra>ignored</extra>
+        <unit Code="c" CODE="C" isMetric="no" class="x"><name>c</name><property>t</property><value Unit="Cel(0.001 m)"><function name="Cel" value="0.001" Unit="m"/></value></unit>"#,
+    )
+    .unwrap();
+    assert!(decimal_fn.atom("c").unwrap().is_special);
+    assert_eq!(decimal_fn.convert(0.0, "c", "m").unwrap(), 0.27315);
+
+    let dup_prefix = tiny(r#"<prefix Code="k" CODE="K"><value value="1000"/></prefix>"#);
+    assert!(matches!(dup_prefix, Err(EssenceError::DuplicateCode(_))));
+
+    let missing_prefix_val = tiny(r#"<prefix Code="x" CODE="X"/>"#);
+    assert!(matches!(
+        missing_prefix_val,
+        Err(EssenceError::Missing { field: "value", .. })
+    ));
+
+    let missing_unit_val = tiny(r#"<unit Code="x" CODE="X"/>"#);
+    assert!(matches!(
+        missing_unit_val,
+        Err(EssenceError::Missing { field: "value", .. })
+    ));
+
+    let special_ref = tiny(
+        r#"<unit Code="c" CODE="C" isSpecial="yes"><value Unit="m"><function name="Cel" value="1" Unit="m"/></value></unit>
+        <unit Code="x" CODE="X"><value Unit="c"/></unit>"#,
+    );
+    assert!(matches!(
+        special_ref,
+        Err(EssenceError::InvalidDefinition { .. })
+    ));
+
+    let special_fn_misuse = tiny(
+        r#"<unit Code="c" CODE="C" isSpecial="yes"><value Unit="m"><function name="Cel" value="1" Unit="m"/></value></unit>
+        <unit Code="x" CODE="X" isSpecial="yes"><value Unit="c2"><function name="Cel" value="1" Unit="c2"/></value></unit>"#,
+    );
+    assert!(matches!(
+        special_fn_misuse,
+        Err(EssenceError::InvalidDefinition { .. })
+    ));
+
+    let def_overflow = tiny(r#"<unit Code="x" CODE="X"><value Unit="m2147483647.m"/></unit>"#);
+    assert!(matches!(
+        def_overflow,
+        Err(EssenceError::InvalidDefinition { .. })
+    ));
+
+    let wrong_root = Ucum::from_xml("<wrong/>").unwrap_err();
+    assert!(wrong_root.to_string().contains("<wrong>"));
+
+    let xml_err = Ucum::from_xml("<root").unwrap_err();
+    assert!(matches!(xml_err, EssenceError::Xml(_)));
+    assert!(std::error::Error::source(&xml_err).is_some());
+    assert!(xml_err.to_string().starts_with("essence table:"));
+    let wrapped: Error = xml_err.clone().into();
+    assert!(std::error::Error::source(&wrapped).is_some());
+    assert_eq!(wrapped.to_string(), xml_err.to_string());
+
     for error in [
         cycle.unwrap_err(),
         unknown_function.unwrap_err(),
+        bad_definition.unwrap_err(),
         duplicate.unwrap_err(),
+        dup_prefix.unwrap_err(),
+        missing_prefix_val.unwrap_err(),
+        missing_unit_val.unwrap_err(),
+        zero_scale.unwrap_err(),
+        missing_fn.unwrap_err(),
+        special_ref.unwrap_err(),
+        special_fn_misuse.unwrap_err(),
+        def_overflow.unwrap_err(),
+        wrong_root,
     ] {
         assert!(error.to_string().starts_with("essence table:"), "{error}");
+        assert!(std::error::Error::source(&error).is_none());
+    }
+    assert!(std::error::Error::source(&ucum().unwrap().validate("").unwrap_err()).is_some());
+
+    let u = ucum().unwrap();
+    for err in [
+        u.canonical("Cel2").unwrap_err(),
+        u.canonical("/Cel").unwrap_err(),
+        u.canonical("Cel.[degF]").unwrap_err(),
+        u.convert(1.0, "Cel/s", "K/s").unwrap_err(),
+        u.canonical("Cel").unwrap_err(),
+        u.canonical("m2147483647.m").unwrap_err(),
+    ] {
+        assert!(!err.to_string().is_empty());
+        assert!(std::error::Error::source(&err).is_none());
     }
 }

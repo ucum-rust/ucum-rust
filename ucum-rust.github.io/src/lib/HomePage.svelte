@@ -17,6 +17,7 @@
 		DataTableTD
 	} from '@lilydesignsystem/svelte-headless';
 	import { ucumTable, examples, countByKind } from '#lib/units.js';
+	import { createEvaluator } from '#lib/ucum-eval.js';
 	import { ui, fmt } from '#lib/i18n.js';
 	import { hero } from '#lib/content.js';
 	import { LOCALE_LABELS, WORLD_LOCALES, bcp47, prefix, type Locale } from '#lib/locales.js';
@@ -27,6 +28,16 @@
 	const h = $derived(hero(locale));
 	const base = $derived(prefix(locale, rooted));
 	const versions = { version: ucumTable.ucumVersion, date: ucumTable.revisionDate };
+	const evaluator = createEvaluator(ucumTable);
+
+	let convValue = $state('37');
+	let convFrom = $state('Cel');
+	let convTo = $state('[degF]');
+	let convCi = $state(false);
+
+	const convResult = $derived(evaluator.convert(convValue, convFrom, convTo, convCi));
+	const fromInspect = $derived(evaluator.inspect(convFrom, convCi));
+	const toInspect = $derived(evaluator.inspect(convTo, convCi));
 
 	const install = $derived(`cargo add ucum-rust          # ${t.installLibrary}
 cargo install ucum-rust      # ${t.installCli}`);
@@ -146,7 +157,6 @@ canonical:     0.0254 m`;
 		<div class="container">
 			<h2 id="quick-start-heading">{t.quickStartHeading}</h2>
 			<pre class="code-block" dir="ltr" role="region" aria-label={t.installLabel}><code>{install}</code></pre>
-			<p></p>
 			<!-- Not Lily's CodeBlock: 0.13 renders its own <pre> with an indent inside it. -->
 			<pre class="code-block" dir="ltr" role="region" aria-label={t.quickStartLabel}><code
 					>{quickStart}</code
@@ -185,6 +195,79 @@ canonical:     0.0254 m`;
 				</DataTable>
 			</div>
 
+			<div class="converter-panel">
+				<h3>{t.conversionsHeading}</h3>
+				<form class="converter-form" onsubmit={(e) => e.preventDefault()}>
+					<label class="converter-field">
+						<span>{t.colValue}</span>
+						<input class="search-input" type="text" inputmode="decimal" bind:value={convValue} dir="ltr" />
+					</label>
+					<label class="converter-field">
+						<span>{t.colFrom}</span>
+						<input class="search-input" type="text" bind:value={convFrom} dir="ltr" />
+					</label>
+					<label class="converter-field">
+						<span>{t.colTo}</span>
+						<input class="search-input" type="text" bind:value={convTo} dir="ltr" />
+					</label>
+					<label class="converter-toggle">
+						<input type="checkbox" bind:checked={convCi} />
+						<span>{t.colCaseInsensitive}</span>
+					</label>
+				</form>
+				<div class="converter-output" aria-live="polite">
+					{#if convResult.ok}
+						<p class="converter-result">
+							<strong>{t.colResult}:</strong>
+							<bdi dir="ltr">
+								{convValue.trim()} <code>{fromInspect.normalized ?? convFrom}</code> =
+								<strong>{convResult.formatted}</strong> <code>{toInspect.normalized ?? convTo}</code>
+							</bdi>
+						</p>
+						{#if fromInspect.ok || toInspect.ok}
+							<dl class="converter-meta">
+								{#if fromInspect.ok}
+									<div>
+										<dt>{t.colFrom} — {t.colDisplayName}</dt>
+										<dd><bdi dir="ltr" lang="en">{fromInspect.displayName}</bdi></dd>
+									</div>
+									<div>
+										<dt>{t.colFrom} — {t.colCanonical}</dt>
+										<dd>
+											{#if fromInspect.canonical}
+												<code>{fromInspect.canonical}</code>
+											{:else}
+												<span class="muted" lang="en">{fromInspect.error}</span>
+											{/if}
+										</dd>
+									</div>
+								{/if}
+								{#if toInspect.ok}
+									<div>
+										<dt>{t.colTo} — {t.colDisplayName}</dt>
+										<dd><bdi dir="ltr" lang="en">{toInspect.displayName}</bdi></dd>
+									</div>
+									<div>
+										<dt>{t.colTo} — {t.colCanonical}</dt>
+										<dd>
+											{#if toInspect.canonical}
+												<code>{toInspect.canonical}</code>
+											{:else}
+												<span class="muted" lang="en">{toInspect.error}</span>
+											{/if}
+										</dd>
+									</div>
+								{/if}
+							</dl>
+						{/if}
+					{:else}
+						<Alert type="error" heading={t.colError}>
+							<p lang="en">{convResult.error}</p>
+						</Alert>
+					{/if}
+				</div>
+			</div>
+
 			<div class="two-column">
 				<div>
 					<h3>{t.conversionsHeading}</h3>
@@ -200,10 +283,20 @@ canonical:     0.0254 m`;
 							<DataTableBody>
 								{#each examples.conversions as c (c.from + c.to)}
 									<DataTableRow>
-										<DataTableTD class="number"><bdi>{c.value} <code>{c.from}</code></bdi></DataTableTD>
+										<DataTableTD class="number"
+											><button
+												type="button"
+												class="example-load"
+												onclick={() => {
+													convValue = c.value;
+													convFrom = c.from;
+													convTo = c.to;
+												}}><bdi dir="ltr">{c.value} <code>{c.from}</code></bdi></button
+											></DataTableTD
+										>
 										<DataTableTD><code>{c.to}</code></DataTableTD>
 										{#if c.ok}
-											<DataTableTD class="number">{c.result}</DataTableTD>
+											<DataTableTD class="number"><bdi dir="ltr">{c.result}</bdi></DataTableTD>
 										{:else}
 											<DataTableTD><span class="muted" lang="en">{c.result}</span></DataTableTD>
 										{/if}

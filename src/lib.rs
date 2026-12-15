@@ -90,6 +90,9 @@ pub fn format_number(x: f64) -> String {
     if !x.is_finite() {
         return format!("{x}");
     }
+    if (x.to_bits() << 1) == 0 {
+        return "0".to_string();
+    }
     let rounded = format!("{x:.14e}");
     // The rounded decimal can exceed f64::MAX. Keep scientific notation
     // in decimal throughout, including at the subnormal end of the range.
@@ -101,6 +104,36 @@ pub fn format_number(x: f64) -> String {
         return format!("{digits}e{power}");
     }
     rounded.parse::<f64>().unwrap_or(x).to_string()
+}
+
+/// Parse a case-sensitive expression with the shared registry. See
+/// [`Ucum::parse`].
+///
+/// # Errors
+///
+/// As [`Ucum::parse`].
+pub fn parse(expression: &str) -> Result<ast::Expression, Error> {
+    ucum()?.parse(expression)
+}
+
+/// Parse an expression with the given case convention using the shared
+/// registry. See [`Ucum::parse_with`].
+///
+/// # Errors
+///
+/// As [`Ucum::parse_with`].
+pub fn parse_with(expression: &str, case: Case) -> Result<ast::Expression, Error> {
+    ucum()?.parse_with(expression, case)
+}
+
+/// Parse a quantity string with the shared registry. See
+/// [`Ucum::parse_quantity`].
+///
+/// # Errors
+///
+/// As [`Ucum::parse_quantity`].
+pub fn parse_quantity(text: &str) -> Result<Quantity, Error> {
+    ucum()?.parse_quantity(text)
 }
 
 /// Validate an expression with the shared registry. See [`Ucum::validate`].

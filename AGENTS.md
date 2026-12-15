@@ -56,7 +56,7 @@ build with `pnpm run build`. It is published as a git subtree with
 `locales/<code>/index.md` holds the translated README for each of en-us,
 en-001, en-gb, zh-cn, zh-001, zh-tw, hi-in, hi-001, hi-np, cy-gb, cy-001,
 cy-ar, ar-eg, ar-001, ar-dz, es-mx, es-001, es-es, fr-fr, fr-001, fr-ca,
-ru-ru, ru-001, ru-by, bn-bd, bn-001, bn-in, id-id, id-001, id-my, ja-jp, ja-001, ko-kr, ko-001, sw-tz, sw-001, sv-se, sv-001, nl-nl, nl-001, vi-vn, vi-001, de-de, de-001, de-at, pt-br, pt-001, pt-pt, ur-001, da-001, it-it, and it-001.
+ru-ru, ru-001, ru-by, bn-bd, bn-001, bn-in, id-id, id-001, id-my, ja-jp, ja-001, ko-kr, ko-001, sw-tz, sw-001, sv-se, sv-001, nl-nl, nl-001, vi-vn, vi-001, de-de, de-001, de-at, pt-br, pt-001, pt-pt, ur-001, da-001, it-it, it-001, bg-001, bh-001, cs-001, el-001, et-001, eu-001, fa-001, fi-001, ga-001, gu-001, ha-001, hr-001, hu-001, jv-001, lt-001, lv-001, mr-001, mt-001, pa-001, pl-001, ro-001, sk-001, sl-001, ta-001, te-001, and tr-001.
 Follow `spec/locales-for-global-sharing-with-svelte/index.md`; the current
 status is in `spec/locale/index.md`. Translate serially, keep proper nouns
 and UCUM data unconverted, and keep each file's H1-plus-two-paragraphs

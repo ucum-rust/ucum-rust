@@ -107,7 +107,7 @@
 								<DataTableTD>
 									<span lang="en">{unit.names.join('; ')}</span>
 									{#if unit.printSymbol && unit.printSymbol !== unit.code}
-										<span class="muted"><bdi lang="en">({unit.printSymbol})</bdi></span>
+										<span class="muted"><bdi dir="ltr" lang="en">({unit.printSymbol})</bdi></span>
 									{/if}
 								</DataTableTD>
 								<DataTableTD><span lang="en">{unit.property}</span></DataTableTD>
@@ -153,7 +153,7 @@
 								<DataTableTD><code>{p.code}</code></DataTableTD>
 								<DataTableTD><code>{p.codeCi}</code></DataTableTD>
 								<DataTableTD><span lang="en">{p.name}</span></DataTableTD>
-								<DataTableTD><bdi lang="en">{p.printSymbol}</bdi></DataTableTD>
+								<DataTableTD><bdi dir="ltr" lang="en">{p.printSymbol}</bdi></DataTableTD>
 								<DataTableTD class="number"><code>{p.value}</code></DataTableTD>
 							</DataTableRow>
 						{/each}

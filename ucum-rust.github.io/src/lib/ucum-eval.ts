@@ -1,0 +1,1054 @@
+// Client-side UCUM parser, evaluator, formatter, and converter matching the
+// `ucum-rust` crate's semantics (`src/parser.rs`, `src/semantics.rs`,
+// `src/special.rs`, `src/registry.rs`, `src/display.rs`), operating over the
+// generated `units.json` table with zero external dependencies.
+
+import type { Prefix, Table, Unit } from './units.js';
+
+export const MAX_DEPTH = 64;
+const EXACT_POWER = 22;
+const I32_MIN = -2147483648;
+const I32_MAX = 2147483647;
+
+export type CaseMode = 'sensitive' | 'insensitive';
+
+type ComponentNode =
+	| {
+			kind: 'unit';
+			prefix: string | null;
+			atom: string;
+			exponent: number | null;
+			annotation: string | null;
+	  }
+	| { kind: 'number'; digits: string; annotation: string | null }
+	| { kind: 'annotation'; text: string }
+	| { kind: 'group'; term: TermNode; annotation: string | null };
+
+interface TermNode {
+	first: ComponentNode;
+	rest: Array<['.' | '/', ComponentNode]>;
+}
+
+interface ExpressionNode {
+	leadingSlash: boolean;
+	term: TermNode;
+}
+
+class UcumEvalError extends Error {
+	readonly kind:
+		| 'parse'
+		| 'zero-factor'
+		| 'special'
+		| 'not-commensurable'
+		| 'overflow'
+		| 'non-finite'
+		| 'invalid-number';
+
+	constructor(
+		kind:
+			| 'parse'
+			| 'zero-factor'
+			| 'special'
+			| 'not-commensurable'
+			| 'overflow'
+			| 'non-finite'
+			| 'invalid-number',
+		message: string
+	) {
+		super(message);
+		this.kind = kind;
+	}
+}
+
+function checkedI32(n: number): number {
+	if (!Number.isSafeInteger(n) || n < I32_MIN || n > I32_MAX) {
+		throw new UcumEvalError('overflow', 'exponent overflow');
+	}
+	return n;
+}
+
+interface Magnitude {
+	mantissa: number;
+	exponent: number;
+}
+
+const MAG_ONE: Magnitude = { mantissa: 1, exponent: 0 };
+
+function isZeroFloat(x: number): boolean {
+	return x === 0;
+}
+
+function isOneFloat(x: number): boolean {
+	return x === 1;
+}
+
+function splitScientific(x: number): [number, number] | null {
+	if (!Number.isFinite(x) || x === 0) return null;
+	const text = x.toExponential();
+	const eIdx = text.indexOf('e');
+	if (eIdx === -1) return null;
+	const m = Number(text.slice(0, eIdx));
+	const e = Number(text.slice(eIdx + 1));
+	if (!Number.isFinite(m) || !Number.isInteger(e)) return null;
+	return [m, e];
+}
+
+function normalizeMagnitude(mantissa: number, exponent: number): Magnitude {
+	if (
+		!Number.isFinite(mantissa) ||
+		isZeroFloat(mantissa) ||
+		(Math.abs(mantissa) >= 1e-100 && Math.abs(mantissa) < 1e100)
+	) {
+		return { mantissa, exponent };
+	}
+	const split = splitScientific(mantissa);
+	if (!split) throw new UcumEvalError('overflow', 'exponent overflow');
+	return { mantissa: split[0], exponent: checkedI32(exponent + split[1]) };
+}
+
+function magnitudeFromNumber(value: number): Magnitude {
+	if (
+		Number.isFinite(value) &&
+		!isZeroFloat(value) &&
+		!(Math.abs(value) >= 1e-100 && Math.abs(value) < 1e100)
+	) {
+		const split = splitScientific(value);
+		if (split) return { mantissa: split[0], exponent: split[1] };
+	}
+	return { mantissa: value, exponent: 0 };
+}
+
+function magnitudeFromDecimal(raw: string): Magnitude {
+	const text = raw.trim();
+	const eMatch = /[eE]/.exec(text);
+	const mantissaRaw = eMatch ? text.slice(0, eMatch.index) : text;
+	const expRaw = eMatch ? text.slice(eMatch.index + 1) : '0';
+	const expParsed = /^[+-]?\d+$/.test(expRaw) ? Number(expRaw) : NaN;
+	const mantissaText = mantissaRaw.startsWith('+') ? mantissaRaw.slice(1) : mantissaRaw;
+	const dotIdx = mantissaText.indexOf('.');
+	const intPart = dotIdx === -1 ? mantissaText : mantissaText.slice(0, dotIdx);
+	const fracPart = dotIdx === -1 ? '' : mantissaText.slice(dotIdx + 1);
+	const digits = intPart + fracPart;
+	if (
+		Number.isSafeInteger(expParsed) &&
+		expParsed >= I32_MIN &&
+		expParsed <= I32_MAX &&
+		digits.length > 0 &&
+		/^\d+$/.test(digits)
+	) {
+		const coefficient = digits.replace(/0+$/, '');
+		const sig = coefficient.replace(/^0+/, '');
+		if (sig.length === 0) {
+			return { mantissa: 0, exponent: 0 };
+		}
+		const zeros = digits.length - coefficient.length;
+		const places = fracPart.length;
+		const baseExp = expParsed + zeros - places;
+		if (baseExp >= I32_MIN && baseExp <= I32_MAX) {
+			if (sig.length <= 15) {
+				return { mantissa: Number(sig), exponent: baseExp };
+			}
+			const mantissa = Number(`${sig[0]}.${sig.slice(1)}`);
+			const exp = baseExp + sig.length - 1;
+			if (exp >= I32_MIN && exp <= I32_MAX) {
+				return { mantissa, exponent: exp };
+			}
+		}
+	}
+	return magnitudeFromNumber(Number(text));
+}
+
+function magnitudeToF64(m: Magnitude): number {
+	const { mantissa, exponent } = m;
+	if (exponent === 0 || !Number.isFinite(mantissa) || isZeroFloat(mantissa)) {
+		return mantissa;
+	}
+	if (exponent >= 1 && exponent <= EXACT_POWER) {
+		return mantissa * 10 ** exponent;
+	}
+	if (exponent >= -EXACT_POWER && exponent < 0) {
+		return mantissa / 10 ** -exponent;
+	}
+	const parsed = Number(`${mantissa}e${exponent}`);
+	return Number.isNaN(parsed) ? mantissa * 10 ** exponent : parsed;
+}
+
+function mulMagnitude(a: Magnitude, b: Magnitude): Magnitude {
+	const exponent = checkedI32(a.exponent + b.exponent);
+	const prod = a.mantissa * b.mantissa;
+	if (
+		isZeroFloat(a.mantissa) ||
+		isZeroFloat(b.mantissa) ||
+		!Number.isFinite(a.mantissa) ||
+		!Number.isFinite(b.mantissa) ||
+		(Number.isFinite(prod) && Math.abs(prod) >= 1e-100 && Math.abs(prod) < 1e100)
+	) {
+		return { mantissa: prod, exponent };
+	}
+	const na = normalizeMagnitude(a.mantissa, 0);
+	const nb = normalizeMagnitude(b.mantissa, 0);
+	return normalizeMagnitude(na.mantissa * nb.mantissa, checkedI32(exponent + na.exponent + nb.exponent));
+}
+
+function divMagnitude(a: Magnitude, b: Magnitude): Magnitude {
+	const exponent = checkedI32(a.exponent - b.exponent);
+	if (isZeroFloat(b.mantissa)) {
+		return { mantissa: NaN, exponent };
+	}
+	const quot = a.mantissa / b.mantissa;
+	if (
+		isZeroFloat(a.mantissa) ||
+		!Number.isFinite(a.mantissa) ||
+		!Number.isFinite(b.mantissa) ||
+		(Number.isFinite(quot) && Math.abs(quot) >= 1e-100 && Math.abs(quot) < 1e100)
+	) {
+		return { mantissa: quot, exponent };
+	}
+	const na = normalizeMagnitude(a.mantissa, 0);
+	const nb = normalizeMagnitude(b.mantissa, 0);
+	return normalizeMagnitude(na.mantissa / nb.mantissa, checkedI32(exponent + na.exponent - nb.exponent));
+}
+
+function powiMagnitude(baseIn: Magnitude, n: number): Magnitude {
+	if (n === 0) return MAG_ONE;
+	if (isZeroFloat(baseIn.mantissa)) {
+		return { mantissa: n < 0 ? NaN : 0, exponent: 0 };
+	}
+	if (isOneFloat(baseIn.mantissa)) {
+		return { mantissa: 1, exponent: checkedI32(baseIn.exponent * n) };
+	}
+	if (n >= -16 && n <= 16) {
+		const pow = baseIn.mantissa ** n;
+		if (Number.isFinite(pow) && Math.abs(pow) >= 1e-100 && Math.abs(pow) < 1e100) {
+			return { mantissa: pow, exponent: checkedI32(baseIn.exponent * n) };
+		}
+	}
+	let base = n < 0 ? divMagnitude(MAG_ONE, baseIn) : baseIn;
+	let exp = Math.abs(n);
+	let acc = MAG_ONE;
+	while (exp > 0) {
+		if ((exp & 1) === 1) {
+			acc = mulMagnitude(acc, base);
+		}
+		exp = Math.floor(exp / 2);
+		if (exp > 0) {
+			base = mulMagnitude(base, base);
+		}
+	}
+	return acc;
+}
+
+function scaleParts(mantissa: number, exp: number): number {
+	if (exp > 400) return Math.sign(mantissa) * Infinity;
+	if (exp < -400) return Math.sign(mantissa) * 0;
+	return magnitudeToF64({ mantissa, exponent: exp });
+}
+
+function scaleMagnitude(m: Magnitude, value: number): number {
+	if (
+		!Number.isFinite(value) ||
+		isZeroFloat(value) ||
+		!Number.isFinite(m.mantissa) ||
+		isZeroFloat(m.mantissa) ||
+		m.exponent === 0
+	) {
+		return value * m.mantissa;
+	}
+	const prod = value * m.mantissa;
+	if (Number.isFinite(prod) && Math.abs(prod) >= 1e-100 && Math.abs(prod) < 1e100) {
+		return magnitudeToF64({ mantissa: prod, exponent: m.exponent });
+	}
+	const sv = splitScientific(value);
+	const sm = splitScientific(m.mantissa);
+	if (!sv || !sm) return prod;
+	return scaleParts(sv[0] * sm[0], m.exponent + sv[1] + sm[1]);
+}
+
+function specialToCanonical(name: string, x: number, u: number): number {
+	if (!Number.isFinite(x) || !Number.isFinite(u) || u <= 0) return NaN;
+	switch (name) {
+		case 'Cel':
+			return (x + 273.15) * u;
+		case 'degF':
+			return (x + 459.67) * u;
+		case 'degRe':
+			return (x + 218.52) * u;
+		case 'tanTimes100':
+		case '100tan':
+			return Math.atan(x / 100);
+		case 'hpX':
+			return 10 ** -x * u;
+		case 'hpC':
+			return 100 ** -x * u;
+		case 'hpM':
+			return 1000 ** -x * u;
+		case 'hpQ':
+			return 50000 ** -x * u;
+		case 'pH':
+			return 10 ** -x * u;
+		case 'ln':
+			return Math.exp(x) * u;
+		case 'lg':
+			return 10 ** x * u;
+		case 'lgTimes2':
+			return 10 ** (x / 2) * u;
+		case 'sqrt':
+			return x < 0 ? NaN : x * x * u;
+		case 'ld':
+			return 2 ** x * u;
+		default:
+			return NaN;
+	}
+}
+
+function specialFromCanonical(name: string, c: number, u: number): number {
+	if (!Number.isFinite(c) || !Number.isFinite(u) || u <= 0) return NaN;
+	const r = c / u;
+	switch (name) {
+		case 'Cel':
+			return r - 273.15;
+		case 'degF':
+			return r - 459.67;
+		case 'degRe':
+			return r - 218.52;
+		case 'tanTimes100':
+		case '100tan':
+			return Math.abs(c) >= Math.PI / 2 ? NaN : Math.tan(c) * 100;
+		case 'hpX':
+			return -Math.log10(r);
+		case 'hpC':
+			return -Math.log10(r) / 2;
+		case 'hpM':
+			return -Math.log10(r) / 3;
+		case 'hpQ':
+			return -Math.log(r) / Math.log(50000);
+		case 'pH':
+			return -Math.log10(r);
+		case 'ln':
+			return Math.log(r);
+		case 'lg':
+			return Math.log10(r);
+		case 'lgTimes2':
+			return 2 * Math.log10(r);
+		case 'sqrt':
+			return Math.sqrt(r);
+		case 'ld':
+			return Math.log2(r);
+		default:
+			return NaN;
+	}
+}
+
+type Dims = Map<string, number>;
+
+interface EvalValue {
+	magnitude: Magnitude;
+	dims: Dims;
+	special: { name: string; properMagnitude: Magnitude } | null;
+}
+
+function dimsEqual(a: Dims, b: Dims): boolean {
+	if (a.size !== b.size) return false;
+	for (const [k, v] of a) {
+		if (b.get(k) !== v) return false;
+	}
+	return true;
+}
+
+function dimsToString(dims: Dims): string {
+	if (dims.size === 0) return '1';
+	const entries = [...dims.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+	return entries.map(([code, exp]) => (exp === 1 ? code : `${code}${exp}`)).join('.');
+}
+
+function powerDims(dims: Dims, exponent: number): Dims {
+	const out: Dims = new Map();
+	if (exponent === 0) return out;
+	for (const [k, v] of dims) {
+		out.set(k, checkedI32(v * exponent));
+	}
+	return out;
+}
+
+function accumulateDims(into: Dims, from: Dims, divide: boolean): void {
+	for (const [k, v] of from) {
+		const current = into.get(k) ?? 0;
+		const sum = checkedI32(divide ? current - v : current + v);
+		if (sum === 0) {
+			into.delete(k);
+		} else {
+			into.set(k, sum);
+		}
+	}
+}
+
+function combineValues(a: EvalValue, b: EvalValue, op: '.' | '/'): EvalValue {
+	const divide = op === '/';
+	const magnitude = divide ? divMagnitude(a.magnitude, b.magnitude) : mulMagnitude(a.magnitude, b.magnitude);
+	if (a.special && b.special) {
+		throw new UcumEvalError('special', 'an expression can contain at most one special unit');
+	}
+	if (!a.special && b.special && divide) {
+		throw new UcumEvalError('special', 'a special unit cannot be inverted or divided into');
+	}
+	if (a.special) {
+		if (b.dims.size > 0) {
+			throw new UcumEvalError(
+				'special',
+				'a special unit can only be scaled by a prefix, a number, or a dimensionless unit'
+			);
+		}
+		return { magnitude, dims: new Map(a.dims), special: a.special };
+	}
+	if (b.special) {
+		if (a.dims.size > 0) {
+			throw new UcumEvalError(
+				'special',
+				'a special unit can only be scaled by a prefix, a number, or a dimensionless unit'
+			);
+		}
+		return { magnitude, dims: new Map(b.dims), special: b.special };
+	}
+	const dims = new Map(a.dims);
+	accumulateDims(dims, b.dims, divide);
+	return { magnitude, dims, special: null };
+}
+
+function isPrintableByte(code: number): boolean {
+	return code >= 33 && code <= 126;
+}
+
+export function formatNumber(x: number): string {
+	if (!Number.isFinite(x)) {
+		if (Number.isNaN(x)) return 'NaN';
+		return x < 0 ? '-inf' : 'inf';
+	}
+	if (x === 0) return '0';
+	const rounded = x.toExponential(14);
+	const eIdx = rounded.indexOf('e');
+	if (eIdx !== -1) {
+		const exp = Number(rounded.slice(eIdx + 1));
+		if (exp < -6 || exp >= 21) {
+			const digits = rounded.slice(0, eIdx).replace(/0+$/, '').replace(/\.$/, '');
+			return `${digits}e${exp}`;
+		}
+	}
+	return String(Number(rounded));
+}
+
+export interface InspectResult {
+	ok: boolean;
+	normalized?: string;
+	displayName?: string;
+	canonical?: string | null;
+	canonicalUnit?: string | null;
+	isDimensionless?: boolean;
+	error?: string;
+}
+
+export interface ConvertResult {
+	ok: boolean;
+	value?: number;
+	formatted?: string;
+	fromDisplay?: string;
+	toDisplay?: string;
+	error?: string;
+}
+
+export function createEvaluator(table: Table) {
+	const atomByCs = new Map<string, Unit>();
+	const atomByCi = new Map<string, Unit>();
+	const prefixByCs = new Map<string, Prefix>();
+	for (const unit of table.units) {
+		atomByCs.set(unit.code, unit);
+		const ci = unit.codeCi.toUpperCase();
+		if (!atomByCi.has(ci)) atomByCi.set(ci, unit);
+	}
+	for (const prefix of table.prefixes) {
+		prefixByCs.set(prefix.code, prefix);
+	}
+	const prefixesCs = [...table.prefixes].sort((a, b) => b.code.length - a.code.length);
+	const prefixesCi = [...table.prefixes].sort((a, b) => b.codeCi.length - a.codeCi.length);
+
+	function findAtom(code: string, mode: CaseMode): Unit | undefined {
+		return mode === 'sensitive' ? atomByCs.get(code) : atomByCi.get(code.toUpperCase());
+	}
+
+	function resolveSymbol(text: string, pos: number, mode: CaseMode): [string | null, string] {
+		const exact = findAtom(text, mode);
+		if (exact) return [null, exact.code];
+		const ordered = mode === 'sensitive' ? prefixesCs : prefixesCi;
+		let nonMetric: [string, string] | null = null;
+		for (const prefix of ordered) {
+			const pCode = mode === 'sensitive' ? prefix.code : prefix.codeCi;
+			if (text.length <= pCode.length) continue;
+			const head = text.slice(0, pCode.length);
+			const matched =
+				mode === 'sensitive' ? head === pCode : head.toUpperCase() === pCode.toUpperCase();
+			if (!matched) continue;
+			const rest = text.slice(pCode.length);
+			const atom = findAtom(rest, mode);
+			if (atom) {
+				if (atom.isMetric) {
+					return [prefix.code, atom.code];
+				}
+				if (!nonMetric) nonMetric = [prefix.code, atom.code];
+			}
+		}
+		if (nonMetric) {
+			throw new UcumEvalError(
+				'parse',
+				`prefix ${JSON.stringify(nonMetric[0])} at position ${pos} cannot apply to ${JSON.stringify(nonMetric[1])}, which is not a metric unit`
+			);
+		}
+		throw new UcumEvalError('parse', `unknown unit ${JSON.stringify(text)} at position ${pos}`);
+	}
+
+	function parseExpression(input: string, mode: CaseMode, allowZeroFactor = false): ExpressionNode {
+		if (input.length === 0) {
+			throw new UcumEvalError('parse', 'the unit expression is empty');
+		}
+		let pos = 0;
+		const peek = (): number | undefined => (pos < input.length ? input.charCodeAt(pos) : undefined);
+		const charAt = (idx: number): string => input[idx] ?? '\u{fffd}';
+		const unexpected = (): UcumEvalError => {
+			const b = peek();
+			if (b !== undefined && (!isPrintableByte(b) || b === 125 || b === 93)) {
+				return new UcumEvalError(
+					'parse',
+					`invalid character ${JSON.stringify(charAt(pos))} at position ${pos}: UCUM uses printable ASCII only, with no spaces`
+				);
+			}
+			return new UcumEvalError('parse', `missing '.' or '/' operator at position ${pos}`);
+		};
+
+		const parseAnnotation = (): string => {
+			const open = pos;
+			pos += 1;
+			const start = pos;
+			while (true) {
+				const b = peek();
+				if (b === undefined) {
+					throw new UcumEvalError('parse', `'{' at position ${open} is never closed`);
+				}
+				if (b === 125) break; // '}'
+				if (b === 123) {
+					throw new UcumEvalError(
+						'parse',
+						`'{' at position ${pos} is inside an annotation; annotations cannot nest`
+					);
+				}
+				if (!isPrintableByte(b)) {
+					throw new UcumEvalError(
+						'parse',
+						`invalid character ${JSON.stringify(charAt(pos))} at position ${pos}: UCUM uses printable ASCII only, with no spaces`
+					);
+				}
+				pos += 1;
+			}
+			const text = input.slice(start, pos);
+			pos += 1;
+			return text;
+		};
+
+		const optionalAnnotation = (): string | null => (peek() === 123 ? parseAnnotation() : null);
+
+		const readSymbol = (): string => {
+			const start = pos;
+			while (pos < input.length) {
+				const b = input.charCodeAt(pos);
+				if (b === 46 || b === 47 || b === 40 || b === 41 || b === 123 || b === 125 || b === 93) {
+					break;
+				}
+				if (b === 91) {
+					// '['
+					const open = pos;
+					const close = input.indexOf(']', open);
+					if (close === -1) {
+						throw new UcumEvalError('parse', `'[' at position ${open} is never closed`);
+					}
+					for (let at = open; at < close; at += 1) {
+						const c = input.charCodeAt(at);
+						if (at > open && c === 91) {
+							throw new UcumEvalError(
+								'parse',
+								`invalid character "[" at position ${at}: UCUM uses printable ASCII only, with no spaces`
+							);
+						}
+						if (!isPrintableByte(c)) {
+							throw new UcumEvalError(
+								'parse',
+								`invalid character ${JSON.stringify(charAt(at))} at position ${at}: UCUM uses printable ASCII only, with no spaces`
+							);
+						}
+					}
+					pos = close + 1;
+				} else if (isPrintableByte(b)) {
+					pos += 1;
+				} else {
+					throw new UcumEvalError(
+						'parse',
+						`invalid character ${JSON.stringify(charAt(pos))} at position ${pos}: UCUM uses printable ASCII only, with no spaces`
+					);
+				}
+			}
+			if (pos === start) throw unexpected();
+			return input.slice(start, pos);
+		};
+
+		const classify = (symbol: string, position: number, annotation: string | null): ComponentNode => {
+			if (/^\d+$/.test(symbol)) {
+				if (!allowZeroFactor && /^0+$/.test(symbol)) {
+					throw new UcumEvalError(
+						'zero-factor',
+						`zero at position ${position}: a unit factor must be positive`
+					);
+				}
+				return { kind: 'number', digits: symbol, annotation };
+			}
+			const match = /[+-]?\d+$/.exec(symbol);
+			let atomText = symbol;
+			let exponent: number | null = null;
+			if (match) {
+				atomText = symbol.slice(0, match.index);
+				if (atomText.length === 0) {
+					throw new UcumEvalError(
+						'parse',
+						`${JSON.stringify(symbol)} at position ${position}: a number in a unit expression has no sign`
+					);
+				}
+				const parsed = Number(match[0]);
+				if (!Number.isSafeInteger(parsed) || parsed < I32_MIN || parsed > I32_MAX) {
+					throw new UcumEvalError(
+						'parse',
+						`${JSON.stringify(symbol)} at position ${position}: the exponent is out of range`
+					);
+				}
+				exponent = parsed;
+			}
+			const [prefix, atom] = resolveSymbol(atomText, position, mode);
+			return { kind: 'unit', prefix, atom, exponent, annotation };
+		};
+
+		const parseComponent = (depth: number): ComponentNode => {
+			const start = pos;
+			const b = peek();
+			if (b === undefined || b === 41) {
+				throw new UcumEvalError(
+					'parse',
+					`expected a unit, number, annotation, or parenthesized term at position ${start}`
+				);
+			}
+			if (b === 46 || b === 47) {
+				throw new UcumEvalError(
+					'parse',
+					`unexpected operator ${JSON.stringify(charAt(start))} at position ${start}: an operator must sit between two terms`
+				);
+			}
+			if (b === 40) {
+				if (depth >= MAX_DEPTH) {
+					throw new UcumEvalError('parse', `parentheses nested too deeply at position ${start}`);
+				}
+				pos += 1;
+				const inner = parseTerm(depth + 1);
+				if (peek() !== 41) {
+					throw new UcumEvalError('parse', `'(' at position ${start} is never closed`);
+				}
+				pos += 1;
+				return { kind: 'group', term: inner, annotation: optionalAnnotation() };
+			}
+			if (b === 123) {
+				return { kind: 'annotation', text: parseAnnotation() };
+			}
+			const sym = readSymbol();
+			const annotation = optionalAnnotation();
+			return classify(sym, start, annotation);
+		};
+
+		const parseTerm = (depth: number): TermNode => {
+			const first = parseComponent(depth);
+			const rest: Array<['.' | '/', ComponentNode]> = [];
+			while (true) {
+				const b = peek();
+				if (b === 46) {
+					pos += 1;
+					rest.push(['.', parseComponent(depth)]);
+				} else if (b === 47) {
+					pos += 1;
+					rest.push(['/', parseComponent(depth)]);
+				} else if (b === undefined || b === 41) {
+					break;
+				} else {
+					throw unexpected();
+				}
+			}
+			return { first, rest };
+		};
+
+		let leadingSlash = false;
+		if (peek() === 47) {
+			leadingSlash = true;
+			pos += 1;
+		}
+		const term = parseTerm(0);
+		if (peek() !== undefined) {
+			throw new UcumEvalError('parse', `')' at position ${pos} closes nothing`);
+		}
+		return { leadingSlash, term };
+	}
+
+	const formatComponent = (c: ComponentNode): string => {
+		const ann = (text: string | null) => (text === null ? '' : `{${text}}`);
+		switch (c.kind) {
+			case 'unit':
+				return `${c.prefix ?? ''}${c.atom}${c.exponent === null ? '' : String(c.exponent)}${ann(c.annotation)}`;
+			case 'number':
+				return `${c.digits}${ann(c.annotation)}`;
+			case 'annotation':
+				return `{${c.text}}`;
+			case 'group':
+				return `(${formatTerm(c.term)})${ann(c.annotation)}`;
+		}
+	};
+
+	const formatTerm = (t: TermNode): string =>
+		[formatComponent(t.first), ...t.rest.map(([op, c]) => `${op}${formatComponent(c)}`)].join('');
+
+	const formatExpression = (e: ExpressionNode): string =>
+		`${e.leadingSlash ? '/' : ''}${formatTerm(e.term)}`;
+
+	const displayComponent = (c: ComponentNode): string => {
+		const ann = (text: string | null) => (text === null ? '' : ` {${text}}`);
+		switch (c.kind) {
+			case 'unit': {
+				const prefixName = c.prefix ? (prefixByCs.get(c.prefix)?.name ?? '') : '';
+				const atomName = atomByCs.get(c.atom)?.names[0] ?? c.atom;
+				const exp = c.exponent !== null && c.exponent !== 1 ? ` ^ ${c.exponent}` : '';
+				return `(${prefixName}${atomName}${exp})${ann(c.annotation)}`;
+			}
+			case 'number':
+				return `${c.digits}${ann(c.annotation)}`;
+			case 'annotation':
+				return `{${c.text}}`;
+			case 'group':
+				return `(${displayTerm(c.term)})${ann(c.annotation)}`;
+		}
+	};
+
+	const displayTerm = (t: TermNode): string => {
+		let out = displayComponent(t.first);
+		for (const [op, next] of t.rest) {
+			out += op === '.' ? ' * ' : ' / ';
+			out += displayComponent(next);
+		}
+		return out;
+	};
+
+	const formatDisplayName = (e: ExpressionNode): string =>
+		`${e.leadingSlash ? '1 / ' : ''}${displayTerm(e.term)}`;
+
+	// Lazy atom definition evaluation cache.
+	const atomValues = new Map<string, EvalValue>();
+	const visiting = new Set<string>();
+
+	function getAtomValue(code: string): EvalValue {
+		const cached = atomValues.get(code);
+		if (cached) return cached;
+		const atom = atomByCs.get(code);
+		if (!atom) {
+			throw new UcumEvalError('parse', `unresolved atom ${JSON.stringify(code)}`);
+		}
+		if (atom.kind === 'base' || atom.definition === null) {
+			const val: EvalValue = { magnitude: MAG_ONE, dims: new Map([[atom.code, 1]]), special: null };
+			atomValues.set(code, val);
+			return val;
+		}
+		if (visiting.has(code)) {
+			throw new UcumEvalError('parse', `circular definition for ${JSON.stringify(code)}`);
+		}
+		visiting.add(code);
+		try {
+			if (atom.kind === 'special') {
+				const match = /^([A-Za-z0-9]+)\(([^ ]+) (.+)\)$/.exec(atom.definition);
+				if (!match) {
+					throw new UcumEvalError('special', `invalid special definition for ${atom.code}`);
+				}
+				const [, fnName, fnValText, fnUnitText] = match;
+				const tree = parseExpression(fnUnitText, 'sensitive');
+				const inner = evaluateTree(tree);
+				const val: EvalValue = {
+					magnitude: mulMagnitude(magnitudeFromDecimal(fnValText), inner.magnitude),
+					dims: inner.dims,
+					special: { name: fnName, properMagnitude: MAG_ONE }
+				};
+				atomValues.set(code, val);
+				return val;
+			}
+			const space = atom.definition.indexOf(' ');
+			const valText = space === -1 ? '1' : atom.definition.slice(0, space);
+			const unitText = space === -1 ? atom.definition : atom.definition.slice(space + 1);
+			const tree = parseExpression(unitText, 'sensitive');
+			const inner = evaluateTree(tree);
+			if (atom.kind === 'arbitrary') {
+				let dependsOnArbitrary = false;
+				for (const dimCode of inner.dims.keys()) {
+					if (atomByCs.get(dimCode)?.kind === 'arbitrary') {
+						dependsOnArbitrary = true;
+						break;
+					}
+				}
+				if (!dependsOnArbitrary) {
+					const val: EvalValue = {
+						magnitude: MAG_ONE,
+						dims: new Map([[atom.code, 1]]),
+						special: null
+					};
+					atomValues.set(code, val);
+					return val;
+				}
+			}
+			const val: EvalValue = {
+				magnitude: mulMagnitude(magnitudeFromDecimal(valText), inner.magnitude),
+				dims: inner.dims,
+				special: null
+			};
+			atomValues.set(code, val);
+			return val;
+		} finally {
+			visiting.delete(code);
+		}
+	}
+
+	function evaluateComponent(c: ComponentNode): EvalValue {
+		switch (c.kind) {
+			case 'unit': {
+				const atomVal = getAtomValue(c.atom);
+				const prefixMag = c.prefix
+					? magnitudeFromDecimal(prefixByCs.get(c.prefix)?.value ?? '1')
+					: MAG_ONE;
+				const exp = c.exponent ?? 1;
+				if (atomVal.special) {
+					if (exp !== 1) {
+						throw new UcumEvalError('special', 'a special unit cannot be raised to a power');
+					}
+					return {
+						magnitude: prefixMag,
+						dims: new Map(atomVal.dims),
+						special: { name: atomVal.special.name, properMagnitude: atomVal.magnitude }
+					};
+				}
+				return {
+					magnitude: powiMagnitude(mulMagnitude(prefixMag, atomVal.magnitude), exp),
+					dims: powerDims(atomVal.dims, exp),
+					special: null
+				};
+			}
+			case 'number':
+				return { magnitude: magnitudeFromDecimal(c.digits), dims: new Map(), special: null };
+			case 'annotation':
+				return { magnitude: MAG_ONE, dims: new Map(), special: null };
+			case 'group':
+				return evaluateTerm(c.term);
+		}
+	}
+
+	function evaluateTerm(t: TermNode): EvalValue {
+		let acc = evaluateComponent(t.first);
+		for (const [op, next] of t.rest) {
+			acc = combineValues(acc, evaluateComponent(next), op);
+		}
+		return acc;
+	}
+
+	function evaluateTree(tree: ExpressionNode): EvalValue {
+		let acc = evaluateComponent(tree.term.first);
+		if (tree.leadingSlash) {
+			acc = combineValues({ magnitude: MAG_ONE, dims: new Map(), special: null }, acc, '/');
+		}
+		for (const [op, next] of tree.term.rest) {
+			acc = combineValues(acc, evaluateComponent(next), op);
+		}
+		return acc;
+	}
+
+	function inspectExpression(expression: string, caseInsensitive = false): InspectResult {
+		const mode: CaseMode = caseInsensitive ? 'insensitive' : 'sensitive';
+		if (expression === '') {
+			return { ok: false, error: 'the unit expression is empty' };
+		}
+		try {
+			const tree = parseExpression(expression, mode);
+			const normalized = formatExpression(tree);
+			const displayName = formatDisplayName(tree);
+			const val = evaluateTree(tree);
+			if (val.special) {
+				return {
+					ok: true,
+					normalized,
+					displayName,
+					canonical: null,
+					canonicalUnit: dimsToString(val.dims),
+					isDimensionless: val.dims.size === 0,
+					error:
+						'a special unit is not on a ratio scale, so it has no canonical multiple; convert values instead'
+				};
+			}
+			const mag = magnitudeToF64(val.magnitude);
+			if (!Number.isFinite(mag) || mag <= 0) {
+				return {
+					ok: true,
+					normalized,
+					displayName,
+					canonical: null,
+					canonicalUnit: dimsToString(val.dims),
+					isDimensionless: val.dims.size === 0,
+					error: `${JSON.stringify(expression)}: the result is not a finite number`
+				};
+			}
+			const canonicalUnit = dimsToString(val.dims);
+			return {
+				ok: true,
+				normalized,
+				displayName,
+				canonical: `${formatNumber(mag)} ${canonicalUnit}`,
+				canonicalUnit,
+				isDimensionless: val.dims.size === 0
+			};
+		} catch (err) {
+			return { ok: false, error: err instanceof Error ? err.message : String(err) };
+		}
+	}
+
+	function validateExpression(expression: string, caseInsensitive = false): { ok: boolean; error?: string } {
+		const mode: CaseMode = caseInsensitive ? 'insensitive' : 'sensitive';
+		try {
+			parseExpression(expression, mode);
+			return { ok: true };
+		} catch (err) {
+			return { ok: false, error: err instanceof Error ? err.message : String(err) };
+		}
+	}
+
+	function displayName(expression: string, caseInsensitive = false): string {
+		if (expression === '') return '(unity)';
+		const tree = parseExpression(expression, caseInsensitive ? 'insensitive' : 'sensitive');
+		return formatDisplayName(tree);
+	}
+
+	function convertValue(
+		valueInput: number | string,
+		from: string,
+		to: string,
+		caseInsensitive = false
+	): ConvertResult {
+		const mode: CaseMode = caseInsensitive ? 'insensitive' : 'sensitive';
+		const value =
+			typeof valueInput === 'number'
+				? valueInput
+				: /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(valueInput.trim())
+					? Number(valueInput.trim())
+					: NaN;
+		if (!Number.isFinite(value)) {
+			return { ok: false, error: `invalid number ${JSON.stringify(String(valueInput))}` };
+		}
+		try {
+			const fromTree = parseExpression(from, mode);
+			const source = evaluateTree(fromTree);
+			const fromDisplay = formatDisplayName(fromTree);
+
+			let toTree: ExpressionNode;
+			let target: EvalValue;
+			try {
+				toTree = parseExpression(to, mode);
+				target = evaluateTree(toTree);
+			} catch (err) {
+				if (err instanceof UcumEvalError && err.kind === 'zero-factor') {
+					const candidateTree = parseExpression(to, mode, true);
+					const candidate = evaluateTree(candidateTree);
+					if (!dimsEqual(source.dims, candidate.dims)) {
+						throw new UcumEvalError(
+							'not-commensurable',
+							`cannot convert ${JSON.stringify(from)} to ${JSON.stringify(to)}: dimensions differ (${dimsToString(source.dims)} vs ${dimsToString(candidate.dims)})`
+						);
+					}
+					if (isZeroFloat(candidate.magnitude.mantissa)) {
+						throw new UcumEvalError('non-finite', 'the result is not a finite number');
+					}
+				}
+				throw err;
+			}
+
+			const toDisplay = formatDisplayName(toTree);
+			if (!dimsEqual(source.dims, target.dims)) {
+				return {
+					ok: false,
+					fromDisplay,
+					toDisplay,
+					error: `cannot convert ${JSON.stringify(from)} to ${JSON.stringify(to)}: dimensions differ (${dimsToString(source.dims)} vs ${dimsToString(target.dims)})`
+				};
+			}
+
+			const invTarget = (): Magnitude => divMagnitude(MAG_ONE, target.magnitude);
+			let result: number;
+			if (!source.special && !target.special) {
+				result = scaleMagnitude(divMagnitude(source.magnitude, target.magnitude), value);
+			} else if (source.special && !target.special) {
+				const c = specialToCanonical(
+					source.special.name,
+					scaleMagnitude(source.magnitude, value),
+					magnitudeToF64(source.special.properMagnitude)
+				);
+				result = scaleMagnitude(invTarget(), c);
+			} else if (!source.special && target.special) {
+				const c = scaleMagnitude(source.magnitude, value);
+				result = scaleMagnitude(
+					invTarget(),
+					specialFromCanonical(
+						target.special.name,
+						c,
+						magnitudeToF64(target.special.properMagnitude)
+					)
+				);
+			} else {
+				const c = specialToCanonical(
+					source.special!.name,
+					scaleMagnitude(source.magnitude, value),
+					magnitudeToF64(source.special!.properMagnitude)
+				);
+				result = scaleMagnitude(
+					invTarget(),
+					specialFromCanonical(
+						target.special!.name,
+						c,
+						magnitudeToF64(target.special!.properMagnitude)
+					)
+				);
+			}
+
+			if (!Number.isFinite(result)) {
+				return {
+					ok: false,
+					fromDisplay,
+					toDisplay,
+					error: `${value} ${from} -> ${to}: the result is not a finite number`
+				};
+			}
+			return {
+				ok: true,
+				value: result,
+				formatted: formatNumber(result),
+				fromDisplay,
+				toDisplay
+			};
+		} catch (err) {
+			return { ok: false, error: err instanceof Error ? err.message : String(err) };
+		}
+	}
+
+	return {
+		validate: validateExpression,
+		displayName,
+		inspect: inspectExpression,
+		convert: convertValue
+	};
+}

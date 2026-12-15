@@ -59,6 +59,32 @@ Status of the translated content and the localized website, following
 | `da-001` | Dansk | `locales/da-001/` (source) | <https://ucum-rust.github.io/da-001/> |
 | `it-it` | Italiano - Italia | `locales/it-it/` (source) | <https://ucum-rust.github.io/it-it/> |
 | `it-001` | Italiano | `locales/it-001/` (copy of `it-it`) | <https://ucum-rust.github.io/it-001/> |
+| `bg-001` | Български | `locales/bg-001/` (source) | <https://ucum-rust.github.io/bg-001/> |
+| `bh-001` | भोजपुरी | `locales/bh-001/` (source) | <https://ucum-rust.github.io/bh-001/> |
+| `cs-001` | Čeština | `locales/cs-001/` (source) | <https://ucum-rust.github.io/cs-001/> |
+| `el-001` | Ελληνικά | `locales/el-001/` (source) | <https://ucum-rust.github.io/el-001/> |
+| `et-001` | Eesti | `locales/et-001/` (source) | <https://ucum-rust.github.io/et-001/> |
+| `eu-001` | Euskara | `locales/eu-001/` (source) | <https://ucum-rust.github.io/eu-001/> |
+| `fa-001` | فارسی | `locales/fa-001/` (source; right-to-left) | <https://ucum-rust.github.io/fa-001/> |
+| `fi-001` | Suomi | `locales/fi-001/` (source) | <https://ucum-rust.github.io/fi-001/> |
+| `ga-001` | Gaeilge | `locales/ga-001/` (source) | <https://ucum-rust.github.io/ga-001/> |
+| `gu-001` | ગુજરાતી | `locales/gu-001/` (source) | <https://ucum-rust.github.io/gu-001/> |
+| `ha-001` | Harshen Hausa | `locales/ha-001/` (source) | <https://ucum-rust.github.io/ha-001/> |
+| `hr-001` | Hrvatski | `locales/hr-001/` (source) | <https://ucum-rust.github.io/hr-001/> |
+| `hu-001` | Magyar | `locales/hu-001/` (source) | <https://ucum-rust.github.io/hu-001/> |
+| `jv-001` | Basa Jawa | `locales/jv-001/` (source) | <https://ucum-rust.github.io/jv-001/> |
+| `lt-001` | Lietuvių | `locales/lt-001/` (source) | <https://ucum-rust.github.io/lt-001/> |
+| `lv-001` | Latviešu | `locales/lv-001/` (source) | <https://ucum-rust.github.io/lv-001/> |
+| `mr-001` | मराठी | `locales/mr-001/` (source) | <https://ucum-rust.github.io/mr-001/> |
+| `mt-001` | Malti | `locales/mt-001/` (source) | <https://ucum-rust.github.io/mt-001/> |
+| `pa-001` | ਪੰਜਾਬੀ | `locales/pa-001/` (source) | <https://ucum-rust.github.io/pa-001/> |
+| `pl-001` | Polski | `locales/pl-001/` (source) | <https://ucum-rust.github.io/pl-001/> |
+| `ro-001` | Română | `locales/ro-001/` (source) | <https://ucum-rust.github.io/ro-001/> |
+| `sk-001` | Slovenčina | `locales/sk-001/` (source) | <https://ucum-rust.github.io/sk-001/> |
+| `sl-001` | Slovenščina | `locales/sl-001/` (source) | <https://ucum-rust.github.io/sl-001/> |
+| `ta-001` | தமிழ் | `locales/ta-001/` (source) | <https://ucum-rust.github.io/ta-001/> |
+| `te-001` | తెలుగు | `locales/te-001/` (source) | <https://ucum-rust.github.io/te-001/> |
+| `tr-001` | Türkçe | `locales/tr-001/` (source) | <https://ucum-rust.github.io/tr-001/> |
 
 ## Content
 
@@ -75,7 +101,7 @@ Each `locales/<code>/` holds:
 There are no topic subdirectories, so there are no per-locale slugs.
 
 The [README translation index](../../README.md#translations) links to all
-21 worldwide (`-001`) translations. Each localized README links back to
+47 worldwide (`-001`) translations. Each localized README links back to
 the index beside its website link.
 
 The website build (`ucum-rust.github.io/scripts/gen-units.js`) checks
@@ -103,8 +129,9 @@ locale list (`src/lib/locales.ts`) and the content directories disagree.
   `/<code>/` and `/<code>/units/`.
 - UI strings: `src/lib/i18n.ts`, per language, falling back to English per
   key; `en-gb` and `en-001` override the British spellings.
-- `<html lang dir>`: set at prerender by `src/hooks.server.ts`; Arabic and Urdu are
-  `rtl`.
+- `<html lang dir>`: set at prerender by `src/hooks.server.ts` and kept
+  updated on client-side navigation in `src/routes/+layout.svelte`; Arabic,
+  Persian, and Urdu are `rtl`.
 - Language picker: `@lilydesignsystem/svelte-locale-picker`, labelled with
   endonyms, keeps the current page when switching.
 - Hero "Translations:" line: the `-001` locales' endonyms.
@@ -114,9 +141,9 @@ locale list (`src/lib/locales.ts`) and the content directories disagree.
 
 ## Verified (2026-12-15)
 
-- The README index covers all 21 worldwide translations. All 52 localized
+- The README index covers all 47 worldwide translations. All 78 localized
   READMEs link back to it.
-- The static build has 106 pages. All 52 locales have the expected hero
+- The static build has 158 pages. All 78 locales have the expected hero
   text, translation links, language and direction attributes, and sitemap
   entries for their overview and unit browser.
 

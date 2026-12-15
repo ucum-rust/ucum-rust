@@ -59,6 +59,7 @@ fn main() -> ExitCode {
     }
 }
 
+#[derive(Debug)]
 enum Failure {
     Usage(String),
     Ucum(Error),
@@ -91,10 +92,16 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<ExitCode, Failure> {
     };
     match command.as_str() {
         "-h" | "--help" | "help" => {
+            if !rest.is_empty() {
+                return Err(arity(rest, 0, command));
+            }
             write!(out, "{USAGE}")?;
             Ok(ExitCode::SUCCESS)
         }
         "-V" | "--version" | "version" => {
+            if !rest.is_empty() {
+                return Err(arity(rest, 0, command));
+            }
             let ucum = ucum_rust::ucum()?;
             writeln!(
                 out,
@@ -113,7 +120,9 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<ExitCode, Failure> {
             let ucum = ucum_rust::ucum()?;
             let value: f64 = value
                 .parse()
-                .map_err(|_| Failure::Ucum(Error::InvalidNumber(value.clone())))?;
+                .ok()
+                .filter(|v: &f64| v.is_finite())
+                .ok_or_else(|| Failure::Ucum(Error::InvalidNumber(value.clone())))?;
             writeln!(out, "{}", format_number(ucum.convert(value, from, to)?))?;
             Ok(ExitCode::SUCCESS)
         }
@@ -174,6 +183,9 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<ExitCode, Failure> {
             Ok(ExitCode::SUCCESS)
         }
         "license" => {
+            if !rest.is_empty() {
+                return Err(arity(rest, 0, command));
+            }
             writeln!(out, "{}", ucum_rust::UCUM_COPYRIGHT_NOTICE)?;
             Ok(ExitCode::SUCCESS)
         }
@@ -182,12 +194,27 @@ fn run(args: &[String], out: &mut dyn Write) -> Result<ExitCode, Failure> {
 }
 
 fn validate(args: &[String], out: &mut dyn Write) -> Result<ExitCode, Failure> {
-    let (case, expressions) = match args.split_first() {
-        Some((flag, rest)) if flag == "--case-insensitive" || flag == "-i" => {
-            (Case::Insensitive, rest)
+    let mut case = Case::Sensitive;
+    let mut expressions = args;
+    while let Some((first, tail)) = expressions.split_first() {
+        if first == "--" {
+            expressions = tail;
+            break;
+        } else if first == "--case-insensitive" || first == "-i" {
+            case = Case::Insensitive;
+            expressions = tail;
+        } else if first.starts_with("--")
+            || (first.len() > 1
+                && first.starts_with('-')
+                && !first
+                    .get(1..2)
+                    .is_some_and(|s| s.bytes().all(|b| b.is_ascii_digit())))
+        {
+            return Err(Failure::Usage(format!("unknown option '{first}'")));
+        } else {
+            break;
         }
-        _ => (Case::Sensitive, args),
-    };
+    }
     if expressions.is_empty() {
         return Err(Failure::Usage(
             "'validate' needs at least one expression".to_string(),
@@ -234,7 +261,7 @@ fn definition_text(atom: &Atom) -> String {
     match &atom.definition {
         None => String::new(),
         Some(d) => match &d.function {
-            Some(f) => format!("{}({} {})", f.name, f.value, f.unit),
+            Some(f) => format!("{}({} {})", f.name, format_number(f.value), f.unit),
             None => format!("{} {}", d.value_text, d.unit),
         },
     }
@@ -270,7 +297,9 @@ fn info(ucum: &Ucum, code: &str, out: &mut dyn Write) -> Result<ExitCode, Failur
         writeln!(out, "prefix:        {}", prefix.code)?;
         writeln!(out, "code (c/i):    {}", prefix.code_ci)?;
         writeln!(out, "name:          {}", prefix.name)?;
-        writeln!(out, "print symbol:  {}", prefix.print_symbol)?;
+        if !prefix.print_symbol.is_empty() {
+            writeln!(out, "print symbol:  {}", prefix.print_symbol)?;
+        }
         writeln!(out, "value:         {}", prefix.value_text)?;
         return Ok(ExitCode::SUCCESS);
     }
@@ -410,4 +439,86 @@ fn table_json(ucum: &Ucum, out: &mut dyn Write) -> Result<(), Failure> {
     writeln!(out, "  ]")?;
     writeln!(out, "}}")?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct BrokenWriter;
+
+    impl Write for BrokenWriter {
+        fn write(&mut self, _buf: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("broken pipe"))
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    fn run_args(args: &[&str]) -> Result<ExitCode, Failure> {
+        let strings: Vec<String> = args.iter().map(|s| (*s).to_string()).collect();
+        let mut buf = Vec::new();
+        run(&strings, &mut buf)
+    }
+
+    #[test]
+    fn json_escapes_special_characters() {
+        assert_eq!(
+            json("a \"b\\c\nd\re\tf\u{0007}\u{001f}"),
+            "\"a \\\"b\\\\c\\nd\\re\\tf\\u0007\\u001f\""
+        );
+    }
+
+    #[test]
+    fn subcommand_arity_and_io_errors() {
+        for args in [
+            vec!["canonical"],
+            vec!["commensurable", "m"],
+            vec!["display"],
+            vec!["info"],
+            vec!["search"],
+            vec!["help", "x"],
+            vec!["-h", "x"],
+            vec!["version", "x"],
+            vec!["-V", "x"],
+        ] {
+            assert!(matches!(run_args(&args), Err(Failure::Usage(_))));
+        }
+        for args in [vec!["-h"], vec!["help"], vec!["-V"], vec!["version"]] {
+            assert_eq!(run_args(&args).unwrap(), ExitCode::SUCCESS);
+        }
+
+        let mut buf = Vec::new();
+        let strings = vec!["info".to_string(), "2.Cel".to_string()];
+        assert_eq!(run(&strings, &mut buf).unwrap(), ExitCode::SUCCESS);
+        let text = String::from_utf8(buf).unwrap();
+        assert!(text.contains("canonical:     ("));
+
+        let mut da_buf = Vec::new();
+        assert_eq!(
+            run(&["info".to_string(), "da".to_string()], &mut da_buf).unwrap(),
+            ExitCode::SUCCESS
+        );
+        assert!(
+            String::from_utf8(da_buf)
+                .unwrap()
+                .contains("print symbol:  da")
+        );
+
+        let custom = Ucum::from_xml(
+            r#"<root><prefix Code="p" CODE="P"><name>p</name><value value="2"/></prefix><base-unit Code="m" CODE="M" dim="L"/></root>"#,
+        )
+        .unwrap();
+        let mut p_buf = Vec::new();
+        assert_eq!(info(&custom, "p", &mut p_buf).unwrap(), ExitCode::SUCCESS);
+        assert!(!String::from_utf8(p_buf).unwrap().contains("print symbol:"));
+
+        let mut broken = BrokenWriter;
+        assert!(matches!(
+            run(&["license".to_string()], &mut broken),
+            Err(Failure::Io(_))
+        ));
+    }
 }

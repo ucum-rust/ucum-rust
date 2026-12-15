@@ -5,7 +5,60 @@ All notable changes to this crate are documented here. The format follows
 [Semantic Versioning](https://semver.org/), with the usual pre-1.0 caveat
 that a minor bump may break the API.
 
-## [Unreleased]
+## [0.1.3] — 2026-12-15
+
+### Added
+- `FromStr` implementations on `ast::Expression` and `Quantity`, plus free
+  shared-registry helpers `ucum_rust::parse`, `ucum_rust::parse_with`, and
+  `ucum_rust::parse_quantity`.
+- Interactive client-side UCUM converter and conformance-tested TypeScript
+  evaluator on `ucum-rust.github.io`, with clickable conversion examples.
+- 26 additional translated locales (`bg-001`, `bh-001`, `cs-001`, `el-001`,
+  `et-001`, `eu-001`, `fa-001`, `fi-001`, `ga-001`, `gu-001`, `ha-001`,
+  `hr-001`, `hu-001`, `jv-001`, `lt-001`, `lv-001`, `mr-001`, `mt-001`,
+  `pa-001`, `pl-001`, `ro-001`, `sk-001`, `sl-001`, `ta-001`, `te-001`, and
+  `tr-001`), bringing the repository and website to 78 locales (47 `-001`
+  worldwide translations).
+
+### Fixed
+- `Ucum::compare` now validates both unit expressions and checks
+  commensurability before short-circuiting on `NaN`, and rejects infinite
+  quantity values symmetrically with `Error::NonFinite`.
+- `Ucum::convert` now preserves parse, special-unit, and dimension errors
+  when a target contains a zero factor, rejects non-finite inputs, and
+  scales special-unit targets via decimal reciprocals.
+- `Magnitude` normalizes extreme mantissas and multi-digit decimals during
+  multiplication, division, exponentiation, and scaling, and
+  `format_number(-0.0)` formats as `"0"`.
+- XML and essence table loading now rejects trailing or nested `DOCTYPE`
+  subsets, `--` inside comments, nameless processing instructions, empty
+  required attributes, non-positive factors, and `isSpecial="yes"` units
+  without a `<function>`, while treating empty `<printSymbol/>` elements as
+  `None`.
+- The CLI rejects non-finite inputs to `ucum convert`, unknown options on
+  `ucum validate` (with `--` to end options), and unexpected arguments on
+  `license`, `--version`, and `--help`, and omits empty prefix print symbols
+  in `ucum info`.
+- `Ucum::multiply` and `Ucum::divide` combine extreme quantity values in
+  decimal scientific form to avoid premature `f64` overflow and underflow.
+- `Ucum::search` now matches substrings in case-insensitive atom codes
+  (`code_ci`), and the parser reports `ParseError::InvalidCharacter` for
+  misplaced `]` and nested `[` inside bracketed codes.
+- `SpecialFunction::TanTimes100` (`|c| < π/2`) and `SpecialFunction::Sqrt`
+  (`x ≥ 0`) enforce their invertible domains, returning `Error::NonFinite`
+  outside them.
+- `SpecialFunction::to_canonical` and `from_canonical` reject non-finite
+  inputs and non-positive `u`, preventing scaled special-unit overflow from
+  producing bogus finite values in `Ucum::convert`.
+- `Magnitude::div` and `powi` now propagate `NaN` cleanly on nested zero
+  divisors (`1/(1/0).m`), preserving `ParseError::ZeroFactor` diagnostics,
+  and `Magnitude::from_decimal` accepts leading `+` mantissas.
+- The XML reader supports a UTF-8 BOM and `\r` formatting lines while
+  requiring `<?xml ...?>` at byte 0, rejecting reserved `xml` PI targets and
+  nameless `DOCTYPE` declarations.
+- The website isolates conversion numbers and print symbols left-to-right on
+  RTL pages, updates `<html lang>` and `dir` on client-side locale
+  switches, and replaces an empty spacer paragraph with CSS spacing.
 
 ## [0.1.2] — 2026-12-15
 

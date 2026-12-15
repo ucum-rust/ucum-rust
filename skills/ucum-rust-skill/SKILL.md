@@ -31,9 +31,10 @@ let name = u.display_name("m/s2")?;
 # Ok::<(), ucum_rust::Error>(())
 ```
 
-Free functions `ucum_rust::{validate, convert, canonical, is_commensurable,
-display_name}` wrap the shared registry. `Ucum::from_xml` loads another
-`ucum-essence.xml` revision.
+Free functions `ucum_rust::{validate, parse, parse_with, parse_quantity,
+convert, canonical, is_commensurable, display_name}` wrap the shared registry,
+and `ast::Expression` and `Quantity` implement `FromStr`. `Ucum::from_xml` loads
+another `ucum-essence.xml` revision.
 
 ## CLI
 

@@ -17,6 +17,7 @@
 		LOCALE_LABELS,
 		bcp47,
 		isLocale,
+		isRtl,
 		prefix
 	} from '#lib/locales.js';
 
@@ -35,6 +36,11 @@
 	const subpath = $derived(rooted ? page.url.pathname : page.url.pathname.slice(base.length) || '/');
 
 	const onUnits = $derived(subpath.startsWith('/units'));
+
+	$effect(() => {
+		document.documentElement.lang = bcp47(locale);
+		document.documentElement.dir = isRtl(locale) ? 'rtl' : 'ltr';
+	});
 
 	// Every locale has the same pages, so switching swaps the prefix. The
 	// picker also reports the current value when it mounts; that is not a

@@ -36,6 +36,23 @@ pub enum Case {
 pub const MAX_DEPTH: usize = 64;
 
 pub(crate) fn parse(tables: &Tables, input: &str, case: Case) -> Result<Expression, ParseError> {
+    parse_inner(tables, input, case, false)
+}
+
+pub(crate) fn parse_allowing_zero_factor(
+    tables: &Tables,
+    input: &str,
+    case: Case,
+) -> Result<Expression, ParseError> {
+    parse_inner(tables, input, case, true)
+}
+
+fn parse_inner(
+    tables: &Tables,
+    input: &str,
+    case: Case,
+    allow_zero_factor: bool,
+) -> Result<Expression, ParseError> {
     if input.is_empty() {
         return Err(ParseError::Empty);
     }
@@ -44,19 +61,19 @@ pub(crate) fn parse(tables: &Tables, input: &str, case: Case) -> Result<Expressi
         input,
         pos: 0,
         case,
+        allow_zero_factor,
     };
     let leading_slash = parser.eat(b'/');
     let term = parser.term(0)?;
-    match parser.peek() {
-        None => Ok(Expression {
-            leading_slash,
-            term,
-        }),
-        Some(b')') => Err(ParseError::UnmatchedParenthesis {
+    if parser.peek().is_some() {
+        return Err(ParseError::UnmatchedParenthesis {
             position: parser.pos,
-        }),
-        Some(_) => Err(parser.unexpected()),
+        });
     }
+    Ok(Expression {
+        leading_slash,
+        term,
+    })
 }
 
 struct Parser<'a> {
@@ -64,6 +81,7 @@ struct Parser<'a> {
     input: &'a str,
     pos: usize,
     case: Case,
+    allow_zero_factor: bool,
 }
 
 /// Printable ASCII, the only characters UCUM allows (spec/02 rule 1).
@@ -164,7 +182,7 @@ impl<'a> Parser<'a> {
         let bytes = input.as_bytes();
         while let Some(&byte) = bytes.get(self.pos) {
             match byte {
-                b'.' | b'/' | b'(' | b')' | b'{' | b'}' => break,
+                b'.' | b'/' | b'(' | b')' | b'{' | b'}' | b']' => break,
                 b'[' => {
                     let open = self.pos;
                     let close = bytes
@@ -175,6 +193,12 @@ impl<'a> Parser<'a> {
                     };
                     let end = open.saturating_add(close);
                     for at in open..end {
+                        if at > open && bytes.get(at) == Some(&b'[') {
+                            return Err(ParseError::InvalidCharacter {
+                                position: at,
+                                character: '[',
+                            });
+                        }
                         if !bytes.get(at).copied().is_some_and(is_printable) {
                             return Err(ParseError::InvalidCharacter {
                                 position: at,
@@ -245,7 +269,7 @@ impl<'a> Parser<'a> {
     ) -> Result<Component, ParseError> {
         let bytes = symbol.as_bytes();
         if bytes.iter().all(u8::is_ascii_digit) {
-            if bytes.iter().all(|&b| b == b'0') {
+            if !self.allow_zero_factor && bytes.iter().all(|&b| b == b'0') {
                 return Err(ParseError::ZeroFactor { position });
             }
             return Ok(Component::Number {

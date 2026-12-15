@@ -28,7 +28,9 @@ identical. Special units compare by their function's proper unit
 
 **Rule 7.** Converting `v` from unit `a` to unit `b` computes
 `v × magnitude(a) / magnitude(b)` for proper units, and goes through the
-special functions otherwise (spec/05 rule 2).
+special functions otherwise (spec/05 rule 2). The input value `v` and
+the converted result must be finite (`Error::NonFinite` when either is
+infinite or NaN).
 
 **Rule 8.** Magnitudes are kept as `mantissa × 10^exponent` with an
 integer exponent, so the decimal factors UCUM is built from (prefixes,
@@ -38,13 +40,19 @@ between proper units rounds once, at the end. `1 [in_i]` is exactly
 or NaN is `Error::NonFinite`. A canonical magnitude must also be positive
 when expressed as an `f64`. Check this when returning a canonical form,
 after combining any scales that cancel.
-Converting to a unit with a zero factor retains the
-`Error::NonFinite` division-by-zero diagnostic.
+Converting to an otherwise valid, commensurable unit expression whose
+overall scale is zero retains the `Error::NonFinite` division-by-zero
+diagnostic, whereas malformed targets, non-commensurable targets, and
+zero divisors still report their parse, special-unit, or dimension
+errors.
 
 **Rule 9.** Multiplying or dividing two quantities gives the result in
 canonical units: `1.5 g × 2 m = 3 g.m`, and dividing commensurable
 quantities gives a pure number with unit `1` (functional test 4-103).
-Special units cannot take part.
+Special units cannot take part, and both quantity values must be finite
+(`Error::NonFinite`). `compare` validates both units and commensurability
+first, returns `None` if either value is NaN, and returns
+`Error::NonFinite` if either value is infinite.
 
 **Rule 10.** A quantity's text form is a decimal number, whitespace, and a
-unit expression; a bare number has the unit `1`. The number must be finite.
+unit expression; a bare number has the unit `1`. The number must be finite. `Quantity` implements `FromStr` using the shared registry.

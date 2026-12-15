@@ -23,7 +23,10 @@ text, CDATA, the five predefined entities, and numeric character
 references. It rejects anything malformed with `XmlError` and limits
 element nesting to 64.
 
-**Rule 4.** Loading resolves every atom's definition, recursively. A
-definition that does not parse, refers to an unknown atom, uses a special
-unit, or forms a cycle fails the load with a typed `EssenceError`; so does
-a duplicated case-sensitive code.
+**Rule 4.** Loading resolves every atom's definition, recursively.
+Required attributes must be non-empty, numeric factors must be finite and
+positive, and `isSpecial="yes"` requires a `<function>` definition (and a
+`<function>` marks the unit special). A definition that does not parse,
+refers to an unknown atom, uses a special unit, or forms a cycle fails
+the load with a typed `EssenceError`; so does a duplicated
+case-sensitive code.

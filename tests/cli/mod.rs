@@ -26,12 +26,19 @@ fn validate_reports_each_expression_and_sets_the_exit_code() {
     let ci = ucum(&["validate", "--case-insensitive", "MG/DL"]);
     assert!(ci.status.success());
     assert_eq!(stdout(&ci), "valid\tMG/DL\tmg/dl\n");
+
+    let short_ci = ucum(&["validate", "-i", "MG/DL"]);
+    assert!(short_ci.status.success());
+    assert_eq!(stdout(&short_ci), "valid\tMG/DL\tmg/dl\n");
+
+    assert_eq!(ucum(&["validate", "-"]).status.code(), Some(1));
 }
 
 #[test]
 fn convert_canonical_display_commensurable() {
     assert_eq!(stdout(&ucum(&["convert", "1", "[in_i]", "cm"])), "2.54\n");
     assert_eq!(stdout(&ucum(&["convert", "37", "Cel", "[degF]"])), "98.6\n");
+    assert_eq!(stdout(&ucum(&["convert", "-40", "[degF]", "Cel"])), "-40\n");
     assert_eq!(stdout(&ucum(&["canonical", "N"])), "1000 g.m.s-2\n");
     assert_eq!(stdout(&ucum(&["display", "mm"])), "(millimeter)\n");
     assert!(ucum(&["commensurable", "km", "[mi_i]"]).status.success());
@@ -40,6 +47,11 @@ fn convert_canonical_display_commensurable() {
     assert_eq!(failed.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&failed.stderr).contains("dimensions differ"));
     assert_eq!(ucum(&["convert", "x", "m", "m"]).status.code(), Some(1));
+    assert_eq!(
+        ucum(&["convert", "inf", "[pH]", "mol/L"]).status.code(),
+        Some(1)
+    );
+    assert_eq!(ucum(&["convert", "NaN", "m", "cm"]).status.code(), Some(1));
 }
 
 #[test]
@@ -59,6 +71,7 @@ fn info_search_table_license_version() {
     let info = stdout(&ucum(&["info", "[in_i]"]));
     assert!(info.contains("name:          inch"));
     assert!(info.contains("canonical:     0.0254 m"));
+    assert!(!stdout(&ucum(&["info", "[FEU]"])).contains("print symbol:"));
     assert!(stdout(&ucum(&["info", "k"])).contains("kilo"));
     assert!(stdout(&ucum(&["info", "mg/dL"])).contains("(milligram) / (deciliter)"));
     assert_eq!(ucum(&["info", "nope"]).status.code(), Some(1));
@@ -71,6 +84,23 @@ fn info_search_table_license_version() {
     assert!(json.contains("\"code\": \"[in_i]\""));
     assert!(json.contains("\"canonicalUnit\": \"m\""));
     assert!(json.trim_end().ends_with('}'));
+    let lines: Vec<&str> = json.lines().collect();
+    let p_start = lines
+        .iter()
+        .position(|l| *l == "  \"prefixes\": [")
+        .unwrap()
+        + 1;
+    let p_end = p_start + lines[p_start..].iter().position(|l| *l == "  ],").unwrap();
+    let prefix_lines = &lines[p_start..p_end];
+    assert_eq!(prefix_lines.len(), 24);
+    assert!(prefix_lines[..23].iter().all(|l| l.ends_with("},")));
+    assert!(prefix_lines[23].ends_with('}'));
+    let u_start = lines.iter().position(|l| *l == "  \"units\": [").unwrap() + 1;
+    let u_end = u_start + lines[u_start..].iter().position(|l| *l == "  ]").unwrap();
+    let unit_lines = &lines[u_start..u_end];
+    assert_eq!(unit_lines.len(), 312);
+    assert!(unit_lines[..311].iter().all(|l| l.ends_with("},")));
+    assert!(unit_lines[311].ends_with('}'));
     assert!(stdout(&ucum(&["license"])).contains("UCUM License"));
     assert!(stdout(&ucum(&["--version"])).contains("UCUM 2.2"));
 }
@@ -97,5 +127,13 @@ fn usage_errors_exit_2() {
     assert_eq!(ucum(&["frobnicate"]).status.code(), Some(2));
     assert_eq!(ucum(&["convert", "1", "m"]).status.code(), Some(2));
     assert_eq!(ucum(&["validate"]).status.code(), Some(2));
+    assert_eq!(ucum(&["validate", "--bogus", "m"]).status.code(), Some(2));
+    assert_eq!(ucum(&["validate", "-x", "m"]).status.code(), Some(2));
+    assert_eq!(ucum(&["validate", "--"]).status.code(), Some(2));
+    assert_eq!(ucum(&["validate", "-2"]).status.code(), Some(1));
+    assert_eq!(ucum(&["validate", "--", "--bogus"]).status.code(), Some(1));
     assert_eq!(ucum(&["table", "--xml"]).status.code(), Some(2));
+    assert_eq!(ucum(&["license", "extra"]).status.code(), Some(2));
+    assert_eq!(ucum(&["--version", "extra"]).status.code(), Some(2));
+    assert_eq!(ucum(&["--help", "extra"]).status.code(), Some(2));
 }

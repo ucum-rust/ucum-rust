@@ -25,15 +25,28 @@ taken; the library imports as `ucum_rust` and the binary is `ucum`.
 
 ## Translations
 
-[العربية](locales/ar-001/index.md), [বাংলা](locales/bn-001/index.md),
-[Cymraeg](locales/cy-001/index.md), [Dansk](locales/da-001/index.md),
-[Deutsch](locales/de-001/index.md), [English](locales/en-001/index.md),
-[Español](locales/es-001/index.md), [Français](locales/fr-001/index.md),
-[हिन्दी](locales/hi-001/index.md), [Bahasa Indonesia](locales/id-001/index.md),
-[Italiano](locales/it-001/index.md), [日本語](locales/ja-001/index.md),
-[한국어](locales/ko-001/index.md), [Nederlands](locales/nl-001/index.md),
-[Português](locales/pt-001/index.md), [Русский](locales/ru-001/index.md),
-[Svenska](locales/sv-001/index.md), [Kiswahili](locales/sw-001/index.md),
+[العربية](locales/ar-001/index.md), [Български](locales/bg-001/index.md),
+[भोजपुरी](locales/bh-001/index.md), [বাংলা](locales/bn-001/index.md),
+[Čeština](locales/cs-001/index.md), [Cymraeg](locales/cy-001/index.md),
+[Dansk](locales/da-001/index.md), [Deutsch](locales/de-001/index.md),
+[Ελληνικά](locales/el-001/index.md), [English](locales/en-001/index.md),
+[Español](locales/es-001/index.md), [Eesti](locales/et-001/index.md),
+[Euskara](locales/eu-001/index.md), [فارسی](locales/fa-001/index.md),
+[Suomi](locales/fi-001/index.md), [Français](locales/fr-001/index.md),
+[Gaeilge](locales/ga-001/index.md), [ગુજરાતી](locales/gu-001/index.md),
+[Harshen Hausa](locales/ha-001/index.md), [हिन्दी](locales/hi-001/index.md),
+[Hrvatski](locales/hr-001/index.md), [Magyar](locales/hu-001/index.md),
+[Bahasa Indonesia](locales/id-001/index.md), [Italiano](locales/it-001/index.md),
+[日本語](locales/ja-001/index.md), [Basa Jawa](locales/jv-001/index.md),
+[한국어](locales/ko-001/index.md), [Lietuvių](locales/lt-001/index.md),
+[Latviešu](locales/lv-001/index.md), [मराठी](locales/mr-001/index.md),
+[Malti](locales/mt-001/index.md), [Nederlands](locales/nl-001/index.md),
+[ਪੰਜਾਬੀ](locales/pa-001/index.md), [Polski](locales/pl-001/index.md),
+[Português](locales/pt-001/index.md), [Română](locales/ro-001/index.md),
+[Русский](locales/ru-001/index.md), [Slovenčina](locales/sk-001/index.md),
+[Slovenščina](locales/sl-001/index.md), [Svenska](locales/sv-001/index.md),
+[Kiswahili](locales/sw-001/index.md), [தமிழ்](locales/ta-001/index.md),
+[తెలుగు](locales/te-001/index.md), [Türkçe](locales/tr-001/index.md),
 [اردو](locales/ur-001/index.md), [Tiếng Việt](locales/vi-001/index.md),
 [中文](locales/zh-001/index.md)
 
@@ -136,7 +149,7 @@ The normative details are in [`spec/`](spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, last released 2020 | Partial: unit tables 6–23 and arbitrary units not implemented; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depends on `thiserror`, reads the XML with `roxmltree` at build time |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-oriented, `rust_decimal`, CLI, WASM; about a dozen dependencies |
-| **`ucum-rust`** | 0.1.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
+| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
 
 ## Development
 
