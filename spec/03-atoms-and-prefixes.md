@@ -11,8 +11,9 @@ looked up as an atom first. Only if no atom has exactly that code is it
 read as a prefix plus an atom. An unresolvable symbol is
 `ParseError::UnknownUnit`.
 
-**Rule 2.** Prefixes are tried longest code first (`da` before `d`), and
-the first prefix whose remainder is a metric atom wins.
+**Rule 2.** Prefixes are tried longest code first (`da` before `d`) using
+the code for the selected case convention. The first prefix whose
+remainder is a metric atom wins.
 
 **Rule 3.** Only metric atoms take a prefix (§11). A prefix on an atom that
 exists but is not metric is `ParseError::PrefixOnNonMetricUnit`, e.g.

@@ -19,7 +19,7 @@ fi
 
 for t in "$n2" "$n1"; do
     echo "== Rust $t"
-    rustup toolchain list | grep -q "^$t" || rustup toolchain install "$t" --profile minimal
+    rustup which --toolchain "$t" cargo >/dev/null 2>&1 || rustup toolchain install "$t" --profile minimal
     cargo +"$t" check --all-targets
     cargo +"$t" test
 done

@@ -32,6 +32,9 @@ jobs:
       - name: Test
         run: cargo test
 
+      - name: Check benchmark workloads
+        run: cargo test --bench ucum
+
       - name: Docs (warnings are errors)
         run: cargo doc --no-deps
         env:

@@ -31,6 +31,7 @@ short version.
 | Rust N-2 (MSRV) and N-1 | `make ci-minimum-supported-rust-version` |
 | Coverage | `make test-coverage` (cargo-llvm-cov) |
 | Benchmarks | `make test-benchmarks` (criterion) |
+| Check benchmark inputs without timing | `cargo test --bench ucum` |
 | One test suite | `cargo test --test main functional` |
 | Site dev / check | `cd ucum-rust.github.io && pnpm run dev` / `pnpm run check` |
 | Publish the site | `make publish` (subtree split → `pages` remote) |
@@ -55,6 +56,11 @@ bump both, run the MSRV target, and update the CI `msrv` job's toolchains.
 
 - `l`/`L` and `[iU]`/`[IU]` share a c/i code; table order wins.
 - `validate` accepts `Cel/s`; semantics reject it.
+- `validate` reports `ParseError::ZeroFactor` for an all-zero factor.
+  Conversions to a zero scale retain `Error::NonFinite`.
+- Check the positive finite `f64` range at the canonical output boundary.
+  Preserve cancellation of decimal powers in conversions and arithmetic.
+- CLI arguments must be UTF-8. Invalid encodings are usage errors (exit 2).
 - README edits go to `locales/en-us/index.md` and every translation; keep
   the H1 + two-paragraph opening (the site hero).
 - `ucum table --json` feeds the site's unit browser (spec/09 rule 3).

@@ -7,6 +7,7 @@ use std::fmt;
 
 use crate::ast::{Component, Expression, Operator, Term};
 use crate::error::{EssenceError, SpecialUnitMisuse};
+use crate::registry::Ucum;
 use crate::special::SpecialFunction;
 
 /// Exponents keyed by base-unit code, or by arbitrary-unit code for
@@ -14,17 +15,17 @@ use crate::special::SpecialFunction;
 /// never stored, so equal maps mean equal dimensions.
 pub(crate) type Dims = BTreeMap<String, i32>;
 
-/// A positive scale factor kept as %%mantissa × 10^exponent%%, so that the
-/// decimal factors UCUM is built from (prefixes, %%10*%%, values such as
-/// %%254e-2%% or %%0.3048%%) combine without rounding until the final
-/// conversion to %%f64%% (spec/04 rule 8).
+/// A positive scale factor kept as `mantissa × 10^exponent`, so that the
+/// decimal factors UCUM is built from (prefixes, `10*`, values such as
+/// `254e-2` or `0.3048`) combine without rounding until the final
+/// conversion to `f64` (spec/04 rule 8).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Magnitude {
     mantissa: f64,
     exponent: i32,
 }
 
-/// The largest power of ten an %%f64%% holds exactly.
+/// The largest power of ten an `f64` holds exactly.
 const EXACT_POWER: i32 = 22;
 
 impl Magnitude {
@@ -40,9 +41,9 @@ impl Magnitude {
         }
     }
 
-    /// Read decimal text such as %%1e-3%%, %%254e-2%%, %%0.3048%%, or %%1000%%.
-    /// Text with more significant digits than an %%f64%% holds is read as a
-    /// plain %%f64%%; text that is not a number gives NaN.
+    /// Read decimal text such as `1e-3`, `254e-2`, `0.3048`, or `1000`.
+    /// Text with more significant digits than an `f64` holds is read as a
+    /// plain `f64`; text that is not a number gives NaN.
     pub(crate) fn from_decimal(text: &str) -> Magnitude {
         let text = text.trim();
         let (mantissa_text, exponent) = match text.split_once(['e', 'E']) {
@@ -51,14 +52,20 @@ impl Magnitude {
         };
         let (int_part, frac_part) = mantissa_text.split_once('.').unwrap_or((mantissa_text, ""));
         let digits = format!("{int_part}{frac_part}");
-        let significant = digits.trim_start_matches(['0', '+', '-']).len();
+        // Store powers of ten in the exponent. Keeping 10 as a mantissa
+        // would make 10*400 overflow before it can cancel (spec/04 rule 8).
+        let coefficient = digits.trim_end_matches('0');
         let exact = exponent.and_then(|e| {
-            let shift = i32::try_from(frac_part.len()).ok()?;
-            let e = e.checked_sub(shift)?;
-            let m = digits.parse::<f64>().ok()?;
-            (significant <= 15 && digits.bytes().all(|b| b.is_ascii_digit())).then_some(Magnitude {
-                mantissa: m,
-                exponent: e,
+            if coefficient.trim_start_matches('0').len() > 15
+                || !coefficient.bytes().all(|b| b.is_ascii_digit())
+            {
+                return None;
+            }
+            let zeros = i32::try_from(digits.len() - coefficient.len()).ok()?;
+            let places = i32::try_from(frac_part.len()).ok()?;
+            Some(Magnitude {
+                mantissa: coefficient.parse().ok()?,
+                exponent: e.checked_add(zeros - places)?,
             })
         });
         exact.unwrap_or_else(|| Magnitude::from_f64(text.parse::<f64>().unwrap_or(f64::NAN)))
@@ -108,7 +115,7 @@ impl Magnitude {
         })
     }
 
-    /// %%value × self%%, rounding once at the end.
+    /// `value × self`, rounding once at the end.
     pub(crate) fn scale(self, value: f64) -> f64 {
         Magnitude {
             mantissa: value * self.mantissa,
@@ -158,14 +165,7 @@ pub(crate) enum Failure {
     Essence(EssenceError),
 }
 
-/// Where evaluation gets atom and prefix values from: the finished
-/// registry, or the resolver that builds it.
-pub(crate) trait Source {
-    fn atom_value(&mut self, code: &str) -> Result<AtomValue, Failure>;
-    fn prefix_value(&self, code: &str) -> Magnitude;
-}
-
-pub(crate) fn evaluate(expression: &Expression, source: &mut dyn Source) -> Result<Value, Failure> {
+pub(crate) fn evaluate(expression: &Expression, source: &Ucum) -> Result<Value, Failure> {
     let mut acc = component(&expression.term.first, source)?;
     // A leading solidus inverts the component directly after it
     // (spec/02 rule 4); the rest of the term then follows left to right.
@@ -175,16 +175,12 @@ pub(crate) fn evaluate(expression: &Expression, source: &mut dyn Source) -> Resu
     fold(acc, &expression.term.rest, source)
 }
 
-fn term(term: &Term, source: &mut dyn Source) -> Result<Value, Failure> {
+fn term(term: &Term, source: &Ucum) -> Result<Value, Failure> {
     let first = component(&term.first, source)?;
     fold(first, &term.rest, source)
 }
 
-fn fold(
-    mut acc: Value,
-    rest: &[(Operator, Component)],
-    source: &mut dyn Source,
-) -> Result<Value, Failure> {
+fn fold(mut acc: Value, rest: &[(Operator, Component)], source: &Ucum) -> Result<Value, Failure> {
     for (operator, next) in rest {
         let rhs = component(next, source)?;
         acc = combine(acc, rhs, *operator)?;
@@ -192,7 +188,7 @@ fn fold(
     Ok(acc)
 }
 
-fn component(component: &Component, source: &mut dyn Source) -> Result<Value, Failure> {
+fn component(component: &Component, source: &Ucum) -> Result<Value, Failure> {
     match component {
         Component::Unit {
             prefix,
@@ -211,7 +207,7 @@ fn component(component: &Component, source: &mut dyn Source) -> Result<Value, Fa
                 }
                 return Ok(Value {
                     magnitude: prefix,
-                    dims: value.dims,
+                    dims: value.dims.clone(),
                     special: Some((function, value.magnitude)),
                 });
             }
@@ -245,15 +241,15 @@ fn power(dims: &Dims, exponent: i32) -> Result<Dims, Failure> {
     Ok(out)
 }
 
-fn accumulate(into: &mut Dims, from: &Dims, negate: bool) -> Result<(), Failure> {
+fn accumulate(into: &mut Dims, from: &Dims, divide: bool) -> Result<(), Failure> {
     for (key, value) in from {
-        let delta = if negate {
-            value.checked_neg().ok_or(Failure::Overflow)?
-        } else {
-            *value
-        };
         let current = into.get(key).copied().unwrap_or(0);
-        let sum = current.checked_add(delta).ok_or(Failure::Overflow)?;
+        let sum = if divide {
+            current.checked_sub(*value)
+        } else {
+            current.checked_add(*value)
+        }
+        .ok_or(Failure::Overflow)?;
         if sum == 0 {
             into.remove(key);
         } else {

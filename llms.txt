@@ -5,7 +5,10 @@
 Key facts:
 
 - Entry point: `ucum_rust::ucum()` returns a shared `&'static Ucum`; methods: `validate`, `parse`, `parse_with(expr, Case::Insensitive)`, `canonical`, `is_commensurable`, `convert`, `display_name`, `parse_quantity`, `convert_quantity`, `multiply`, `divide`, `compare`, `atom`, `prefix`, `search`.
-- Errors are typed (`ucum_rust::Error`, `#[non_exhaustive]`) and carry byte positions; no function panics on input.
+- `ucum_rust::Error` is typed and `#[non_exhaustive]`. Parse errors carry byte positions. An all-zero factor gives `ParseError::ZeroFactor`. Zero exponents and zero quantity values are valid.
+- `canonical` returns `Error::NonFinite` for magnitudes outside the positive finite `f64` range. Use `convert` directly so large decimal scales can cancel.
+- `Ucum::from_xml` resolves custom table definitions and reports circular references as `EssenceError::Cycle`.
+- The CLI requires UTF-8 arguments and returns exit status 2 for usage errors.
 - Special units cannot be used in algebra: `Cel/s` validates but `canonical`/`convert` return `Error::SpecialUnit`.
 - A leading `/` inverts only the next component: `/s.m` is `m/s`.
 - Arbitrary units are each their own dimension: `[iU]` never converts to `[CFU]`.

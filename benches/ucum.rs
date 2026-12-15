@@ -1,11 +1,8 @@
-//! Criterion benchmarks for the public API: `make test-benchmarks`.
-//!
-//! Errors are counted rather than unwrapped, so the benchmarks follow the
-//! crate's no-panic lints (spec/01 rule 4).
+//! Criterion benchmarks for the public API. Run with `make test-benchmarks`.
 
-use criterion::{Criterion, criterion_group, criterion_main};
+use criterion::Criterion;
 use std::hint::black_box;
-use ucum_rust::{Ucum, ucum};
+use ucum_rust::{Error, Ucum, ucum};
 
 const EXPRESSIONS: &[&str] = &[
     "mg/dL",
@@ -16,45 +13,46 @@ const EXPRESSIONS: &[&str] = &[
     "m3.kg-1.s-2",
 ];
 
-fn bench_load(c: &mut Criterion) {
-    c.bench_function("load essence table", |b| {
-        b.iter(|| Ucum::new().is_ok());
-    });
+/// Check each workload once outside the timed loop so an invalid fixture
+/// fails the run instead of silently measuring the error path.
+fn measure<T, E>(
+    c: &mut Criterion,
+    name: &str,
+    mut run: impl FnMut() -> Result<T, E>,
+) -> Result<(), E> {
+    run()?;
+    c.bench_function(name, |b| b.iter(&mut run));
+    Ok(())
 }
 
-fn bench_api(c: &mut Criterion) {
-    let Ok(u) = ucum() else {
-        return;
-    };
-    c.bench_function("validate", |b| {
-        b.iter(|| {
-            EXPRESSIONS
-                .iter()
-                .filter(|e| u.validate(black_box(e)).is_ok())
-                .count()
-        });
-    });
-    c.bench_function("canonical", |b| {
-        b.iter(|| {
-            EXPRESSIONS
-                .iter()
-                .filter(|e| u.canonical(black_box(e)).is_ok())
-                .count()
-        });
-    });
-    c.bench_function("convert [in_i] to cm", |b| {
-        b.iter(|| u.convert(black_box(1.0), black_box("[in_i]"), black_box("cm")));
-    });
-    c.bench_function("convert [degF] to Cel", |b| {
-        b.iter(|| u.convert(black_box(98.6), black_box("[degF]"), black_box("Cel")));
-    });
-    c.bench_function("is_commensurable", |b| {
-        b.iter(|| u.is_commensurable(black_box("mmol/L"), black_box("umol/mL")));
-    });
-    c.bench_function("display_name", |b| {
-        b.iter(|| u.display_name(black_box("m3.kg-1.s-2")));
-    });
-}
+fn main() -> Result<(), Error> {
+    let mut c = Criterion::default().configure_from_args();
+    measure(&mut c, "load essence table", Ucum::new)?;
 
-criterion_group!(benches, bench_load, bench_api);
-criterion_main!(benches);
+    let u = ucum()?;
+    measure(&mut c, "validate", || {
+        EXPRESSIONS
+            .iter()
+            .try_for_each(|e| u.validate(black_box(e)))
+    })?;
+    measure(&mut c, "canonical", || {
+        EXPRESSIONS.iter().try_for_each(|e| {
+            black_box(u.canonical(black_box(e))?);
+            Ok::<_, Error>(())
+        })
+    })?;
+    measure(&mut c, "convert [in_i] to cm", || {
+        u.convert(black_box(1.0), black_box("[in_i]"), black_box("cm"))
+    })?;
+    measure(&mut c, "convert [degF] to Cel", || {
+        u.convert(black_box(98.6), black_box("[degF]"), black_box("Cel"))
+    })?;
+    measure(&mut c, "is_commensurable", || {
+        u.is_commensurable(black_box("mmol/L"), black_box("umol/mL"))
+    })?;
+    measure(&mut c, "display_name", || {
+        u.display_name(black_box("m3.kg-1.s-2"))
+    })?;
+    c.final_summary();
+    Ok(())
+}

@@ -48,13 +48,20 @@ ucum search inch
 ucum table --json
 ```
 
-Exit status: 0 success, 1 invalid unit or failed conversion, 2 usage error.
+The CLI exits with 0 on success, 1 on an invalid expression, failed
+conversion, unsuccessful search or incompatible dimensions, and 2 on
+usage errors including arguments that cannot be decoded as UTF-8.
 
 ## Pitfalls
 
 - Expressions are case-sensitive by default: `mL` not `ML`; use
   `Case::Insensitive` or `--case-insensitive` for the c/i codes.
 - Numbers need an operator: `mg/(12.h)`, not `mg/12h`.
+- Integer factors must be positive. `0.m` fails validation with
+  `ParseError::ZeroFactor`. The exponent in `m0` and the value in `0 m`
+  are valid.
+- Use `convert` directly for very large or small scales. They may cancel
+  even when `canonical` would return `Error::NonFinite` for each unit.
 - Special units (`Cel`, `[degF]`, `[pH]`, `B[SPL]`, …) convert only
   as whole units; `Cel/s` validates but `convert`/`canonical` return
   `Error::SpecialUnit`.

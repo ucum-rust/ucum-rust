@@ -10,7 +10,7 @@ Mae **ucum-rust** yn gweithredu'r [Cod Unedig ar gyfer Unedau Mesur](https://ucu
 - **Manwl gywir.** Caiff ffactorau degol eu cyfuno'n union, felly mae `1 [in_i]` yn union `2.54 cm` ac mae `1 [ft_i]` yn union `12 [in_i]`.
 - **Gwallau defnyddiol.** Mae gwallau teipiedig yn nodi safleoedd beit, fel `missing '.' or '/' operator at position 3`.
 
-Gwefan: <https://ucum-rust.github.io/cy-001/>
+Gwefan: <https://ucum-rust.github.io/cy-001/> · [Cyfieithiadau](../../README.md#translations)
 
 Enw'r crate yw `ucum-rust` oherwydd bod yr enw `ucum` ar crates.io eisoes wedi'i gymryd; caiff y llyfrgell ei mewnforio fel `ucum_rust`, ac enw'r rhaglen yw `ucum`.
 

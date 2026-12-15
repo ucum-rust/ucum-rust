@@ -10,7 +10,7 @@ Analizza, convalida, canonicalizza e converti unità di misura in Rust, con la t
 - **Preciso.** I fattori decimali sono combinati in modo esatto, quindi `1 [in_i]` equivale esattamente a `2.54 cm` e `1 [ft_i]` esattamente a `12 [in_i]`.
 - **Errori utili.** Gli errori tipizzati riportano le posizioni in byte, come `missing '.' or '/' operator at position 3`.
 
-Website: <https://ucum-rust.github.io/it-001/>
+Website: <https://ucum-rust.github.io/it-001/> · [Traduzioni](../../README.md#translations)
 
 Il crate si chiama `ucum-rust` perché il nome `ucum` su crates.io è già occupato; la libreria si importa come `ucum_rust` e il binario è `ucum`.
 

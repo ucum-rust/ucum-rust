@@ -3,4 +3,5 @@
 mod api;
 mod cli;
 mod functional;
+mod locales;
 mod spec_citations;

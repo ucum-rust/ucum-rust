@@ -10,7 +10,7 @@ Fortolk, valider, kanonisér og omregn måleenheder i Rust, med den komplette of
 - **Præcis.** Decimale faktorer kombineres nøjagtigt, så `1 [in_i]` er præcis `2.54 cm`, og `1 [ft_i]` er præcis `12 [in_i]`.
 - **Hjælpsomme fejl.** Typede fejl angiver byteposition, for eksempel `missing '.' or '/' operator at position 3`.
 
-Website: <https://ucum-rust.github.io/da-001/>
+Website: <https://ucum-rust.github.io/da-001/> · [Oversættelser](../../README.md#translations)
 
 Crate'n hedder `ucum-rust`, fordi navnet `ucum` på crates.io allerede er optaget; biblioteket importeres som `ucum_rust`, og programmet hedder `ucum`.
 

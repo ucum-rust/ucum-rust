@@ -10,7 +10,7 @@ Rust에서 측정 단위를 파싱, 검증, 정규화, 변환합니다. 공식 U
 - **정밀함.** 십진 계수를 정확하게 결합하므로 `1 [in_i]`는 정확히 `2.54 cm`이고 `1 [ft_i]`는 정확히 `12 [in_i]`입니다.
 - **친절한 오류.** 타입이 있는 오류에 `missing '.' or '/' operator at position 3`처럼 바이트 위치가 포함됩니다.
 
-웹사이트: <https://ucum-rust.github.io/ko-001/>
+웹사이트: <https://ucum-rust.github.io/ko-001/> · [번역](../../README.md#translations)
 
 crates.io에서 `ucum` 이름은 이미 사용 중이므로 이 크레이트의 이름은 `ucum-rust`입니다. 라이브러리는 `ucum_rust`로 가져오고(import) 바이너리는 `ucum`입니다.
 

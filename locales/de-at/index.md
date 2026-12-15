@@ -10,7 +10,7 @@ Maßeinheiten in Rust parsen, validieren, kanonisieren und umrechnen – mit der
 - **Präzise.** Dezimalfaktoren werden exakt verrechnet, sodass `1 [in_i]` genau `2.54 cm` und `1 [ft_i]` genau `12 [in_i]` ist.
 - **Hilfreiche Fehler.** Typisierte Fehler enthalten Byte-Positionen, etwa `missing '.' or '/' operator at position 3`.
 
-Website: <https://ucum-rust.github.io/de-at/>
+Website: <https://ucum-rust.github.io/de-at/> · [Übersetzungen](../../README.md#translations)
 
 Das Crate heißt `ucum-rust`, weil der Name `ucum` auf crates.io bereits vergeben ist; die Bibliothek wird als `ucum_rust` importiert, und das Binary heißt `ucum`.
 

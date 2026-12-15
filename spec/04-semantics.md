@@ -35,7 +35,11 @@ integer exponent, so the decimal factors UCUM is built from (prefixes,
 `10*`, values such as `254e-2`) combine without rounding; a conversion
 between proper units rounds once, at the end. `1 [in_i]` is exactly
 `2.54 cm` and `1 [ft_i]` exactly `12 [in_i]`. A result that is infinite
-or NaN is `Error::NonFinite`.
+or NaN is `Error::NonFinite`. A canonical magnitude must also be positive
+when expressed as an `f64`. Check this when returning a canonical form,
+after combining any scales that cancel.
+Converting to a unit with a zero factor retains the
+`Error::NonFinite` division-by-zero diagnostic.
 
 **Rule 9.** Multiplying or dividing two quantities gives the result in
 canonical units: `1.5 g × 2 m = 3 g.m`, and dividing commensurable

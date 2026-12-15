@@ -17,6 +17,7 @@ check:
 	cargo fmt --all -- --check
 	cargo clippy --all-targets -- -D warnings
 	cargo test
+	cargo test --bench ucum
 	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 
 # Check and test on Rust N-2 (the MSRV) and N-1.

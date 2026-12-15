@@ -10,7 +10,7 @@ Rust で計量単位の構文解析、検証、正準化、変換を行います
 - **高精度。** 10 進数の係数を厳密に組み合わせるため、`1 [in_i]` はちょうど `2.54 cm`、`1 [ft_i]` はちょうど `12 [in_i]` になります。
 - **わかりやすいエラー。** 型付きのエラーにはバイト位置が含まれます(例: `missing '.' or '/' operator at position 3`)。
 
-Website: <https://ucum-rust.github.io/ja-jp/>
+Website: <https://ucum-rust.github.io/ja-jp/> · [翻訳](../../README.md#translations)
 
 クレート名が `ucum-rust` なのは、crates.io の `ucum` という名前がすでに使われているためです。ライブラリは `ucum_rust` としてインポートし、バイナリは `ucum` です。
 

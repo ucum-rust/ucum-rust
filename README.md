@@ -20,13 +20,22 @@ and arbitrary units (`[iU]`, `[CFU]`, …).
 
 Website: <https://ucum-rust.github.io>
 
-Translations: [العربية](locales/ar-001/index.md), [Cymraeg](locales/cy-001/index.md),
-[English](locales/en-001/index.md), [Español](locales/es-001/index.md),
-[Français](locales/fr-001/index.md), [हिन्दी](locales/hi-001/index.md),
-[Русский](locales/ru-001/index.md), [中文](locales/zh-001/index.md)
-
 The crate is named `ucum-rust` because the `ucum` name on crates.io is
 taken; the library imports as `ucum_rust` and the binary is `ucum`.
+
+## Translations
+
+[العربية](locales/ar-001/index.md), [বাংলা](locales/bn-001/index.md),
+[Cymraeg](locales/cy-001/index.md), [Dansk](locales/da-001/index.md),
+[Deutsch](locales/de-001/index.md), [English](locales/en-001/index.md),
+[Español](locales/es-001/index.md), [Français](locales/fr-001/index.md),
+[हिन्दी](locales/hi-001/index.md), [Bahasa Indonesia](locales/id-001/index.md),
+[Italiano](locales/it-001/index.md), [日本語](locales/ja-001/index.md),
+[한국어](locales/ko-001/index.md), [Nederlands](locales/nl-001/index.md),
+[Português](locales/pt-001/index.md), [Русский](locales/ru-001/index.md),
+[Svenska](locales/sv-001/index.md), [Kiswahili](locales/sw-001/index.md),
+[اردو](locales/ur-001/index.md), [Tiếng Việt](locales/vi-001/index.md),
+[中文](locales/zh-001/index.md)
 
 ## Install
 

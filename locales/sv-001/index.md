@@ -10,7 +10,7 @@ Tolka, validera, kanonisera och konvertera måttenheter i Rust, med den komplett
 - **Exakt.** Decimala faktorer kombineras exakt, så `1 [in_i]` är exakt `2.54 cm` och `1 [ft_i]` är exakt `12 [in_i]`.
 - **Hjälpsamma fel.** Typade fel anger bytepositioner, till exempel `missing '.' or '/' operator at position 3`.
 
-Website: <https://ucum-rust.github.io/sv-001/>
+Website: <https://ucum-rust.github.io/sv-001/> · [Översättningar](../../README.md#translations)
 
 Cratet heter `ucum-rust` eftersom namnet `ucum` på crates.io är upptaget; biblioteket importeras som `ucum_rust` och binären heter `ucum`.
 

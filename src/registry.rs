@@ -1,16 +1,16 @@
 //! The registry: the loaded unit table plus every operation on unit
 //! expressions.
 
-use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::cmp::{Ordering, Reverse};
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
-use crate::ast::{Expression, Operator};
-use crate::error::{Error, EssenceError, SpecialUnitMisuse};
-use crate::essence::{self, Atom, Prefix};
+use crate::ast::{Component, Expression, Operator, Term};
+use crate::error::{Error, EssenceError, ParseError, SpecialUnitMisuse};
+use crate::essence::{self, Atom, Definition, Prefix};
 use crate::parser::{self, Case};
 use crate::quantity::Quantity;
-use crate::semantics::{self, AtomValue, Canonical, Dims, Failure, Magnitude, Source, Value};
+use crate::semantics::{self, AtomValue, Canonical, Dims, Failure, Magnitude, Value};
 use crate::special::SpecialFunction;
 
 /// Lookup tables over the essence, shared by the parser and evaluator.
@@ -23,6 +23,7 @@ pub(crate) struct Tables {
     prefix_cs: HashMap<String, usize>,
     /// Prefix indices, longest code first, so `da` is tried before `d`.
     prefix_order: Vec<usize>,
+    prefix_order_ci: Vec<usize>,
 }
 
 impl Tables {
@@ -46,10 +47,9 @@ impl Tables {
             }
         }
         let mut prefix_order: Vec<usize> = (0..prefixes.len()).collect();
-        prefix_order.sort_by(|a, b| {
-            let len = |i: &usize| prefixes.get(*i).map_or(0, |p| p.code.len());
-            len(b).cmp(&len(a)).then(a.cmp(b))
-        });
+        let mut prefix_order_ci = prefix_order.clone();
+        prefix_order.sort_by_key(|&i| Reverse(prefixes.get(i).map_or(0, |p| p.code.len())));
+        prefix_order_ci.sort_by_key(|&i| Reverse(prefixes.get(i).map_or(0, |p| p.code_ci.len())));
         Ok(Tables {
             prefixes,
             atoms,
@@ -57,6 +57,7 @@ impl Tables {
             atom_ci,
             prefix_cs,
             prefix_order,
+            prefix_order_ci,
         })
     }
 
@@ -72,155 +73,44 @@ impl Tables {
         self.prefix_cs.get(code).and_then(|i| self.prefixes.get(*i))
     }
 
-    pub(crate) fn prefixes_longest_first(&self) -> impl Iterator<Item = &Prefix> {
-        self.prefix_order
-            .iter()
-            .filter_map(|i| self.prefixes.get(*i))
-    }
-}
-
-/// Resolves every atom's canonical value while the registry is built,
-/// following definitions recursively and detecting cycles (spec/07 rule 4).
-struct Resolver<'a> {
-    tables: &'a Tables,
-    values: Vec<Option<AtomValue>>,
-    visiting: Vec<bool>,
-}
-
-impl Resolver<'_> {
-    fn resolve(&mut self, index: usize) -> Result<AtomValue, Failure> {
-        if let Some(Some(value)) = self.values.get(index) {
-            return Ok(value.clone());
-        }
-        let Some(atom) = self.tables.atoms.get(index) else {
-            return Err(Failure::Essence(EssenceError::Cycle(String::new())));
+    pub(crate) fn prefixes_longest_first(&self, case: Case) -> impl Iterator<Item = &Prefix> {
+        let order = match case {
+            Case::Sensitive => &self.prefix_order,
+            Case::Insensitive => &self.prefix_order_ci,
         };
-        if self.visiting.get(index).copied().unwrap_or(false) {
-            return Err(Failure::Essence(EssenceError::Cycle(atom.code.clone())));
-        }
-        if let Some(flag) = self.visiting.get_mut(index) {
-            *flag = true;
-        }
-        let value = self.compute(atom)?;
-        if let Some(flag) = self.visiting.get_mut(index) {
-            *flag = false;
-        }
-        if let Some(slot) = self.values.get_mut(index) {
-            *slot = Some(value.clone());
-        }
-        Ok(value)
-    }
-
-    fn evaluate_definition(&mut self, code: &str, text: &str) -> Result<Value, Failure> {
-        let invalid = |reason: String| {
-            Failure::Essence(EssenceError::InvalidDefinition {
-                code: code.to_string(),
-                reason,
-            })
-        };
-        let expression = parser::parse(self.tables, text, Case::Sensitive)
-            .map_err(|e| invalid(e.to_string()))?;
-        let value = semantics::evaluate(&expression, self)?;
-        if value.special.is_some() {
-            return Err(invalid(
-                "a definition cannot use a special unit".to_string(),
-            ));
-        }
-        Ok(value)
-    }
-
-    fn compute(&mut self, atom: &Atom) -> Result<AtomValue, Failure> {
-        let own_dimension = || AtomValue {
-            magnitude: Magnitude::ONE,
-            dims: Dims::from([(atom.code.clone(), 1)]),
-            special: None,
-        };
-        let Some(definition) = atom.definition.as_ref() else {
-            // A base unit is its own dimension (spec/04 rule 4).
-            return Ok(own_dimension());
-        };
-        if let Some(function) = &definition.function {
-            let Some(special) = SpecialFunction::from_name(&function.name) else {
-                return Err(Failure::Essence(EssenceError::UnknownFunction {
-                    code: atom.code.clone(),
-                    function: function.name.clone(),
-                }));
-            };
-            let unit = self.evaluate_definition(&atom.code, &function.unit)?;
-            return Ok(AtomValue {
-                magnitude: Magnitude::from_f64(function.value).mul(unit.magnitude)?,
-                dims: unit.dims,
-                special: Some(special),
-            });
-        }
-        let value = self.evaluate_definition(&atom.code, &definition.unit)?;
-        if atom.is_arbitrary && !value.dims.keys().any(|code| self.is_arbitrary(code)) {
-            // An arbitrary unit not defined in terms of another arbitrary
-            // unit is a dimension of its own (spec/06 rule 1).
-            return Ok(own_dimension());
-        }
-        Ok(AtomValue {
-            magnitude: Magnitude::from_decimal(&definition.value_text).mul(value.magnitude)?,
-            dims: value.dims,
-            special: None,
-        })
-    }
-
-    fn is_arbitrary(&self, code: &str) -> bool {
-        self.tables
-            .find_atom(code, Case::Sensitive)
-            .is_some_and(|atom| atom.is_arbitrary)
+        order.iter().filter_map(|i| self.prefixes.get(*i))
     }
 }
 
-impl Source for Resolver<'_> {
-    fn atom_value(&mut self, code: &str) -> Result<AtomValue, Failure> {
-        match self.tables.atom_cs.get(code).copied() {
-            Some(index) => self.resolve(index),
-            None => Err(Failure::Essence(EssenceError::InvalidDefinition {
-                code: code.to_string(),
-                reason: "unknown atom".to_string(),
-            })),
+/// An explicit depth-first traversal keeps long definition chains off the
+/// call stack. Each definition runs after its dependencies (spec/07 rule 4).
+enum Work<'a> {
+    Visit(&'a Atom),
+    Define(&'a Atom, &'a Definition, Expression),
+}
+
+impl Tables {
+    // Only the parser-bounded groups recurse here (spec/02 rule 9).
+    fn dependencies<'a>(&'a self, term: &Term, out: &mut Vec<&'a Atom>) {
+        for component in std::iter::once(&term.first).chain(term.rest.iter().map(|(_, c)| c)) {
+            match component {
+                Component::Unit { atom, .. } => {
+                    if let Some(dependency) = self.find_atom(atom, Case::Sensitive) {
+                        out.push(dependency);
+                    }
+                }
+                Component::Group { term, .. } => self.dependencies(term, out),
+                Component::Number { .. } | Component::Annotation(_) => {}
+            }
         }
     }
-
-    fn prefix_value(&self, code: &str) -> Magnitude {
-        self.tables
-            .prefix(code)
-            .map_or(Magnitude::from_f64(f64::NAN), |p| {
-                Magnitude::from_decimal(&p.value_text)
-            })
-    }
 }
 
-/// Read-only evaluation against the finished registry.
-struct Lookup<'a> {
-    ucum: &'a Ucum,
-}
-
-impl Source for Lookup<'_> {
-    fn atom_value(&mut self, code: &str) -> Result<AtomValue, Failure> {
-        self.ucum
-            .tables
-            .atom_cs
-            .get(code)
-            .and_then(|i| self.ucum.values.get(*i))
-            .cloned()
-            .ok_or_else(|| {
-                Failure::Essence(EssenceError::InvalidDefinition {
-                    code: code.to_string(),
-                    reason: "unknown atom".to_string(),
-                })
-            })
-    }
-
-    fn prefix_value(&self, code: &str) -> Magnitude {
-        self.ucum
-            .tables
-            .prefix(code)
-            .map_or(Magnitude::from_f64(f64::NAN), |p| {
-                Magnitude::from_decimal(&p.value_text)
-            })
+fn own_dimension(atom: &Atom) -> AtomValue {
+    AtomValue {
+        magnitude: Magnitude::ONE,
+        dims: Dims::from([(atom.code.clone(), 1)]),
+        special: None,
     }
 }
 
@@ -240,7 +130,7 @@ impl Source for Lookup<'_> {
 #[derive(Debug, Clone)]
 pub struct Ucum {
     tables: Tables,
-    values: Vec<AtomValue>,
+    values: HashMap<String, AtomValue>,
     version: String,
     revision_date: String,
 }
@@ -266,39 +156,129 @@ impl Ucum {
     pub fn from_xml(xml: &str) -> Result<Ucum, EssenceError> {
         let essence = essence::parse(xml)?;
         let tables = Tables::new(essence.prefixes, essence.atoms)?;
-        let count = tables.atoms.len();
-        let mut resolver = Resolver {
-            tables: &tables,
-            values: vec![None; count],
-            visiting: vec![false; count],
-        };
-        let mut values = Vec::with_capacity(count);
-        for index in 0..count {
-            let value = resolver.resolve(index).map_err(|failure| match failure {
-                Failure::Essence(e) => e,
-                Failure::Special(misuse) => EssenceError::InvalidDefinition {
-                    code: tables
-                        .atoms
-                        .get(index)
-                        .map_or_else(String::new, |a| a.code.clone()),
-                    reason: misuse.to_string(),
-                },
-                Failure::Overflow => EssenceError::InvalidDefinition {
-                    code: tables
-                        .atoms
-                        .get(index)
-                        .map_or_else(String::new, |a| a.code.clone()),
-                    reason: "exponent overflow".to_string(),
-                },
-            })?;
-            values.push(value);
-        }
-        Ok(Ucum {
+        let mut registry = Ucum {
+            values: HashMap::with_capacity(tables.atoms.len()),
             tables,
-            values,
             version: essence.version,
             revision_date: essence.revision_date,
+        };
+        registry.resolve_definitions()?;
+        Ok(registry)
+    }
+
+    fn resolve_definitions(&mut self) -> Result<(), EssenceError> {
+        let mut visiting = HashSet::new();
+        let mut stack = Vec::new();
+        let mut dependencies = Vec::new();
+        for root in &self.tables.atoms {
+            stack.push(Work::Visit(root));
+            while let Some(work) = stack.pop() {
+                match work {
+                    Work::Visit(atom) => {
+                        if self.values.contains_key(&atom.code) {
+                            continue;
+                        }
+                        let Some(definition) = &atom.definition else {
+                            self.values.insert(atom.code.clone(), own_dimension(atom));
+                            continue;
+                        };
+                        if !visiting.insert(&atom.code) {
+                            return Err(EssenceError::Cycle(atom.code.clone()));
+                        }
+                        let text = definition
+                            .function
+                            .as_ref()
+                            .map_or(&definition.unit, |f| &f.unit);
+                        let tree =
+                            parser::parse(&self.tables, text, Case::Sensitive).map_err(|e| {
+                                EssenceError::InvalidDefinition {
+                                    code: atom.code.clone(),
+                                    reason: e.to_string(),
+                                }
+                            })?;
+                        self.tables.dependencies(&tree.term, &mut dependencies);
+                        stack.push(Work::Define(atom, definition, tree));
+                        stack.extend(dependencies.drain(..).rev().map(Work::Visit));
+                    }
+                    Work::Define(atom, definition, tree) => {
+                        let value =
+                            self.definition_value(atom, definition, &tree)
+                                .map_err(|e| {
+                                    let reason = match e {
+                                        Failure::Essence(error) => return error,
+                                        Failure::Special(misuse) => misuse.to_string(),
+                                        Failure::Overflow => "exponent overflow".to_string(),
+                                    };
+                                    EssenceError::InvalidDefinition {
+                                        code: atom.code.clone(),
+                                        reason,
+                                    }
+                                })?;
+                        visiting.remove(&atom.code);
+                        self.values.insert(atom.code.clone(), value);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn definition_value(
+        &self,
+        atom: &Atom,
+        definition: &Definition,
+        tree: &Expression,
+    ) -> Result<AtomValue, Failure> {
+        let value = semantics::evaluate(tree, self)?;
+        if value.special.is_some() {
+            return Err(Failure::Essence(EssenceError::InvalidDefinition {
+                code: atom.code.clone(),
+                reason: "a definition cannot use a special unit".to_string(),
+            }));
+        }
+        if let Some(function) = &definition.function {
+            let Some(special) = SpecialFunction::from_name(&function.name) else {
+                return Err(Failure::Essence(EssenceError::UnknownFunction {
+                    code: atom.code.clone(),
+                    function: function.name.clone(),
+                }));
+            };
+            return Ok(AtomValue {
+                magnitude: Magnitude::from_f64(function.value).mul(value.magnitude)?,
+                dims: value.dims,
+                special: Some(special),
+            });
+        }
+        if atom.is_arbitrary
+            && !value
+                .dims
+                .keys()
+                .any(|code| self.atom(code).is_some_and(|a| a.is_arbitrary))
+        {
+            // Independent arbitrary units have their own dimensions (spec/06 rule 1).
+            return Ok(own_dimension(atom));
+        }
+        Ok(AtomValue {
+            magnitude: Magnitude::from_decimal(&definition.value_text).mul(value.magnitude)?,
+            dims: value.dims,
+            special: None,
         })
+    }
+
+    pub(crate) fn atom_value(&self, code: &str) -> Result<&AtomValue, Failure> {
+        self.values.get(code).ok_or_else(|| {
+            Failure::Essence(EssenceError::InvalidDefinition {
+                code: code.to_string(),
+                reason: "unresolved atom".to_string(),
+            })
+        })
+    }
+
+    pub(crate) fn prefix_value(&self, code: &str) -> Magnitude {
+        self.prefix(code)
+            .map_or(Magnitude::from_f64(f64::NAN), |p| {
+                Magnitude::from_decimal(&p.value_text)
+            })
     }
 
     /// The UCUM version of the loaded table, e.g. `2.2`.
@@ -368,7 +348,7 @@ impl Ucum {
 
     /// Parse an expression with the given case convention. The tree's
     /// `Display` is always the case-sensitive form, so this also translates
-    /// case-insensitive codes: `MG/DL` becomes `mg/dL`.
+    /// case-insensitive codes. For example, `MG/DL` becomes `mg/dl`.
     ///
     /// # Errors
     ///
@@ -409,7 +389,7 @@ impl Ucum {
     }
 
     fn evaluate_tree(&self, text: &str, tree: &Expression) -> Result<Value, Error> {
-        semantics::evaluate(tree, &mut Lookup { ucum: self }).map_err(|f| self.fail(text, f))
+        semantics::evaluate(tree, self).map_err(|f| self.fail(text, f))
     }
 
     /// Reduce an expression to canonical form (spec/04 rule 4).
@@ -425,7 +405,24 @@ impl Ucum {
     ///
     /// [`Error::Parse`] for an invalid expression; [`Error::SpecialUnit`]
     /// for a special unit, which has no canonical multiple (spec/05 rule 4).
+    /// [`Error::NonFinite`] if the magnitude cannot be represented as a
+    /// positive finite `f64` (spec/04 rule 8).
     pub fn canonical(&self, expression: &str) -> Result<Canonical, Error> {
+        let value = self.proper(expression)?;
+        let magnitude = value.magnitude.to_f64();
+        if !magnitude.is_finite() || magnitude <= 0.0 {
+            return Err(Error::NonFinite {
+                expression: expression.to_string(),
+            });
+        }
+        Ok(Canonical {
+            magnitude: value.magnitude,
+            dims: value.dims,
+        })
+    }
+
+    // Quantity arithmetic can cancel scales outside the range of f64.
+    fn proper(&self, expression: &str) -> Result<Value, Error> {
         let value = self.evaluate(expression)?;
         if value.special.is_some() {
             return Err(Error::SpecialUnit {
@@ -433,10 +430,7 @@ impl Ucum {
                 misuse: SpecialUnitMisuse::NoRatioScale,
             });
         }
-        Ok(Canonical {
-            magnitude: value.magnitude,
-            dims: value.dims,
-        })
+        Ok(value)
     }
 
     /// Whether two expressions measure the same kind of quantity, so that
@@ -468,7 +462,17 @@ impl Ucum {
     /// errors of [`Ucum::canonical`] other than `NoRatioScale`.
     pub fn convert(&self, value: f64, from: &str, to: &str) -> Result<f64, Error> {
         let source = self.evaluate(from)?;
-        let target = self.evaluate(to)?;
+        // Preserve the division-by-zero diagnostic for conversions, even
+        // though validation now identifies the offending factor earlier.
+        let target = self.evaluate(to).map_err(|e| match e {
+            Error::Parse {
+                error: ParseError::ZeroFactor { .. },
+                ..
+            } => Error::NonFinite {
+                expression: format!("{value} {from} -> {to}"),
+            },
+            other => other,
+        })?;
         if source.dims != target.dims {
             return Err(Error::NotCommensurable {
                 from: from.to_string(),
@@ -535,7 +539,7 @@ impl Ucum {
     /// finite; [`Error::Parse`] when the unit is not valid.
     pub fn parse_quantity(&self, text: &str) -> Result<Quantity, Error> {
         let text = text.trim();
-        let (number, unit) = match text.split_once(|c: char| c.is_ascii_whitespace()) {
+        let (number, unit) = match text.split_once(char::is_whitespace) {
             Some((number, unit)) => (number, unit.trim()),
             None => (text, "1"),
         };
@@ -566,13 +570,8 @@ impl Ucum {
         b: &Quantity,
         operator: Operator,
     ) -> Result<Quantity, Error> {
-        let left = self.canonical(&a.unit)?;
-        let right = self.canonical(&b.unit)?;
-        let wrap = |canonical: Canonical| Value {
-            magnitude: canonical.magnitude,
-            dims: canonical.dims,
-            special: None,
-        };
+        let left = self.proper(&a.unit)?;
+        let right = self.proper(&b.unit)?;
         let joined = format!(
             "({}){}({})",
             a.unit,
@@ -583,8 +582,8 @@ impl Ucum {
             },
             b.unit
         );
-        let combined = semantics::combine(wrap(left), wrap(right), operator)
-            .map_err(|f| self.fail(&joined, f))?;
+        let combined =
+            semantics::combine(left, right, operator).map_err(|f| self.fail(&joined, f))?;
         let value = match operator {
             Operator::Multiply => combined.magnitude.scale(a.value * b.value),
             Operator::Divide => combined.magnitude.scale(a.value / b.value),
@@ -626,6 +625,9 @@ impl Ucum {
     ///
     /// As [`Ucum::convert`], including when the units are not commensurable.
     pub fn compare(&self, a: &Quantity, b: &Quantity) -> Result<Option<Ordering>, Error> {
+        if a.value.is_nan() || b.value.is_nan() {
+            return Ok(None);
+        }
         let b_in_a = self.convert(b.value, &b.unit, &a.unit)?;
         Ok(a.value.partial_cmp(&b_in_a))
     }

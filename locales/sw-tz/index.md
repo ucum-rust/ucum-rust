@@ -10,7 +10,7 @@ Changanua, thibitisha, rekebisha kuwa umbo la kanuni, na ubadilishe vipimo katik
 - **Sahihi.** Vipengele vya desimali huunganishwa kwa usahihi kamili, kwa hiyo `1 [in_i]` ni hasa `2.54 cm` na `1 [ft_i]` ni hasa `12 [in_i]`.
 - **Makosa yenye msaada.** Makosa yenye aina hubeba nafasi za baiti, kama vile `missing '.' or '/' operator at position 3`.
 
-Website: <https://ucum-rust.github.io/sw-tz/>
+Website: <https://ucum-rust.github.io/sw-tz/> · [Tafsiri](../../README.md#translations)
 
 Crate inaitwa `ucum-rust` kwa sababu jina `ucum` kwenye crates.io tayari limechukuliwa; maktaba huingizwa kama `ucum_rust` na faili tekelezi ni `ucum`.
 

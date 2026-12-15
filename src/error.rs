@@ -84,6 +84,11 @@ pub enum ParseError {
         /// The unit atom code.
         atom: String,
     },
+    /// A factor must be positive (spec/02 rule 7).
+    ZeroFactor {
+        /// Byte offset of the first zero.
+        position: usize,
+    },
     /// A number written with a sign; numbers in UCUM are unsigned
     /// (spec/02 rule 7).
     SignedNumber {
@@ -155,6 +160,12 @@ impl fmt::Display for ParseError {
                 f,
                 "prefix {prefix:?} at position {position} cannot apply to {atom:?}, which is not a metric unit"
             ),
+            ParseError::ZeroFactor { position } => {
+                write!(
+                    f,
+                    "zero at position {position}: a unit factor must be positive"
+                )
+            }
             ParseError::SignedNumber { position, symbol } => write!(
                 f,
                 "{symbol:?} at position {position}: a number in a unit expression has no sign"

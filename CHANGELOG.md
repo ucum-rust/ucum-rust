@@ -17,6 +17,30 @@ that a minor bump may break the API.
   Reason: statistically sound benchmarks need it, and a dev-dependency never
   reaches a user's build, so the crate keeps zero runtime dependencies.
 
+### Fixed
+- Benchmark workloads now propagate setup and input errors. CI and
+  `make check` exercise all seven without timing them. The MSRV script
+  checks for each requested toolchain by its exact name.
+- The functional tests check the exact case count in each section.
+- Validation reports `ParseError::ZeroFactor` for all-zero factors while
+  allowing zero exponents. Prefix resolution uses the selected case
+  convention when comparing code lengths.
+- Decimal powers and extreme dimension exponents can cancel before
+  conversion. Canonical forms report `Error::NonFinite` for magnitudes
+  outside the positive finite `f64` range. Formatting the largest finite
+  values preserves their 15 significant digits.
+- Quantity parsing accepts Unicode whitespace. Comparing a NaN quantity
+  in either position returns `None`.
+- Custom tables with long definition chains load without exhausting the
+  call stack. The XML reader enforces the 64-element limit and rejects
+  malformed attributes, invalid characters, and invalid references.
+- The CLI returns usage status 2 for arguments with invalid UTF-8.
+- The README indexes all 21 worldwide translations. Each localized README
+  links back to it. The unit browser marks English properties and print
+  symbols for assistive technology.
+- Crate documentation now matches the manifest's license choices and
+  distinguishes runtime dependencies from benchmark dependencies.
+
 ## [0.1.1] — 2026-12-10
 
 ### Added

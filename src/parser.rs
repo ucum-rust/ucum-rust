@@ -245,6 +245,9 @@ impl<'a> Parser<'a> {
     ) -> Result<Component, ParseError> {
         let bytes = symbol.as_bytes();
         if bytes.iter().all(u8::is_ascii_digit) {
+            if bytes.iter().all(|&b| b == b'0') {
+                return Err(ParseError::ZeroFactor { position });
+            }
             return Ok(Component::Number {
                 digits: symbol.to_string(),
                 annotation,
@@ -298,7 +301,7 @@ impl<'a> Parser<'a> {
             return Ok((None, atom.code.clone()));
         }
         let mut non_metric = None;
-        for prefix in tables.prefixes_longest_first() {
+        for prefix in tables.prefixes_longest_first(self.case) {
             let code = match self.case {
                 Case::Sensitive => &prefix.code,
                 Case::Insensitive => &prefix.code_ci,

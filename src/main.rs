@@ -33,10 +33,16 @@ EXIT STATUS:
 ";
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args = std::env::args_os()
+        .skip(1)
+        .map(|arg| {
+            arg.into_string()
+                .map_err(|_| Failure::Usage("arguments must be valid UTF-8".into()))
+        })
+        .collect::<Result<Vec<_>, _>>();
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
-    match run(&args, &mut out) {
+    match args.and_then(|args| run(&args, &mut out)) {
         Ok(code) => code,
         Err(Failure::Usage(message)) => {
             eprintln!("error: {message}\n\n{USAGE}");

@@ -10,7 +10,7 @@
 - **精確。** 十進位因子精確組合，因此 `1 [in_i]` 正好等於 `2.54 cm`，`1 [ft_i]` 正好等於 `12 [in_i]`。
 - **實用的錯誤訊息。** 具型別的錯誤帶有位元組位置，例如 `missing '.' or '/' operator at position 3`。
 
-網站: <https://ucum-rust.github.io/zh-tw/>
+網站: <https://ucum-rust.github.io/zh-tw/> · [翻譯版本](../../README.md#translations)
 
 由於 crates.io 上的 `ucum` 名稱已被占用，本 crate 命名為 `ucum-rust`；函式庫以 `ucum_rust` 匯入，命令列程式名為 `ucum`。
 

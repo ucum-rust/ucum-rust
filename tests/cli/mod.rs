@@ -43,6 +43,18 @@ fn convert_canonical_display_commensurable() {
 }
 
 #[test]
+fn extreme_numbers_have_the_correct_output_and_exit_status() {
+    let finite = ucum(&["convert", &f64::MAX.to_string(), "m", "m"]);
+    assert!(finite.status.success());
+    assert_eq!(stdout(&finite), "1.79769313486232e308\n");
+
+    let overflow = ucum(&["canonical", "10*400"]);
+    assert_eq!(overflow.status.code(), Some(1));
+    assert!(overflow.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&overflow.stderr).contains("not a finite number"));
+}
+
+#[test]
 fn info_search_table_license_version() {
     let info = stdout(&ucum(&["info", "[in_i]"]));
     assert!(info.contains("name:          inch"));
@@ -61,6 +73,21 @@ fn info_search_table_license_version() {
     assert!(json.trim_end().ends_with('}'));
     assert!(stdout(&ucum(&["license"])).contains("UCUM License"));
     assert!(stdout(&ucum(&["--version"])).contains("UCUM 2.2"));
+}
+
+#[test]
+#[cfg(unix)]
+fn non_utf8_arguments_are_usage_errors() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+
+    let result = Command::new(env!("CARGO_BIN_EXE_ucum"))
+        .arg("validate")
+        .arg(OsStr::from_bytes(b"m\xff"))
+        .output()
+        .unwrap();
+    assert_eq!(result.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&result.stderr).contains("UTF-8"));
 }
 
 #[test]

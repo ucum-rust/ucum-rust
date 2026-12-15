@@ -65,7 +65,7 @@ allow_attributes_without_reason = "deny"
 overflow-checks = true
 
 # Faster debug builds: line tables are enough for backtraces, and
-# dependencies (there are none today) carry no debug info.
+# benchmark dependencies carry no debug info.
 [profile.dev]
 debug = "line-tables-only"
 split-debuginfo = "unpacked"

@@ -19,6 +19,9 @@
   },
   "api": {
     "entry": "ucum_rust::ucum() -> Result<&'static Ucum, Error>",
+    "constructors": ["Ucum::new", "Ucum::from_xml"],
+    "validation": "Integer factors must be positive. ParseError::ZeroFactor includes the byte position. Zero exponents are valid.",
+    "canonical": "A canonical magnitude outside the positive finite f64 range yields Error::NonFinite. Convert directly to allow scales to cancel.",
     "methods": [
       "validate",
       "parse",
@@ -53,7 +56,8 @@
       "SpecialFunction",
       "Atom",
       "Prefix",
-      "Definition"
+      "Definition",
+      "FunctionDefinition"
     ]
   },
   "cli": [
@@ -65,7 +69,9 @@
     "info <CODE>",
     "search <TEXT>",
     "table [--json]",
-    "license"
+    "license",
+    "--version",
+    "--help"
   ],
   "ucum": {
     "version": "2.2",

@@ -10,7 +10,7 @@ Phân tích cú pháp, xác thực, chuẩn hóa và quy đổi đơn vị đo l
 - **Chính xác.** Các hệ số thập phân được kết hợp một cách chính xác tuyệt đối, nên `1 [in_i]` đúng bằng `2.54 cm` và `1 [ft_i]` đúng bằng `12 [in_i]`.
 - **Lỗi hữu ích.** Các lỗi có kiểu cụ thể kèm vị trí theo byte, chẳng hạn `missing '.' or '/' operator at position 3`.
 
-Trang web: <https://ucum-rust.github.io/vi-001/>
+Trang web: <https://ucum-rust.github.io/vi-001/> · [Bản dịch](../../README.md#translations)
 
 Crate có tên `ucum-rust` vì tên `ucum` trên crates.io đã có người dùng; thư viện được nhập là `ucum_rust` còn tệp thực thi là `ucum`.
 

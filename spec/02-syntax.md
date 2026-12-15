@@ -34,6 +34,8 @@ alone, meaning the unity (§6), or directly follow a unit. It carries no
 meaning: evaluation ignores it.
 
 **Rule 7.** A run of digits on its own is a positive integer factor (§8).
+Leading zeros are allowed. An all-zero factor is `ParseError::ZeroFactor`.
+This restriction does not apply to exponents such as the zero in `m0`.
 Numbers have no sign (`-2` and `m/+3` are errors) and no decimal point
 (`2.5` is 2 × 5).
 

@@ -10,7 +10,7 @@
 - **精确。** 十进制因子精确组合，因此 `1 [in_i]` 正好等于 `2.54 cm`，`1 [ft_i]` 正好等于 `12 [in_i]`。
 - **有用的错误信息。** 类型化的错误带有字节位置，例如 `missing '.' or '/' operator at position 3`。
 
-网站: <https://ucum-rust.github.io/zh-cn/>
+网站: <https://ucum-rust.github.io/zh-cn/> · [译本](../../README.md#translations)
 
 由于 crates.io 上的 `ucum` 名称已被占用，本 crate 命名为 `ucum-rust`；库以 `ucum_rust` 导入，命令行程序名为 `ucum`。
 

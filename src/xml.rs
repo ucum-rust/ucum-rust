@@ -105,6 +105,12 @@ impl std::error::Error for XmlError {}
 
 /// Parse a whole document and return its root element.
 pub(crate) fn parse(input: &str) -> Result<Element, XmlError> {
+    if let Some(offset) = input.find(|c| !xml_character(c)) {
+        return Err(XmlError {
+            offset,
+            reason: "invalid XML character",
+        });
+    }
     let mut reader = Reader { input, pos: 0 };
     reader.skip_misc()?;
     let root = reader.element(0)?;
@@ -113,6 +119,10 @@ pub(crate) fn parse(input: &str) -> Result<Element, XmlError> {
         return Err(reader.error("content after the root element"));
     }
     Ok(root)
+}
+
+fn xml_character(c: char) -> bool {
+    matches!(c, '\t' | '\n' | '\r' | ' '..='\u{d7ff}' | '\u{e000}'..='\u{fffd}' | '\u{10000}'..)
 }
 
 struct Reader<'a> {
@@ -179,14 +189,17 @@ impl Reader<'_> {
     }
 
     fn name(&mut self) -> Result<String, XmlError> {
+        if !self
+            .peek()
+            .is_some_and(|c| c.is_alphabetic() || matches!(c, '_' | ':'))
+        {
+            return Err(self.error("expected a name"));
+        }
         let rest = self.rest();
         let end = rest
             .find(|c: char| !(c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | ':')))
             .unwrap_or(rest.len());
         let name = rest.get(..end).unwrap_or("");
-        if name.is_empty() {
-            return Err(self.error("expected a name"));
-        }
         let name = name.to_string();
         self.advance(end);
         Ok(name)
@@ -202,13 +215,14 @@ impl Reader<'_> {
     }
 
     fn element(&mut self, depth: usize) -> Result<Element, XmlError> {
-        if depth > MAX_DEPTH {
+        if depth >= MAX_DEPTH {
             return Err(self.error("elements nested too deeply"));
         }
         self.expect('<', "expected '<'")?;
         let name = self.name()?;
         let mut attributes = Vec::new();
         loop {
+            let before_space = self.pos;
             self.skip_whitespace();
             if self.starts_with("/>") {
                 self.advance(2);
@@ -221,6 +235,9 @@ impl Reader<'_> {
             if self.peek() == Some('>') {
                 self.advance(1);
                 break;
+            }
+            if self.pos == before_space {
+                return Err(self.error("expected whitespace before attribute"));
             }
             let key = self.name()?;
             self.skip_whitespace();
@@ -236,6 +253,12 @@ impl Reader<'_> {
                 return Err(self.error("unterminated attribute value"));
             };
             let raw = self.rest().get(..len).unwrap_or("");
+            if let Some(at) = raw.find('<') {
+                return Err(XmlError {
+                    offset: start.saturating_add(at),
+                    reason: "unescaped '<' in attribute",
+                });
+            }
             let value = decode(raw, start)?;
             self.advance(len.saturating_add(1));
             if attributes.iter().any(|(k, _)| *k == key) {
@@ -278,6 +301,12 @@ impl Reader<'_> {
                 let start = self.pos;
                 let len = self.rest().find('<').unwrap_or(self.rest().len());
                 let raw = self.rest().get(..len).unwrap_or("");
+                if let Some(at) = raw.find("]]>") {
+                    return Err(XmlError {
+                        offset: start.saturating_add(at),
+                        reason: "unexpected CDATA terminator",
+                    });
+                }
                 children.push(Node::Text(decode(raw, start)?));
                 self.advance(len);
             }
@@ -312,19 +341,16 @@ fn decode(raw: &str, offset: usize) -> Result<String, XmlError> {
             "gt" => Some('>'),
             "quot" => Some('"'),
             "apos" => Some('\''),
-            _ => {
-                let code = if let Some(hex) = entity
-                    .strip_prefix("#x")
-                    .or_else(|| entity.strip_prefix("#X"))
-                {
-                    u32::from_str_radix(hex, 16).ok()
-                } else if let Some(dec) = entity.strip_prefix('#') {
-                    dec.parse::<u32>().ok()
-                } else {
-                    None
-                };
-                code.and_then(char::from_u32)
-            }
+            _ => entity.strip_prefix('#').and_then(|number| {
+                let (digits, radix) = number
+                    .strip_prefix('x')
+                    .map_or((number, 10), |hex| (hex, 16));
+                if digits.starts_with('+') {
+                    return None;
+                }
+                char::from_u32(u32::from_str_radix(digits, radix).ok()?)
+                    .filter(|&c| xml_character(c))
+            }),
         };
         let Some(c) = c else {
             return Err(XmlError {
@@ -378,6 +404,15 @@ mod tests {
             "<a>",
             "<a></b>",
             "<a x=1/>",
+            "<1/>",
+            "<a x='1'y='2'/>",
+            "<a x='<'/>",
+            "<a>]]></a>",
+            "<a>\0</a>",
+            "<a>&#0;</a>",
+            "<a>&#xFFFF;</a>",
+            "<a>&#+65;</a>",
+            "<a>&#X41;</a>",
             "<a x=\"1\" x=\"2\"/>",
             "<a>&bogus;</a>",
             "<a>&#xZZ;</a>",
@@ -395,7 +430,8 @@ mod tests {
 
     #[test]
     fn depth_is_bounded() {
-        let deep = "<a>".repeat(100) + &"</a>".repeat(100);
-        assert!(parse(&deep).is_err());
+        let nested = |n| "<a>".repeat(n) + &"</a>".repeat(n);
+        assert!(parse(&nested(64)).is_ok());
+        assert!(parse(&nested(65)).is_err());
     }
 }

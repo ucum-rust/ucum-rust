@@ -10,7 +10,7 @@ Mengurai, memvalidasi, mengkanonikalkan, dan mengonversi satuan ukur di Rust, de
 - **Presisi.** Faktor desimal digabungkan secara tepat, sehingga `1 [in_i]` tepat `2.54 cm` dan `1 [ft_i]` tepat `12 [in_i]`.
 - **Galat yang membantu.** Galat bertipe membawa posisi byte, seperti `missing '.' or '/' operator at position 3`.
 
-Situs web: <https://ucum-rust.github.io/id-my/>
+Situs web: <https://ucum-rust.github.io/id-my/> · [Terjemahan](../../README.md#translations)
 
 Crate ini bernama `ucum-rust` karena nama `ucum` di crates.io sudah dipakai; pustakanya diimpor sebagai `ucum_rust` dan binernya bernama `ucum`.
 

@@ -376,6 +376,57 @@ fn exponent_overflow_and_non_finite_results() {
 }
 
 #[test]
+fn extreme_exponents_cancel_before_the_final_range_check() {
+    let u = ucum().unwrap();
+    // Subtracting i32::MIN can succeed even though negating it cannot.
+    assert!(
+        u.canonical("m-2147483648/m-2147483648")
+            .unwrap()
+            .is_dimensionless()
+    );
+    assert_eq!(
+        u.canonical("m-1/m-2147483648").unwrap().unit(),
+        "m2147483647"
+    );
+    assert!(matches!(
+        u.canonical("/m-2147483648"),
+        Err(Error::ExponentOverflow { .. })
+    ));
+
+    for unit in ["10*400", "10^-400", "km200", "mm200"] {
+        assert!(
+            matches!(u.canonical(unit), Err(Error::NonFinite { .. })),
+            "{unit}"
+        );
+        assert_eq!(convert(2.0, unit, unit), 2.0);
+        assert_eq!(
+            u.canonical(&format!("{unit}/{unit}")).unwrap().magnitude(),
+            1.0
+        );
+        let q = Quantity::new(3.0, unit);
+        assert_eq!(u.divide(&q, &q).unwrap(), Quantity::new(1.0, "1"));
+    }
+    assert_eq!(convert(1.0, "10*401", "10^400"), 10.0);
+    assert_eq!(convert(1.0, "10*-400", "10^-401"), 10.0);
+}
+
+#[test]
+fn factors_must_be_positive_but_exponents_may_be_zero() {
+    let u = ucum().unwrap();
+    for (unit, position) in [("0", 0), ("m/000", 2), ("(00{a}.s)", 1)] {
+        assert_eq!(parse_error(unit), ParseError::ZeroFactor { position });
+        assert!(
+            u.validate(unit)
+                .unwrap_err()
+                .to_string()
+                .contains(&format!("position {position}"))
+        );
+    }
+    assert_eq!(u.canonical("002.m0").unwrap().to_string(), "2 1");
+    assert_eq!(u.parse_quantity("0 m").unwrap().value, 0.0);
+}
+
+#[test]
 fn case_insensitive_codes() {
     let ucum = ucum().unwrap();
     // "l" and "L" share the case-insensitive code "L"; the first in table
@@ -478,6 +529,7 @@ fn quantities() {
     let ucum = ucum().unwrap();
     let q = ucum.parse_quantity("  35.5 km/h ").unwrap();
     assert_eq!(q, Quantity::new(35.5, "km/h"));
+    assert_eq!(ucum.parse_quantity("35.5\u{a0}km/h").unwrap(), q);
     assert_eq!(q.to_string(), "35.5 km/h");
     assert_eq!(ucum.parse_quantity("5").unwrap(), Quantity::new(5.0, "1"));
     assert!(matches!(
@@ -497,6 +549,9 @@ fn quantities() {
         .unwrap();
     assert!(close(m.value, 10.0) && m.unit == "m/s");
     let km = Quantity::new(1.0, "km");
+    let unknown = Quantity::new(f64::NAN, "m");
+    assert_eq!(ucum.compare(&unknown, &km).unwrap(), None);
+    assert_eq!(ucum.compare(&km, &unknown).unwrap(), None);
     let m999 = Quantity::new(999.0, "m");
     assert_eq!(ucum.compare(&km, &m999).unwrap(), Some(Ordering::Greater));
     assert_eq!(
@@ -527,6 +582,8 @@ fn convenience_functions_use_the_shared_registry() {
 
 #[test]
 fn number_formatting() {
+    assert_eq!(format_number(f64::MAX), "1.79769313486232e308");
+    assert_eq!(format_number(-f64::MAX), "-1.79769313486232e308");
     assert_eq!(format_number(98.59999999999997), "98.6");
     assert_eq!(format_number(0.0063), "0.0063");
     assert_eq!(format_number(1e24), "1e24");
@@ -545,6 +602,48 @@ const TINY: &str = r#"<?xml version="1.0"?>
 
 fn tiny(units: &str) -> Result<Ucum, EssenceError> {
     Ucum::from_xml(&TINY.replace("UNITS", units))
+}
+
+#[test]
+fn prefix_length_uses_the_selected_case_convention() {
+    let table = tiny(
+        r#"
+        <prefix Code="long" CODE="X"><value value="2"/></prefix>
+        <prefix Code="b" CODE="XY"><value value="3"/></prefix>
+        <base-unit Code="ym" CODE="YM" dim="Y"/>"#,
+    )
+    .unwrap();
+    // X + YM and XY + M are both valid. XY is longer (spec/03 rule 2).
+    assert_eq!(
+        table
+            .parse_with("xym", Case::Insensitive)
+            .unwrap()
+            .to_string(),
+        "bm"
+    );
+    assert_eq!(table.parse("longym").unwrap().to_string(), "longym");
+}
+
+#[test]
+fn long_definition_chains_resolve_or_report_a_cycle() {
+    // XML depth and group depth are both small. Only the number of
+    // forward references grows (spec/01 rule 4, spec/07 rule 4).
+    let mut units = String::new();
+    for n in 0..4096 {
+        units.push_str(&format!(
+            r#"<unit Code="[u{n}]" CODE="[U{n}]"><value Unit="1.([u{}])"/></unit>"#,
+            n + 1
+        ));
+    }
+    let last = |unit: &str| {
+        format!(r#"<unit Code="[u4096]" CODE="[U4096]"><value Unit="{unit}"/></unit>"#)
+    };
+    let table = tiny(&format!("{units}{}", last("km"))).unwrap();
+    assert_eq!(table.convert(1.0, "[u0]", "m").unwrap(), 1000.0);
+    assert_eq!(
+        tiny(&format!("{units}{}", last("[u1]"))).unwrap_err(),
+        EssenceError::Cycle("[u1]".into())
+    );
 }
 
 #[test]

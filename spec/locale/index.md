@@ -74,6 +74,10 @@ Each `locales/<code>/` holds:
 
 There are no topic subdirectories, so there are no per-locale slugs.
 
+The [README translation index](../../README.md#translations) links to all
+21 worldwide (`-001`) translations. Each localized README links back to
+the index beside its website link.
+
 The website build (`ucum-rust.github.io/scripts/gen-units.js`) checks
 the symlink, the peer id, and the H1-plus-two-paragraphs shape, and fails
 on any mismatch. `src/lib/content.ts` fails the build when the site's
@@ -107,6 +111,14 @@ locale list (`src/lib/locales.ts`) and the content directories disagree.
 - Sitemaps: `/sitemap.xml` (with `hreflang` alternates) and
   `/<code>/sitemap.xml`, written after the build by
   `scripts/build-sitemap.js`.
+
+## Verified (2026-12-15)
+
+- The README index covers all 21 worldwide translations. All 52 localized
+  READMEs link back to it.
+- The static build has 106 pages. All 52 locales have the expected hero
+  text, translation links, language and direction attributes, and sitemap
+  entries for their overview and unit browser.
 
 ## Verified (2026-12-09)
 

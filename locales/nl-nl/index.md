@@ -10,7 +10,7 @@ Parseer, valideer, canonicaliseer en converteer meeteenheden in Rust, met de vol
 - **Nauwkeurig.** Decimale factoren worden exact gecombineerd, dus `1 [in_i]` is exact `2.54 cm` en `1 [ft_i]` is exact `12 [in_i]`.
 - **Behulpzame foutmeldingen.** Getypeerde fouten bevatten byteposities, zoals `missing '.' or '/' operator at position 3`.
 
-Website: <https://ucum-rust.github.io/nl-nl/>
+Website: <https://ucum-rust.github.io/nl-nl/> · [Vertalingen](../../README.md#translations)
 
 De crate heet `ucum-rust`, omdat de naam `ucum` op crates.io al bezet is; de bibliotheek importeer je als `ucum_rust` en het uitvoerbare bestand heet `ucum`.
 

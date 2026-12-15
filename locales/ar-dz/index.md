@@ -10,7 +10,7 @@
 - **دقيقة.** تُجمع العوامل العشرية بدقة تامة، فتساوي `1 [in_i]` تمامًا `2.54 cm`، وتساوي `1 [ft_i]` تمامًا `12 [in_i]`.
 - **أخطاء مفيدة.** تحمل الأخطاء محدَّدة النوع مواضع البايت، مثل `missing '.' or '/' operator at position 3`.
 
-الموقع: <https://ucum-rust.github.io/ar-dz/>
+الموقع: <https://ucum-rust.github.io/ar-dz/> · [الترجمات](../../README.md#translations)
 
 اسم الحزمة `ucum-rust` لأن الاسم `ucum` محجوز على crates.io؛ تُستورد المكتبة باسم `ucum_rust`، واسم البرنامج التنفيذي `ucum`.
 

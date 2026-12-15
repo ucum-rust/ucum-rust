@@ -159,7 +159,7 @@ fn display_name_generation() {
 fn conversion() {
     let ucum = ucum().unwrap();
     let cases = cases("conversion");
-    assert!(cases.len() >= 30, "only {} conversion cases", cases.len());
+    assert_eq!(cases.len(), 30, "conversion case count changed");
     let mut failures = Vec::new();
     for case in &cases {
         let value: f64 = case.get("value").parse().unwrap();
@@ -187,7 +187,11 @@ fn conversion() {
 fn arithmetic(section: &str, multiply: bool) {
     let ucum = ucum().unwrap();
     let cases = cases(section);
-    assert!(cases.len() >= 2);
+    assert_eq!(
+        cases.len(),
+        if multiply { 2 } else { 3 },
+        "{section} case count changed"
+    );
     for case in &cases {
         let a = Quantity::new(case.get("v1").parse().unwrap(), case.get("u1"));
         let b = Quantity::new(case.get("v2").parse().unwrap(), case.get("u2"));

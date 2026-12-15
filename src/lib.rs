@@ -6,7 +6,7 @@
 //! units on non-ratio scales (`Cel`, `[degF]`, `[pH]`, `B[SPL]`, …)
 //! and arbitrary units (`[iU]`, `[CFU]`, …).
 //!
-//! The crate has no dependencies. It embeds the official, unmodified
+//! The crate has no runtime dependencies. It embeds the official, unmodified
 //! `ucum-essence.xml` table (UCUM 2.2, revision 2024-06-17) and reads it
 //! on first use; [`Ucum::from_xml`] loads any other revision. It passes
 //! the UCUM functional test suite (validation, display names, conversion,
@@ -44,7 +44,9 @@
 //!
 //! ## Licensing of the unit table
 //!
-//! The code is `MIT OR Apache-2.0`. The embedded table is the UCUM Work,
+//! The code is licensed under
+//! `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`.
+//! The embedded table is the UCUM Work,
 //! copyright Regenstrief Institute, Inc., used unmodified under the UCUM
 //! License, Version 1.1 — see [`UCUM_COPYRIGHT_NOTICE`],
 //! `data/UCUM-LICENSE.md`, and <https://unitsofmeasure.org/license>.
@@ -88,13 +90,17 @@ pub fn format_number(x: f64) -> String {
     if !x.is_finite() {
         return format!("{x}");
     }
-    let rounded = format!("{x:.14e}").parse::<f64>().unwrap_or(x);
-    let magnitude = rounded.abs();
-    if magnitude == 0.0 || (1e-6..1e21).contains(&magnitude) {
-        format!("{rounded}")
-    } else {
-        format!("{rounded:e}")
+    let rounded = format!("{x:.14e}");
+    // The rounded decimal can exceed f64::MAX. Keep scientific notation
+    // in decimal throughout, including at the subnormal end of the range.
+    if let Some((digits, power)) = rounded.split_once('e')
+        && let Ok(exponent) = power.parse::<i32>()
+        && !(-6..21).contains(&exponent)
+    {
+        let digits = digits.trim_end_matches('0').trim_end_matches('.');
+        return format!("{digits}e{power}");
     }
+    rounded.parse::<f64>().unwrap_or(x).to_string()
 }
 
 /// Validate an expression with the shared registry. See [`Ucum::validate`].
