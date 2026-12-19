@@ -1,0 +1,389 @@
+#!/bin/sh
+# Local CI runner for ucum-rust.
+#
+# Usage:
+#   bin/ci-local [--smoke | --fast | --full] [--changed [BASE]] [--list] [--keep-going | --fail-fast]
+#
+# Modes:
+#   --smoke         Default. Cheap-first fail-fast checks: doc/link checks,
+#                   bin/test-ci-local, cargo fmt, clippy, and unit tests.
+#   --changed [BASE]
+#                   Filter gates to areas touched by working tree (or BASE..working tree).
+#                   Docs-only or site-only changes run 0 Cargo invocations in smoke mode.
+#   --fast          Adds integration tests, doctests, benchmark workload check, and rustdoc.
+#   --full          Adds website check and build (ucum-rust.github.io) when installed.
+#   --list          Print selected gates without running them.
+#   --keep-going    Continue running gates after a failure.
+#   --fail-fast     Stop at the first failing gate.
+#
+# Environment:
+#   CARGO_NEXTEST=0   Force `cargo test` instead of `cargo nextest`.
+#   CI_KEEP_CACHE=1   Keep ambient kache/rustc wrappers (default strips them for clean-room builds).
+set -eu
+
+# Clear git hook variables (GIT_DIR, etc.) so git commands and sub-tests target the intended repo.
+if git_env_vars=$(git rev-parse --local-env-vars 2>/dev/null); then
+    for _v in $git_env_vars; do
+        unset "$_v" 2>/dev/null || true
+    done
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+usage() {
+    echo "usage: bin/ci-local [--smoke | --fast | --full] [--changed [BASE]] [--list] [--keep-going | --fail-fast]" >&2
+    exit 64
+}
+
+mode=""
+changed=0
+changed_base=""
+list_only=0
+fail_fast=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --smoke | --fast | --full)
+            [ -z "$mode" ] || usage
+            mode="${1#--}"
+            ;;
+        --changed)
+            changed=1
+            if [ $# -ge 2 ]; then
+                case "$2" in
+                    -*) ;;
+                    *) shift; changed_base="$1" ;;
+                esac
+            fi
+            ;;
+        --list)
+            list_only=1
+            ;;
+        --keep-going)
+            fail_fast=0
+            ;;
+        --fail-fast)
+            fail_fast=1
+            ;;
+        -h | --help)
+            sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0
+            ;;
+        *)
+            usage
+            ;;
+    esac
+    shift
+done
+
+[ -n "$mode" ] || mode="smoke"
+if [ -z "$fail_fast" ]; then
+    if [ "$mode" = "smoke" ]; then
+        fail_fast=1
+    else
+        fail_fast=0
+    fi
+fi
+
+# Clean-room wrapper/kache sanitization unless CI_KEEP_CACHE=1.
+if [ "${CI_KEEP_CACHE:-0}" != "1" ]; then
+    unset RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER 2>/dev/null || true
+    export CARGO_BUILD_RUSTC_WRAPPER=""
+    export CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER=""
+    if sys_rustdoc=$(command -v rustdoc 2>/dev/null); then
+        export CARGO_BUILD_RUSTDOC="$sys_rustdoc"
+        export RUSTDOC="$sys_rustdoc"
+    fi
+    for _var in $(env | sed -n 's/^\(CARGO_TARGET_[A-Z0-9_]*_RUNNER\)=.*/\1/p'); do
+        eval "_val=\${$_var:-}"
+        case "$_val" in
+            *kache*) unset "$_var" 2>/dev/null || true ;;
+        esac
+    done
+    export HOST_CC="${HOST_CC_CLEAN:-cc}"
+    export HOST_CXX="${HOST_CXX_CLEAN:-c++}"
+    export CC_KNOWN_WRAPPER_CUSTOM=""
+fi
+
+use_nextest=0
+if [ "${CARGO_NEXTEST:-1}" != "0" ] && command -v cargo-nextest >/dev/null 2>&1; then
+    if cargo-nextest nextest --version >/dev/null 2>&1 || cargo-nextest --version >/dev/null 2>&1; then
+        use_nextest=1
+    fi
+fi
+
+rust=true
+benches=true
+docs=true
+site=true
+scripts=true
+ci=true
+data=true
+
+if [ "$changed" -eq 1 ]; then
+    if [ -n "$changed_base" ]; then
+        eval "$("$root/bin/ci-changes" --format=env --base "$changed_base")"
+    else
+        eval "$("$root/bin/ci-changes" --format=env)"
+        if [ "$rust" = false ] && [ "$benches" = false ] && [ "$docs" = false ] && [ "$site" = false ] && [ "$scripts" = false ] && [ "$ci" = false ] && [ "$data" = false ]; then
+            if git rev-parse --verify origin/main >/dev/null 2>&1; then
+                head_sha=$(git rev-parse HEAD 2>/dev/null || true)
+                origin_sha=$(git rev-parse origin/main 2>/dev/null || true)
+                if [ -n "$head_sha" ] && [ "$head_sha" != "$origin_sha" ]; then
+                    eval "$("$root/bin/ci-changes" --format=env --base origin/main)"
+                fi
+            fi
+        fi
+    fi
+fi
+
+any_rust=0
+if [ "$rust" = true ] || [ "$benches" = true ] || [ "$data" = true ]; then
+    any_rust=1
+fi
+
+any_changed=0
+if [ "$any_rust" -eq 1 ] || [ "$docs" = true ] || [ "$site" = true ] || [ "$scripts" = true ] || [ "$ci" = true ]; then
+    any_changed=1
+fi
+
+# Determine ordered gate list.
+gates=""
+add_gate() {
+    gates="$gates $1"
+}
+
+if [ "$changed" -eq 0 ] || [ "$any_changed" -eq 1 ]; then
+    add_gate "docs-links"
+fi
+
+if [ "${CI_LOCAL_SKIP_SELF_TEST:-0}" != "1" ] && [ -x "$root/bin/test-ci-local" ]; then
+    if [ "$changed" -eq 0 ] || [ "$scripts" = true ] || [ "$ci" = true ]; then
+        add_gate "test-ci-local"
+    fi
+fi
+
+if [ "$any_rust" -eq 1 ]; then
+    add_gate "rust-fmt"
+    add_gate "rust-clippy"
+    if [ "$mode" = "smoke" ]; then
+        add_gate "rust-lib-test"
+    else
+        add_gate "rust-tests"
+        add_gate "rust-doctests"
+        add_gate "rust-bench-check"
+        add_gate "rust-doc"
+    fi
+fi
+
+if [ "$mode" = "full" ]; then
+    if [ "$changed" -eq 0 ] || [ "$site" = true ]; then
+        add_gate "site-check"
+    fi
+fi
+
+gates="${gates# }"
+
+gate_command_desc() {
+    case "$1" in
+        docs-links) echo "fast shell syntax, llms.json, markdown relative links, and locale index checks" ;;
+        test-ci-local) echo "sh bin/test-ci-local" ;;
+        rust-fmt) echo "cargo fmt --all -- --check" ;;
+        rust-clippy) echo "cargo clippy --all-targets -- -D warnings" ;;
+        rust-lib-test)
+            if [ "$use_nextest" -eq 1 ]; then
+                echo "cargo nextest run --profile smoke --lib"
+            else
+                echo "cargo test --lib"
+            fi
+            ;;
+        rust-tests)
+            if [ "$use_nextest" -eq 1 ]; then
+                echo "cargo nextest run --profile ci"
+            else
+                echo "cargo test --lib --bins --tests"
+            fi
+            ;;
+        rust-doctests) echo "cargo test --doc" ;;
+        rust-bench-check) echo "cargo test --bench ucum" ;;
+        rust-doc) echo "RUSTDOCFLAGS=\"-D warnings\" cargo doc --no-deps" ;;
+        site-check) echo "cd ucum-rust.github.io && pnpm run check && pnpm run build" ;;
+    esac
+}
+
+if [ "$list_only" -eq 1 ]; then
+    echo "mode: $mode (changed=$changed, nextest=$use_nextest)"
+    if [ -z "$gates" ]; then
+        echo "(no gates selected)"
+        exit 0
+    fi
+    for g in $gates; do
+        printf '%-18s %s\n' "$g" "$(gate_command_desc "$g")"
+    done
+    exit 0
+fi
+
+if [ -z "$gates" ]; then
+    echo "ci-local: no changed files detected; 0 gates selected."
+    exit 0
+fi
+
+run_docs_links() {
+    # 1. Shell syntax checks for scripts and hooks.
+    for f in "$root"/bin/* "$root"/.githooks/*; do
+        [ -f "$f" ] || continue
+        first_line=""
+        IFS= read -r first_line <"$f" || true
+        case "$first_line" in
+            '#!/bin/sh'* | '#!/usr/bin/env sh'*)
+                sh -n "$f"
+                ;;
+        esac
+    done
+
+    # 2. JSON, relative markdown links, and locale link checks (if python3 is available).
+    if command -v python3 >/dev/null 2>&1; then
+        python3 - "$root" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+
+llms_json = root / "llms.json"
+if llms_json.is_file():
+    json.loads(llms_json.read_text(encoding="utf-8"))
+
+skip_dirs = {"target", "node_modules", ".git", ".svelte-kit", "build"}
+link_re = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)\s]*)?\)")
+broken = []
+
+for md in sorted(root.rglob("*.md")):
+    if any(part in skip_dirs for part in md.parts):
+        continue
+    text = md.read_text(encoding="utf-8", errors="replace")
+    in_fence = False
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        for m in link_re.finditer(line):
+            target = m.group(1)
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            if target.startswith("<") and target.endswith(">"):
+                target = target[1:-1]
+            resolved = (md.parent / target).resolve()
+            if not resolved.exists():
+                broken.append(f"{md.relative_to(root)}:{lineno}: {target}")
+
+if broken:
+    for item in broken:
+        print(f"broken relative link: {item}", file=sys.stderr)
+    sys.exit(1)
+
+readme = root / "README.md"
+locales_dir = root / "locales"
+if readme.is_file() and locales_dir.is_dir():
+    readme_text = readme.read_text(encoding="utf-8")
+    if "## Translations\n" in readme_text:
+        index = readme_text.split("## Translations\n", 1)[1].split("\n## ", 1)[0]
+        for entry in sorted(locales_dir.iterdir()):
+            if not entry.is_dir():
+                continue
+            code = entry.name
+            if code.endswith("-001") and f"](locales/{code}/index.md)" not in index:
+                print(f"README.md missing translation link for {code}", file=sys.stderr)
+                sys.exit(1)
+            idx_file = entry / "index.md"
+            if idx_file.is_file():
+                translated = idx_file.read_text(encoding="utf-8")
+                if "](../../README.md#translations)" not in translated:
+                    print(f"locales/{code}/index.md missing return link to README", file=sys.stderr)
+                    sys.exit(1)
+PY
+    fi
+}
+
+run_gate() {
+    case "$1" in
+        docs-links)
+            run_docs_links
+            ;;
+        test-ci-local)
+            CI_LOCAL_SKIP_SELF_TEST=1 sh "$root/bin/test-ci-local"
+            ;;
+        rust-fmt)
+            cargo fmt --all -- --check
+            ;;
+        rust-clippy)
+            cargo clippy --all-targets -- -D warnings
+            ;;
+        rust-lib-test)
+            if [ "$use_nextest" -eq 1 ]; then
+                cargo nextest run --profile smoke --lib
+            else
+                cargo test --lib
+            fi
+            ;;
+        rust-tests)
+            if [ "$use_nextest" -eq 1 ]; then
+                cargo nextest run --profile ci
+            else
+                cargo test --lib --bins --tests
+            fi
+            ;;
+        rust-doctests)
+            cargo test --doc
+            ;;
+        rust-bench-check)
+            cargo test --bench ucum
+            ;;
+        rust-doc)
+            RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+            ;;
+        site-check)
+            if ! command -v pnpm >/dev/null 2>&1; then
+                echo "site-check: skipped (pnpm not found)"
+                return 0
+            fi
+            if [ ! -d "$root/ucum-rust.github.io/node_modules" ]; then
+                echo "site-check: skipped (ucum-rust.github.io/node_modules not installed)"
+                return 0
+            fi
+            (
+                cd "$root/ucum-rust.github.io"
+                pnpm run check
+                pnpm run build
+            )
+            ;;
+        *)
+            echo "unknown gate: $1" >&2
+            return 2
+            ;;
+    esac
+}
+
+failures=0
+passed=0
+
+for g in $gates; do
+    echo "==> $g ($(gate_command_desc "$g"))"
+    if run_gate "$g"; then
+        passed=$((passed + 1))
+    else
+        rc=$?
+        failures=$((failures + 1))
+        echo "FAIL: $g (exit $rc)" >&2
+        if [ "$fail_fast" -eq 1 ]; then
+            exit "$rc"
+        fi
+    fi
+done
+
+echo "ci-local ($mode): $passed passed, $failures failed"
+[ "$failures" -eq 0 ]

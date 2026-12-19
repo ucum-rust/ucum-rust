@@ -22,3 +22,4 @@ implementation's* behavior. They cite the UCUM specification by section
 | [07-essence-table.md](07-essence-table.md) | Embedding and reading `ucum-essence.xml` |
 | [08-display.md](08-display.md) | Human-readable names |
 | [09-cli.md](09-cli.md) | The `ucum` command-line tool |
+| [tests/optimizations/index.md](tests/optimizations/index.md) | Testing and local CI workflow optimizations |

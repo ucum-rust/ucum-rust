@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check ci-minimum-supported-rust-version test-coverage test-benchmarks publish github-pages site-table
+.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish github-pages site-table
 
 # Everything CI runs for the crate.
 check:
@@ -19,6 +19,26 @@ check:
 	cargo test
 	cargo test --bench ucum
 	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+
+# Cheap-first local smoke checks (docs/links, ci-local tests, fmt, clippy, unit tests).
+smoke:
+	bin/ci-local --smoke
+
+# Run local checks only for changed areas.
+test-changed:
+	bin/ci-local --changed
+
+# Smoke plus integration tests, doctests, benchmark check, and rustdoc.
+ci-fast:
+	bin/ci-local --fast
+
+# Self-tests for bin/ci-changes, bin/ci-local, and .githooks/pre-push.
+test-ci-local:
+	bin/test-ci-local
+
+# Configure this clone to use the versioned .githooks/ directory.
+install-hooks:
+	bin/install-hooks
 
 # Check and test on Rust N-2 (the MSRV) and N-1.
 ci-minimum-supported-rust-version:

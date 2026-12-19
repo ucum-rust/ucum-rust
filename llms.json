@@ -92,6 +92,7 @@
   "docs": {
     "readme": "https://github.com/ucum-rust/ucum-rust/blob/main/README.md",
     "spec": "https://github.com/ucum-rust/ucum-rust/blob/main/spec/README.md",
+    "testing_optimizations": "https://github.com/ucum-rust/ucum-rust/blob/main/spec/tests/optimizations/index.md",
     "changelog": "https://github.com/ucum-rust/ucum-rust/blob/main/CHANGELOG.md",
     "llms_txt": "https://github.com/ucum-rust/ucum-rust/blob/main/llms.txt"
   },

@@ -19,6 +19,7 @@ Key facts:
 - [README](https://github.com/ucum-rust/ucum-rust/blob/main/README.md): install, quick start, CLI, rule notes
 - [API docs](https://docs.rs/ucum-rust): rustdoc
 - [Specification](https://github.com/ucum-rust/ucum-rust/blob/main/spec/README.md): the crate's normative rules, cited as `spec/NN rule M`
+- [Testing & local CI](https://github.com/ucum-rust/ucum-rust/blob/main/spec/tests/optimizations/index.md): `bin/ci-local`, `bin/ci-changes`, `.config/nextest.toml`, and pre-push hook deduplication
 - [Website](https://ucum-rust.github.io): overview and unit browser
 - [CHANGELOG](https://github.com/ucum-rust/ucum-rust/blob/main/CHANGELOG.md)
 

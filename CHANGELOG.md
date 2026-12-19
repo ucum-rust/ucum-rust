@@ -5,6 +5,34 @@ All notable changes to this crate are documented here. The format follows
 [Semantic Versioning](https://semver.org/), with the usual pre-1.0 caveat
 that a minor bump may break the API.
 
+## [Unreleased]
+
+### Added
+- Local CI and testing optimizations documented in
+  `spec/tests/optimizations/index.md`:
+  - `.config/nextest.toml` with `[profile.default]`, `[profile.ci]`, and
+    `[profile.smoke]` (`retries = 0`, `fail-fast = true` in `smoke`).
+  - `bin/ci-changes` to classify working-tree, `--base REF`, or `--stdin`
+    paths into `rust`, `benches`, `docs`, `site`, `scripts`, `ci`, and `data`
+    (with `data/` and `tests/data/` setting `rust=true`, and docs-only or
+    site-only changes setting `rust=false`).
+  - `bin/ci-local` (`--smoke` default, `--changed [BASE]`, `--fast`,
+    `--full`, `--list`, `--keep-going`, `CARGO_NEXTEST=0` fallback, and
+    clean-room compiler-wrapper sanitization unless `CI_KEEP_CACHE=1`).
+  - `bin/test-ci-local` self-test suite verifying change classification,
+    `--list`, docs-only zero-Cargo skipping, and 4-mirror `.githooks/pre-push`
+    stamp deduplication.
+  - `.githooks/pre-push` and `bin/install-hooks` for 4-mirror push
+    deduplication via `$(git rev-parse --git-dir)/ci-local-pre-push.stamp`
+    with `CI_PRE_PUSH_MODE`, `CI_PRE_PUSH_NO_CACHE`, and `CI_PRE_PUSH_DRY_RUN`.
+  - `Makefile` targets `smoke`, `test-changed`, `ci-fast`, `test-ci-local`,
+    and `install-hooks`.
+
+### Notes
+- Not verified locally: Rust N-2 / N-1 MSRV job (`make ci-minimum-supported-rust-version`),
+  `cargo-llvm-cov` coverage (`make test-coverage`), full Criterion statistical
+  benchmarks (`make test-benchmarks`), and remote GitHub Actions execution.
+
 ## [0.1.3] — 2026-12-15
 
 ### Added

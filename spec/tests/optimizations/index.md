@@ -1,0 +1,101 @@
+# Testing and Local CI Optimizations
+
+This document specifies the local testing, change-classification, and pre-push deduplication workflow for `ucum-rust`. It complements `.github/workflows/ci.yml` and `Makefile` without weakening any check: `-D warnings`, `[profile.release] overflow-checks = true`, `retries = 0`, `tests/spec_citations`, and the full UCUM functional test suite remain mandatory.
+
+## Design Goals
+
+1. **Cheap-first fail-fast feedback (`--smoke`).** Run shell syntax checks, JSON validation, relative Markdown link checks, locale reachability checks, self-tests, `cargo fmt`, `cargo clippy`, and library unit tests before heavier suites.
+2. **Change-aware local execution (`--changed`).** Classify touched paths so documentation-only and website-only edits run zero Cargo invocations during smoke checks, while `data/` and `tests/data/` edits still trigger full Rust checks because `src/essence.rs` and `tests/functional/mod.rs` embed them via `include_str!`.
+3. **Clean-room reproducibility.** Strip ambient compiler cache wrappers (`kache`, `RUSTC_WRAPPER`, `CARGO_BUILD_RUSTC_WRAPPER`, `rustdoc` shims, and `kache` test-runners) by default so local passes match clean builds (`CI_KEEP_CACHE=1` opts back in).
+4. **4-mirror push deduplication.** The `origin` remote pushes to four mirrors (`github.com`, `gitlab.com`, `codefloe.com`, `codeberg.org`). `.githooks/pre-push` fingerprints the push mode, `HEAD`, index, working tree, and untracked files into `$(git rev-parse --git-dir)/ci-local-pre-push.stamp` so mirrors 2–4 reuse the passing result from mirror 1.
+
+## Configuration and Scripts
+
+### `.config/nextest.toml`
+
+Defines three `cargo-nextest` profiles while leaving `Cargo.toml` profiles (`debug = "line-tables-only"`, `split-debuginfo = "unpacked"`, `[profile.dev.package."*"] debug = false`, `[profile.release] overflow-checks = true`, `[profile.mutants]`) unchanged:
+
+- `[profile.default]`: `fail-fast = false`, `retries = 0`, `slow-timeout = { period = "60s" }`.
+- `[profile.ci]`: `retries = 0`, `fail-fast = false`, `slow-timeout = { period = "60s" }`.
+- `[profile.smoke]`: `fail-fast = true`, `retries = 0`, `status-level = "fail"`, `final-status-level = "slow"`.
+
+When `CARGO_NEXTEST=0` is set or `cargo-nextest` is absent, `bin/ci-local` falls back to `cargo test --lib` (`--smoke`) or `cargo test --lib --bins --tests` (`--fast`/`--full`).
+
+### `bin/ci-changes`
+
+POSIX `sh` script (`--stdin`, `--base REF`, or working tree + untracked; `--format=env` or `--format=human`) classifying paths into seven boolean flags:
+
+| Area | Paths | Triggers `rust=true`? |
+|---|---|---|
+| `rust` | `src/`, `tests/`, `benches/`, `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `clippy.toml`, `.config/nextest.toml`, `data/`, unknown paths | Yes |
+| `benches` | `benches/`, `Cargo.toml`, `Cargo.lock` | Yes |
+| `data` | `data/`, `tests/data/` | Yes |
+| `docs` | `*.md`, `spec/`, `locales/`, `skills/`, `LICENSES/`, `LICENSE*`, `llms.txt`, `llms.json` | No |
+| `site` | `ucum-rust.github.io/` | No |
+| `scripts` | `bin/`, `.githooks/`, `Makefile` | No |
+| `ci` | `.github/`, `.config/` (except `.config/nextest.toml`), `.gitignore` | No |
+
+### `bin/ci-local`
+
+POSIX `sh` orchestrator supporting:
+
+- `--smoke` (default): `docs-links` -> `bin/test-ci-local` -> `cargo fmt --all -- --check` -> `cargo clippy --all-targets -- -D warnings` -> `cargo nextest run --profile smoke --lib` (fallback `cargo test --lib`). Fail-fast by default.
+- `--changed [BASE]`: filters gates via `bin/ci-changes`. Docs-only and site-only changes perform zero Cargo invocations.
+- `--fast`: adds `cargo nextest run --profile ci` (unit + integration suites), `cargo test --doc`, `cargo test --bench ucum`, and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`.
+- `--full`: adds `ucum-rust.github.io` `pnpm run check` and `pnpm run build` when `pnpm` and `node_modules` are installed.
+- `--list`, `--keep-going`, `--fail-fast`, `CARGO_NEXTEST=0`, `CI_KEEP_CACHE=1`.
+
+### `bin/test-ci-local`
+
+POSIX `sh` self-test suite verifying:
+
+1. `bin/ci-changes` classification (`--stdin`, `--base`, working tree + untracked, `--format=env|human`), including `data/` -> `rust=true` and docs/site -> `rust=false`.
+2. `bin/ci-local --list` across `--smoke`, `--fast`, `--full`, and `CARGO_NEXTEST=0`.
+3. Isolated temp-repo docs-only `bin/ci-local --changed` run with a failing `cargo` shim on `PATH`, proving zero Cargo invocations.
+4. Isolated temp-repo 4-mirror `git push` through `.githooks/pre-push`, verifying `$(git rev-parse --git-dir)/ci-local-pre-push.stamp` deduplicates mirrors 2–4, while `CI_PRE_PUSH_NO_CACHE=1`, `CI_PRE_PUSH_DRY_RUN=1`, and `CI_PRE_PUSH_MODE=off` behave as specified.
+
+### `.githooks/pre-push` and `bin/install-hooks`
+
+`bin/install-hooks` (`make install-hooks`) sets `git config core.hooksPath .githooks` for the current clone.
+
+`.githooks/pre-push` supports:
+
+- `CI_PRE_PUSH_MODE=smoke|changed|fast|full|off` (default `smoke`).
+- `CI_PRE_PUSH_NO_CACHE=1` to bypass the stamp file.
+- `CI_PRE_PUSH_DRY_RUN=1` to print the planned command and cache status without running `bin/ci-local` or writing the stamp.
+
+### `Makefile` Targets
+
+Existing targets (`check`, `ci-minimum-supported-rust-version`, `test-coverage`, `test-benchmarks`, `site-table`, `publish`, `github-pages`) are preserved intact. Added `.PHONY` targets: `smoke`, `test-changed`, `ci-fast`, `test-ci-local`, `install-hooks`.
+
+## Measured Timings (Apple Silicon macOS)
+
+Baseline measurements were recorded with `/usr/bin/time -p` before adding `.config/nextest.toml` and `bin/ci-local` (clean-room, wrappers stripped):
+
+| Command | Cold / First Run (`real / user / sys` s) | Warm Incremental (`real / user / sys` s) |
+|---|---|---|
+| `cargo test` (unit + integration + doctests) | `2.34 / 4.15 / 1.07` | `0.54 / 0.67 / 0.17` |
+| `cargo test --bench ucum` | `0.74 / 0.65 / 0.29` | `0.27 / 0.17 / 0.07` |
+| `cargo clippy --all-targets -- -D warnings` | `0.95 / 0.96 / 0.16` | `0.14 / 0.09 / 0.03` |
+| `cargo fmt --all -- --check` | — | `0.08 / 0.05 / 0.01` |
+| `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` | — | `0.39 / 0.36 / 0.12` |
+| `bin/ci-local --smoke` (all 5 smoke gates incl. `bin/test-ci-local`) | — | `2.90 / 1.18 / 1.40` |
+| `bin/ci-local --changed` (changeset touching `rust`, `docs`, `scripts`, `ci`) | — | `2.70 / 1.18 / 1.30` |
+| `bin/ci-local --fast` (all 8 fast gates: 58 nextest + 5 doctests + bench + doc) | — | `3.76 / 2.61 / 1.79` |
+
+## Deferred CI Matrix
+
+| Check | `--smoke` | `--changed` | `--fast` | `--full` | `make check` / GitHub CI |
+|---|---|---|---|---|---|
+| `docs-links` (sh syntax, JSON, MD links, locales) | Yes | If any file changed | Yes | Yes | `tests/locales` + `tests/spec_citations` |
+| `bin/test-ci-local` | Yes | If `scripts` or `ci` | Yes | Yes | Local script suite |
+| `cargo fmt --all -- --check` | Yes | If `rust`/`benches`/`data` | Yes | Yes | CI `test` job |
+| `cargo clippy --all-targets -- -D warnings` | Yes | If `rust`/`benches`/`data` | Yes | Yes | CI `test` job |
+| Unit tests (`--lib` via nextest `smoke`) | Yes | If `rust`/`benches`/`data` | Via `ci` | Via `ci` | CI `test` job (`cargo test`) |
+| Integration suites (`tests/main.rs`) | Deferred | Deferred | Yes | Yes | CI `test` job |
+| Doctests (`cargo test --doc`) | Deferred | Deferred | Yes | Yes | CI `test` job |
+| Benchmark workloads (`cargo test --bench ucum`) | Deferred | Deferred | Yes | Yes | CI `test` job |
+| Rustdoc (`RUSTDOCFLAGS="-D warnings" cargo doc`) | Deferred | Deferred | Yes | Yes | CI `test` job |
+| Website check & build (`ucum-rust.github.io`) | Deferred | Deferred | Deferred | Yes (if installed) | `ucum-rust.github.io` deploy |
+| MSRV Rust N-2 & N-1 (`make ci-minimum-supported-rust-version`) | Deferred | Deferred | Deferred | Deferred | CI `msrv` job |
+| Coverage (`make test-coverage`) & Criterion (`make test-benchmarks`) | Deferred | Deferred | Deferred | Deferred | On demand |

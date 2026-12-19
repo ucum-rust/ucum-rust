@@ -1,0 +1,205 @@
+#!/bin/sh
+# Tests for bin/ci-changes, bin/ci-local, and .githooks/pre-push.
+set -eu
+
+if git_env_vars=$(git rev-parse --local-env-vars 2>/dev/null); then
+    for _v in $git_env_vars; do
+        unset "$_v" 2>/dev/null || true
+    done
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/ucum-test-ci-local.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+
+fail() {
+    echo "FAIL: $*" >&2
+    exit 1
+}
+
+assert_eq() {
+    if [ "$1" != "$2" ]; then
+        fail "expected '$2', got '$1' ($3)"
+    fi
+}
+
+assert_contains() {
+    case "$1" in
+        *"$2"*) ;;
+        *) fail "expected output to contain '$2' ($3); got:\n$1" ;;
+    esac
+}
+
+# 1. bin/ci-changes classification (--stdin, --format=env, --format=human)
+eval "$(printf 'README.md\nspec/01-overview.md\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$docs" "true" "docs-only docs"
+assert_eq "$rust" "false" "docs-only rust"
+assert_eq "$site" "false" "docs-only site"
+assert_eq "$data" "false" "docs-only data"
+
+eval "$(printf 'ucum-rust.github.io/src/routes/+page.svelte\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$site" "true" "site-only site"
+assert_eq "$rust" "false" "site-only rust"
+
+eval "$(printf 'data/ucum-essence.xml\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$data" "true" "data/ data"
+assert_eq "$rust" "true" "data/ rust"
+
+eval "$(printf 'tests/data/UcumFunctionalTests.xml\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$data" "true" "tests/data/ data"
+assert_eq "$rust" "true" "tests/data/ rust"
+
+eval "$(printf 'src/lib.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$rust" "true" "src/lib.rs rust"
+assert_eq "$docs" "false" "src/lib.rs docs"
+
+eval "$(printf 'benches/ucum.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$benches" "true" "benches benches"
+assert_eq "$rust" "true" "benches rust"
+
+eval "$(printf 'bin/ci-local\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$scripts" "true" "bin/ scripts"
+assert_eq "$rust" "false" "bin/ rust"
+
+eval "$(printf '.github/workflows/ci.yml\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$ci" "true" ".github/ ci"
+assert_eq "$rust" "false" ".github/ rust"
+
+human_out="$(printf 'README.md\nbin/ci-local\n' | sh "$root/bin/ci-changes" --stdin --format=human)"
+assert_contains "$human_out" "changed files: 2" "human file count"
+assert_contains "$human_out" "docs" "human docs area"
+assert_contains "$human_out" "scripts" "human scripts area"
+
+# 2. bin/ci-local --list modes and CARGO_NEXTEST=0 fallback
+list_smoke="$(sh "$root/bin/ci-local" --smoke --list)"
+assert_contains "$list_smoke" "docs-links" "smoke --list docs-links"
+assert_contains "$list_smoke" "rust-fmt" "smoke --list rust-fmt"
+assert_contains "$list_smoke" "rust-clippy" "smoke --list rust-clippy"
+assert_contains "$list_smoke" "rust-lib-test" "smoke --list rust-lib-test"
+
+list_fast="$(sh "$root/bin/ci-local" --fast --list)"
+assert_contains "$list_fast" "rust-tests" "fast --list rust-tests"
+assert_contains "$list_fast" "rust-doctests" "fast --list rust-doctests"
+assert_contains "$list_fast" "rust-bench-check" "fast --list rust-bench-check"
+assert_contains "$list_fast" "rust-doc" "fast --list rust-doc"
+
+list_full="$(sh "$root/bin/ci-local" --full --list)"
+assert_contains "$list_full" "site-check" "full --list site-check"
+
+list_fallback="$(CARGO_NEXTEST=0 sh "$root/bin/ci-local" --smoke --list)"
+assert_contains "$list_fallback" "cargo test --lib" "CARGO_NEXTEST=0 fallback"
+
+# 3. Docs-only zero-Cargo skip + --base/worktree detection in isolated temp repo
+doc_repo="$tmp/doc-repo"
+fake_bin="$tmp/fake-bin"
+mkdir -p "$doc_repo/bin" "$doc_repo/spec" "$fake_bin"
+cp "$root/bin/ci-local" "$doc_repo/bin/ci-local"
+cp "$root/bin/ci-changes" "$doc_repo/bin/ci-changes"
+chmod +x "$doc_repo/bin/ci-local" "$doc_repo/bin/ci-changes"
+
+cat >"$fake_bin/cargo" <<'EOF'
+#!/bin/sh
+echo "cargo should not be invoked for docs-only changes" >>"$FAKE_CARGO_LOG"
+exit 99
+EOF
+chmod +x "$fake_bin/cargo"
+
+printf '# Temp\n\nSee [spec](spec/note.md).\n' >"$doc_repo/README.md"
+printf '# Note\n' >"$doc_repo/spec/note.md"
+printf '{"name":"temp"}\n' >"$doc_repo/llms.json"
+
+(
+    cd "$doc_repo"
+    git init -q -b main
+    git config user.name "Test"
+    git config user.email "test@example.com"
+    git add README.md spec/note.md llms.json bin/ci-local bin/ci-changes
+    git commit -q -m "init"
+
+    # Untracked docs change
+    printf 'Extra\n' >>spec/note.md
+    printf '# New\n' >spec/extra.md
+    eval "$(sh bin/ci-changes --format=env)"
+    assert_eq "$docs" "true" "worktree docs"
+    assert_eq "$rust" "false" "worktree rust"
+
+    FAKE_CARGO_LOG="$tmp/cargo.log" PATH="$fake_bin:$PATH" sh bin/ci-local --changed
+    [ ! -f "$tmp/cargo.log" ] || fail "cargo was invoked during docs-only ci-local --changed"
+
+    # Commit docs change and test --base HEAD~1
+    git add spec/note.md spec/extra.md
+    git commit -q -m "docs only"
+    eval "$(sh bin/ci-changes --base HEAD~1 --format=env)"
+    assert_eq "$docs" "true" "--base docs"
+    assert_eq "$rust" "false" "--base rust"
+    FAKE_CARGO_LOG="$tmp/cargo.log" PATH="$fake_bin:$PATH" sh bin/ci-local --changed HEAD~1
+    [ ! -f "$tmp/cargo.log" ] || fail "cargo was invoked during docs-only --changed HEAD~1"
+)
+
+# 4. Isolated temp-repo 4-mirror .githooks/pre-push stamp deduplication
+hook_repo="$tmp/hook-repo"
+mkdir -p "$hook_repo/bin" "$hook_repo/.githooks"
+cp "$root/bin/ci-changes" "$hook_repo/bin/ci-changes"
+cp "$root/.githooks/pre-push" "$hook_repo/.githooks/pre-push"
+chmod +x "$hook_repo/bin/ci-changes" "$hook_repo/.githooks/pre-push"
+
+cat >"$hook_repo/bin/ci-local" <<'EOF'
+#!/bin/sh
+set -eu
+count_file="$(git rev-parse --git-dir)/ci-local.count"
+n=0
+if [ -f "$count_file" ]; then
+    IFS= read -r n <"$count_file" || n=0
+fi
+printf '%s\n' "$((n + 1))" >"$count_file"
+EOF
+chmod +x "$hook_repo/bin/ci-local"
+
+for m in 1 2 3 4; do
+    git init -q --bare "$tmp/mirror-$m.git"
+done
+
+(
+    cd "$hook_repo"
+    git init -q -b main
+    git config user.name "Test"
+    git config user.email "test@example.com"
+    git config core.hooksPath .githooks
+    printf 'hello\n' >README.md
+    git add README.md bin/ci-changes bin/ci-local .githooks/pre-push
+    git commit -q -m "init"
+
+    git remote add origin "$tmp/mirror-1.git"
+    git remote set-url --add --push origin "$tmp/mirror-1.git"
+    git remote set-url --add --push origin "$tmp/mirror-2.git"
+    git remote set-url --add --push origin "$tmp/mirror-3.git"
+    git remote set-url --add --push origin "$tmp/mirror-4.git"
+
+    # Real 4-mirror git push: ci-local runs once, mirrors 2-4 hit the stamp.
+    git push -q origin main
+    stamp_file="$(git rev-parse --git-dir)/ci-local-pre-push.stamp"
+    [ -f "$stamp_file" ] || fail "pre-push stamp not created at $stamp_file"
+    count="$(cat "$(git rev-parse --git-dir)/ci-local.count")"
+    assert_eq "$count" "1" "4-mirror push deduplicated ci-local count"
+
+    # Direct hook calls exercising NO_CACHE, DRY_RUN, and MODE=off
+    head_sha="$(git rev-parse HEAD)"
+    zero_sha="0000000000000000000000000000000000000000"
+
+    dry_out="$(printf 'refs/heads/main %s refs/heads/main %s\n' "$head_sha" "$zero_sha" | CI_PRE_PUSH_DRY_RUN=1 sh .githooks/pre-push origin "$tmp/mirror-1.git")"
+    assert_contains "$dry_out" "cache_hit=yes" "dry-run sees cache hit"
+    count="$(cat "$(git rev-parse --git-dir)/ci-local.count")"
+    assert_eq "$count" "1" "dry-run did not run ci-local"
+
+    printf 'refs/heads/main %s refs/heads/main %s\n' "$head_sha" "$zero_sha" | CI_PRE_PUSH_NO_CACHE=1 sh .githooks/pre-push origin "$tmp/mirror-1.git" >/dev/null
+    count="$(cat "$(git rev-parse --git-dir)/ci-local.count")"
+    assert_eq "$count" "2" "CI_PRE_PUSH_NO_CACHE=1 bypassed stamp"
+
+    printf 'refs/heads/main %s refs/heads/main %s\n' "$head_sha" "$zero_sha" | CI_PRE_PUSH_MODE=off CI_PRE_PUSH_NO_CACHE=1 sh .githooks/pre-push origin "$tmp/mirror-1.git" 2>/dev/null
+    count="$(cat "$(git rev-parse --git-dir)/ci-local.count")"
+    assert_eq "$count" "2" "CI_PRE_PUSH_MODE=off skipped ci-local"
+)
+
+echo "test-ci-local: all assertions passed"

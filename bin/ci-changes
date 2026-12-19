@@ -1,0 +1,190 @@
+#!/bin/sh
+# Classify changed repository paths into CI areas.
+#
+# Usage:
+#   bin/ci-changes [--stdin | --base REF] [--format=env | --format=human]
+#
+# Output areas (--format=env, default):
+#   rust=true|false
+#   benches=true|false
+#   docs=true|false
+#   site=true|false
+#   scripts=true|false
+#   ci=true|false
+#   data=true|false
+set -eu
+
+mode="worktree"
+base=""
+format="env"
+
+usage() {
+    echo "usage: bin/ci-changes [--stdin | --base REF] [--format=env | --format=human]" >&2
+    exit 64
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --stdin)
+            [ "$mode" = "worktree" ] || usage
+            mode="stdin"
+            ;;
+        --base)
+            [ "$mode" = "worktree" ] || usage
+            [ $# -ge 2 ] || usage
+            shift
+            mode="base"
+            base="$1"
+            ;;
+        --base=*)
+            [ "$mode" = "worktree" ] || usage
+            mode="base"
+            base="${1#--base=}"
+            [ -n "$base" ] || usage
+            ;;
+        --format=env | --format=human)
+            format="${1#--format=}"
+            ;;
+        --format)
+            [ $# -ge 2 ] || usage
+            shift
+            case "$1" in
+                env | human) format="$1" ;;
+                *) usage ;;
+            esac
+            ;;
+        -h | --help)
+            echo "usage: bin/ci-changes [--stdin | --base REF] [--format=env | --format=human]"
+            exit 0
+            ;;
+        *)
+            usage
+            ;;
+    esac
+    shift
+done
+
+rust=false
+benches=false
+docs=false
+site=false
+scripts=false
+ci=false
+data=false
+count=0
+
+classify_path() {
+    p="$1"
+    # Strip leading ./ if present.
+    while :; do
+        case "$p" in
+            ./*) p="${p#./}" ;;
+            *) break ;;
+        esac
+    done
+    [ -n "$p" ] || return 0
+    count=$((count + 1))
+
+    case "$p" in
+        data | data/*)
+            # src/essence.rs embeds data/ucum-essence.xml via include_str!.
+            data=true
+            rust=true
+            ;;
+        tests/data | tests/data/*)
+            # tests/functional/mod.rs embeds tests/data/UcumFunctionalTests.xml.
+            data=true
+            rust=true
+            ;;
+        src | src/* | tests | tests/* | rust-toolchain.toml | clippy.toml)
+            rust=true
+            ;;
+        Cargo.toml | Cargo.lock)
+            rust=true
+            benches=true
+            ;;
+        benches | benches/*)
+            benches=true
+            rust=true
+            ;;
+        .config/nextest.toml)
+            ci=true
+            rust=true
+            ;;
+        .config | .config/* | .github | .github/* | .gitignore)
+            ci=true
+            ;;
+        bin | bin/* | .githooks | .githooks/* | Makefile)
+            scripts=true
+            ;;
+        ucum-rust.github.io | ucum-rust.github.io/*)
+            site=true
+            ;;
+        spec | spec/* | locales | locales/* | skills | skills/* | LICENSES | LICENSES/* | LICENSE* | llms.txt | llms.json | *.md)
+            docs=true
+            ;;
+        *)
+            # Conservative fallback for unknown files.
+            rust=true
+            ;;
+    esac
+}
+
+collect_paths() {
+    case "$mode" in
+        stdin)
+            cat
+            ;;
+        base)
+            git diff --name-only "$base"
+            git ls-files --others --exclude-standard
+            ;;
+        worktree)
+            if git rev-parse --verify HEAD >/dev/null 2>&1; then
+                git diff --name-only HEAD
+            else
+                git diff --name-only --cached
+                git diff --name-only
+            fi
+            git ls-files --others --exclude-standard
+            ;;
+    esac
+}
+
+if [ "$mode" != "stdin" ]; then
+    top="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+    cd "$top"
+fi
+
+tmp_list="$(mktemp "${TMPDIR:-/tmp}/ucum-ci-changes.XXXXXX")"
+trap 'rm -f "$tmp_list"' EXIT HUP INT TERM
+collect_paths >"$tmp_list"
+
+while IFS= read -r path || [ -n "$path" ]; do
+    classify_path "$path"
+done <"$tmp_list"
+
+case "$format" in
+    env)
+        printf 'rust=%s\n' "$rust"
+        printf 'benches=%s\n' "$benches"
+        printf 'docs=%s\n' "$docs"
+        printf 'site=%s\n' "$site"
+        printf 'scripts=%s\n' "$scripts"
+        printf 'ci=%s\n' "$ci"
+        printf 'data=%s\n' "$data"
+        ;;
+    human)
+        active=""
+        [ "$rust" = true ] && active="$active rust"
+        [ "$benches" = true ] && active="$active benches"
+        [ "$docs" = true ] && active="$active docs"
+        [ "$site" = true ] && active="$active site"
+        [ "$scripts" = true ] && active="$active scripts"
+        [ "$ci" = true ] && active="$active ci"
+        [ "$data" = true ] && active="$active data"
+        active="${active# }"
+        [ -n "$active" ] || active="none"
+        printf 'changed files: %s; areas: %s\n' "$count" "$active"
+        ;;
+esac

@@ -19,6 +19,11 @@ layout and commands.
 
 1. Run `cargo test` and `cargo clippy --all-targets -- -D warnings` before
    declaring work done; both must be clean. Run `cargo fmt`.
+   For fast iterative local checks, use `make smoke` (`bin/ci-local --smoke`),
+   `make test-changed` (`bin/ci-local --changed`), or `make ci-fast`
+   (`bin/ci-local --fast`); configure the pre-push hook once with
+   `make install-hooks` (`bin/install-hooks`). See
+   `spec/tests/optimizations/index.md` and `.config/nextest.toml`.
 2. Never edit `data/ucum-essence.xml` or `data/UCUM-LICENSE.md`, and never copy
    the table's content into source code: the UCUM License forbids modified
    and derivative versions. The spec files cite UCUM by section number
