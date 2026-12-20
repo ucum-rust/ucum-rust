@@ -101,7 +101,7 @@ Normativne pojedinosti nalaze se u [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, zadnje izdanje 2020. | Djelomičan: tablice jedinica 6–23 i proizvoljne jedinice nisu implementirane; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; ovisi o `thiserror`; čita XML pomoću `roxmltree` pri prevođenju |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; usmjeren na FHIRPath; `rust_decimal`, CLI, WASM; oko desetak ovisnosti |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nula ovisnosti; ugrađuje neizmijenjenu službenu tablicu; prolazi cijeli skup funkcijskih testova |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nula ovisnosti; ugrađuje neizmijenjenu službenu tablicu; prolazi cijeli skup funkcijskih testova |
 
 ## Razvoj
 

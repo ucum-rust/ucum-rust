@@ -20,10 +20,13 @@ Built with:
   with [`@sveltejs/adapter-static`](https://svelte.dev/docs/kit/adapter-static)
 - [Lily Design System](https://lilydesignsystem.github.io/) (Svelte 5
   editions): layout and form components from
-  `@lilydesignsystem/svelte-headless`, plus the header's theme, text-size,
-  and share pickers; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+  `@lilydesignsystem/svelte-headless`, plus the header's locale, theme,
+  text-size, and share pickers; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
 - A custom theme in [`src/lib/theme.css`](src/lib/theme.css), with the theme
   picker's two swapped stylesheets in [`static/themes/`](static/themes)
+- An interactive client-side UCUM converter ([`src/lib/ucum-eval.ts`](src/lib/ucum-eval.ts)),
+  Schema.org JSON-LD entity/FAQ/dataset markup ([`src/lib/schema.ts`](src/lib/schema.ts)),
+  and synced [`static/llms.txt`](static/llms.txt) + [`static/llms.json`](static/llms.json)
 
 ## Data
 
@@ -35,12 +38,17 @@ so the site shows exactly what the crate computes. `dev`, `build`, and
 
 ## Locales
 
-Every page exists in 52 locales: `/` and `/units/` are `en-us`, and
+Every page exists in 78 locales: `/` and `/units/` are `en-us`, and
 `/<code>/` and `/<code>/units/` cover en-us, en-001, en-gb, zh-cn, zh-001,
 zh-tw, hi-in, hi-001, hi-np, cy-gb, cy-001, cy-ar, ar-eg, ar-001, ar-dz, es-mx,
-es-001, es-es, fr-fr, fr-001, fr-ca, ru-ru, ru-001, ru-by, bn-bd, bn-001, bn-in, id-id, id-001, id-my, ja-jp, ja-001, ko-kr, ko-001, sw-tz, sw-001, sv-se, sv-001, nl-nl, nl-001, vi-vn, vi-001, de-de, de-001, de-at, pt-br, pt-001, pt-pt, ur-001, da-001, it-it, and it-001. The hero text comes from the
-crate repo's `locales/<code>/index.md`; everything else is in
-[`src/lib/i18n.ts`](src/lib/i18n.ts). `build` also writes `sitemap.xml`
+es-001, es-es, fr-fr, fr-001, fr-ca, ru-ru, ru-001, ru-by, bn-bd, bn-001, bn-in,
+id-id, id-001, id-my, ja-jp, ja-001, ko-kr, ko-001, sw-tz, sw-001, sv-se, sv-001,
+nl-nl, nl-001, vi-vn, vi-001, de-de, de-001, de-at, pt-br, pt-001, pt-pt, ur-001,
+da-001, it-it, it-001, bg-001, bh-001, cs-001, el-001, et-001, eu-001, fa-001,
+fi-001, ga-001, gu-001, ha-001, hr-001, hu-001, jv-001, lt-001, lv-001, mr-001,
+mt-001, pa-001, pl-001, ro-001, sk-001, sl-001, ta-001, te-001, and tr-001. The
+hero text comes from the crate repo's `locales/<code>/index.md`; everything else
+is in [`src/lib/i18n.ts`](src/lib/i18n.ts). `build` also writes `sitemap.xml`
 and `<code>/sitemap.xml`. See the crate's `spec/locale/index.md`.
 
 ## Develop

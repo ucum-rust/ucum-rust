@@ -139,6 +139,14 @@ locale list (`src/lib/locales.ts`) and the content directories disagree.
   `/<code>/sitemap.xml`, written after the build by
   `scripts/build-sitemap.js`.
 
+## Verified (2026-12-20)
+
+- All 78 locales, 158 static pages, canonical URL `<link rel="canonical">` tags,
+  and Schema.org JSON-LD entity/FAQ/dataset markup (`src/lib/schema.ts`) are
+  present and valid.
+- `ucum-rust.github.io/static/llms.txt` and `static/llms.json` are synced from
+  the crate root by `scripts/gen-units.js`.
+
 ## Verified (2026-12-15)
 
 - The README index covers all 47 worldwide translations. All 78 localized

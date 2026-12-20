@@ -101,7 +101,7 @@ Cikakkun bayanai na ƙa'ida suna cikin [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, sakin ƙarshe 2020 | Raguwa: teburin raka'o'i 6–23 da raka'o'i na bazuwa ba a aiwatar da su ba; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; ya dogara da `thiserror`; yana karanta XML da `roxmltree` a lokacin gini |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; na FHIRPath; `rust_decimal`, CLI, WASM; kusan dogara goma sha biyu |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; babu dogara ta waje; ya ƙunshi cikakken teburin hukuma ba tare da sauyi ba; yana cin nasarar dukkan gwaje-gwajen aiki |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; babu dogara ta waje; ya ƙunshi cikakken teburin hukuma ba tare da sauyi ba; yana cin nasarar dukkan gwaje-gwajen aiki |
 
 ## Haɓakawa
 

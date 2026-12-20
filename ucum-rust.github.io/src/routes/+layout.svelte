@@ -54,6 +54,7 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 	<title>{page.data.title}</title>
+	<link rel="canonical" href="{SITE}{rooted ? '' : `/${locale}`}{subpath}" />
 	{#each LOCALES as code (code)}
 		<link rel="alternate" hreflang={bcp47(code)} href="{SITE}/{code}{subpath}" />
 	{/each}

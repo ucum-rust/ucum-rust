@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, ਆਖਰੀ ਰੀਲੀਜ਼ 2020 | ਅੰਸ਼ਿਕ: ਇਕਾਈ ਸਾਰਣੀਆਂ 6–23 ਅਤੇ ਮਨਮਰਜ਼ੀ ਇਕਾਈਆਂ ਲਾਗੂ ਨਹੀਂ; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` 'ਤੇ ਨਿਰਭਰ; ਬਿਲਡ ਸਮੇਂ `roxmltree` ਨਾਲ XML ਪੜ੍ਹਦਾ ਹੈ |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-ਕੇਂਦਰਿਤ; `rust_decimal`, CLI, WASM; ਲਗਭਗ ਇੱਕ ਦਰਜਨ ਨਿਰਭਰਤਾਵਾਂ |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; ਸਿਫ਼ਰ ਨਿਰਭਰਤਾਵਾਂ; ਅਣ-ਬਦਲੀ ਅਧਿਕਾਰਤ ਸਾਰਣੀ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ; ਪੂਰਾ ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਪਾਸ ਕਰਦਾ ਹੈ |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; ਸਿਫ਼ਰ ਨਿਰਭਰਤਾਵਾਂ; ਅਣ-ਬਦਲੀ ਅਧਿਕਾਰਤ ਸਾਰਣੀ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ; ਪੂਰਾ ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਪਾਸ ਕਰਦਾ ਹੈ |
 
 ## ਵਿਕਾਸ
 

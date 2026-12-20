@@ -101,7 +101,7 @@ Szczegóły normatywne znajdują się w katalogu [`spec/`](../../spec/README.md)
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, ostatnie wydanie 2020 | Częściowy: tabele jednostek 6–23 oraz jednostki arbitralne nie są zaimplementowane; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; zależy od `thiserror`; podczas kompilacji czyta XML za pomocą `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; zorientowany na FHIRPath; `rust_decimal`, CLI, WASM; około tuzina zależności |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero zależności; osadza niezmienioną oficjalną tabelę; przechodzi cały funkcjonalny zestaw testów |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero zależności; osadza niezmienioną oficjalną tabelę; przechodzi cały funkcjonalny zestaw testów |
 
 ## Rozwój
 

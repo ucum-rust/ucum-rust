@@ -51,8 +51,8 @@ destinations. The `make publish` target handles only the website subtree.
 ## Website
 
 `ucum-rust.github.io/` is a SvelteKit 3 + Svelte 5 static site using the Lily
-Design System packages (`@lilydesignsystem/svelte-headless` and the theme,
-text-size, and share pickers). Use runes. Check with `pnpm run check` and
+Design System packages (`@lilydesignsystem/svelte-headless` and the locale,
+theme, text-size, and share pickers). Use runes. Check with `pnpm run check` and
 build with `pnpm run build`. It is published as a git subtree with
 `make publish`.
 

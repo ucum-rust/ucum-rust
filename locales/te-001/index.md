@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, చివరి విడుదల 2020 | పాక్షికం: ప్రమాణ పట్టికలు 6–23 మరియు ఏకపక్ష ప్రమాణాలు అమలు కాలేదు; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` పై ఆధారపడుతుంది; బిల్డ్ సమయంలో `roxmltree` తో XML చదువుతుంది |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-ఆధారిత; `rust_decimal`, CLI, WASM; సుమారు డజను ఆధారపడటాలు |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; సున్నా ఆధారపడటాలు; మార్పు చేయని అధికారిక పట్టికను పొందుపరుస్తుంది; పూర్తి ఫంక్షనల్ టెస్ట్ సూట్‌ను పాస్ అవుతుంది |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; సున్నా ఆధారపడటాలు; మార్పు చేయని అధికారిక పట్టికను పొందుపరుస్తుంది; పూర్తి ఫంక్షనల్ టెస్ట్ సూట్‌ను పాస్ అవుతుంది |
 
 ## అభివృద్ధి
 

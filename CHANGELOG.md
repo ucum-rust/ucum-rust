@@ -7,6 +7,8 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.1.4] — 2026-12-20
+
 ### Added
 - Local CI and testing optimizations documented in
   `spec/tests/optimizations/index.md`:
@@ -27,11 +29,32 @@ that a minor bump may break the API.
     with `CI_PRE_PUSH_MODE`, `CI_PRE_PUSH_NO_CACHE`, and `CI_PRE_PUSH_DRY_RUN`.
   - `Makefile` targets `smoke`, `test-changed`, `ci-fast`, `test-ci-local`,
     and `install-hooks`.
+- Machine-readable Schema.org JSON-LD structured data (`SoftwareSourceCode`,
+  `SoftwareApplication`, `WebSite`, `Organization`, `Dataset`, `FAQPage`) and
+  `<link rel="canonical">` tags across all 158 pages of `ucum-rust.github.io`,
+  plus automatic syncing of `static/llms.txt` and `static/llms.json` from the
+  crate root in `scripts/gen-units.js`.
 
-### Notes
-- Not verified locally: Rust N-2 / N-1 MSRV job (`make ci-minimum-supported-rust-version`),
-  `cargo-llvm-cov` coverage (`make test-coverage`), full Criterion statistical
-  benchmarks (`make test-benchmarks`), and remote GitHub Actions execution.
+### Changed
+- Upgraded `ucum-rust.github.io` devDependencies (`@lilydesignsystem/svelte-headless`
+  0.23.0, `@lilydesignsystem/svelte-locale-picker` 0.4.1,
+  `@lilydesignsystem/svelte-text-size-picker` 0.4.1,
+  `@lilydesignsystem/svelte-share-picker` 0.3.3,
+  `@lilydesignsystem/svelte-theme-picker` 0.6.1, `@sveltejs/kit` 3.5.3,
+  `svelte` 5.61.1, `svelte-check` 4.8.1, `vite` 8.4.4)
+  and updated `Cargo.lock` transitive dev-dependencies.
+- Verified Rust 1.98 (MSRV) and 1.99 (`make ci-minimum-supported-rust-version`),
+  Rust 1.100.1, `cargo-llvm-cov` coverage (`make test-coverage`), and Criterion
+  benchmarks (`make test-benchmarks`).
+
+### Fixed
+- Updated `LICENSE.md` to accurately distinguish zero runtime dependencies from
+  the sole benchmark dev-dependency `criterion` (matching `spec/01 rule 2`).
+- Updated `ucum-rust.github.io/README.md` (78 locales, interactive converter,
+  JSON-LD, synced `llms.txt`/`llms.json`), `THIRD_PARTY_NOTICES.md` (five Lily
+  Design System packages and current import paths), `AGENTS.md`, `CLAUDE.md`,
+  `spec/locale/index.md`, `llms.json`, and
+  `skills/ucum-rust-maintainer-skill/SKILL.md`.
 
 ## [0.1.3] — 2026-12-15
 

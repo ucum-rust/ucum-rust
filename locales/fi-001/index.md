@@ -101,7 +101,7 @@ Normatiiviset yksityiskohdat ovat kansiossa [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, viimeisin julkaisu 2020 | Osittainen: yksikkötaulukot 6–23 ja mielivaltaiset yksiköt puuttuvat; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; riippuu `thiserror`-cratesta; lukee XML:n käännösaikana `roxmltree`-kirjastolla |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-painotteinen; `rust_decimal`, CLI, WASM; noin tusina riippuvuutta |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nolla riippuvuutta; sisältää muuttamattoman virallisen taulukon; läpäisee koko toiminnallisen testisarjan |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nolla riippuvuutta; sisältää muuttamattoman virallisen taulukon; läpäisee koko toiminnallisen testisarjan |
 
 ## Kehitys
 

@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0، آخرین انتشار 2020 | جزئی: جداول واحدهای 6 تا 23 و واحدهای اختیاری پیاده‌سازی نشده‌اند؛ CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0، 2026 | MIT؛ وابسته به `thiserror`؛ هنگام ساخت با `roxmltree` فایل XML را می‌خواند |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9، 2026 | Apache-2.0؛ متمرکز بر FHIRPath؛ `rust_decimal`، CLI، WASM؛ حدود دوازده وابستگی |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ صفر وابستگی؛ جدول رسمی دست‌نخورده را شامل می‌شود؛ تمام مجموعه آزمون عملکردی را می‌گذراند |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ صفر وابستگی؛ جدول رسمی دست‌نخورده را شامل می‌شود؛ تمام مجموعه آزمون عملکردی را می‌گذراند |
 
 ## توسعه
 

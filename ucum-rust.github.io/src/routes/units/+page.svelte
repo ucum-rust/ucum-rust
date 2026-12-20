@@ -3,4 +3,4 @@
 	import { DEFAULT_LOCALE } from '#lib/locales.js';
 </script>
 
-<UnitsPage locale={DEFAULT_LOCALE} />
+<UnitsPage locale={DEFAULT_LOCALE} rooted />

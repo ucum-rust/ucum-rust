@@ -16,6 +16,9 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 - Lint (must stay clean): `cargo clippy --all-targets -- -D warnings`
 - Format: `cargo fmt`
 - Everything CI runs: `make check`
+- Fast iterative local CI: `make smoke`, `make test-changed`, `make ci-fast`,
+  `make test-ci-local`, `make install-hooks` (`bin/ci-local`, `bin/ci-changes`,
+  `.config/nextest.toml` — see `spec/tests/optimizations/index.md`)
 - Rust N-2 (MSRV, `rust-version`) and N-1: `make ci-minimum-supported-rust-version`
   (`rust-toolchain.toml` pins N, the current stable)
 - Coverage: `make test-coverage` (cargo-llvm-cov)
@@ -74,8 +77,9 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 - `validate` accepts `Cel/s`; it is the semantics (`canonical`/`convert`) that
   reject special units in algebra (spec/05 rule 3).
 - Locales: editing the README means editing `locales/en-us/index.md` and the
-  translations too. Each `locales/<code>/index.md` starts with an H1 and two
-  paragraphs (the site's hero); keep that shape. Site UI strings are in
+  translations too (`README.md` indexes the 47 `-001` worldwide translations
+  across all 78 locales). Each `locales/<code>/index.md` starts with an H1 and
+  two paragraphs (the site's hero); keep that shape. Site UI strings are in
   `ucum-rust.github.io/src/lib/i18n.ts`. UCUM table data and crate output
   stay in English (spec/locale/index.md).
 - The site's unit browser JSON comes from `cargo run -- table --json`; change

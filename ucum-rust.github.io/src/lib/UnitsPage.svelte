@@ -16,8 +16,9 @@
 	import { ucumTable, kinds, type Kind, type Unit } from '#lib/units.js';
 	import { ui, fmt, type Strings } from '#lib/i18n.js';
 	import type { Locale } from '#lib/locales.js';
+	import { jsonLdScript, unitsJsonLd } from '#lib/schema.js';
 
-	let { locale }: { locale: Locale } = $props();
+	let { locale, rooted = false }: { locale: Locale; rooted?: boolean } = $props();
 
 	const t = $derived(ui(locale));
 	const versions = { version: ucumTable.ucumVersion, date: ucumTable.revisionDate };
@@ -60,6 +61,7 @@
 
 <svelte:head>
 	<meta name="description" content={t.metaUnits} />
+	{@html jsonLdScript(unitsJsonLd({ locale, rooted, title: t.unitsTitle, description: t.metaUnits }))}
 </svelte:head>
 
 <main id="content">

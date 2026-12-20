@@ -101,7 +101,7 @@ A normatív részletek a [`spec/`](../../spec/README.md) könyvtárban találhat
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, utolsó kiadás 2020 | Részleges: a 6–23. egységtáblák és a tetszőleges egységek hiányoznak; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; a `thiserror`-tól függ; fordításkor `roxmltree`-vel olvassa az XML-t |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-központú; `rust_decimal`, CLI, WASM; körülbelül egy tucat függőség |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nulla függőség; a változatlan hivatalos táblázatot tartalmazza; a teljes funkcionális tesztkészleten átmegy |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nulla függőség; a változatlan hivatalos táblázatot tartalmazza; a teljes funkcionális tesztkészleten átmegy |
 
 ## Fejlesztés
 

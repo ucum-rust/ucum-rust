@@ -101,7 +101,7 @@ Normatyvinė informacija pateikiama [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, paskutinis leidimas 2020 | Dalinis: vienetų lentelės 6–23 ir laisvieji vienetai neįgyvendinti; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; priklauso nuo `thiserror`; kompiliavimo metu skaito XML su `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; skirtas FHIRPath; `rust_decimal`, CLI, WASM; apie tuziną priklausomybių |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; be priklausomybių; įterpia nepakeistą oficialią lentelę; išlaiko visą funkcinių testų rinkinį |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; be priklausomybių; įterpia nepakeistą oficialią lentelę; išlaiko visą funkcinių testų rinkinį |
 
 ## Kūrimas
 

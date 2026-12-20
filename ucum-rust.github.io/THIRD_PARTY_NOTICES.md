@@ -16,12 +16,13 @@ unmodified:
 
 ## Lily Design System
 
-This site depends on four **Lily Design System** npm packages (Svelte 5
+This site depends on five **Lily Design System** npm packages (Svelte 5
 editions), used under the MIT License. Vite bundles the components it
 actually imports into the static output in `build/`.
 
 - Packages:
   - https://www.npmjs.com/package/@lilydesignsystem/svelte-headless
+  - https://www.npmjs.com/package/@lilydesignsystem/svelte-locale-picker
   - https://www.npmjs.com/package/@lilydesignsystem/svelte-theme-picker
   - https://www.npmjs.com/package/@lilydesignsystem/svelte-text-size-picker
   - https://www.npmjs.com/package/@lilydesignsystem/svelte-share-picker
@@ -54,6 +55,6 @@ THE SOFTWARE.
 Lily™ and Lily Design System™ are trademarks of their author.
 
 Components used on this site are imported directly from these npm packages
-in `src/routes/+layout.svelte`, `src/routes/+page.svelte`, and `src/routes/units/+page.svelte`; see
+in `src/routes/+layout.svelte`, `src/lib/HomePage.svelte`, and `src/lib/UnitsPage.svelte`; see
 `package.json` for pinned versions. The theme picker's two swapped
 stylesheets live at `static/themes/{light,dark}.css`.

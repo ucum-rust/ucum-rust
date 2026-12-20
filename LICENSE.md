@@ -73,7 +73,9 @@ Organization.
 
 ## Third-party code and dependencies
 
-There is none: the crate has zero dependencies, dev-dependencies included
+The published crate and binary have zero runtime dependencies. The
+repository's sole dev-dependency is `criterion`, used only for the
+benchmarks in `benches/`, which never ships in a downstream build
 (spec/01 rule 2).
 
 ## Contributions

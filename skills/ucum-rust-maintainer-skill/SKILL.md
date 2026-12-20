@@ -28,6 +28,8 @@ short version.
 | Task | Command |
 |---|---|
 | Everything CI runs | `make check` |
+| Fast local CI gates | `make smoke`, `make test-changed`, `make ci-fast` |
+| Install pre-push hook | `make install-hooks` |
 | Rust N-2 (MSRV) and N-1 | `make ci-minimum-supported-rust-version` |
 | Coverage | `make test-coverage` (cargo-llvm-cov) |
 | Benchmarks | `make test-benchmarks` (criterion) |
@@ -51,7 +53,8 @@ specifies a narrower scope.
    `llms.json`, the README and all localized READMEs. Move the unreleased
    changelog entries under the new version and date.
 2. Run `make check` and `make ci-minimum-supported-rust-version`. In
-   `ucum-rust.github.io/`, run `pnpm run check` and `pnpm run build`.
+   `ucum-rust.github.io/`, run `pnpm run check` and `pnpm run build` (which
+   also refreshes `static/llms.txt` and `static/llms.json` from the crate root).
 3. Commit, check `cargo publish --locked --dry-run`, and push `origin`.
    Verify that GitHub has the release commit before deploying the site.
 4. Run `cargo publish --locked` and verify the new version on crates.io.

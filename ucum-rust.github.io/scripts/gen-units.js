@@ -17,6 +17,7 @@
 // rust-toolchain.toml applies.
 
 import {
+	copyFileSync,
 	existsSync,
 	lstatSync,
 	mkdirSync,
@@ -168,6 +169,12 @@ writeFileSync(
 	join(outDir, 'examples.json'),
 	JSON.stringify({ expressions, conversions, invalid }, null, '\t') + '\n'
 );
+const staticDir = join(siteRoot, 'static');
+mkdirSync(staticDir, { recursive: true });
+for (const file of ['llms.txt', 'llms.json']) {
+	const src = join(root, file);
+	if (existsSync(src)) copyFileSync(src, join(staticDir, file));
+}
 console.log(
 	`wrote ${units.units.length} units, ${units.prefixes.length} prefixes, ${locales.length} locales, and examples to ${outDir}`
 );

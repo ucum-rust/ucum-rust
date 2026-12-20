@@ -101,7 +101,7 @@ Maelezo ya kanuni rasmi yako katika [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, toleo la mwisho 2020 | Haijakamilika: majedwali ya vipimo 6–23 na vipimo holela havijatekelezwa; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; inategemea `thiserror`; inasoma XML kwa `roxmltree` wakati wa ujenzi |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; imelenga FHIRPath; `rust_decimal`, CLI, WASM; takriban tegemezi kumi na mbili |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bila tegemezi; hupachika jedwali rasmi lisilobadilishwa; hupita seti kamili ya majaribio ya kiutendaji |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bila tegemezi; hupachika jedwali rasmi lisilobadilishwa; hupita seti kamili ya majaribio ya kiutendaji |
 
 ## Uundaji
 

@@ -21,6 +21,7 @@
 	import { ui, fmt } from '#lib/i18n.js';
 	import { hero } from '#lib/content.js';
 	import { LOCALE_LABELS, WORLD_LOCALES, bcp47, prefix, type Locale } from '#lib/locales.js';
+	import { homeJsonLd, jsonLdScript } from '#lib/schema.js';
 
 	let { locale, rooted }: { locale: Locale; rooted: boolean } = $props();
 
@@ -97,6 +98,7 @@ canonical:     0.0254 m`;
 
 <svelte:head>
 	<meta name="description" content={t.metaHome} />
+	{@html jsonLdScript(homeJsonLd({ locale, rooted, description: t.metaHome }))}
 </svelte:head>
 
 <main id="content">

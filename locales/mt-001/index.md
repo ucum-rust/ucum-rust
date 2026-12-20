@@ -101,7 +101,7 @@ Id-dettalji normattivi jinsabu fi [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, l-aħħar rilaxx 2020 | Parzjali: it-tabelli tal-unitajiet 6–23 u l-unitajiet arbitrarji mhumiex implimentati; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; jiddependi fuq `thiserror`; jaqra l-XML b'`roxmltree` waqt il-kumpilazzjoni |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orjentat lejn FHIRPath; `rust_decimal`, CLI, WASM; madwar tużżana dipendenzi |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; żero dipendenzi; jinkorpora t-tabella uffiċjali mhux mibdula; jgħaddi mis-suite sħiħa ta' testijiet funzjonali |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; żero dipendenzi; jinkorpora t-tabella uffiċjali mhux mibdula; jgħaddi mis-suite sħiħa ta' testijiet funzjonali |
 
 ## Żvilupp
 

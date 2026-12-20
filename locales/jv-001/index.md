@@ -101,7 +101,7 @@ Rincian normatif ana ing [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, rilis pungkasan 2020 | Sapérangan: tabel ékan 6–23 lan ékan arbiter durung diimplementasi; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; gumantung marang `thiserror`; maca XML nganggo `roxmltree` nalika kompilasi |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; fokus FHIRPath; `rust_decimal`, CLI, WASM; udakara selusin dependensi |
-| **`ucum-rust`** | 0.1.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; tanpa dependensi; nyakup tabel resmi tanpa owah-owahan; lulus kabèh suite uji fungsional |
+| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; tanpa dependensi; nyakup tabel resmi tanpa owah-owahan; lulus kabèh suite uji fungsional |
 
 ## Pangembangan
 
