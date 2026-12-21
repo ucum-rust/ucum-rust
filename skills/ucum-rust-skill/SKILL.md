@@ -1,18 +1,19 @@
 ---
 name: ucum-rust-skill
-description: Use the ucum-rust crate or the ucum CLI to validate, canonicalize, compare, and convert UCUM unit expressions (mg/dL, mmol/L, Cel, [degF], [iU]/L) in Rust code or on the command line. Use when a task involves UCUM codes, FHIR Quantity units, or lab-unit conversion in Rust.
+description: Use the ucum-rust crate or the ucum CLI to validate, canonicalize, compare, and convert UCUM unit expressions (mg/dL, mmol/L, Cel, [degF], [iU]/L) in Rust code or on the command line, and ucum-random to generate valid fake UCUM data for tests. Use when a task involves UCUM codes, FHIR Quantity units, lab-unit conversion, or UCUM test fixtures in Rust.
 ---
 
 # Using ucum-rust
 
 `ucum-rust` implements UCUM 2.2 with zero runtime dependencies. Library: `ucum_rust`.
-CLI binary: `ucum`.
+CLI binary: `ucum`, from the `ucum-cli` crate. Fake data: the `ucum-random` crate.
 
 ## Install
 
 ```sh
 cargo add ucum-rust        # library
-cargo install ucum-rust    # CLI
+cargo install ucum-cli     # CLI
+cargo add --dev ucum-random  # fake data for tests
 ```
 
 ## Library
@@ -47,11 +48,29 @@ ucum display 'm3.kg-1.s-2'
 ucum info '[in_i]'
 ucum search inch
 ucum table --json
+ucum random quantity -n 10 --seed 7 --common   # fake data; kinds: atom prefix unit
+                                               # expression quantity pair conversion invalid
 ```
 
 The CLI exits with 0 on success, 1 on an invalid expression, failed
 conversion, unsuccessful search or incompatible dimensions, and 2 on
 usage errors including arguments that cannot be decoded as UTF-8.
+
+## Fake data (ucum-random)
+
+```rust,ignore
+use ucum_random::{Config, Generator};
+
+let mut fake = Generator::seeded(42)?;               // same seed, same data
+let e = fake.expression();                           // canonicalizes
+let q = fake.quantity();                             // "12.5 mg/dL"-style
+let (a, b) = fake.commensurable_pair();              // is_commensurable(a, b)
+let c = fake.conversion();                           // c.result == convert(c.value, c.from, c.to)
+let bad = fake.invalid_expression();                 // validate(bad) is Err
+let mut lab = Generator::seeded(1)?.with_config(Config::default().with_common(true));
+```
+
+The `Rng` is SplitMix64: reproducible, not cryptographic.
 
 ## Pitfalls
 

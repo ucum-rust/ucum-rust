@@ -18,7 +18,7 @@ Rust में पूरा आधिकारिक UCUM तालिका आ
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## त्वरित शुरुआत
@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, अंतिम रिलीज 2020 | आंशिक: इकाई तालिका 6–23 आ मनमानी इकाई लागू नइखे; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` पर निर्भर; बिल्ड के समय `roxmltree` से XML पढ़ेला |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-आधारित; `rust_decimal`, CLI, WASM; लगभग एक दर्जन निर्भरता |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; शून्य निर्भरता; अपरिवर्तित आधिकारिक तालिका समाहित करेला; पूरा कार्यात्मक परीक्षण सूट पास करेला |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; शून्य निर्भरता; अपरिवर्तित आधिकारिक तालिका समाहित करेला; पूरा कार्यात्मक परीक्षण सूट पास करेला |
 
 ## विकास
 

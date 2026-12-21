@@ -18,7 +18,7 @@ De crate heet `ucum-rust`, omdat de naam `ucum` op crates.io al bezet is; de bib
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Snel aan de slag
@@ -101,7 +101,7 @@ De normatieve details staan in [`spec/`](../../spec/README.md) (in het Engels).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, laatst uitgebracht in 2020 | Gedeeltelijk: eenheidstabellen 6–23 en arbitraire eenheden niet geïmplementeerd; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; hangt af van `thiserror`; leest de XML met `roxmltree` tijdens het bouwen |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; gericht op FHIRPath; `rust_decimal`, CLI, WASM; ongeveer een dozijn afhankelijkheden |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; geen afhankelijkheden; bevat de ongewijzigde officiële tabel; slaagt voor de volledige functionele testsuite |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; geen afhankelijkheden; bevat de ongewijzigde officiële tabel; slaagt voor de volledige functionele testsuite |
 
 ## Ontwikkeling
 

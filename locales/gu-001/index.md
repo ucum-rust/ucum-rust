@@ -18,7 +18,7 @@
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## ઝડપી શરૂઆત
@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, છેલ્લું પ્રકાશન 2020 | આંશિક: એકમ કોષ્ટકો 6–23 અને મનસ્વી એકમો અમલી નથી; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` પર નિર્ભર; બિલ્ડ સમયે `roxmltree` વડે XML વાંચે છે |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-કેન્દ્રિત; `rust_decimal`, CLI, WASM; આશરે એક ડઝન નિર્ભરતાઓ |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; શૂન્ય નિર્ભરતાઓ; અપરિવર્તિત સત્તાવાર કોષ્ટક સમાવે છે; સંપૂર્ણ ફંક્શનલ ટેસ્ટ સ્યુટ પાસ કરે છે |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; શૂન્ય નિર્ભરતાઓ; અપરિવર્તિત સત્તાવાર કોષ્ટક સમાવે છે; સંપૂર્ણ ફંક્શનલ ટેસ્ટ સ્યુટ પાસ કરે છે |
 
 ## વિકાસ
 

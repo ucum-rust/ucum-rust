@@ -1,30 +1,27 @@
 [package]
 name = "ucum-rust"
-version = "0.1.4"
-edition = "2024"
-rust-version = "1.98"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "Unified Code for Units of Measure (UCUM): parse, validate, canonicalize, and convert unit expressions, including special and arbitrary units. Zero dependencies; embeds the unmodified official ucum-essence.xml table."
-license = "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only"
-repository = "https://github.com/ucum-rust/ucum-rust"
-homepage = "https://ucum-rust.github.io"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/ucum-rust"
 readme = "README.md"
 keywords = ["ucum", "units", "measurement", "healthcare", "fhir"]
 categories = ["science", "parser-implementations", "encoding"]
-authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
+authors.workspace = true
 # The integration tests need the EPL-1.0 functional-test fixture, which is
 # for a checkout's `cargo test` only; the website has its own toolchain.
-# Neither ships in the published crate. data/ (the UCUM table and its
+# Neither ships in the published crate, nor do the ucum-cli and
+# ucum-random workspace crates, which are published on their own. data/ (the UCUM table and its
 # license) does.
-exclude = ["/tests/", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/AGENTS.md", "/CLAUDE.md"]
+exclude = ["/tests/", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/AGENTS.md", "/CLAUDE.md", "/ucum-cli/", "/ucum-random/"]
 
 [lib]
 name = "ucum_rust"
 path = "src/lib.rs"
-
-[[bin]]
-name = "ucum"
-path = "src/main.rs"
 
 [dependencies]
 
@@ -36,12 +33,40 @@ criterion = "0.8"
 name = "ucum"
 harness = false
 
-[lints.rust]
+[lints]
+workspace = true
+
+# The library is the root package; the command-line tool and the fake-data
+# generator are separate crates so the library keeps zero dependencies
+# (spec/01 rule 2). `cargo test`, `cargo clippy`, and `cargo run --bin ucum`
+# at the root cover all three through default-members.
+[workspace]
+members = [".", "ucum-cli", "ucum-random"]
+default-members = [".", "ucum-cli", "ucum-random"]
+resolver = "3"
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only"
+repository = "https://github.com/ucum-rust/ucum-rust"
+homepage = "https://ucum-rust.github.io"
+authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
+
+[workspace.dependencies]
+ucum-rust = { path = ".", version = "0.2.0" }
+ucum-random = { path = "ucum-random", version = "0.2.0" }
+# Argument parsing for ucum-cli only; never a dependency of the library
+# (spec/01 rule 2, spec/09 rule 4).
+clap = { version = "4.5", features = ["derive", "wrap_help"] }
+
+[workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "warn"
 
 # No panics on input: every fallible path returns a typed error (spec/01 rule 4).
-[lints.clippy]
+[workspace.lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"

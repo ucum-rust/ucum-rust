@@ -18,7 +18,7 @@ crates.io-வில் `ucum` என்ற பெயர் ஏற்கனவே
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## விரைவுத் தொடக்கம்
@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, கடைசி வெளியீடு 2020 | பகுதியளவு: அலகு அட்டவணைகள் 6–23 மற்றும் தன்னிச்சையான அலகுகள் இல்லை; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror`-ஐச் சார்ந்தது; தொகுப்பு நேரத்தில் `roxmltree` கொண்டு XML-ஐப் படிக்கிறது |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath நோக்குடையது; `rust_decimal`, CLI, WASM; சுமார் ஒரு டஜன் சார்புகள் |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; பூஜ்ஜிய சார்புகள்; மாற்றப்படாத அதிகாரப்பூர்வ அட்டவணையைக் கொண்டுள்ளது; முழு செயல்பாட்டுச் சோதனைத் தொகுப்பிலும் தேர்ச்சி பெறுகிறது |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; பூஜ்ஜிய சார்புகள்; மாற்றப்படாத அதிகாரப்பூர்வ அட்டவணையைக் கொண்டுள்ளது; முழு செயல்பாட்டுச் சோதனைத் தொகுப்பிலும் தேர்ச்சி பெறுகிறது |
 
 ## மேம்பாடு
 

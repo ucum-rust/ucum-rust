@@ -1,0 +1,107 @@
+# ucum-cli
+
+The `ucum` command-line tool for the
+[Unified Code for Units of Measure](https://ucum.org/) (UCUM): validate,
+convert, canonicalize, compare, describe, and search unit expressions, print
+the unit table, and generate random fake UCUM data. Built on
+[`ucum-rust`](https://crates.io/crates/ucum-rust) and
+[`ucum-random`](https://crates.io/crates/ucum-random), with
+[`clap`](https://crates.io/crates/clap) for the command line.
+
+## Install
+
+```sh
+cargo install ucum-cli
+```
+
+## Usage
+
+```console
+$ ucum validate mg/dL 'mg/12h'
+valid	mg/dL
+invalid	mg/12h	invalid unit "mg/12h": unknown unit "12h" at position 3
+
+$ ucum convert 98.6 '[degF]' Cel
+37
+
+$ ucum canonical 'mmol/L'
+6.02214076e23 m-3
+
+$ ucum commensurable km '[mi_i]'
+yes
+
+$ ucum display '4.[pi].10*-7.N/A2'
+4 * (the number pi) * (the number ten for arbitrary powers ^ -7) * (newton) / (ampère ^ 2)
+
+$ ucum info '[in_i]'
+code:          [in_i]
+code (c/i):    [IN_I]
+name:          inch
+print symbol:  in
+property:      length
+class:         intcust
+kind:          derived
+metric:        no
+definition:    254e-2 cm
+canonical:     0.0254 m
+
+$ ucum search inch
+[in_i]	inch	length
+...
+```
+
+| Subcommand | What it does |
+|---|---|
+| `validate [-i] <EXPRESSION>...` | one `valid`/`invalid` line per expression; `-i` reads codes case-insensitively |
+| `convert <VALUE> <FROM> <TO>` | converts, including special units (`Cel`, `[degF]`, `[pH]`) |
+| `canonical <EXPRESSION>` | magnitude and base units |
+| `commensurable <A> <B>` | `yes` or `no` (exit 1) |
+| `display <EXPRESSION>` | a readable name |
+| `info <CODE>` | describes an atom, a prefix, or an expression |
+| `search <TEXT>` | units whose code, name, or property contains TEXT |
+| `table [--json]` | every prefix and unit |
+| `random [KIND]` | random fake data (below) |
+| `license`, `version`, `help` | the UCUM notice, versions, help |
+
+Every subcommand has its own `--help` with examples.
+
+## Random fake data
+
+```console
+$ ucum random                                   # one random expression
+$ ucum random expression --count 5 --seed 42    # five, reproducibly
+$ ucum random quantity -n 10 --common           # everyday units: mmol/L, mm[Hg], ...
+$ ucum random pair -n 3                         # two commensurable units per line
+$ ucum random conversion --special 0.5          # VALUE FROM RESULT TO, half with Cel/[degF]/[pH]...
+$ ucum random invalid -n 100 --json             # bad input for testing a validator
+```
+
+Kinds: `atom`, `prefix`, `unit`, `expression` (default), `quantity`,
+`pair`, `conversion`, `invalid`. Options: `--count`, `--seed`, `--json`
+(one object per line), `--common`, `--special P`, `--no-arbitrary`,
+`--max-components`, `--max-depth`, `--max-exponent`,
+`--prefix-probability`, `--annotation-probability`.
+
+## Exit status
+
+0 on success; 1 when an expression is invalid, a conversion fails, a search
+finds nothing, or two units are not commensurable; 2 on a usage error,
+including arguments that are not UTF-8.
+
+## Embedding
+
+The binary is a thin wrapper over the `ucum_cli` library:
+
+```rust
+let mut out = Vec::new();
+let mut err = Vec::new();
+let code = ucum_cli::run_from(["ucum", "canonical", "N"], &mut out, &mut err);
+assert_eq!(code, std::process::ExitCode::SUCCESS);
+assert_eq!(String::from_utf8(out).unwrap(), "1000 g.m.s-2\n");
+```
+
+## License
+
+`MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`. The
+UCUM table is embedded in `ucum-rust` under the UCUM License; `ucum license`
+prints its notice.

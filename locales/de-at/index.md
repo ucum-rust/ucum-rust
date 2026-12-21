@@ -18,7 +18,7 @@ Das Crate heißt `ucum-rust`, weil der Name `ucum` auf crates.io bereits vergebe
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Schnellstart
@@ -101,7 +101,7 @@ Die normativen Details stehen in [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, zuletzt veröffentlicht 2020 | Teilweise: Einheitentabellen 6–23 und arbiträre Einheiten nicht implementiert; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; hängt von `thiserror` ab; liest das XML zur Build-Zeit mit `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; auf FHIRPath ausgerichtet; `rust_decimal`, CLI, WASM; rund ein Dutzend Abhängigkeiten |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; keine Abhängigkeiten; bettet die unveränderte offizielle Tabelle ein; besteht die vollständige funktionale Testsuite |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; keine Abhängigkeiten; bettet die unveränderte offizielle Tabelle ein; besteht die vollständige funktionale Testsuite |
 
 ## Entwicklung
 

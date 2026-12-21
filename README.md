@@ -11,8 +11,9 @@ and arbitrary units (`[iU]`, `[CFU]`, …).
 - **Conformant.** Passes every case of the UCUM functional test suite: 558
   validation cases, plus display names, conversion, multiplication, and
   division.
-- **Zero dependencies.** No runtime dependencies (the only dev-dependency is `criterion`, for benchmarks), no `unsafe`, no
-  panics on any input (clippy-enforced).
+- **Zero dependencies.** The library has no runtime dependencies (the only dev-dependency is `criterion`, for benchmarks), no `unsafe`, and no
+  panics on any input (clippy-enforced). The command-line tool and the fake-data
+  generator are separate crates, so they add nothing to your build.
 - **Precise.** Decimal factors are combined exactly, so `1 [in_i]` is
   exactly `2.54 cm` and `1 [ft_i]` is exactly `12 [in_i]`.
 - **Helpful errors.** Typed errors carry byte positions, e.g.
@@ -21,7 +22,9 @@ and arbitrary units (`[iU]`, `[CFU]`, …).
 Website: <https://ucum-rust.github.io>
 
 The crate is named `ucum-rust` because the `ucum` name on crates.io is
-taken; the library imports as `ucum_rust` and the binary is `ucum`.
+taken; the library imports as `ucum_rust`. The `ucum` binary is the
+[`ucum-cli`](ucum-cli/README.md) crate, and random fake UCUM data for tests
+is the [`ucum-random`](ucum-random/README.md) crate.
 
 ## Translations
 
@@ -54,7 +57,8 @@ taken; the library imports as `ucum_rust` and the binary is `ucum`.
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
+cargo add --dev ucum-random    # random, valid fake UCUM data for tests
 ```
 
 ## Quick start
@@ -122,8 +126,30 @@ canonical:     0.0254 m
 ```
 
 Also: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`,
-`ucum license`. Exit status is 0 on success, 1 on an invalid unit or
-failed conversion, 2 on a usage error.
+`ucum random [KIND]`, `ucum license`. Every subcommand has its own `--help`.
+Exit status is 0 on success, 1 on an invalid unit or failed conversion, 2 on
+a usage error.
+
+## Random fake data
+
+[`ucum-random`](ucum-random/README.md) generates UCUM data that `ucum-rust`
+has already checked: expressions that canonicalize, quantities, commensurable
+pairs, worked conversions, and invalid expressions for testing error paths.
+A seed makes it reproducible.
+
+```console
+$ ucum random conversion --count 3 --seed 3 --common --special 0.3
+0.006	[degF]	-17.7744444444444	Cel
+0.48	[mi_i]	2534.4	[ft_i]
+93.57	h	336852000	ms
+$ ucum random invalid --count 3 --seed 1
+[gil_br]{spermatozoa
+[ch_br] [Ch]
+[tbs_us])
+```
+
+In Rust, `ucum_random::Generator::seeded(42)?.expression()` and friends;
+see the [`ucum-random` README](ucum-random/README.md).
 
 ## What UCUM rules mean here
 
@@ -149,12 +175,12 @@ The normative details are in [`spec/`](spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, last released 2020 | Partial: unit tables 6–23 and arbitrary units not implemented; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depends on `thiserror`, reads the XML with `roxmltree` at build time |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-oriented, `rust_decimal`, CLI, WASM; about a dozen dependencies |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
 
 ## Development
 
 ```sh
-cargo test                            # unit, integration, functional suite, doctests
+cargo test                            # all three crates: unit, integration, functional suite, doctests
 cargo clippy --all-targets -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1

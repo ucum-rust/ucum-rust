@@ -1,10 +1,15 @@
 # 09 — Command-line tool
 
+The `ucum` binary is the `ucum-cli` crate (`cargo install ucum-cli`). It
+is a thin layer over `ucum-rust` and `ucum-random`; its logic is in the
+`ucum_cli` library so it can be tested and embedded.
+
 ## Rules
 
 **Rule 1.** The `ucum` binary exposes the library: `validate`,
 `convert`, `canonical`, `commensurable`, `display`, `info`, `search`,
-`table`, `license`, `--version`, `--help`.
+`table`, `random`, `license`, `version` (also `-V`/`--version`), and
+`help` (also `-h`/`--help`).
 
 **Rule 2.** Exit status is 0 on success, 1 when an expression is invalid, a
 conversion fails, a search finds nothing, or two units are not
@@ -16,3 +21,19 @@ decoded as UTF-8 are a usage error.
 proper atom's canonical magnitude and unit, as JSON. The website generates
 its unit browser from this output, so the site shows what the crate
 computes.
+
+**Rule 4.** The command line is declared with `clap`'s derive API, so
+`--help` on the tool and on each subcommand is generated from the same
+declarations that parse it, and follows `clap`'s conventions: usage
+errors print a short usage line and exit 2, and `-h`/`--help` wins over
+any other argument and exits 0. `clap` is a dependency of `ucum-cli`
+only, never of the library (spec/01 rule 2). A value that is well-formed
+but not a number (`ucum convert x m m`) is an invalid input, exit 1, not a
+usage error.
+
+**Rule 5.** `ucum random [KIND]` prints `--count` items (default 1) from
+`ucum-random` (spec/10), one per line: `atom`, `prefix`, `unit`,
+`expression` (the default), `quantity`, `pair`, `conversion`, or
+`invalid`. Fields are tab-separated; `--json` prints one JSON object per
+line instead. `--seed` makes the output reproducible (spec/10 rule 2).
+Probability options outside 0 to 1 are usage errors.

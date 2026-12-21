@@ -6,19 +6,22 @@ Parse, validate, canonicalise, and convert units of measure in Rust, with the co
 
 - **Complete.** All 312 unit atoms and 24 prefixes of UCUM 2.2, read from the official, unmodified `ucum-essence.xml`, which is embedded in the crate.
 - **Conformant.** Passes every case of the UCUM functional test suite: 558 validation cases, plus display names, conversion, multiplication, and division.
-- **Zero dependencies.** No runtime dependencies (the only dev-dependency is `criterion`, for benchmarks), no `unsafe` code, and no panics on any input (clippy-enforced).
+- **Zero dependencies.** The library has no runtime dependencies (the only dev-dependency is `criterion`, for benchmarks), no `unsafe` code, and no panics on any input (clippy-enforced). The command-line tool and the fake-data generator are separate crates, so they add nothing to your build.
 - **Precise.** Decimal factors are combined exactly, so `1 [in_i]` is exactly `2.54 cm` and `1 [ft_i]` is exactly `12 [in_i]`.
 - **Helpful errors.** Typed errors carry byte positions, such as `missing '.' or '/' operator at position 3`.
 
 Website: <https://ucum-rust.github.io/en-gb/> · [Translations](../../README.md#translations)
 
-The crate is named `ucum-rust` because the `ucum` name on crates.io is taken; the library imports as `ucum_rust` and the binary is `ucum`.
+The crate is named `ucum-rust` because the `ucum` name on crates.io is taken; the library imports as `ucum_rust`. The `ucum` binary is the
+`ucum-cli` crate, and random fake UCUM data for tests is the `ucum-random`
+crate.
 
 ## Install
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
+cargo add --dev ucum-random    # random, valid fake UCUM data for tests
 ```
 
 ## Quick start
@@ -83,7 +86,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Also: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, and `ucum license`. The exit status is 0 on success, 1 on an invalid unit or failed conversion, and 2 on a usage error.
+Also: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum random [KIND]` (random, valid fake data from the `ucum-random` crate), and `ucum license`. The exit status is 0 on success, 1 on an invalid unit or failed conversion, and 2 on a usage error.
 
 ## What UCUM rules mean here
 
@@ -101,7 +104,7 @@ The normative details are in [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, last released 2020 | Partial: unit tables 6–23 and arbitrary units not implemented; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depends on `thiserror`; reads the XML with `roxmltree` at build time |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-oriented; `rust_decimal`, CLI, WASM; about a dozen dependencies |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
 
 ## Development
 

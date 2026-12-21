@@ -18,7 +18,7 @@ crates.io에서 `ucum` 이름은 이미 사용 중이므로 이 크레이트의 
 
 ```sh
 cargo add ucum-rust            # 라이브러리
-cargo install ucum-rust        # ucum 명령줄 도구
+cargo install ucum-cli         # ucum 명령줄 도구
 ```
 
 ## 빠른 시작
@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, 2020년 마지막 릴리스 | 부분 구현: 단위 표 6–23과 임의 단위 미구현; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026년 | MIT; `thiserror`에 의존; 빌드 시 `roxmltree`로 XML을 읽음 |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026년 | Apache-2.0; FHIRPath 지향; `rust_decimal`, CLI, WASM; 의존성 약 12개 |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; 의존성 없음; 수정되지 않은 공식 표를 내장; 기능 테스트 스위트 전체 통과 |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; 의존성 없음; 수정되지 않은 공식 표를 내장; 기능 테스트 스위트 전체 통과 |
 
 ## 개발
 

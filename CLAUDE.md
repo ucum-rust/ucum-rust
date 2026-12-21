@@ -1,9 +1,11 @@
 # CLAUDE.md
 
-Rust crate `ucum-rust` (library `ucum_rust`, binary `ucum`): the Unified
-Code for Units of Measure — parsing, validation, canonical forms,
+Cargo workspace for the Unified Code for Units of Measure: the library crate
+`ucum-rust` (library `ucum_rust`) — parsing, validation, canonical forms,
 commensurability, conversion (including special and arbitrary units),
-quantities, display names. Plus the website in `ucum-rust.github.io/`.
+quantities, display names — plus `ucum-cli` (binary `ucum`, clap) and
+`ucum-random` (random, valid fake UCUM data). Plus the website in
+`ucum-rust.github.io/`.
 
 ## Commands
 
@@ -11,8 +13,10 @@ When the user asks to publish, release the crate and deploy the website
 as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 
 - Build: `cargo build`
-- Test everything: `cargo test` (unit, `tests/main.rs` suites, doctests incl. README)
-- One suite: `cargo test --test main functional` (or `api`, `cli`, `spec_citations`)
+- Test everything: `cargo test` (all three crates via `default-members`: unit,
+  `tests/main.rs` suites, doctests incl. READMEs)
+- One suite: `cargo test --test main functional` (or `api`, `spec_citations`);
+  the CLI suites are `cargo test -p ucum-cli --test main cli` (or `random`)
 - Lint (must stay clean): `cargo clippy --all-targets -- -D warnings`
 - Format: `cargo fmt`
 - Everything CI runs: `make check`
@@ -23,7 +27,7 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
   (`rust-toolchain.toml` pins N, the current stable)
 - Coverage: `make test-coverage` (cargo-llvm-cov)
 - Benchmarks: `make test-benchmarks` (criterion; `benches/ucum.rs`)
-- Run the CLI: `cargo run -- <subcommand> [args...]`
+- Run the CLI: `cargo run --bin ucum -- <subcommand> [args...]`
 - Website: `cd ucum-rust.github.io && pnpm install && pnpm run dev`
 - Publish the website (spec/monorepo-github-pages/index.md): `make publish` (splits `ucum-rust.github.io/` and
   pushes it to the `pages` remote, which deploys on receipt)
@@ -38,10 +42,14 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 - `src/special.rs` — special-unit functions (spec/05).
 - `src/registry.rs` — `Ucum`: table loading, atom resolution, the public API.
 - `src/display.rs` — display names (spec/08). `src/quantity.rs` — `Quantity`.
-- `src/main.rs` — the CLI (spec/09).
+- `ucum-cli/` — the `ucum` binary (spec/09): `src/args.rs` (clap
+  declarations), `src/commands.rs`, `src/random.rs`, `src/lib.rs` (`run`,
+  `run_from`, `Failure`), `src/main.rs` (thin), `tests/{cli,random}`.
+- `ucum-random/` — fake data (spec/10): `Rng` (SplitMix64), `Config`,
+  `Generator`, `Conversion`, `RandomError`; `examples/`.
 - `data/` — `ucum-essence.xml` and `UCUM-LICENSE.md`. **Never edit.**
-- `tests/` — `main.rs` plus one module per suite; `tests/data/` holds the
-  EPL-licensed functional test file.
+- `tests/` — the library's `main.rs` plus one module per suite; `tests/data/`
+  holds the EPL-licensed functional test file.
 - `skills/` — agent skills (user and maintainer); `llms.txt`/`llms.json`
   — machine-readable project summary. Keep both current with the API.
 - `spec/` — the normative rules. `ucum-rust.github.io/` — the website (a git
@@ -58,8 +66,10 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 2. **Never modify `data/ucum-essence.xml`** or transcribe it into Rust: the UCUM
    License forbids modified or derivative versions of the table. Update it
    only by replacing it with a newer official release (spec/07 rule 1).
-3. **Zero runtime dependencies**; the only dev-dependency is `criterion`
-   for `benches/` (spec/01 rule 2). Add no others.
+3. **Zero runtime dependencies in `ucum-rust`**; the only dev-dependency is
+   `criterion` for `benches/` (spec/01 rule 2). `ucum-random` depends only on
+   `ucum-rust`; `ucum-cli` only on `ucum-rust`, `ucum-random`, and `clap`.
+   Add no others.
 4. **No panics on input:** no `unwrap`/`expect`/indexing/string slicing outside
    tests (clippy denies them); `#![forbid(unsafe_code)]` (spec/01 rule 4).
 5. Public error enums are `#[non_exhaustive]` with hand-written `Display`
@@ -82,5 +92,7 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
   two paragraphs (the site's hero); keep that shape. Site UI strings are in
   `ucum-rust.github.io/src/lib/i18n.ts`. UCUM table data and crate output
   stay in English (spec/locale/index.md).
-- The site's unit browser JSON comes from `cargo run -- table --json`; change
-  that output and you change the site (spec/09 rule 3).
+- The site's unit browser JSON comes from `cargo run --bin ucum -- table --json`;
+  change that output and you change the site (spec/09 rule 3).
+- Each workspace crate has its own `clippy.toml` copy: clippy reads the one
+  in the crate's directory, not the workspace root's.

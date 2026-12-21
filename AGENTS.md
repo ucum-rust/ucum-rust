@@ -12,7 +12,9 @@ never drift.
 ## What this is
 
 A zero-dependency Rust implementation of UCUM, the Unified Code for Units of
-Measure (<https://ucum.org/>), plus its website. See `CLAUDE.md` for the
+Measure (<https://ucum.org/>), plus its website. The Cargo workspace also
+holds `ucum-cli` (the `ucum` binary, spec/09) and `ucum-random` (fake data,
+spec/10). See `CLAUDE.md` for the
 layout and commands.
 
 ## Ground rules
@@ -28,8 +30,10 @@ layout and commands.
    the table's content into source code: the UCUM License forbids modified
    and derivative versions. The spec files cite UCUM by section number
    rather than restating it.
-3. No runtime dependencies; `criterion` (benchmarks) is the only
-   dev-dependency. Add no others (spec/01 rule 2).
+3. No runtime dependencies in the library; `criterion` (benchmarks) is the
+   only dev-dependency. `ucum-random` depends only on `ucum-rust`, and
+   `ucum-cli` only on `ucum-rust`, `ucum-random`, and `clap`. Add no others
+   (spec/01 rule 2).
 4. No `unsafe`, and no panics on input: return a typed error instead.
 5. Every UCUM functional test case passes; never weaken a test to make a
    change pass.
@@ -44,7 +48,9 @@ layout and commands.
 ## Publishing
 
 When the user says “publish”, release the crate to crates.io and deploy
-the website unless they specify a narrower scope. Follow the release
+the website unless they specify a narrower scope. Releasing the crate means
+all three workspace crates, in the order `ucum-rust`, `ucum-random`,
+`ucum-cli`. Follow the release
 steps in `skills/ucum-rust-maintainer-skill/SKILL.md` and verify both
 destinations. The `make publish` target handles only the website subtree.
 

@@ -18,7 +18,7 @@
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Бърз старт
@@ -101,7 +101,7 @@ canonical:     0.0254 m
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, последно издание 2020 | Частичен: таблиците с единици 6–23 и произволните единици не са реализирани; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; зависи от `thiserror`; чете XML с `roxmltree` по време на компилация |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; насочен към FHIRPath; `rust_decimal`, CLI, WASM; около дузина зависимости |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; нула зависимости; вгражда непроменената официална таблица; преминава пълния функционален тестов пакет |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; нула зависимости; вгражда непроменената официална таблица; преминава пълния функционален тестов пакет |
 
 ## Разработка
 

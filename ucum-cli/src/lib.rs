@@ -1,0 +1,298 @@
+//! # ucum-cli
+//!
+//! The `ucum` command-line tool for the [Unified Code for Units of Measure]
+//! (UCUM), built on [`ucum_rust`] and [`ucum_random`] (spec/09).
+//!
+//! [Unified Code for Units of Measure]: https://ucum.org/
+//!
+//! ```console
+//! $ cargo install ucum-cli
+//! $ ucum validate mg/dL 'mg/12h'
+//! valid   mg/dL
+//! invalid mg/12h  invalid unit "mg/12h": unknown unit "12h" at position 3
+//! $ ucum convert 98.6 '[degF]' Cel
+//! 37
+//! $ ucum random quantity --count 3 --seed 42
+//! ...
+//! ```
+//!
+//! (Columns are separated by tabs.) Run `ucum --help` or `ucum <SUBCOMMAND> --help` for every option.
+//!
+//! ## As a library
+//!
+//! The binary is a thin wrapper over this crate, so other programs can embed
+//! the same command line, for example to offer `mytool ucum …`:
+//!
+//! ```
+//! let mut out = Vec::new();
+//! let mut err = Vec::new();
+//! let code = ucum_cli::run_from(["ucum", "convert", "1", "[ft_i]", "[in_i]"], &mut out, &mut err);
+//! assert_eq!(code, std::process::ExitCode::SUCCESS);
+//! assert_eq!(String::from_utf8(out)?, "12\n");
+//! # Ok::<(), std::string::FromUtf8Error>(())
+//! ```
+//!
+//! Or parse first and run later:
+//!
+//! ```
+//! use clap::Parser;
+//!
+//! let cli = ucum_cli::Cli::try_parse_from(["ucum", "random", "unit", "-n", "3", "--seed", "1"])?;
+//! let mut out = Vec::new();
+//! ucum_cli::run(&cli, &mut out)?;
+//! assert_eq!(String::from_utf8_lossy(&out).lines().count(), 3);
+//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! ```
+//!
+//! ## Exit status (spec/09 rule 2)
+//!
+//! | Status | Meaning |
+//! |---|---|
+//! | 0 | success |
+//! | 1 | an expression was invalid, a conversion failed, a search found nothing, or two units are not commensurable |
+//! | 2 | usage error, including arguments that are not UTF-8 |
+
+#![forbid(unsafe_code)]
+
+mod args;
+mod commands;
+mod output;
+mod random;
+
+use std::ffi::OsString;
+use std::fmt;
+use std::io::Write;
+use std::process::ExitCode;
+
+use clap::{CommandFactory, Parser};
+
+pub use args::{Cli, Command, RandomArgs, RandomKind};
+
+// Compile and run the README's Rust examples as doctests.
+#[doc = include_str!("../README.md")]
+#[cfg(doctest)]
+pub struct ReadmeDoctests;
+
+/// Why a command did not complete.
+#[derive(Debug)]
+#[non_exhaustive]
+pub enum Failure {
+    /// The command line was well-formed but its values were not, e.g. a
+    /// probability outside 0 to 1. Exit status 2.
+    Usage(String),
+    /// The UCUM library rejected an expression or conversion. Exit status 1.
+    Ucum(ucum_rust::Error),
+    /// The random generator could not be built. Exit status 1.
+    Random(ucum_random::RandomError),
+    /// Writing the output failed, e.g. a closed pipe. Exit status 1.
+    Io(std::io::Error),
+}
+
+impl Failure {
+    /// The process exit status for this failure (spec/09 rule 2).
+    ///
+    /// ```
+    /// use std::process::ExitCode;
+    /// use ucum_cli::Failure;
+    ///
+    /// assert_eq!(Failure::Usage("bad".into()).exit_code(), ExitCode::from(2));
+    /// ```
+    pub fn exit_code(&self) -> ExitCode {
+        match self {
+            Failure::Usage(_) => ExitCode::from(2),
+            Failure::Ucum(_) | Failure::Random(_) | Failure::Io(_) => ExitCode::from(1),
+        }
+    }
+}
+
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Failure::Usage(message) => write!(f, "{message}"),
+            Failure::Ucum(error) => write!(f, "{error}"),
+            Failure::Random(error) => write!(f, "{error}"),
+            Failure::Io(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+impl std::error::Error for Failure {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Failure::Usage(_) => None,
+            Failure::Ucum(error) => Some(error),
+            Failure::Random(error) => Some(error),
+            Failure::Io(error) => Some(error),
+        }
+    }
+}
+
+impl From<ucum_rust::Error> for Failure {
+    fn from(error: ucum_rust::Error) -> Self {
+        Failure::Ucum(error)
+    }
+}
+
+impl From<ucum_random::RandomError> for Failure {
+    fn from(error: ucum_random::RandomError) -> Self {
+        Failure::Random(error)
+    }
+}
+
+impl From<std::io::Error> for Failure {
+    fn from(error: std::io::Error) -> Self {
+        Failure::Io(error)
+    }
+}
+
+/// Runs a parsed command line, writing results to `out`.
+///
+/// Returns the exit status for a command that ran (1 for "invalid",
+/// "not commensurable", or "nothing found"), or the [`Failure`] that
+/// stopped it; the caller prints the failure and exits with
+/// [`Failure::exit_code`].
+pub fn run(cli: &Cli, out: &mut dyn Write) -> Result<ExitCode, Failure> {
+    if cli.version {
+        return commands::version(out);
+    }
+    match &cli.command {
+        None => {
+            write!(out, "{}", Cli::command().render_help())?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Some(command) => commands::dispatch(command, out),
+    }
+}
+
+/// Parses `args` (including the program name first) and runs them: help
+/// and results go to `out`, errors to `err`. This is the whole `ucum`
+/// binary; it never panics.
+pub fn run_from<I, T>(args: I, out: &mut dyn Write, err: &mut dyn Write) -> ExitCode
+where
+    I: IntoIterator<Item = T>,
+    T: Into<OsString> + Clone,
+{
+    let cli = match Cli::try_parse_from(args) {
+        Ok(cli) => cli,
+        Err(error) => {
+            // --help and the like are "errors" that print to stdout and exit 0.
+            let target: &mut dyn Write = if error.use_stderr() { err } else { out };
+            // A failed write here has nowhere better to be reported.
+            let _ = write!(target, "{}", error.render());
+            return ExitCode::from(u8::try_from(error.exit_code()).unwrap_or(2));
+        }
+    };
+    match run(&cli, out) {
+        Ok(code) => code,
+        Err(failure) => {
+            let _ = writeln!(err, "error: {failure}");
+            if matches!(failure, Failure::Usage(_)) {
+                let _ = writeln!(err, "\nFor more information, try '--help'.");
+            }
+            failure.exit_code()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn run_args(args: &[&str]) -> (ExitCode, String, String) {
+        let mut out = Vec::new();
+        let mut err = Vec::new();
+        let all = std::iter::once("ucum").chain(args.iter().copied());
+        let code = run_from(all, &mut out, &mut err);
+        (
+            code,
+            String::from_utf8(out).unwrap(),
+            String::from_utf8(err).unwrap(),
+        )
+    }
+
+    struct BrokenWriter;
+
+    impl Write for BrokenWriter {
+        fn write(&mut self, _buf: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("broken pipe"))
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn usage_errors_and_help() {
+        for args in [
+            vec!["canonical"],
+            vec!["commensurable", "m"],
+            vec!["display"],
+            vec!["info"],
+            vec!["search"],
+            vec!["help", "x"],
+            vec!["version", "x"],
+            vec!["-V", "x"],
+            vec!["random", "nonsense"],
+            vec!["random", "--count", "-1"],
+        ] {
+            let (code, _, err) = run_args(&args);
+            assert_eq!(code, ExitCode::from(2), "{args:?}");
+            assert!(!err.is_empty(), "{args:?}");
+        }
+        for args in [
+            vec!["-h"],
+            vec!["help"],
+            vec!["-V"],
+            vec!["version"],
+            vec![],
+        ] {
+            assert_eq!(run_args(&args).0, ExitCode::SUCCESS, "{args:?}");
+        }
+        let (code, _, err) = run_args(&["random", "--special", "2"]);
+        assert_eq!(code, ExitCode::from(2));
+        assert!(err.contains("between 0 and 1"));
+    }
+
+    #[test]
+    fn info_on_expressions_prefixes_and_custom_tables() {
+        let (code, out, _) = run_args(&["info", "2.Cel"]);
+        assert_eq!(code, ExitCode::SUCCESS);
+        assert!(out.contains("canonical:     ("));
+        assert!(run_args(&["info", "da"]).1.contains("print symbol:  da"));
+
+        let custom = ucum_rust::Ucum::from_xml(
+            r#"<root><prefix Code="p" CODE="P"><name>p</name><value value="2"/></prefix><base-unit Code="m" CODE="M" dim="L"/></root>"#,
+        )
+        .unwrap();
+        let mut buf = Vec::new();
+        assert_eq!(
+            commands::info(&custom, "p", &mut buf).unwrap(),
+            ExitCode::SUCCESS
+        );
+        assert!(!String::from_utf8(buf).unwrap().contains("print symbol:"));
+    }
+
+    #[test]
+    fn write_errors_are_io_failures() {
+        let cli = Cli::try_parse_from(["ucum", "license"]).unwrap();
+        let failure = run(&cli, &mut BrokenWriter).unwrap_err();
+        assert!(matches!(failure, Failure::Io(_)));
+        assert_eq!(failure.exit_code(), ExitCode::from(1));
+        assert_eq!(failure.to_string(), "broken pipe");
+        assert!(std::error::Error::source(&failure).is_some());
+    }
+
+    #[test]
+    fn failures_display_and_chain() {
+        let ucum = Failure::from(ucum_rust::Error::InvalidNumber("x".into()));
+        assert_eq!(ucum.exit_code(), ExitCode::from(1));
+        assert!(std::error::Error::source(&ucum).is_some());
+        let random = Failure::from(ucum_random::RandomError::EmptyTable);
+        assert!(random.to_string().contains("no proper units"));
+        assert!(std::error::Error::source(&random).is_some());
+        let usage = Failure::Usage("nope".into());
+        assert!(std::error::Error::source(&usage).is_none());
+        assert_eq!(usage.to_string(), "nope");
+    }
+}

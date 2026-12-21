@@ -7,6 +7,42 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-21
+
+The repository is now a Cargo workspace of three crates, all at 0.2.0.
+
+### Added
+- `ucum-random`: random, valid fake UCUM data (spec/10). `Generator` gives
+  atoms, prefixes, simple units, whole expressions, quantities,
+  commensurable pairs, worked conversions, and invalid expressions, each
+  checked against `ucum-rust` before it is returned. `Config` controls
+  length, nesting, exponents, prefixes, annotations, factors, special and
+  arbitrary units, and an everyday-units mode (`with_common`). Randomness
+  is a built-in, seedable SplitMix64 `Rng`, so output is reproducible.
+  Examples: `fixtures`, `fuzz_validator`, `quiz`.
+- `ucum random [KIND]` with `--count`, `--seed`, `--json`, `--common`,
+  `--special`, `--no-arbitrary`, and shape options (spec/09 rule 5).
+- `ucum-cli`: the `ucum` binary as its own crate, with a `ucum_cli`
+  library (`run`, `run_from`, `Cli`, `Command`, `Failure`) for embedding,
+  and an `embed` example. Per-subcommand `--help` with examples.
+
+### Changed
+- **The binary moved:** install it with `cargo install ucum-cli`.
+  `cargo install ucum-rust` no longer installs anything; the `ucum-rust`
+  crate is the library only.
+- The command line is declared with `clap` (spec/09 rule 4). Help and
+  usage-error text follow clap's format, and `--help` now wins over any
+  arguments after it (exit 0). Exit statuses are otherwise unchanged.
+- spec/01 rule 2 now scopes "no runtime dependencies" to the library and
+  lists each workspace crate's allowed dependencies.
+
+### Dependencies
+- `clap` (with `derive` and `wrap_help`) is a dependency of `ucum-cli`
+  only. Reason: generated, consistent `--help` for eleven subcommands and
+  the many `random` options, which the hand-written parser could not offer
+  without becoming a parser library itself. The library, `ucum-rust`, still
+  has no runtime dependencies, and `ucum-random` depends only on it.
+
 ## [0.1.4] — 2026-12-20
 
 ### Added

@@ -1,0 +1,662 @@
+//! The generator: random atoms, units, expressions, quantities, pairs,
+//! conversions, and invalid expressions (spec/10).
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use ucum_rust::{Atom, Prefix, Quantity, Ucum};
+
+use crate::{Config, RandomError, Rng};
+
+/// How many candidates a method builds before it falls back to a known-good
+/// value. A candidate is rejected only when the library disagrees with it
+/// (for example a prefix that happens to spell another atom), so in practice
+/// the first or second candidate is kept.
+const ATTEMPTS: usize = 64;
+
+/// Units people meet every day, for [`Config::common`]: SI, clinical
+/// lab, US customary, and time units.
+const COMMON_ATOMS: &[&str] = &[
+    "m", "g", "s", "K", "mol", "A", "cd", "L", "l", "min", "h", "d", "wk", "mo", "a", "Hz", "N",
+    "Pa", "J", "W", "V", "Ohm", "%", "Cel", "[degF]", "mm[Hg]", "eq", "U", "kat", "[iU]", "[IU]",
+    "[in_i]", "[ft_i]", "[mi_i]", "[lb_av]", "[oz_av]", "[gal_us]", "[foz_us]", "[pH]", "cal",
+    "[drp]", "{cells}",
+];
+
+/// Prefixes people meet every day, for [`Config::common`].
+const COMMON_PREFIXES: &[&str] = &["k", "c", "m", "u", "n", "p", "d", "M", "G"];
+
+/// Plausible annotation texts (spec/02 rule 6: printable ASCII, no braces).
+const ANNOTATIONS: &[&str] = &[
+    "rbc",
+    "wbc",
+    "cells",
+    "creat",
+    "tot",
+    "HbA1c",
+    "copies",
+    "spermatozoa",
+    "beats",
+    "breaths",
+    "dose",
+    "tablet",
+    "drop",
+    "puff",
+    "sample",
+    "fake",
+];
+
+/// A worked unit conversion: `value from` equals `result to`.
+///
+/// ```
+/// let mut fake = ucum_random::Generator::seeded(3)?;
+/// let c = fake.conversion();
+/// let expected = ucum_rust::ucum()?.convert(c.value, &c.from, &c.to)?;
+/// assert!((c.result - expected).abs() <= expected.abs() * 1e-12);
+/// println!("{c}"); // e.g. "2 [ft_i] = 24 [in_i]"
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub struct Conversion {
+    /// The value in the source unit.
+    pub value: f64,
+    /// The source unit expression.
+    pub from: String,
+    /// The target unit expression.
+    pub to: String,
+    /// `value` converted to `to`, as computed by `ucum_rust`.
+    pub result: f64,
+}
+
+impl fmt::Display for Conversion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{} {} = {} {}",
+            ucum_rust::format_number(self.value),
+            self.from,
+            ucum_rust::format_number(self.result),
+            self.to
+        )
+    }
+}
+
+/// A source of random UCUM data over one table.
+///
+/// Build it once (it indexes the table: which atoms are metric, special,
+/// arbitrary, and which share a dimension) and call its methods as often as
+/// you like. Every method returns a value; none can fail or panic.
+///
+/// ```
+/// use ucum_random::Generator;
+///
+/// let mut fake = Generator::seeded(2026)?;
+/// println!("atom:       {}", fake.atom().code);
+/// if let Some(prefix) = fake.prefix() {
+///     println!("prefix:     {}", prefix.code);
+/// }
+/// println!("unit:       {}", fake.unit());
+/// println!("expression: {}", fake.expression());
+/// println!("quantity:   {}", fake.quantity());
+/// let (a, b) = fake.commensurable_pair();
+/// println!("pair:       {a} ~ {b}");
+/// println!("conversion: {}", fake.conversion());
+/// println!("invalid:    {}", fake.invalid_expression());
+/// # Ok::<(), ucum_random::RandomError>(())
+/// ```
+#[derive(Debug, Clone)]
+pub struct Generator<'u> {
+    ucum: &'u Ucum,
+    rng: Rng,
+    config: Config,
+    /// Ratio-scale, non-arbitrary atoms that canonicalize.
+    proper: Vec<&'u Atom>,
+    /// Arbitrary atoms (spec/06) that canonicalize.
+    arbitrary: Vec<&'u Atom>,
+    /// Special atoms (spec/05).
+    special: Vec<&'u Atom>,
+    /// Non-metric proper atoms: a prefix on one is an error (spec/03 rule 3).
+    non_metric: Vec<&'u Atom>,
+    /// Groups of two or more proper atoms with the same canonical unit, in
+    /// a deterministic order (spec/01 rule 6).
+    groups: Vec<Vec<&'u Atom>>,
+    /// Groups of mutually convertible codes that contain a special unit,
+    /// e.g. `Cel`, `[degF]`, `K`.
+    special_groups: Vec<Vec<String>>,
+    /// The subsets of `proper`, `arbitrary`, and `special` in
+    /// `COMMON_ATOMS`, and the table's prefixes in `COMMON_PREFIXES`.
+    common_proper: Vec<&'u Atom>,
+    common_arbitrary: Vec<&'u Atom>,
+    common_special: Vec<&'u Atom>,
+    common_prefixes: Vec<&'u Prefix>,
+    /// `groups` and `special_groups` cut down to everyday units.
+    common_groups: Vec<Vec<&'u Atom>>,
+    common_special_groups: Vec<Vec<String>>,
+    /// Used when every attempt is rejected; always canonicalizes.
+    fallback: &'u Atom,
+}
+
+impl Generator<'static> {
+    /// A generator over the embedded UCUM table with a fixed seed.
+    pub fn seeded(seed: u64) -> Result<Self, RandomError> {
+        Generator::new(ucum_rust::ucum()?, Rng::new(seed))
+    }
+
+    /// A generator over the embedded UCUM table that differs on every run.
+    pub fn from_entropy() -> Result<Self, RandomError> {
+        Generator::new(ucum_rust::ucum()?, Rng::from_entropy())
+    }
+}
+
+impl<'u> Generator<'u> {
+    /// A generator over `ucum`'s table drawing from `rng`, with the default
+    /// [`Config`].
+    ///
+    /// Fails with [`RandomError::EmptyTable`] when the table has no
+    /// ratio-scale unit to build from.
+    pub fn new(ucum: &'u Ucum, rng: Rng) -> Result<Self, RandomError> {
+        let usable = |atom: &&Atom| {
+            // `10*` and `10^` are numbers that need an exponent; they are
+            // generated as factors instead.
+            atom.code != "10*" && atom.code != "10^" && ucum.canonical(&atom.code).is_ok()
+        };
+        let proper: Vec<&Atom> = ucum
+            .atoms()
+            .iter()
+            .filter(|a| !a.is_special && !a.is_arbitrary)
+            .filter(usable)
+            .collect();
+        let arbitrary: Vec<&Atom> = ucum
+            .atoms()
+            .iter()
+            .filter(|a| a.is_arbitrary && !a.is_special)
+            .filter(usable)
+            .collect();
+        let special: Vec<&Atom> = ucum.atoms().iter().filter(|a| a.is_special).collect();
+        let fallback = *proper.first().ok_or(RandomError::EmptyTable)?;
+        let non_metric = proper.iter().copied().filter(|a| !a.is_metric).collect();
+
+        let mut by_unit: BTreeMap<String, Vec<&Atom>> = BTreeMap::new();
+        for atom in &proper {
+            if let Ok(canonical) = ucum.canonical(&atom.code) {
+                by_unit.entry(canonical.unit()).or_default().push(atom);
+            }
+        }
+
+        // A special unit converts to its function's proper unit and to other
+        // special units on the same dimension (spec/05).
+        let mut special_by_unit: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for atom in &special {
+            let Some(function) = atom.definition.as_ref().and_then(|d| d.function.as_ref()) else {
+                continue;
+            };
+            if let Ok(canonical) = ucum.canonical(&function.unit) {
+                special_by_unit
+                    .entry(canonical.unit())
+                    .or_default()
+                    .push(atom.code.clone());
+            }
+        }
+        let special_groups: Vec<Vec<String>> = special_by_unit
+            .into_iter()
+            .map(|(unit, mut codes)| {
+                if let Some(partners) = by_unit.get(&unit) {
+                    codes.extend(partners.iter().map(|a| a.code.clone()));
+                }
+                codes
+            })
+            .filter(|codes| codes.len() >= 2)
+            .collect();
+        let is_common = |code: &str| COMMON_ATOMS.contains(&code);
+        let dimensioned: Vec<Vec<&Atom>> = by_unit
+            .iter()
+            .filter(|(unit, _)| !unit.is_empty() && unit.as_str() != "1")
+            .map(|(_, atoms)| atoms.clone())
+            .collect();
+        let groups: Vec<Vec<&Atom>> = by_unit.into_values().filter(|g| g.len() >= 2).collect();
+        // Dimensionless groups (%, [ppm], mol, eq, ...) are left out of the
+        // everyday pairs: "% to eq" is commensurable but meaningless to a reader.
+        let common_groups = dimensioned
+            .iter()
+            .map(|g| {
+                g.iter()
+                    .copied()
+                    .filter(|a| is_common(&a.code))
+                    .collect::<Vec<_>>()
+            })
+            .filter(|g| g.len() >= 2)
+            .collect();
+        let common_special_groups = special_groups
+            .iter()
+            .map(|g: &Vec<String>| {
+                g.iter()
+                    .filter(|c| is_common(c))
+                    .cloned()
+                    .collect::<Vec<_>>()
+            })
+            .filter(|g| g.len() >= 2)
+            .collect();
+        let common = |atoms: &[&'u Atom]| -> Vec<&'u Atom> {
+            atoms
+                .iter()
+                .copied()
+                .filter(|a| COMMON_ATOMS.contains(&a.code.as_str()))
+                .collect()
+        };
+        let common_proper = common(&proper);
+        let common_arbitrary = common(&arbitrary);
+        let common_special = common(&special);
+        let common_prefixes = ucum
+            .prefixes()
+            .iter()
+            .filter(|p| COMMON_PREFIXES.contains(&p.code.as_str()))
+            .collect();
+
+        Ok(Generator {
+            ucum,
+            rng,
+            config: Config::default(),
+            proper,
+            arbitrary,
+            special,
+            non_metric,
+            groups,
+            special_groups,
+            common_proper,
+            common_arbitrary,
+            common_special,
+            common_prefixes,
+            common_groups,
+            common_special_groups,
+            fallback,
+        })
+    }
+
+    /// The same generator with `config`.
+    #[must_use]
+    pub fn with_config(mut self, config: Config) -> Self {
+        self.config = config;
+        self
+    }
+
+    /// The current configuration.
+    pub fn config(&self) -> &Config {
+        &self.config
+    }
+
+    /// The random source, e.g. to draw your own numbers in step with the
+    /// generator.
+    pub fn rng_mut(&mut self) -> &mut Rng {
+        &mut self.rng
+    }
+
+    /// The table the generator draws from.
+    pub fn ucum(&self) -> &'u Ucum {
+        self.ucum
+    }
+
+    /// Any atom from the table, uniformly: base, derived, special, or
+    /// arbitrary.
+    ///
+    /// ```
+    /// let mut fake = ucum_random::Generator::seeded(1)?;
+    /// let atom = fake.atom();
+    /// assert!(ucum_rust::ucum()?.atom(&atom.code).is_some());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn atom(&mut self) -> &'u Atom {
+        let atoms = self.ucum.atoms();
+        self.rng.choose(atoms).unwrap_or(self.fallback)
+    }
+
+    /// Any prefix from the table (`k`, `m`, `Ki`, …); `None` only for a
+    /// custom table without prefixes.
+    ///
+    /// ```
+    /// let mut fake = ucum_random::Generator::seeded(1)?;
+    /// let prefix = fake.prefix().expect("the embedded table has 24 prefixes");
+    /// assert!(ucum_rust::ucum()?.prefix(&prefix.code).is_some());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn prefix(&mut self) -> Option<&'u Prefix> {
+        self.rng.choose(self.ucum.prefixes())
+    }
+
+    /// A simple unit: a ratio-scale atom, with a prefix when it is metric
+    /// and [`Config::prefix_probability`] says so (spec/03 rule 3). It
+    /// always canonicalizes, e.g. `mg`, `kPa`, `[in_i]`, `[iU]`.
+    pub fn unit(&mut self) -> String {
+        for _ in 0..ATTEMPTS {
+            let candidate = self.simple_unit_candidate();
+            if self.ucum.canonical(&candidate).is_ok() {
+                return candidate;
+            }
+        }
+        self.fallback.code.clone()
+    }
+
+    /// A whole unit expression: products and quotients of simple units with
+    /// exponents, numeric factors, annotations, and parenthesized groups,
+    /// shaped by the [`Config`] (spec/10 rule 3).
+    ///
+    /// With [`Config::special_probability`] above 0 the result is
+    /// sometimes a lone special unit such as `Cel` or `[pH]`; those
+    /// validate but have no canonical form (spec/05 rule 4). Every other
+    /// result canonicalizes.
+    ///
+    /// ```
+    /// let ucum = ucum_rust::ucum()?;
+    /// let mut fake = ucum_random::Generator::seeded(8)?;
+    /// for expression in fake.expressions().take(100) {
+    ///     assert!(ucum.canonical(&expression).is_ok(), "{expression}");
+    /// }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn expression(&mut self) -> String {
+        if !self.special.is_empty() && self.rng.chance(self.config.special_probability) {
+            for _ in 0..ATTEMPTS {
+                let candidate = self.special_candidate();
+                if self.ucum.validate(&candidate).is_ok() {
+                    return candidate;
+                }
+            }
+        }
+        for _ in 0..ATTEMPTS {
+            let mut candidate = String::new();
+            if self.rng.chance(0.05) {
+                // A leading "/" inverts the first component (spec/02 rule 4).
+                candidate.push('/');
+            }
+            candidate.push_str(&self.term(0));
+            if self.ucum.canonical(&candidate).is_ok() {
+                return candidate;
+            }
+        }
+        self.unit()
+    }
+
+    /// An endless iterator of [`Generator::expression`] results.
+    ///
+    /// ```
+    /// let mut fake = ucum_random::Generator::seeded(4)?;
+    /// let ten: Vec<String> = fake.expressions().take(10).collect();
+    /// assert_eq!(ten.len(), 10);
+    /// # Ok::<(), ucum_random::RandomError>(())
+    /// ```
+    pub fn expressions(&mut self) -> impl Iterator<Item = String> + '_ {
+        std::iter::from_fn(move || Some(self.expression()))
+    }
+
+    /// A plausible positive measurement value: one to four significant
+    /// digits, between 0.001 and 9999000, e.g. `12.5` or `0.04`.
+    pub fn value(&mut self) -> f64 {
+        let digits = self.rng.range_i32(1, 4);
+        let max = 10_i32.pow(u32::try_from(digits).unwrap_or(1)) - 1;
+        let mantissa = self.rng.range_i32(1, max);
+        let scale = self.rng.range_i32(-3, 3) - digits + 1;
+        let value = f64::from(mantissa) * 10_f64.powi(scale);
+        // Round away binary noise (0.1 + 0.2 style) at 12 significant digits.
+        ucum_rust::format_number(value).parse().unwrap_or(value)
+    }
+
+    /// A value with a unit expression, e.g. `12.5 mg/dL`. The unit comes
+    /// from [`Generator::expression`], so it validates.
+    ///
+    /// ```
+    /// let mut fake = ucum_random::Generator::seeded(5)?;
+    /// let q = fake.quantity();
+    /// let parsed = ucum_rust::ucum()?.parse_quantity(&q.to_string())?;
+    /// assert_eq!(parsed.unit, q.unit);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn quantity(&mut self) -> Quantity {
+        let value = self.value();
+        let unit = self.expression();
+        Quantity::new(value, unit)
+    }
+
+    /// Two different unit expressions that measure the same kind of
+    /// quantity, e.g. `([ft_i], cm)` or `(Cel, [degF])` (spec/10 rule 6).
+    pub fn commensurable_pair(&mut self) -> (String, String) {
+        for _ in 0..ATTEMPTS {
+            let (a, b) = self.pair_candidate();
+            if a != b && self.ucum.is_commensurable(&a, &b).unwrap_or(false) {
+                return (a, b);
+            }
+        }
+        let unit = self.fallback.code.clone();
+        (unit.clone(), unit)
+    }
+
+    /// A random value converted between a [`Generator::commensurable_pair`],
+    /// with the result computed by `ucum_rust` (spec/10 rule 6).
+    pub fn conversion(&mut self) -> Conversion {
+        for _ in 0..ATTEMPTS {
+            let (from, to) = self.commensurable_pair();
+            let value = self.value();
+            if let Ok(result) = self.ucum.convert(value, &from, &to)
+                && result.is_finite()
+            {
+                return Conversion {
+                    value,
+                    from,
+                    to,
+                    result,
+                };
+            }
+        }
+        let unit = self.fallback.code.clone();
+        Conversion {
+            value: 1.0,
+            from: unit.clone(),
+            to: unit,
+            result: 1.0,
+        }
+    }
+
+    /// An expression that `ucum_rust` rejects, for testing error handling:
+    /// a dangling or doubled operator, an unbalanced parenthesis, an unknown
+    /// atom, a prefix on a non-metric unit, a digit glued to a unit, a
+    /// space, or an unclosed annotation (spec/10 rule 7).
+    ///
+    /// ```
+    /// let ucum = ucum_rust::ucum()?;
+    /// let mut fake = ucum_random::Generator::seeded(6)?;
+    /// for _ in 0..100 {
+    ///     assert!(ucum.validate(&fake.invalid_expression()).is_err());
+    /// }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn invalid_expression(&mut self) -> String {
+        for _ in 0..ATTEMPTS {
+            let candidate = self.invalid_candidate();
+            if self.ucum.validate(&candidate).is_err() {
+                return candidate;
+            }
+        }
+        // Two operators in a row are always an error (spec/02 rule 4).
+        "m..s".to_string()
+    }
+
+    // ---- candidates -------------------------------------------------------
+
+    /// A proper (or, when allowed, arbitrary) atom.
+    fn ratio_atom(&mut self) -> &'u Atom {
+        let use_common = self.config.common && !self.common_proper.is_empty();
+        let (proper, arbitrary) = if use_common {
+            (&self.common_proper, &self.common_arbitrary)
+        } else {
+            (&self.proper, &self.arbitrary)
+        };
+        let arbitrary_len = if self.config.arbitrary {
+            arbitrary.len()
+        } else {
+            0
+        };
+        let i = self.rng.index(proper.len().saturating_add(arbitrary_len));
+        proper
+            .get(i)
+            .or_else(|| arbitrary.get(i.saturating_sub(proper.len())))
+            .copied()
+            .unwrap_or(self.fallback)
+    }
+
+    fn any_prefix(&mut self) -> Option<&'u Prefix> {
+        if self.config.common && !self.common_prefixes.is_empty() {
+            self.rng.choose(&self.common_prefixes).copied()
+        } else {
+            self.rng.choose(self.ucum.prefixes())
+        }
+    }
+
+    fn maybe_prefix(&mut self, atom: &Atom) -> String {
+        if atom.is_metric
+            && self.rng.chance(self.config.prefix_probability)
+            && let Some(prefix) = self.any_prefix()
+        {
+            return format!("{}{}", prefix.code, atom.code);
+        }
+        atom.code.clone()
+    }
+
+    fn simple_unit_candidate(&mut self) -> String {
+        let atom = self.ratio_atom();
+        self.maybe_prefix(atom)
+    }
+
+    fn special_candidate(&mut self) -> String {
+        let pool = if self.config.common && !self.common_special.is_empty() {
+            &self.common_special
+        } else {
+            &self.special
+        };
+        let Some(atom) = self.rng.choose(pool).copied() else {
+            return self.fallback.code.clone();
+        };
+        self.maybe_prefix(atom)
+    }
+
+    fn exponent(&mut self) -> String {
+        if !self.rng.chance(self.config.exponent_probability) {
+            return String::new();
+        }
+        let max = self.config.max_exponent.max(1);
+        let mut e = self.rng.range_i32(-max, max);
+        if e == 0 || e == 1 {
+            // An exponent of 1 is legal but reads oddly; 0 is not useful.
+            e = 2;
+        }
+        e.to_string()
+    }
+
+    fn annotation(&mut self) -> String {
+        let text = self.rng.choose(ANNOTATIONS).copied().unwrap_or("fake");
+        format!("{{{text}}}")
+    }
+
+    fn factor(&mut self) -> String {
+        if self.rng.chance(0.5) {
+            // A power of ten, written with the `10*` atom (§8).
+            format!("10*{}", self.rng.range_i32(-6, 6))
+        } else {
+            let choices = [2, 4, 8, 10, 12, 24, 60, 100, 1000];
+            self.rng.choose(&choices).copied().unwrap_or(10).to_string()
+        }
+    }
+
+    fn component(&mut self, depth: usize) -> String {
+        let c = self.config.clone();
+        if depth < c.max_depth && self.rng.chance(c.group_probability) {
+            return format!("({})", self.term(depth.saturating_add(1)));
+        }
+        if self.rng.chance(c.factor_probability) {
+            return self.factor();
+        }
+        if self.rng.chance(c.annotation_probability / 3.0) {
+            // An annotation on its own stands for the unity (spec/02 rule 6).
+            return self.annotation();
+        }
+        let mut unit = self.simple_unit_candidate();
+        unit.push_str(&self.exponent());
+        if self.rng.chance(c.annotation_probability) {
+            unit.push_str(&self.annotation());
+        }
+        unit
+    }
+
+    fn term(&mut self, depth: usize) -> String {
+        let max = u64::try_from(self.config.max_components.max(1)).unwrap_or(1);
+        let count = self.rng.below(max).saturating_add(1);
+        let mut out = self.component(depth);
+        for _ in 1..count {
+            out.push(if self.rng.chance(0.6) { '.' } else { '/' });
+            out.push_str(&self.component(depth));
+        }
+        out
+    }
+
+    fn pair_candidate(&mut self) -> (String, String) {
+        let common = self.config.common && !self.common_groups.is_empty();
+        let special_groups = if common && !self.common_special_groups.is_empty() {
+            &self.common_special_groups
+        } else {
+            &self.special_groups
+        };
+        if !special_groups.is_empty() && self.rng.chance(self.config.special_probability) {
+            let i = self.rng.index(special_groups.len());
+            if let Some(group) = special_groups.get(i) {
+                let a = self.rng.index(group.len());
+                let b = self.rng.index(group.len());
+                if let (Some(a), Some(b)) = (group.get(a), group.get(b)) {
+                    return (a.clone(), b.clone());
+                }
+            }
+        }
+        let groups = if common {
+            &self.common_groups
+        } else {
+            &self.groups
+        };
+        let i = self.rng.index(groups.len());
+        let Some(group) = groups.get(i) else {
+            // No two atoms share a dimension: pair a unit with its canonical form.
+            let unit = self.unit();
+            let canonical = self.ucum.canonical(&unit).map(|c| c.unit());
+            return (unit, canonical.unwrap_or_default());
+        };
+        let group = group.clone();
+        let a = self.rng.choose(&group).copied().unwrap_or(self.fallback);
+        let b = self.rng.choose(&group).copied().unwrap_or(self.fallback);
+        (self.maybe_prefix(a), self.maybe_prefix(b))
+    }
+
+    fn invalid_candidate(&mut self) -> String {
+        let u = self.unit();
+        let v = self.unit();
+        match self.rng.below(9) {
+            0 => format!("{u}."),
+            1 => format!("{u}../{v}"),
+            2 => format!("({u}.{v}"),
+            3 => format!("{u})"),
+            4 => {
+                let letters = b"abcdefghijklmnopqrstuvwxyz";
+                let name: String = (0..6)
+                    .filter_map(|_| self.rng.choose(letters).copied().map(char::from))
+                    .collect();
+                format!("[{name}]")
+            }
+            5 => {
+                let atom = self.rng.choose(&self.non_metric).copied();
+                let prefix = self.rng.choose(self.ucum.prefixes());
+                match (prefix, atom) {
+                    (Some(p), Some(a)) => format!("{}{}", p.code, a.code),
+                    _ => format!("{u}.."),
+                }
+            }
+            6 => format!("{}{u}", self.rng.range_i32(2, 99)),
+            7 => format!("{u} {v}"),
+            _ => format!("{u}{{{}", self.annotation().trim_matches(['{', '}'])),
+        }
+    }
+}

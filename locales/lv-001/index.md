@@ -18,7 +18,7 @@ Crate nosaukums ir `ucum-rust`, jo nosaukums `ucum` vietnē crates.io jau ir aiz
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Ātrais sākums
@@ -101,7 +101,7 @@ Normatīvā informācija ir pieejama [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, pēdējais izlaidums 2020 | Daļējs: vienību tabulas 6–23 un patvaļīgās vienības nav ieviestas; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; atkarīgs no `thiserror`; kompilācijas laikā nolasa XML ar `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orientēts uz FHIRPath; `rust_decimal`, CLI, WASM; apmēram ducis atkarību |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bez atkarībām; ietver nemainītu oficiālo tabulu; iztur visu funkcionālo testu kopu |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bez atkarībām; ietver nemainītu oficiālo tabulu; iztur visu funkcionālo testu kopu |
 
 ## Izstrāde
 

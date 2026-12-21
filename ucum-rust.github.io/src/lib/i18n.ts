@@ -98,7 +98,7 @@ const EN = {
 	colError: 'Error',
 	cliHeading: 'Command line',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> installs <code>ucum</code>, with the subcommands <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, and <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installs <code>ucum</code>, with the subcommands <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>random</code> (fake data from the <code>ucum-random</code> crate), and <code>license</code>.',
 	cliLabel: 'Command line examples',
 	compareHeading: 'Other UCUM crates',
 	compareIntroHtml:
@@ -255,7 +255,7 @@ const ZH: Partial<Strings> = {
 	colError: '错误',
 	cliHeading: '命令行',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> 会安装 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code> 和 <code>license</code>。',
+		'<code>cargo install ucum-cli</code> 会安装 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code> 和 <code>license</code>。',
 	cliLabel: '命令行示例',
 	compareHeading: '其他 UCUM crate',
 	compareIntroHtml:
@@ -396,7 +396,7 @@ const HI: Partial<Strings> = {
 	colError: 'त्रुटि',
 	cliHeading: 'कमांड लाइन',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> से <code>ucum</code> इंस्टॉल होता है, जिसमें ये उप-कमांड हैं: <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> और <code>license</code>।',
+		'<code>cargo install ucum-cli</code> से <code>ucum</code> इंस्टॉल होता है, जिसमें ये उप-कमांड हैं: <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> और <code>license</code>।',
 	cliLabel: 'कमांड लाइन उदाहरण',
 	compareHeading: 'अन्य UCUM crates',
 	compareIntroHtml:
@@ -538,7 +538,7 @@ const CY: Partial<Strings> = {
 	colError: 'Gwall',
 	cliHeading: 'Llinell orchymyn',
 	cliIntroHtml:
-		"Mae <code>cargo install ucum-rust</code> yn gosod <code>ucum</code>, gyda'r is-orchmynion <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> a <code>license</code>.",
+		"Mae <code>cargo install ucum-cli</code> yn gosod <code>ucum</code>, gyda'r is-orchmynion <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> a <code>license</code>.",
 	cliLabel: 'Enghreifftiau llinell orchymyn',
 	compareHeading: 'Crates UCUM eraill',
 	compareIntroHtml:
@@ -681,7 +681,7 @@ const AR: Partial<Strings> = {
 	colError: 'الخطأ',
 	cliHeading: 'سطر الأوامر',
 	cliIntroHtml:
-		'يثبّت الأمر <code>cargo install ucum-rust</code> البرنامج <code>ucum</code>، مع الأوامر الفرعية <code>validate</code> و<code>convert</code> و<code>canonical</code> و<code>commensurable</code> و<code>display</code> و<code>info</code> و<code>search</code> و<code>table</code> و<code>license</code>.',
+		'يثبّت الأمر <code>cargo install ucum-cli</code> البرنامج <code>ucum</code>، مع الأوامر الفرعية <code>validate</code> و<code>convert</code> و<code>canonical</code> و<code>commensurable</code> و<code>display</code> و<code>info</code> و<code>search</code> و<code>table</code> و<code>license</code>.',
 	cliLabel: 'أمثلة سطر الأوامر',
 	compareHeading: 'حزم UCUM الأخرى',
 	compareIntroHtml:
@@ -825,7 +825,7 @@ const ES: Partial<Strings> = {
 	colError: 'Error',
 	cliHeading: 'Línea de comandos',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> instala <code>ucum</code>, con los subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> y <code>license</code>.',
+		'<code>cargo install ucum-cli</code> instala <code>ucum</code>, con los subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> y <code>license</code>.',
 	cliLabel: 'Ejemplos de línea de comandos',
 	compareHeading: 'Otros crates de UCUM',
 	compareIntroHtml:
@@ -1037,7 +1037,7 @@ const FR: Partial<Strings> = {
 	cliHeading:
 		'Ligne de commande',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> installe <code>ucum</code>, avec les sous-commandes <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> et <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installe <code>ucum</code>, avec les sous-commandes <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> et <code>license</code>.',
 	cliLabel:
 		'Exemples en ligne de commande',
 	compareHeading:
@@ -1235,7 +1235,7 @@ const RU: Partial<Strings> = {
 	colError: 'Ошибка',
 	cliHeading: 'Командная строка',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> устанавливает <code>ucum</code> с подкомандами <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> и <code>license</code>.',
+		'<code>cargo install ucum-cli</code> устанавливает <code>ucum</code> с подкомандами <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> и <code>license</code>.',
 	cliLabel: 'Примеры командной строки',
 	compareHeading: 'Другие крейты UCUM',
 	compareIntroHtml:
@@ -1379,7 +1379,7 @@ const ZH_TW: Partial<Strings> = {
 	colError: '錯誤',
 	cliHeading: '命令列',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> 會安裝 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code> 與 <code>license</code>。',
+		'<code>cargo install ucum-cli</code> 會安裝 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code> 與 <code>license</code>。',
 	cliLabel: '命令列範例',
 	compareHeading: '其他 UCUM crate',
 	compareIntroHtml:
@@ -1522,7 +1522,7 @@ const BN: Partial<Strings> = {
 	colError: 'ত্রুটি',
 	cliHeading: 'কমান্ড লাইন',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> চালালে <code>ucum</code> ইনস্টল হয়, যার সাবকমান্ড: <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> ও <code>license</code>।',
+		'<code>cargo install ucum-cli</code> চালালে <code>ucum</code> ইনস্টল হয়, যার সাবকমান্ড: <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> ও <code>license</code>।',
 	cliLabel: 'কমান্ড লাইনের উদাহরণ',
 	compareHeading: 'অন্যান্য UCUM ক্রেট',
 	compareIntroHtml:
@@ -1670,7 +1670,7 @@ const ID: Partial<Strings> = {
 	colError: 'Galat',
 	cliHeading: 'Baris perintah',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> memasang <code>ucum</code>, dengan subperintah <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, dan <code>license</code>.',
+		'<code>cargo install ucum-cli</code> memasang <code>ucum</code>, dengan subperintah <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, dan <code>license</code>.',
 	cliLabel: 'Contoh baris perintah',
 	compareHeading: 'Crate UCUM lainnya',
 	compareIntroHtml:
@@ -1818,7 +1818,7 @@ const JA: Partial<Strings> = {
 	colError: 'エラー',
 	cliHeading: 'コマンドライン',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> で <code>ucum</code> がインストールされます。サブコマンドは <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code>、<code>license</code> です。',
+		'<code>cargo install ucum-cli</code> で <code>ucum</code> がインストールされます。サブコマンドは <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code>、<code>license</code> です。',
 	cliLabel: 'コマンドラインの例',
 	compareHeading: '他の UCUM クレート',
 	compareIntroHtml:
@@ -1966,7 +1966,7 @@ const KO: Partial<Strings> = {
 	colError: '오류',
 	cliHeading: '명령줄',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code>를 실행하면 <code>ucum</code>이 설치되며, 하위 명령으로 <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>license</code>가 있습니다.',
+		'<code>cargo install ucum-cli</code>를 실행하면 <code>ucum</code>이 설치되며, 하위 명령으로 <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>license</code>가 있습니다.',
 	cliLabel: '명령줄 예제',
 	compareHeading: '다른 UCUM 크레이트',
 	compareIntroHtml:
@@ -2114,7 +2114,7 @@ const SW: Partial<Strings> = {
 	colError: 'Kosa',
 	cliHeading: 'Mstari wa amri',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> husakinisha <code>ucum</code>, ikiwa na amri ndogo <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, na <code>license</code>.',
+		'<code>cargo install ucum-cli</code> husakinisha <code>ucum</code>, ikiwa na amri ndogo <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, na <code>license</code>.',
 	cliLabel: 'Mifano ya mstari wa amri',
 	compareHeading: 'Crate nyingine za UCUM',
 	compareIntroHtml:
@@ -2262,7 +2262,7 @@ const SV: Partial<Strings> = {
 	colError: 'Fel',
 	cliHeading: 'Kommandorad',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> installerar <code>ucum</code>, med underkommandona <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> och <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installerar <code>ucum</code>, med underkommandona <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> och <code>license</code>.',
 	cliLabel: 'Exempel på kommandorad',
 	compareHeading: 'Andra UCUM-crates',
 	compareIntroHtml:
@@ -2410,7 +2410,7 @@ const NL: Partial<Strings> = {
 	colError: 'Fout',
 	cliHeading: 'Opdrachtregel',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> installeert <code>ucum</code>, met de subopdrachten <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> en <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installeert <code>ucum</code>, met de subopdrachten <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> en <code>license</code>.',
 	cliLabel: 'Voorbeelden van opdrachtregelgebruik',
 	compareHeading: 'Andere UCUM-crates',
 	compareIntroHtml:
@@ -2558,7 +2558,7 @@ const VI: Partial<Strings> = {
 	colError: 'Lỗi',
 	cliHeading: 'Dòng lệnh',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> cài đặt <code>ucum</code>, với các lệnh con <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> và <code>license</code>.',
+		'<code>cargo install ucum-cli</code> cài đặt <code>ucum</code>, với các lệnh con <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> và <code>license</code>.',
 	cliLabel: 'Ví dụ dòng lệnh',
 	compareHeading: 'Các crate UCUM khác',
 	compareIntroHtml:
@@ -2706,7 +2706,7 @@ const DE: Partial<Strings> = {
 	colError: 'Fehler',
 	cliHeading: 'Kommandozeile',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> installiert <code>ucum</code> mit den Unterbefehlen <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> und <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installiert <code>ucum</code> mit den Unterbefehlen <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> und <code>license</code>.',
 	cliLabel: 'Beispiele für die Kommandozeile',
 	compareHeading: 'Andere UCUM-Crates',
 	compareIntroHtml:
@@ -2854,7 +2854,7 @@ const PT: Partial<Strings> = {
 	colError: 'Erro',
 	cliHeading: 'Linha de comando',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> instala o <code>ucum</code>, com os subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> e <code>license</code>.',
+		'<code>cargo install ucum-cli</code> instala o <code>ucum</code>, com os subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> e <code>license</code>.',
 	cliLabel: 'Exemplos de linha de comando',
 	compareHeading: 'Outros crates da UCUM',
 	compareIntroHtml:
@@ -3050,7 +3050,7 @@ const UR: Partial<Strings> = {
 	colError: 'غلطی',
 	cliHeading: 'کمانڈ لائن',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> <code>ucum</code> انسٹال کرتا ہے، جس کے ذیلی کمانڈز <code>validate</code>، <code>convert</code>، <code>canonical</code>، <code>commensurable</code>، <code>display</code>، <code>info</code>، <code>search</code>، <code>table</code> اور <code>license</code> ہیں۔',
+		'<code>cargo install ucum-cli</code> <code>ucum</code> انسٹال کرتا ہے، جس کے ذیلی کمانڈز <code>validate</code>، <code>convert</code>، <code>canonical</code>، <code>commensurable</code>، <code>display</code>، <code>info</code>، <code>search</code>، <code>table</code> اور <code>license</code> ہیں۔',
 	cliLabel: 'کمانڈ لائن کی مثالیں',
 	compareHeading: 'دیگر UCUM crates',
 	compareIntroHtml:
@@ -3200,7 +3200,7 @@ const DA: Partial<Strings> = {
 	colError: 'Fejl',
 	cliHeading: 'Kommandolinje',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> installerer <code>ucum</code> med underkommandoerne <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> og <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installerer <code>ucum</code> med underkommandoerne <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> og <code>license</code>.',
 	cliLabel: 'Eksempler på kommandolinjen',
 	compareHeading: 'Andre UCUM-crates',
 	compareIntroHtml:
@@ -3348,7 +3348,7 @@ const IT: Partial<Strings> = {
 	colError: 'Errore',
 	cliHeading: 'Riga di comando',
 	cliIntroHtml:
-		'<code>cargo install ucum-rust</code> installa <code>ucum</code>, con i sottocomandi <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> e <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installa <code>ucum</code>, con i sottocomandi <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code> e <code>license</code>.',
 	cliLabel: 'Esempi da riga di comando',
 	compareHeading: 'Altri crate UCUM',
 	compareIntroHtml:
@@ -3509,7 +3509,7 @@ const BG: Partial<Strings> = {
 	errorsLabel: 'Примерни невалидни изрази',
 	colError: 'Грешка',
 	cliHeading: 'Команден ред',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} инсталира ${tt('ucum')} с подкомандите ${commands('и')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} инсталира ${tt('ucum')} с подкомандите ${commands('и')}.`,
 	cliLabel: 'Примери за команден ред',
 	compareHeading: 'Други крейтове за UCUM',
 	compareIntroHtml: `Името ${tt('ucum')} в crates.io принадлежи на по-ранна, частична реализация, затова този крейт е публикуван като ${tt('ucum-rust')} и се импортира като ${tt('ucum_rust')}.`,
@@ -3642,7 +3642,7 @@ const BH: Partial<Strings> = {
 	errorsLabel: 'अमान्य व्यंजक के उदाहरण',
 	colError: 'त्रुटि',
 	cliHeading: 'कमांड लाइन',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} ${tt('ucum')} इंस्टॉल करेला, जवना में ${commands('आ')} उप-कमांड बा।`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} ${tt('ucum')} इंस्टॉल करेला, जवना में ${commands('आ')} उप-कमांड बा।`,
 	cliLabel: 'कमांड लाइन उदाहरण',
 	compareHeading: 'दोसर UCUM क्रेट',
 	compareIntroHtml: `crates.io पर ${tt('ucum')} नाम एगो पहिले के, अधूरा कार्यान्वयन के ह, एह से ई क्रेट ${tt('ucum-rust')} नाम से प्रकाशित बा आ ${tt('ucum_rust')} के रूप में आयात होला।`,
@@ -3775,7 +3775,7 @@ const CS: Partial<Strings> = {
 	errorsLabel: 'Ukázkové neplatné výrazy',
 	colError: 'Chyba',
 	cliHeading: 'Příkazový řádek',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} nainstaluje ${tt('ucum')} s podpříkazy ${commands('a')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} nainstaluje ${tt('ucum')} s podpříkazy ${commands('a')}.`,
 	cliLabel: 'Příklady příkazového řádku',
 	compareHeading: 'Další crate pro UCUM',
 	compareIntroHtml: `Název ${tt('ucum')} na crates.io patří starší, neúplné implementaci, proto je tento crate publikován jako ${tt('ucum-rust')} a importuje se jako ${tt('ucum_rust')}.`,
@@ -3908,7 +3908,7 @@ const EL: Partial<Strings> = {
 	errorsLabel: 'Παραδείγματα μη έγκυρων εκφράσεων',
 	colError: 'Σφάλμα',
 	cliHeading: 'Γραμμή εντολών',
-	cliIntroHtml: `Η εντολή ${tt('cargo install ucum-rust')} εγκαθιστά το ${tt('ucum')}, με τις υποεντολές ${commands('και')}.`,
+	cliIntroHtml: `Η εντολή ${tt('cargo install ucum-cli')} εγκαθιστά το ${tt('ucum')}, με τις υποεντολές ${commands('και')}.`,
 	cliLabel: 'Παραδείγματα γραμμής εντολών',
 	compareHeading: 'Άλλα crates UCUM',
 	compareIntroHtml: `Το όνομα ${tt('ucum')} στο crates.io ανήκει σε μια παλαιότερη, μερική υλοποίηση, γι' αυτό αυτό το crate δημοσιεύεται ως ${tt('ucum-rust')} και εισάγεται ως ${tt('ucum_rust')}.`,
@@ -4041,7 +4041,7 @@ const ET: Partial<Strings> = {
 	errorsLabel: 'Vigaste avaldiste näited',
 	colError: 'Viga',
 	cliHeading: 'Käsurida',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} paigaldab tööriista ${tt('ucum')} alamkäskudega ${commands('ja')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} paigaldab tööriista ${tt('ucum')} alamkäskudega ${commands('ja')}.`,
 	cliLabel: 'Käsurea näited',
 	compareHeading: 'Teised UCUM-i crate’id',
 	compareIntroHtml: `Nimi ${tt('ucum')} kuulub crates.io-s varasemale osalisele teostusele, mistõttu avaldatakse see crate nimega ${tt('ucum-rust')} ja imporditakse kui ${tt('ucum_rust')}.`,
@@ -4174,7 +4174,7 @@ const EU: Partial<Strings> = {
 	errorsLabel: 'Adierazpen baliogabeen adibideak',
 	colError: 'Errorea',
 	cliHeading: 'Komando-lerroa',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} komandoak ${tt('ucum')} instalatzen du, ${commands('eta')} azpikomandoekin.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} komandoak ${tt('ucum')} instalatzen du, ${commands('eta')} azpikomandoekin.`,
 	cliLabel: 'Komando-lerroko adibideak',
 	compareHeading: 'Beste UCUM crate batzuk',
 	compareIntroHtml: `crates.io-ko ${tt('ucum')} izena aurreko inplementazio partzial batena da; horregatik, crate hau ${tt('ucum-rust')} gisa argitaratzen da eta ${tt('ucum_rust')} bezala inportatzen.`,
@@ -4307,7 +4307,7 @@ const FA: Partial<Strings> = {
 	errorsLabel: 'نمونه عبارت‌های نامعتبر',
 	colError: 'خطا',
 	cliHeading: 'خط فرمان',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} ابزار ${tt('ucum')} را با زیرفرمان‌های ${commands('و')} نصب می‌کند.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} ابزار ${tt('ucum')} را با زیرفرمان‌های ${commands('و')} نصب می‌کند.`,
 	cliLabel: 'نمونه‌های خط فرمان',
 	compareHeading: 'سایر crateهای UCUM',
 	compareIntroHtml: `نام ${tt('ucum')} در crates.io متعلق به پیاده‌سازی قدیمی‌تر و ناقصی است، بنابراین این crate با نام ${tt('ucum-rust')} منتشر و به شکل ${tt('ucum_rust')} وارد می‌شود.`,
@@ -4440,7 +4440,7 @@ const FI: Partial<Strings> = {
 	errorsLabel: 'Esimerkkejä virheellisistä lausekkeista',
 	colError: 'Virhe',
 	cliHeading: 'Komentorivi',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} asentaa työkalun ${tt('ucum')}, jonka alikomennot ovat ${commands('ja')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} asentaa työkalun ${tt('ucum')}, jonka alikomennot ovat ${commands('ja')}.`,
 	cliLabel: 'Komentoriviesimerkit',
 	compareHeading: 'Muut UCUM-cratet',
 	compareIntroHtml: `Nimi ${tt('ucum')} on crates.io-palvelussa varattu aiemmalle, osittaiselle toteutukselle, joten tämä crate julkaistaan nimellä ${tt('ucum-rust')} ja tuodaan nimellä ${tt('ucum_rust')}.`,
@@ -4573,7 +4573,7 @@ const GA: Partial<Strings> = {
 	errorsLabel: 'Nathanna neamhbhailí samplacha',
 	colError: 'Earráid',
 	cliHeading: 'Líne na n-orduithe',
-	cliIntroHtml: `Suiteálann ${tt('cargo install ucum-rust')} an uirlis ${tt('ucum')}, leis na fo-orduithe ${commands('agus')}.`,
+	cliIntroHtml: `Suiteálann ${tt('cargo install ucum-cli')} an uirlis ${tt('ucum')}, leis na fo-orduithe ${commands('agus')}.`,
 	cliLabel: 'Samplaí líne na n-orduithe',
 	compareHeading: 'Crates UCUM eile',
 	compareIntroHtml: `Baineann an t-ainm ${tt('ucum')} ar crates.io le cur i bhfeidhm páirteach níos luaithe, mar sin foilsítear an crate seo mar ${tt('ucum-rust')} agus iompórtálfar mar ${tt('ucum_rust')}.`,
@@ -4706,7 +4706,7 @@ const GU: Partial<Strings> = {
 	errorsLabel: 'અમાન્ય અભિવ્યક્તિઓના ઉદાહરણો',
 	colError: 'ભૂલ',
 	cliHeading: 'કમાન્ડ લાઇન',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} એ ${tt('ucum')} ને ${commands('અને')} ઉપ-આદેશો સાથે સ્થાપિત કરે છે.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} એ ${tt('ucum')} ને ${commands('અને')} ઉપ-આદેશો સાથે સ્થાપિત કરે છે.`,
 	cliLabel: 'કમાન્ડ લાઇન ઉદાહરણો',
 	compareHeading: 'અન્ય UCUM crates',
 	compareIntroHtml: `crates.io પરનું ${tt('ucum')} નામ અગાઉના આંશિક અમલીકરણનું છે, તેથી આ crate ${tt('ucum-rust')} તરીકે પ્રકાશિત થાય છે અને ${tt('ucum_rust')} તરીકે આયાત થાય છે.`,
@@ -4839,7 +4839,7 @@ const HA: Partial<Strings> = {
 	errorsLabel: 'Misalan furuci marasa inganci',
 	colError: 'Kuskure',
 	cliHeading: 'Layin umarni',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} yana sanya ${tt('ucum')}, tare da ƙananan umarni ${commands('da')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} yana sanya ${tt('ucum')}, tare da ƙananan umarni ${commands('da')}.`,
 	cliLabel: 'Misalan layin umarni',
 	compareHeading: 'Sauran crates na UCUM',
 	compareIntroHtml: `Sunan ${tt('ucum')} a crates.io na tsohuwar aiwatarwa ne marar cikakke, don haka an buga wannan crate a matsayin ${tt('ucum-rust')} kuma ana shigo da shi a matsayin ${tt('ucum_rust')}.`,
@@ -4972,7 +4972,7 @@ const HR: Partial<Strings> = {
 	errorsLabel: 'Primjeri nevaljanih izraza',
 	colError: 'Pogreška',
 	cliHeading: 'Naredbeni redak',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} instalira ${tt('ucum')}, s podnaredbama ${commands('i')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} instalira ${tt('ucum')}, s podnaredbama ${commands('i')}.`,
 	cliLabel: 'Primjeri naredbenog retka',
 	compareHeading: 'Drugi UCUM crateovi',
 	compareIntroHtml: `Naziv ${tt('ucum')} na crates.io pripada starijoj, djelomičnoj implementaciji, pa je ovaj crate objavljen kao ${tt('ucum-rust')} i uvozi se kao ${tt('ucum_rust')}.`,
@@ -5105,7 +5105,7 @@ const HU: Partial<Strings> = {
 	errorsLabel: 'Példa érvénytelen kifejezések',
 	colError: 'Hiba',
 	cliHeading: 'Parancssor',
-	cliIntroHtml: `A ${tt('cargo install ucum-rust')} telepíti a ${tt('ucum')} eszközt, a ${commands('és')} alparancsokkal.`,
+	cliIntroHtml: `A ${tt('cargo install ucum-cli')} telepíti a ${tt('ucum')} eszközt, a ${commands('és')} alparancsokkal.`,
 	cliLabel: 'Parancssori példák',
 	compareHeading: 'Más UCUM crate-ek',
 	compareIntroHtml: `A ${tt('ucum')} név a crates.io-n egy korábbi, hiányos megvalósításhoz tartozik, ezért ez a crate ${tt('ucum-rust')} néven jelenik meg, és ${tt('ucum_rust')} néven importálható.`,
@@ -5238,7 +5238,7 @@ const JV: Partial<Strings> = {
 	errorsLabel: 'Conto èksprèsi sing ora sah',
 	colError: 'Kasalahan',
 	cliHeading: 'Baris préntah',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} nginstal ${tt('ucum')}, nganggo subpréntah ${commands('lan')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} nginstal ${tt('ucum')}, nganggo subpréntah ${commands('lan')}.`,
 	cliLabel: 'Conto baris préntah',
 	compareHeading: 'Crate UCUM liyané',
 	compareIntroHtml: `Jeneng ${tt('ucum')} ing crates.io wis dienggo déning implementasi sadurungé sing durung pepak, mulané crate iki diterbitaké minangka ${tt('ucum-rust')} lan diimpor minangka ${tt('ucum_rust')}.`,
@@ -5371,7 +5371,7 @@ const LT: Partial<Strings> = {
 	errorsLabel: 'Neteisingų išraiškų pavyzdžiai',
 	colError: 'Klaida',
 	cliHeading: 'Komandinė eilutė',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} įdiegia ${tt('ucum')} su pakomandėmis ${commands('ir')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} įdiegia ${tt('ucum')} su pakomandėmis ${commands('ir')}.`,
 	cliLabel: 'Komandinės eilutės pavyzdžiai',
 	compareHeading: 'Kiti UCUM crates',
 	compareIntroHtml: `Pavadinimas ${tt('ucum')} svetainėje crates.io priklauso ankstesniam daliniam įgyvendinimui, todėl šis crate publikuojamas kaip ${tt('ucum-rust')} ir importuojamas kaip ${tt('ucum_rust')}.`,
@@ -5504,7 +5504,7 @@ const LV: Partial<Strings> = {
 	errorsLabel: 'Nederīgu izteiksmju piemēri',
 	colError: 'Kļūda',
 	cliHeading: 'Komandrinda',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} instalē ${tt('ucum')} ar apakškomandām ${commands('un')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} instalē ${tt('ucum')} ar apakškomandām ${commands('un')}.`,
 	cliLabel: 'Komandrindas piemēri',
 	compareHeading: 'Citi UCUM crate',
 	compareIntroHtml: `Nosaukums ${tt('ucum')} vietnē crates.io pieder agrākai, daļējai implementācijai, tāpēc šis crate tiek publicēts kā ${tt('ucum-rust')} un importēts kā ${tt('ucum_rust')}.`,
@@ -5637,7 +5637,7 @@ const MR: Partial<Strings> = {
 	errorsLabel: 'अवैध अभिव्यक्तींची उदाहरणे',
 	colError: 'त्रुटी',
 	cliHeading: 'कमांड लाइन',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} हे ${tt('ucum')} स्थापित करते, ज्यामध्ये ${commands('आणि')} उप-आदेश आहेत.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} हे ${tt('ucum')} स्थापित करते, ज्यामध्ये ${commands('आणि')} उप-आदेश आहेत.`,
 	cliLabel: 'कमांड लाइन उदाहरणे',
 	compareHeading: 'इतर UCUM क्रेट्स',
 	compareIntroHtml: `crates.io वरील ${tt('ucum')} हे नाव आधीच्या अपूर्ण अंमलबजावणीचे आहे, त्यामुळे हे क्रेट ${tt('ucum-rust')} म्हणून प्रकाशित केले जाते आणि ${tt('ucum_rust')} म्हणून आयात केले जाते.`,
@@ -5770,7 +5770,7 @@ const MT: Partial<Strings> = {
 	errorsLabel: 'Eżempji ta’ espressjonijiet invalidi',
 	colError: 'Żball',
 	cliHeading: 'Linja tal-kmand',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} jinstalla ${tt('ucum')}, bis-subkmandi ${commands('u')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} jinstalla ${tt('ucum')}, bis-subkmandi ${commands('u')}.`,
 	cliLabel: 'Eżempji tal-linja tal-kmand',
 	compareHeading: 'Crates oħra tal-UCUM',
 	compareIntroHtml: `L-isem ${tt('ucum')} fuq crates.io jappartjeni għal implimentazzjoni preċedenti u parzjali, għalhekk dan il-crate huwa ppubblikat bħala ${tt('ucum-rust')} u jiġi importat bħala ${tt('ucum_rust')}.`,
@@ -5903,7 +5903,7 @@ const PA: Partial<Strings> = {
 	errorsLabel: 'ਅਵੈਧ ਸਮੀਕਰਨਾਂ ਦੀਆਂ ਉਦਾਹਰਨਾਂ',
 	colError: 'ਗਲਤੀ',
 	cliHeading: 'ਕਮਾਂਡ ਲਾਈਨ',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} ਟੂਲ ${tt('ucum')} ਨੂੰ ${commands('ਅਤੇ')} ਉਪ-ਕਮਾਂਡਾਂ ਸਮੇਤ ਇੰਸਟਾਲ ਕਰਦਾ ਹੈ।`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} ਟੂਲ ${tt('ucum')} ਨੂੰ ${commands('ਅਤੇ')} ਉਪ-ਕਮਾਂਡਾਂ ਸਮੇਤ ਇੰਸਟਾਲ ਕਰਦਾ ਹੈ।`,
 	cliLabel: 'ਕਮਾਂਡ ਲਾਈਨ ਉਦਾਹਰਨਾਂ',
 	compareHeading: 'ਹੋਰ UCUM ਕਰੇਟ',
 	compareIntroHtml: `crates.io ‘ਤੇ ${tt('ucum')} ਨਾਮ ਪਹਿਲਾਂ ਹੀ ਇੱਕ ਅਧੂਰੇ ਲਾਗੂਕਰਨ ਕੋਲ ਹੈ, ਇਸ ਲਈ ਇਹ ਕਰੇਟ ${tt('ucum-rust')} ਵਜੋਂ ਪ੍ਰਕਾਸ਼ਿਤ ਹੁੰਦਾ ਹੈ ਅਤੇ ${tt('ucum_rust')} ਵਜੋਂ ਆਯਾਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ।`,
@@ -6036,7 +6036,7 @@ const PL: Partial<Strings> = {
 	errorsLabel: 'Przykładowe nieprawidłowe wyrażenia',
 	colError: 'Błąd',
 	cliHeading: 'Wiersz poleceń',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} instaluje ${tt('ucum')} z podpoleceniami ${commands('oraz')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} instaluje ${tt('ucum')} z podpoleceniami ${commands('oraz')}.`,
 	cliLabel: 'Przykłady z wiersza poleceń',
 	compareHeading: 'Inne crate’y UCUM',
 	compareIntroHtml: `Nazwa ${tt('ucum')} na crates.io należy do wcześniejszej, częściowej implementacji, dlatego ten crate publikowany jest jako ${tt('ucum-rust')} i importowany jako ${tt('ucum_rust')}.`,
@@ -6169,7 +6169,7 @@ const RO: Partial<Strings> = {
 	errorsLabel: 'Exemple de expresii invalide',
 	colError: 'Eroare',
 	cliHeading: 'Linie de comandă',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} instalează ${tt('ucum')}, cu subcomenzile ${commands('și')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} instalează ${tt('ucum')}, cu subcomenzile ${commands('și')}.`,
 	cliLabel: 'Exemple din linia de comandă',
 	compareHeading: 'Alte crate-uri UCUM',
 	compareIntroHtml: `Numele ${tt('ucum')} de pe crates.io aparține unei implementări anterioare parțiale, astfel încât acest crate este publicat ca ${tt('ucum-rust')} și importat ca ${tt('ucum_rust')}.`,
@@ -6302,7 +6302,7 @@ const SK: Partial<Strings> = {
 	errorsLabel: 'Ukážkové neplatné výrazy',
 	colError: 'Chyba',
 	cliHeading: 'Príkazový riadok',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} nainštaluje ${tt('ucum')} s podpríkazmi ${commands('a')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} nainštaluje ${tt('ucum')} s podpríkazmi ${commands('a')}.`,
 	cliLabel: 'Príklady príkazového riadka',
 	compareHeading: 'Ďalšie crate pre UCUM',
 	compareIntroHtml: `Názov ${tt('ucum')} na crates.io patrí staršej, čiastočnej implementácii, preto sa tento crate publikuje ako ${tt('ucum-rust')} a importuje ako ${tt('ucum_rust')}.`,
@@ -6435,7 +6435,7 @@ const SL: Partial<Strings> = {
 	errorsLabel: 'Primeri neveljavnih izrazov',
 	colError: 'Napaka',
 	cliHeading: 'Ukazna vrstica',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} namesti ${tt('ucum')} s podukazi ${commands('in')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} namesti ${tt('ucum')} s podukazi ${commands('in')}.`,
 	cliLabel: 'Primeri ukazne vrstice',
 	compareHeading: 'Drugi cratei UCUM',
 	compareIntroHtml: `Ime ${tt('ucum')} na crates.io pripada zgodnejši, delni izvedbi, zato je ta crate objavljen kot ${tt('ucum-rust')} in se uvozi kot ${tt('ucum_rust')}.`,
@@ -6568,7 +6568,7 @@ const TA: Partial<Strings> = {
 	errorsLabel: 'தவறான வெளிப்பாடுகளின் எடுத்துக்காட்டுகள்',
 	colError: 'பிழை',
 	cliHeading: 'கட்டளை வரி',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} என்பது ${tt('ucum')}-ஐ ${commands('மற்றும்')} துணைக் கட்டளைகளுடன் நிறுவுகிறது.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} என்பது ${tt('ucum')}-ஐ ${commands('மற்றும்')} துணைக் கட்டளைகளுடன் நிறுவுகிறது.`,
 	cliLabel: 'கட்டளை வரி எடுத்துக்காட்டுகள்',
 	compareHeading: 'பிற UCUM crates',
 	compareIntroHtml: `crates.io-வில் ${tt('ucum')} என்ற பெயர் முந்தைய பகுதியளவு செயல்படுத்தலுக்குச் சொந்தமானது, எனவே இந்த crate ${tt('ucum-rust')} ஆக வெளியிடப்பட்டு ${tt('ucum_rust')} ஆக இறக்குமதி செய்யப்படுகிறது.`,
@@ -6701,7 +6701,7 @@ const TE: Partial<Strings> = {
 	errorsLabel: 'చెల్లని వ్యక్తీకరణల ఉదాహరణలు',
 	colError: 'లోపం',
 	cliHeading: 'కమాండ్ లైన్',
-	cliIntroHtml: `${tt('cargo install ucum-rust')} అనేది ${tt('ucum')} ను ${commands('మరియు')} ఉప-ఆదేశాలతో ఇన్‌స్టాల్ చేస్తుంది.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} అనేది ${tt('ucum')} ను ${commands('మరియు')} ఉప-ఆదేశాలతో ఇన్‌స్టాల్ చేస్తుంది.`,
 	cliLabel: 'కమాండ్ లైన్ ఉదాహరణలు',
 	compareHeading: 'ఇతర UCUM క్రేట్‌లు',
 	compareIntroHtml: `crates.io లోని ${tt('ucum')} పేరు మునుపటి అసంపూర్ణ అమలుకు చెందినది, కాబట్టి ఈ క్రేట్ ${tt('ucum-rust')} గా ప్రచురించబడి ${tt('ucum_rust')} గా దిగుమతి చేయబడుతుంది.`,
@@ -6834,7 +6834,7 @@ const TR: Partial<Strings> = {
 	errorsLabel: 'Geçersiz ifade örnekleri',
 	colError: 'Hata',
 	cliHeading: 'Komut satırı',
-	cliIntroHtml: `${tt('cargo install ucum-rust')}, ${commands('ve')} alt komutlarıyla ${tt('ucum')} aracını kurar.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')}, ${commands('ve')} alt komutlarıyla ${tt('ucum')} aracını kurar.`,
 	cliLabel: 'Komut satırı örnekleri',
 	compareHeading: 'Diğer UCUM crate’leri',
 	compareIntroHtml: `crates.io üzerindeki ${tt('ucum')} adı daha eski ve kısmi bir uygulamaya aittir; bu yüzden bu crate ${tt('ucum-rust')} adıyla yayımlanır ve ${tt('ucum_rust')} olarak içe aktarılır.`,

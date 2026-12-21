@@ -1,0 +1,30 @@
+[package]
+name = "ucum-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "The ucum command-line tool for UCUM (Unified Code for Units of Measure): validate, convert, canonicalize, compare, describe, and search unit expressions, print the unit table, and generate random fake UCUM data."
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/ucum-cli"
+readme = "README.md"
+keywords = ["ucum", "units", "cli", "conversion", "fhir"]
+categories = ["command-line-utilities", "science"]
+authors.workspace = true
+
+[lib]
+name = "ucum_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ucum"
+path = "src/main.rs"
+
+[dependencies]
+ucum-rust.workspace = true
+ucum-random.workspace = true
+clap.workspace = true
+
+[lints]
+workspace = true

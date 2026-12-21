@@ -18,7 +18,7 @@ Crate se jmenuje `ucum-rust`, protože název `ucum` na crates.io je již obsaze
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Rychlý start
@@ -101,7 +101,7 @@ Normativní podrobnosti jsou v [`spec/`](../../spec/README.md).
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, poslední vydání 2020 | Částečný: tabulky jednotek 6–23 a libovolné jednotky nejsou implementovány; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; závisí na `thiserror`; při sestavení čte XML pomocí `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; zaměřený na FHIRPath; `rust_decimal`, CLI, WASM; zhruba tucet závislostí |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nula závislostí; obsahuje neupravenou oficiální tabulku; prochází celou funkční testovací sadou |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nula závislostí; obsahuje neupravenou oficiální tabulku; prochází celou funkční testovací sadou |
 
 ## Vývoj
 

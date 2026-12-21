@@ -55,6 +55,10 @@ eval "$(printf 'src/lib.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$rust" "true" "src/lib.rs rust"
 assert_eq "$docs" "false" "src/lib.rs docs"
 
+eval "$(printf 'ucum-cli/README.md\nucum-random/src/lib.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$rust" "true" "workspace crates rust"
+assert_eq "$docs" "false" "workspace crates docs"
+
 eval "$(printf 'benches/ucum.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$benches" "true" "benches benches"
 assert_eq "$rust" "true" "benches rust"

@@ -14,9 +14,11 @@ short version.
    `spec/NN rule M`; `tests/spec_citations` fails on a dangling citation.
 2. **Never edit `data/ucum-essence.xml`** or copy its content into Rust (UCUM
    License). Replace it only with a newer official release (spec/07 rule 1).
-3. **Zero runtime dependencies**; `criterion` (for `benches/`) is the only
-   dev-dependency (spec/01 rule 2). Tools run as cargo subcommands
-   (`cargo llvm-cov`, `cargo mutants`) are fine; other crates are not.
+3. **Zero runtime dependencies in the library**; `criterion` (for `benches/`)
+   is the only dev-dependency (spec/01 rule 2). `ucum-random` depends only on
+   `ucum-rust`; `ucum-cli` only on `ucum-rust`, `ucum-random`, and `clap`.
+   Tools run as cargo subcommands (`cargo llvm-cov`, `cargo mutants`) are
+   fine; other crates are not.
 4. **No panics on input**, no `unsafe`. Clippy denies unwrap/expect/indexing/
    slicing/`as` outside tests.
 5. Every UCUM functional test case passes; never weaken a test.
@@ -35,6 +37,7 @@ short version.
 | Benchmarks | `make test-benchmarks` (criterion) |
 | Check benchmark inputs without timing | `cargo test --bench ucum` |
 | One test suite | `cargo test --test main functional` |
+| One crate | `cargo test -p ucum-random` / `-p ucum-cli` |
 | Site dev / check | `cd ucum-rust.github.io && pnpm run dev` / `pnpm run check` |
 | Publish the site | `make publish` (subtree split → `pages` remote) |
 
@@ -49,7 +52,9 @@ bump both, run the MSRV target, and update the CI `msrv` job's toolchains.
 “Publish” includes both crates.io and the website unless the user
 specifies a narrower scope.
 
-1. Check the latest version on crates.io. Update `Cargo.toml`, `Cargo.lock`,
+1. Check the latest versions on crates.io. Update `[workspace.package]` and
+   `[workspace.dependencies]` versions in `Cargo.toml` (all three crates share
+   one version), `Cargo.lock`,
    `llms.json`, the README and all localized READMEs. Move the unreleased
    changelog entries under the new version and date.
 2. Run `make check` and `make ci-minimum-supported-rust-version`. In
@@ -57,7 +62,9 @@ specifies a narrower scope.
    also refreshes `static/llms.txt` and `static/llms.json` from the crate root).
 3. Commit, check `cargo publish --locked --dry-run`, and push `origin`.
    Verify that GitHub has the release commit before deploying the site.
-4. Run `cargo publish --locked` and verify the new version on crates.io.
+4. Run `cargo publish --locked -p ucum-rust`, then `-p ucum-random`, then
+   `-p ucum-cli` (each depends on the one before), and verify each new
+   version on crates.io.
    If the login is missing or fails, stop and report the authentication
    problem. Do not work around it.
 5. Run `make publish` for website changes. If the subtree is unchanged,

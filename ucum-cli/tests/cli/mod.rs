@@ -1,7 +1,11 @@
-//! The `ucum` binary (spec/09).
+//! The `ucum` binary's subcommands other than `random` (spec/09).
 
 use std::process::{Command, Output};
 
+#[expect(
+    clippy::unwrap_used,
+    reason = "a test helper: a binary that cannot run, or prints non-UTF-8, fails the test"
+)]
 fn ucum(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_ucum"))
         .args(args)
@@ -9,6 +13,10 @@ fn ucum(args: &[&str]) -> Output {
         .unwrap()
 }
 
+#[expect(
+    clippy::unwrap_used,
+    reason = "a test helper: a binary that cannot run, or prints non-UTF-8, fails the test"
+)]
 fn stdout(output: &Output) -> String {
     String::from_utf8(output.stdout.clone()).unwrap()
 }
@@ -123,7 +131,7 @@ fn non_utf8_arguments_are_usage_errors() {
 #[test]
 fn usage_errors_exit_2() {
     assert!(ucum(&[]).status.success());
-    assert!(stdout(&ucum(&["--help"])).contains("USAGE"));
+    assert!(stdout(&ucum(&["--help"])).contains("Usage:"));
     assert_eq!(ucum(&["frobnicate"]).status.code(), Some(2));
     assert_eq!(ucum(&["convert", "1", "m"]).status.code(), Some(2));
     assert_eq!(ucum(&["validate"]).status.code(), Some(2));
@@ -135,5 +143,8 @@ fn usage_errors_exit_2() {
     assert_eq!(ucum(&["table", "--xml"]).status.code(), Some(2));
     assert_eq!(ucum(&["license", "extra"]).status.code(), Some(2));
     assert_eq!(ucum(&["--version", "extra"]).status.code(), Some(2));
-    assert_eq!(ucum(&["--help", "extra"]).status.code(), Some(2));
+    // --help wins over anything after it, as in every clap tool (spec/09 rule 4).
+    let help = ucum(&["--help", "extra"]);
+    assert!(help.status.success());
+    assert!(stdout(&help).contains("Usage:"));
 }

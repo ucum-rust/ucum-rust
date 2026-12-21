@@ -18,7 +18,7 @@ Crate'in adı `ucum-rust`'tır çünkü crates.io üzerinde `ucum` adı zaten al
 
 ```sh
 cargo add ucum-rust            # the library
-cargo install ucum-rust        # the ucum command-line tool
+cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Hızlı başlangıç
@@ -101,7 +101,7 @@ Normatif ayrıntılar [`spec/`](../../spec/README.md) içindedir.
 | [`ucum`](https://crates.io/crates/ucum) | 0.1.0, son sürüm 2020 | Kısmi: birim tabloları 6–23 ve keyfî birimler uygulanmamış; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` bağımlı; derleme zamanında XML'i `roxmltree` ile okur |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath odaklı; `rust_decimal`, CLI, WASM; yaklaşık bir düzine bağımlılık |
-| **`ucum-rust`** | 0.1.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; sıfır bağımlılık; değiştirilmemiş resmî tabloyu gömer; tüm işlevsel test paketini geçer |
+| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; sıfır bağımlılık; değiştirilmemiş resmî tabloyu gömer; tüm işlevsel test paketini geçer |
 
 ## Geliştirme
 

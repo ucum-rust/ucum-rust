@@ -15,11 +15,14 @@
 case-sensitive expressions are parsed and given meaning; the
 case-insensitive variant is accepted on request (spec/03 rule 5).
 
-**Rule 2.** The crate has no runtime dependencies. Its only
-dev-dependency is `criterion`, for the benchmarks in `benches/`, which
-never reach a user's build. Adding any other dependency, runtime or dev, is
-a design decision recorded in `CHANGELOG.md` with a reason, not a
-convenience.
+**Rule 2.** The library crate, `ucum-rust`, has no runtime dependencies.
+Its only dev-dependency is `criterion`, for the benchmarks in `benches/`,
+which never reach a user's build. The workspace's other crates are separate
+so the library stays that way: `ucum-random` (spec/10) depends only on
+`ucum-rust`, and `ucum-cli` (spec/09) depends only on `ucum-rust`,
+`ucum-random`, and `clap`. Adding any other dependency, to any crate,
+runtime or dev, is a design decision recorded in `CHANGELOG.md` with a
+reason, not a convenience.
 
 **Rule 3.** Every case in the functional test suite passes: validation,
 display-name generation, conversion, multiplication, and division. The
