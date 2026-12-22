@@ -1,7 +1,7 @@
 //! # ucum-cli
 //!
 //! The `ucum` command-line tool for the [Unified Code for Units of Measure]
-//! (UCUM), built on [`ucum_rust`] and [`ucum_random`] (spec/09).
+//! (UCUM), built on [`ucum_core`] and [`ucum_fake`] (spec/09).
 //!
 //! [Unified Code for Units of Measure]: https://ucum.org/
 //!
@@ -12,7 +12,7 @@
 //! invalid mg/12h  invalid unit "mg/12h": unknown unit "12h" at position 3
 //! $ ucum convert 98.6 '[degF]' Cel
 //! 37
-//! $ ucum random quantity --count 3 --seed 42
+//! $ ucum fake quantity --count 3 --seed 42
 //! ...
 //! ```
 //!
@@ -37,7 +37,7 @@
 //! ```
 //! use clap::Parser;
 //!
-//! let cli = ucum_cli::Cli::try_parse_from(["ucum", "random", "unit", "-n", "3", "--seed", "1"])?;
+//! let cli = ucum_cli::Cli::try_parse_from(["ucum", "fake", "unit", "-n", "3", "--seed", "1"])?;
 //! let mut out = Vec::new();
 //! ucum_cli::run(&cli, &mut out)?;
 //! assert_eq!(String::from_utf8_lossy(&out).lines().count(), 3);
@@ -56,8 +56,8 @@
 
 mod args;
 mod commands;
+mod fake;
 mod output;
-mod random;
 
 use std::ffi::OsString;
 use std::fmt;
@@ -66,7 +66,7 @@ use std::process::ExitCode;
 
 use clap::{CommandFactory, Parser};
 
-pub use args::{Cli, Command, RandomArgs, RandomKind};
+pub use args::{Cli, Command, FakeArgs, FakeKind};
 
 // Compile and run the README's Rust examples as doctests.
 #[doc = include_str!("../README.md")]
@@ -81,9 +81,9 @@ pub enum Failure {
     /// probability outside 0 to 1. Exit status 2.
     Usage(String),
     /// The UCUM library rejected an expression or conversion. Exit status 1.
-    Ucum(ucum_rust::Error),
+    Ucum(ucum_core::Error),
     /// The random generator could not be built. Exit status 1.
-    Random(ucum_random::RandomError),
+    Fake(ucum_fake::FakeError),
     /// Writing the output failed, e.g. a closed pipe. Exit status 1.
     Io(std::io::Error),
 }
@@ -100,7 +100,7 @@ impl Failure {
     pub fn exit_code(&self) -> ExitCode {
         match self {
             Failure::Usage(_) => ExitCode::from(2),
-            Failure::Ucum(_) | Failure::Random(_) | Failure::Io(_) => ExitCode::from(1),
+            Failure::Ucum(_) | Failure::Fake(_) | Failure::Io(_) => ExitCode::from(1),
         }
     }
 }
@@ -110,7 +110,7 @@ impl fmt::Display for Failure {
         match self {
             Failure::Usage(message) => write!(f, "{message}"),
             Failure::Ucum(error) => write!(f, "{error}"),
-            Failure::Random(error) => write!(f, "{error}"),
+            Failure::Fake(error) => write!(f, "{error}"),
             Failure::Io(error) => write!(f, "{error}"),
         }
     }
@@ -121,21 +121,21 @@ impl std::error::Error for Failure {
         match self {
             Failure::Usage(_) => None,
             Failure::Ucum(error) => Some(error),
-            Failure::Random(error) => Some(error),
+            Failure::Fake(error) => Some(error),
             Failure::Io(error) => Some(error),
         }
     }
 }
 
-impl From<ucum_rust::Error> for Failure {
-    fn from(error: ucum_rust::Error) -> Self {
+impl From<ucum_core::Error> for Failure {
+    fn from(error: ucum_core::Error) -> Self {
         Failure::Ucum(error)
     }
 }
 
-impl From<ucum_random::RandomError> for Failure {
-    fn from(error: ucum_random::RandomError) -> Self {
-        Failure::Random(error)
+impl From<ucum_fake::FakeError> for Failure {
+    fn from(error: ucum_fake::FakeError) -> Self {
+        Failure::Fake(error)
     }
 }
 
@@ -184,6 +184,10 @@ where
     };
     match run(&cli, out) {
         Ok(code) => code,
+        // The reader went away, as in `ucum table | head -1` (spec/09 rule 2).
+        Err(Failure::Io(error)) if error.kind() == std::io::ErrorKind::BrokenPipe => {
+            ExitCode::SUCCESS
+        }
         Err(failure) => {
             let _ = writeln!(err, "error: {failure}");
             if matches!(failure, Failure::Usage(_)) {
@@ -233,8 +237,8 @@ mod tests {
             vec!["help", "x"],
             vec!["version", "x"],
             vec!["-V", "x"],
-            vec!["random", "nonsense"],
-            vec!["random", "--count", "-1"],
+            vec!["fake", "nonsense"],
+            vec!["fake", "--count", "-1"],
         ] {
             let (code, _, err) = run_args(&args);
             assert_eq!(code, ExitCode::from(2), "{args:?}");
@@ -249,7 +253,7 @@ mod tests {
         ] {
             assert_eq!(run_args(&args).0, ExitCode::SUCCESS, "{args:?}");
         }
-        let (code, _, err) = run_args(&["random", "--special", "2"]);
+        let (code, _, err) = run_args(&["fake", "--special", "2"]);
         assert_eq!(code, ExitCode::from(2));
         assert!(err.contains("between 0 and 1"));
     }
@@ -261,7 +265,7 @@ mod tests {
         assert!(out.contains("canonical:     ("));
         assert!(run_args(&["info", "da"]).1.contains("print symbol:  da"));
 
-        let custom = ucum_rust::Ucum::from_xml(
+        let custom = ucum_core::Ucum::from_xml(
             r#"<root><prefix Code="p" CODE="P"><name>p</name><value value="2"/></prefix><base-unit Code="m" CODE="M" dim="L"/></root>"#,
         )
         .unwrap();
@@ -284,11 +288,30 @@ mod tests {
     }
 
     #[test]
+    fn a_broken_pipe_is_quiet() {
+        struct Closed;
+        impl Write for Closed {
+            fn write(&mut self, _buf: &[u8]) -> std::io::Result<usize> {
+                Err(std::io::ErrorKind::BrokenPipe.into())
+            }
+
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        // spec/09 rule 2
+        let mut err = Vec::new();
+        let code = run_from(["ucum", "license"], &mut Closed, &mut err);
+        assert_eq!(code, ExitCode::SUCCESS);
+        assert!(err.is_empty());
+    }
+
+    #[test]
     fn failures_display_and_chain() {
-        let ucum = Failure::from(ucum_rust::Error::InvalidNumber("x".into()));
+        let ucum = Failure::from(ucum_core::Error::InvalidNumber("x".into()));
         assert_eq!(ucum.exit_code(), ExitCode::from(1));
         assert!(std::error::Error::source(&ucum).is_some());
-        let random = Failure::from(ucum_random::RandomError::EmptyTable);
+        let random = Failure::from(ucum_fake::FakeError::EmptyTable);
         assert!(random.to_string().contains("no proper units"));
         assert!(std::error::Error::source(&random).is_some());
         let usage = Failure::Usage("nope".into());

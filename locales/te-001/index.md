@@ -12,19 +12,17 @@
 
 వెబ్‌సైట్: <https://ucum-rust.github.io/te-001/> · [అనువాదాలు](../../README.md#translations)
 
-crates.io లో `ucum` అనే పేరు ఇప్పటికే తీసుకున్నందున ఈ క్రేట్‌కు `ucum-rust` అని పేరు పెట్టబడింది; లైబ్రరీ `ucum_rust` గా దిగుమతి అవుతుంది మరియు బైనరీ `ucum` అవుతుంది.
-
 ## స్థాపన
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## త్వరిత ప్రారంభం
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | క్రేట్ | స్థితి (డిసెం. 2026) | గమనికలు |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, చివరి విడుదల 2020 | పాక్షికం: ప్రమాణ పట్టికలు 6–23 మరియు ఏకపక్ష ప్రమాణాలు అమలు కాలేదు; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` పై ఆధారపడుతుంది; బిల్డ్ సమయంలో `roxmltree` తో XML చదువుతుంది |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-ఆధారిత; `rust_decimal`, CLI, WASM; సుమారు డజను ఆధారపడటాలు |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; సున్నా ఆధారపడటాలు; మార్పు చేయని అధికారిక పట్టికను పొందుపరుస్తుంది; పూర్తి ఫంక్షనల్ టెస్ట్ సూట్‌ను పాస్ అవుతుంది |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; సున్నా ఆధారపడటాలు; మార్పు చేయని అధికారిక పట్టికను పొందుపరుస్తుంది; పూర్తి ఫంక్షనల్ టెస్ట్ సూట్‌ను పాస్ అవుతుంది |
 
 ## అభివృద్ధి
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 ఈ రిపోజిటరీలోని కోడ్ మీ ఎంపిక ప్రకారం [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) లేదా [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) కింద లైసెన్స్ పొందింది. వివరాల కోసం [LICENSE.md](../../LICENSE.md) చూడండి.
 
-**UCUM పట్టిక ఆ లైసెన్సుల పరిధిలోకి రాదు.** `data/ucum-essence.xml` అనేది UCUM Work. దాని లైసెన్స్ నోటీసు, అసలు ఆంగ్లంలో:
+**UCUM పట్టిక ఆ లైసెన్సుల పరిధిలోకి రాదు.** `ucum-core/data/ucum-essence.xml` అనేది UCUM Work. దాని లైసెన్స్ నోటీసు, అసలు ఆంగ్లంలో:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-పూర్తి పాఠ్యం [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) లో ఉంది. ఈ లైసెన్స్ కోరిన విధంగానే క్రేట్ పట్టికను మార్పు లేకుండా పంపిణీ చేస్తుంది.
+పూర్తి పాఠ్యం [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) లో ఉంది. ఈ లైసెన్స్ కోరిన విధంగానే క్రేట్ పట్టికను మార్పు లేకుండా పంపిణీ చేస్తుంది.
 
-`tests/data/UcumFunctionalTests.xml` లోని ఫంక్షనల్ టెస్ట్ సూట్ © 2008–2009 Grahame Grieve మరియు సహకారుల కాపీరైట్ కలిగి ఉంది, మరియు [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) కింద లైసెన్స్ పొందింది. ఇది పరీక్షా డేటా మాత్రమే మరియు ప్రచురించిన క్రేట్‌లో చేర్చబడలేదు.
+`ucum-core/tests/data/UcumFunctionalTests.xml` లోని ఫంక్షనల్ టెస్ట్ సూట్ © 2008–2009 Grahame Grieve మరియు సహకారుల కాపీరైట్ కలిగి ఉంది, మరియు [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) కింద లైసెన్స్ పొందింది. ఇది పరీక్షా డేటా మాత్రమే మరియు ప్రచురించిన క్రేట్‌లో చేర్చబడలేదు.
 
 ఈ ప్రాజెక్ట్ ఒక స్వతంత్ర అమలు. ఇది Regenstrief Institute, Inc. లేదా The UCUM Organization తో అనుబంధించబడలేదు, ఆమోదించబడలేదు లేదా ధృవీకరించబడలేదు.

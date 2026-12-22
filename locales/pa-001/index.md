@@ -12,19 +12,17 @@
 
 ਵੈੱਬਸਾਈਟ: <https://ucum-rust.github.io/pa-001/> · [ਅਨੁਵਾਦ](../../README.md#translations)
 
-ਇਸ ਕਰੇਟ ਦਾ ਨਾਮ `ucum-rust` ਹੈ ਕਿਉਂਕਿ crates.io 'ਤੇ `ucum` ਨਾਮ ਪਹਿਲਾਂ ਹੀ ਲਿਆ ਜਾ ਚੁੱਕਾ ਹੈ; ਲਾਇਬ੍ਰੇਰੀ `ucum_rust` ਵਜੋਂ ਆਯਾਤ ਹੁੰਦੀ ਹੈ ਅਤੇ ਬਾਈਨਰੀ `ucum` ਹੈ।
-
 ## ਇੰਸਟਾਲੇਸ਼ਨ
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## ਤੇਜ਼ ਸ਼ੁਰੂਆਤ
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | ਕਰੇਟ | ਸਥਿਤੀ (ਦਸੰਬਰ 2026) | ਨੋਟਸ |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, ਆਖਰੀ ਰੀਲੀਜ਼ 2020 | ਅੰਸ਼ਿਕ: ਇਕਾਈ ਸਾਰਣੀਆਂ 6–23 ਅਤੇ ਮਨਮਰਜ਼ੀ ਇਕਾਈਆਂ ਲਾਗੂ ਨਹੀਂ; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` 'ਤੇ ਨਿਰਭਰ; ਬਿਲਡ ਸਮੇਂ `roxmltree` ਨਾਲ XML ਪੜ੍ਹਦਾ ਹੈ |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-ਕੇਂਦਰਿਤ; `rust_decimal`, CLI, WASM; ਲਗਭਗ ਇੱਕ ਦਰਜਨ ਨਿਰਭਰਤਾਵਾਂ |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; ਸਿਫ਼ਰ ਨਿਰਭਰਤਾਵਾਂ; ਅਣ-ਬਦਲੀ ਅਧਿਕਾਰਤ ਸਾਰਣੀ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ; ਪੂਰਾ ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਪਾਸ ਕਰਦਾ ਹੈ |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; ਸਿਫ਼ਰ ਨਿਰਭਰਤਾਵਾਂ; ਅਣ-ਬਦਲੀ ਅਧਿਕਾਰਤ ਸਾਰਣੀ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ; ਪੂਰਾ ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਪਾਸ ਕਰਦਾ ਹੈ |
 
 ## ਵਿਕਾਸ
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 ਇਸ ਰਿਪੋਜ਼ਟਰੀ ਵਿੱਚਲਾ ਕੋਡ ਤੁਹਾਡੀ ਚੋਣ ਅਨੁਸਾਰ [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) ਜਾਂ [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) ਦੇ ਅਧੀਨ ਲਾਇਸੈਂਸਸ਼ੁਦਾ ਹੈ। ਵੇਰਵਿਆਂ ਲਈ [LICENSE.md](../../LICENSE.md) ਵੇਖੋ।
 
-**UCUM ਸਾਰਣੀ ਇਹਨਾਂ ਲਾਇਸੈਂਸਾਂ ਦੇ ਅਧੀਨ ਨਹੀਂ ਹੈ।** `data/ucum-essence.xml` UCUM Work ਹੈ। ਇਸ ਦਾ ਲਾਇਸੈਂਸ ਨੋਟਿਸ, ਮੂਲ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ:
+**UCUM ਸਾਰਣੀ ਇਹਨਾਂ ਲਾਇਸੈਂਸਾਂ ਦੇ ਅਧੀਨ ਨਹੀਂ ਹੈ।** `ucum-core/data/ucum-essence.xml` UCUM Work ਹੈ। ਇਸ ਦਾ ਲਾਇਸੈਂਸ ਨੋਟਿਸ, ਮੂਲ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-ਪੂਰਾ ਪਾਠ [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) ਵਿੱਚ ਹੈ। ਕਰੇਟ ਸਾਰਣੀ ਨੂੰ ਬਿਨਾਂ ਬਦਲਾਅ ਦੇ ਵੰਡਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ ਇਸ ਲਾਇਸੈਂਸ ਦੀ ਲੋੜ ਹੈ।
+ਪੂਰਾ ਪਾਠ [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) ਵਿੱਚ ਹੈ। ਕਰੇਟ ਸਾਰਣੀ ਨੂੰ ਬਿਨਾਂ ਬਦਲਾਅ ਦੇ ਵੰਡਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ ਇਸ ਲਾਇਸੈਂਸ ਦੀ ਲੋੜ ਹੈ।
 
-`tests/data/UcumFunctionalTests.xml` ਵਿੱਚ ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦਾ ਕਾਪੀਰਾਈਟ © 2008–2009 Grahame Grieve ਅਤੇ ਯੋਗਦਾਨੀਆਂ ਕੋਲ ਹੈ, ਅਤੇ ਇਹ [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) ਦੇ ਅਧੀਨ ਲਾਇਸੈਂਸਸ਼ੁਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਡੇਟਾ ਹੈ ਅਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੇਟ ਵਿੱਚ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ।
+`ucum-core/tests/data/UcumFunctionalTests.xml` ਵਿੱਚ ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦਾ ਕਾਪੀਰਾਈਟ © 2008–2009 Grahame Grieve ਅਤੇ ਯੋਗਦਾਨੀਆਂ ਕੋਲ ਹੈ, ਅਤੇ ਇਹ [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) ਦੇ ਅਧੀਨ ਲਾਇਸੈਂਸਸ਼ੁਦਾ ਹੈ। ਇਹ ਸਿਰਫ਼ ਟੈਸਟ ਡੇਟਾ ਹੈ ਅਤੇ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੇਟ ਵਿੱਚ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ।
 
 ਇਹ ਪ੍ਰੋਜੈਕਟ ਇੱਕ ਸੁਤੰਤਰ ਲਾਗੂਕਰਨ ਹੈ। ਇਹ Regenstrief Institute, Inc. ਜਾਂ The UCUM Organization ਨਾਲ ਜੁੜਿਆ, ਸਮਰਥਿਤ ਜਾਂ ਪ੍ਰਮਾਣਿਤ ਨਹੀਂ ਹੈ।

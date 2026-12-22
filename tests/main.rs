@@ -1,6 +1,5 @@
-//! Integration tests: one binary, one module per suite.
+//! Repository-wide and wrapper tests: one binary, one module per suite.
 
-mod api;
-mod functional;
+mod facade;
 mod locales;
 mod spec_citations;

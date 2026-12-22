@@ -12,19 +12,17 @@ Yi fassara, tantance, daidaita zuwa sigar asali, da juyar da raka'o'in awo a cik
 
 Shafin yanar gizo: <https://ucum-rust.github.io/ha-001/> · [Fassarori](../../README.md#translations)
 
-An sanya wa crate ɗin suna `ucum-rust` saboda an riga an ɗauki sunan `ucum` a crates.io; ana shigo da ɗakin karatu a matsayin `ucum_rust` kuma babban fayil ɗin shiri shi ne `ucum`.
-
 ## Sanyawa
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Farawa cikin sauri
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Cikakkun bayanai na ƙa'ida suna cikin [`spec/`](../../spec/README.md).
 
 | Crate | Matsayi (Disamba 2026) | Bayanai |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, sakin ƙarshe 2020 | Raguwa: teburin raka'o'i 6–23 da raka'o'i na bazuwa ba a aiwatar da su ba; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; ya dogara da `thiserror`; yana karanta XML da `roxmltree` a lokacin gini |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; na FHIRPath; `rust_decimal`, CLI, WASM; kusan dogara goma sha biyu |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; babu dogara ta waje; ya ƙunshi cikakken teburin hukuma ba tare da sauyi ba; yana cin nasarar dukkan gwaje-gwajen aiki |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; babu dogara ta waje; ya ƙunshi cikakken teburin hukuma ba tare da sauyi ba; yana cin nasarar dukkan gwaje-gwajen aiki |
 
 ## Haɓakawa
 
@@ -121,7 +118,7 @@ Duba [`CLAUDE.md`](../../CLAUDE.md) da [`AGENTS.md`](../../AGENTS.md) don ƙa'id
 
 Lambar da ke cikin wannan ma'ajiyar tana da lasisi bisa zaɓinka ƙarƙashin ɗaya daga cikin [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) ko [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Duba [LICENSE.md](../../LICENSE.md) don cikakkun bayanai.
 
-**Teburin UCUM ba ya ƙarƙashin waɗannan lasisocin.** `data/ucum-essence.xml` shi ne UCUM Work. Sanarwar lasisinsa, a asalin Turanci:
+**Teburin UCUM ba ya ƙarƙashin waɗannan lasisocin.** `ucum-core/data/ucum-essence.xml` shi ne UCUM Work. Sanarwar lasisinsa, a asalin Turanci:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Lambar da ke cikin wannan ma'ajiyar tana da lasisi bisa zaɓinka ƙarƙashin ɗa
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Cikakken rubutun yana cikin [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate ɗin yana rarraba teburin ba tare da sauyi ba, kamar yadda wannan lasisin yake buƙata.
+Cikakken rubutun yana cikin [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate ɗin yana rarraba teburin ba tare da sauyi ba, kamar yadda wannan lasisin yake buƙata.
 
-Gwaje-gwajen aiki a cikin `tests/data/UcumFunctionalTests.xml` suna da haƙƙin mallaka © 2008–2009 na Grahame Grieve da masu ba da gudummawa, ƙarƙashin lasisin [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Bayanan gwaji ne kawai kuma ba sa cikin crate ɗin da aka buga.
+Gwaje-gwajen aiki a cikin `ucum-core/tests/data/UcumFunctionalTests.xml` suna da haƙƙin mallaka © 2008–2009 na Grahame Grieve da masu ba da gudummawa, ƙarƙashin lasisin [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Bayanan gwaji ne kawai kuma ba sa cikin crate ɗin da aka buga.
 
 Wannan aikin aiwatarwa ne mai zaman kansa. Ba shi da alaƙa, goyon baya, ko takardar shaida daga Regenstrief Institute, Inc. ko The UCUM Organization.

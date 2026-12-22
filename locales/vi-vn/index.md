@@ -12,19 +12,17 @@ Phân tích cú pháp, xác thực, chuẩn hóa và quy đổi đơn vị đo l
 
 Trang web: <https://ucum-rust.github.io/vi-vn/> · [Bản dịch](../../README.md#translations)
 
-Crate có tên `ucum-rust` vì tên `ucum` trên crates.io đã có người dùng; thư viện được nhập là `ucum_rust` còn tệp thực thi là `ucum`.
-
 ## Cài đặt
 
 ```sh
-cargo add ucum-rust            # thư viện
+cargo add ucum            # thư viện
 cargo install ucum-cli         # công cụ dòng lệnh ucum
 ```
 
 ## Bắt đầu nhanh
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Các chi tiết quy phạm nằm trong [`spec/`](../../spec/README.md).
 
 | Crate | Trạng thái (12/2026) | Ghi chú |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, phát hành lần cuối năm 2020 | Chưa đầy đủ: chưa triển khai các bảng đơn vị 6–23 và đơn vị tùy ý; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; phụ thuộc vào `thiserror`; đọc XML bằng `roxmltree` tại thời điểm biên dịch |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; hướng tới FHIRPath; `rust_decimal`, CLI, WASM; khoảng một chục phụ thuộc |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; không có phụ thuộc; nhúng bảng chính thức chưa sửa đổi; vượt qua toàn bộ bộ kiểm thử chức năng |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; không có phụ thuộc; nhúng bảng chính thức chưa sửa đổi; vượt qua toàn bộ bộ kiểm thử chức năng |
 
 ## Phát triển
 
@@ -121,7 +118,7 @@ Xem [`CLAUDE.md`](../../CLAUDE.md) và [`AGENTS.md`](../../AGENTS.md) để bi�
 
 Mã nguồn trong kho này được cấp phép theo bất kỳ một trong các giấy phép sau: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) hoặc [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md), tùy bạn chọn. Xem [LICENSE.md](../../LICENSE.md) để biết chi tiết.
 
-**Bảng UCUM không thuộc các giấy phép đó.** `data/ucum-essence.xml` là UCUM Work. Thông báo giấy phép của nó, bằng tiếng Anh gốc:
+**Bảng UCUM không thuộc các giấy phép đó.** `ucum-core/data/ucum-essence.xml` là UCUM Work. Thông báo giấy phép của nó, bằng tiếng Anh gốc:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Mã nguồn trong kho này được cấp phép theo bất kỳ một trong các
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Toàn văn nằm trong [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate phân phối bảng này nguyên vẹn, đúng như giấy phép đó yêu cầu.
+Toàn văn nằm trong [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate phân phối bảng này nguyên vẹn, đúng như giấy phép đó yêu cầu.
 
-Bộ kiểm thử chức năng trong `tests/data/UcumFunctionalTests.xml` có bản quyền © 2008–2009 Grahame Grieve và những người đóng góp, được cấp phép theo [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Đây chỉ là dữ liệu kiểm thử và không nằm trong crate được phát hành.
+Bộ kiểm thử chức năng trong `ucum-core/tests/data/UcumFunctionalTests.xml` có bản quyền © 2008–2009 Grahame Grieve và những người đóng góp, được cấp phép theo [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Đây chỉ là dữ liệu kiểm thử và không nằm trong crate được phát hành.
 
 Dự án này là một bản triển khai độc lập. Nó không liên kết với, không được bảo trợ hay chứng nhận bởi Regenstrief Institute, Inc. hay The UCUM Organization.

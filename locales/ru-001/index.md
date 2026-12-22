@@ -12,19 +12,17 @@
 
 Сайт: <https://ucum-rust.github.io/ru-001/> · [Переводы](../../README.md#translations)
 
-Крейт называется `ucum-rust`, потому что имя `ucum` на crates.io занято; библиотека импортируется как `ucum_rust`, а исполняемый файл называется `ucum`.
-
 ## Установка
 
 ```sh
-cargo add ucum-rust            # библиотека
+cargo add ucum            # библиотека
 cargo install ucum-cli         # утилита командной строки ucum
 ```
 
 ## Быстрый старт
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Крейт | Состояние (дек. 2026) | Примечания |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, последний выпуск в 2020 | Частичная: таблицы единиц 6–23 и условные единицы не реализованы; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; зависит от `thiserror`; читает XML через `roxmltree` во время сборки |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; ориентирована на FHIRPath; `rust_decimal`, CLI, WASM; около дюжины зависимостей |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; ноль зависимостей; встраивает неизменённую официальную таблицу; проходит полный функциональный тестовый набор |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; ноль зависимостей; встраивает неизменённую официальную таблицу; проходит полный функциональный тестовый набор |
 
 ## Разработка
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 Код в этом репозитории распространяется на условиях любой одной из лицензий на ваш выбор: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) или [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Подробности — в [LICENSE.md](../../LICENSE.md).
 
-**Таблица UCUM не распространяется на условиях этих лицензий.** Файл `data/ucum-essence.xml` — это UCUM Work. Его лицензионное уведомление в оригинале на английском:
+**Таблица UCUM не распространяется на условиях этих лицензий.** Файл `ucum-core/data/ucum-essence.xml` — это UCUM Work. Его лицензионное уведомление в оригинале на английском:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Полный текст — в [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Крейт поставляет таблицу без изменений, как того требует эта лицензия.
+Полный текст — в [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Крейт поставляет таблицу без изменений, как того требует эта лицензия.
 
-Функциональный тестовый набор в `tests/data/UcumFunctionalTests.xml` — © 2008–2009 Grahame Grieve и участники, распространяется на условиях [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Это только тестовые данные, и в опубликованный крейт они не входят.
+Функциональный тестовый набор в `ucum-core/tests/data/UcumFunctionalTests.xml` — © 2008–2009 Grahame Grieve и участники, распространяется на условиях [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Это только тестовые данные, и в опубликованный крейт они не входят.
 
 Этот проект — независимая реализация. Он не связан с Regenstrief Institute, Inc. или The UCUM Organization, не одобрен и не сертифицирован ими.

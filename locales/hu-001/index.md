@@ -12,19 +12,17 @@ A **ucum-rust** a [Unified Code for Units of Measure](https://ucum.org/) (UCUM) 
 
 Weboldal: <https://ucum-rust.github.io/hu-001/> · [Fordítások](../../README.md#translations)
 
-A crate neve `ucum-rust`, mert a `ucum` név a crates.io-n már foglalt; a könyvtár `ucum_rust` néven importálható, a parancssori eszköz neve pedig `ucum`.
-
 ## Telepítés
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Gyors kezdés
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ A normatív részletek a [`spec/`](../../spec/README.md) könyvtárban találhat
 
 | Crate | Állapot (2026. dec.) | Megjegyzések |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, utolsó kiadás 2020 | Részleges: a 6–23. egységtáblák és a tetszőleges egységek hiányoznak; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; a `thiserror`-tól függ; fordításkor `roxmltree`-vel olvassa az XML-t |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-központú; `rust_decimal`, CLI, WASM; körülbelül egy tucat függőség |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nulla függőség; a változatlan hivatalos táblázatot tartalmazza; a teljes funkcionális tesztkészleten átmegy |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nulla függőség; a változatlan hivatalos táblázatot tartalmazza; a teljes funkcionális tesztkészleten átmegy |
 
 ## Fejlesztés
 
@@ -121,7 +118,7 @@ A projekt szabályait a [`CLAUDE.md`](../../CLAUDE.md) és az [`AGENTS.md`](../.
 
 A tárolóban található kód az Ön választása szerint az alábbiak valamelyike alatt használható fel: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) vagy [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Részletek: [LICENSE.md](../../LICENSE.md).
 
-**A UCUM-táblázat nem tartozik ezek hatálya alá.** A `data/ucum-essence.xml` a UCUM Work. Licencnyilatkozata az eredeti angol szöveggel:
+**A UCUM-táblázat nem tartozik ezek hatálya alá.** A `ucum-core/data/ucum-essence.xml` a UCUM Work. Licencnyilatkozata az eredeti angol szöveggel:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ A tárolóban található kód az Ön választása szerint az alábbiak valamely
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-A teljes szöveg a [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) fájlban olvasható. A crate a táblázatot változatlan formában terjeszti, ahogyan azt a licenc előírja.
+A teljes szöveg a [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) fájlban olvasható. A crate a táblázatot változatlan formában terjeszti, ahogyan azt a licenc előírja.
 
-A `tests/data/UcumFunctionalTests.xml` fájlban található funkcionális tesztkészlet szerzői joga © 2008–2009 Grahame Grieve és közreműködői, licence pedig az [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Ezek kizárólag tesztadatok, és nem részei a közzétett crate-nek.
+A `ucum-core/tests/data/UcumFunctionalTests.xml` fájlban található funkcionális tesztkészlet szerzői joga © 2008–2009 Grahame Grieve és közreműködői, licence pedig az [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Ezek kizárólag tesztadatok, és nem részei a közzétett crate-nek.
 
 Ez a projekt független megvalósítás. Nem áll kapcsolatban a Regenstrief Institute, Inc.-szel vagy a The UCUM Organizationnel, és azok nem hagyják jóvá vagy tanúsítják.

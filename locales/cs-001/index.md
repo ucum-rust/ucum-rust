@@ -12,19 +12,17 @@ Parsujte, ověřujte, převádějte do kanonického tvaru a přepočítávejte m
 
 Web: <https://ucum-rust.github.io/cs-001/> · [Překlady](../../README.md#translations)
 
-Crate se jmenuje `ucum-rust`, protože název `ucum` na crates.io je již obsazen; knihovna se importuje jako `ucum_rust` a binární program je `ucum`.
-
 ## Instalace
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Rychlý start
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Normativní podrobnosti jsou v [`spec/`](../../spec/README.md).
 
 | Crate | Stav (pro. 2026) | Poznámky |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, poslední vydání 2020 | Částečný: tabulky jednotek 6–23 a libovolné jednotky nejsou implementovány; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; závisí na `thiserror`; při sestavení čte XML pomocí `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; zaměřený na FHIRPath; `rust_decimal`, CLI, WASM; zhruba tucet závislostí |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nula závislostí; obsahuje neupravenou oficiální tabulku; prochází celou funkční testovací sadou |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nula závislostí; obsahuje neupravenou oficiální tabulku; prochází celou funkční testovací sadou |
 
 ## Vývoj
 
@@ -121,7 +118,7 @@ Pravidla projektu najdete v [`CLAUDE.md`](../../CLAUDE.md) a [`AGENTS.md`](../..
 
 Kód v tomto repozitáři je licencován podle vaší volby pod [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) nebo [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Podrobnosti viz [LICENSE.md](../../LICENSE.md).
 
-**Tabulka UCUM nespadá pod tyto licence.** `data/ucum-essence.xml` je UCUM Work. Její licenční oznámení v původní angličtině:
+**Tabulka UCUM nespadá pod tyto licence.** `ucum-core/data/ucum-essence.xml` je UCUM Work. Její licenční oznámení v původní angličtině:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Kód v tomto repozitáři je licencován podle vaší volby pod [MIT License](..
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Plný text je v [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate distribuuje tabulku v nezměněné podobě, jak tato licence vyžaduje.
+Plný text je v [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate distribuuje tabulku v nezměněné podobě, jak tato licence vyžaduje.
 
-Funkční testovací sada v `tests/data/UcumFunctionalTests.xml` podléhá autorským právům © 2008–2009 Grahame Grieve a přispěvatelů a je licencována pod [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Slouží pouze jako testovací data a není součástí publikovaného crate.
+Funkční testovací sada v `ucum-core/tests/data/UcumFunctionalTests.xml` podléhá autorským právům © 2008–2009 Grahame Grieve a přispěvatelů a je licencována pod [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Slouží pouze jako testovací data a není součástí publikovaného crate.
 
 Tento projekt je nezávislá implementace. Není přidružen k Regenstrief Institute, Inc. ani The UCUM Organization, ani jimi není schválen či certifikován.

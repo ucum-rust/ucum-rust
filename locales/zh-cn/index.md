@@ -12,19 +12,17 @@
 
 网站: <https://ucum-rust.github.io/zh-cn/> · [译本](../../README.md#translations)
 
-由于 crates.io 上的 `ucum` 名称已被占用，本 crate 命名为 `ucum-rust`；库以 `ucum_rust` 导入，命令行程序名为 `ucum`。
-
 ## 安装
 
 ```sh
-cargo add ucum-rust            # 库
+cargo add ucum            # 库
 cargo install ucum-cli         # ucum 命令行工具
 ```
 
 ## 快速上手
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Crate | 状态（2026 年 12 月） | 说明 |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0，最后发布于 2020 年 | 不完整：未实现单位表 6–23 和任意单位；CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0，2026 年 | MIT；依赖 `thiserror`；构建时用 `roxmltree` 读取 XML |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9，2026 年 | Apache-2.0；面向 FHIRPath；`rust_decimal`、命令行、WASM；约十几个依赖 |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零依赖；嵌入未经修改的官方表；通过完整的功能测试套件 |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零依赖；嵌入未经修改的官方表；通过完整的功能测试套件 |
 
 ## 开发
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 本仓库中的代码可任选以下任一许可证授权：[MIT 许可证](../../LICENSES/mit/index.md)、[Apache 许可证 2.0 版](../../LICENSES/apache-2.0/index.md)、[BSD 三条款许可证](../../LICENSES/bsd-3-clause/index.md)、[GNU 通用公共许可证 2.0 版](../../LICENSES/gpl-2.0-only/index.md) 或 [GNU 通用公共许可证 3.0 版](../../LICENSES/gpl-3.0-only/index.md)。详见 [LICENSE.md](../../LICENSE.md)。
 
-**UCUM 表不适用上述许可证。** `data/ucum-essence.xml` 属于 UCUM 作品（UCUM Work），其许可声明的英文原文如下：
+**UCUM 表不适用上述许可证。** `ucum-core/data/ucum-essence.xml` 属于 UCUM 作品（UCUM Work），其许可声明的英文原文如下：
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-完整文本见 [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md)。按照该许可证的要求，本 crate 以未经修改的形式附带该表。
+完整文本见 [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md)。按照该许可证的要求，本 crate 以未经修改的形式附带该表。
 
-`tests/data/UcumFunctionalTests.xml` 中的功能测试套件版权归 Grahame Grieve 及贡献者所有（© 2008–2009），采用 [Eclipse 公共许可证 1.0](https://www.eclipse.org/legal/epl-v10.html)。它仅是测试数据，不包含在发布的 crate 中。
+`ucum-core/tests/data/UcumFunctionalTests.xml` 中的功能测试套件版权归 Grahame Grieve 及贡献者所有（© 2008–2009），采用 [Eclipse 公共许可证 1.0](https://www.eclipse.org/legal/epl-v10.html)。它仅是测试数据，不包含在发布的 crate 中。
 
 本项目是独立实现，与 Regenstrief Institute, Inc. 或 The UCUM Organization 没有隶属关系，也未获得其认可或认证。

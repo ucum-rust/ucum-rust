@@ -21,10 +21,9 @@ and arbitrary units (`[iU]`, `[CFU]`, …).
 
 Website: <https://ucum-rust.github.io>
 
-The crate is named `ucum-rust` because the `ucum` name on crates.io is
-taken; the library imports as `ucum_rust`. The `ucum` binary is the
-[`ucum-cli`](ucum-cli/README.md) crate, and random fake UCUM data for tests
-is the [`ucum-random`](ucum-random/README.md) crate.
+The `ucum` crate is the library, with optional `fake` and `cli` features; it
+wraps `ucum-core` (the logic), `ucum-fake` (fake data for tests), and
+`ucum-cli` (the `ucum` command).
 
 ## Translations
 
@@ -56,15 +55,36 @@ is the [`ucum-random`](ucum-random/README.md) crate.
 ## Install
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
-cargo add --dev ucum-random    # random, valid fake UCUM data for tests
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
+```
+
+| Crate | What it holds |
+|---|---|
+| [`ucum`](https://crates.io/crates/ucum) | A thin wrapper over the crates below. Features: `fake`, `cli`, `full` (all off by default) |
+| [`ucum-core`](ucum-core/README.md) | All the logic; no dependencies |
+| [`ucum-fake`](ucum-fake/README.md) | Random, valid fake data for tests |
+| [`ucum-cli`](ucum-cli/README.md) | The `ucum` command |
+
+```sh
+cargo add ucum --features fake  # adds ucum::fake
+cargo add ucum --features cli   # adds ucum::cli (and ucum::fake)
+```
+
+On Debian or Ubuntu, you can build a package of the command from a checkout
+and install it. `make deb` writes amd64 and arm64 packages to
+`target/debian/` (it needs `dpkg-deb` and the Rust musl targets):
+
+```sh
+make deb
+sudo apt install ./target/debian/ucum_0.3.0-1_amd64.deb
 ```
 
 ## Quick start
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -90,7 +110,7 @@ assert_eq!(ucum.convert_quantity(&speed, "m/s")?, Quantity::new(10.0, "m/s"));
 
 // Human-readable names.
 assert_eq!(ucum.display_name("m3.kg-1.s-2")?, "(meter ^ 3) * (kilogram ^ -1) * (second ^ -2)");
-# Ok::<(), ucum_rust::Error>(())
+# Ok::<(), ucum::Error>(())
 ```
 
 Case-insensitive codes are supported too: `ucum.parse_with("MG/DL",
@@ -126,30 +146,30 @@ canonical:     0.0254 m
 ```
 
 Also: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`,
-`ucum random [KIND]`, `ucum license`. Every subcommand has its own `--help`.
+`ucum fake [KIND]`, `ucum license`. Every subcommand has its own `--help`.
 Exit status is 0 on success, 1 on an invalid unit or failed conversion, 2 on
 a usage error.
 
 ## Random fake data
 
-[`ucum-random`](ucum-random/README.md) generates UCUM data that `ucum-rust`
+[`ucum-fake`](ucum-fake/README.md) generates UCUM data that `ucum-core`
 has already checked: expressions that canonicalize, quantities, commensurable
 pairs, worked conversions, and invalid expressions for testing error paths.
 A seed makes it reproducible.
 
 ```console
-$ ucum random conversion --count 3 --seed 3 --common --special 0.3
+$ ucum fake conversion --count 3 --seed 3 --common --special 0.3
 0.006	[degF]	-17.7744444444444	Cel
 0.48	[mi_i]	2534.4	[ft_i]
 93.57	h	336852000	ms
-$ ucum random invalid --count 3 --seed 1
+$ ucum fake invalid --count 3 --seed 1
 [gil_br]{spermatozoa
 [ch_br] [Ch]
 [tbs_us])
 ```
 
-In Rust, `ucum_random::Generator::seeded(42)?.expression()` and friends;
-see the [`ucum-random` README](ucum-random/README.md).
+In Rust, `ucum_fake::Generator::seeded(42)?.expression()` and friends;
+see the [`ucum-fake` README](ucum-fake/README.md).
 
 ## What UCUM rules mean here
 
@@ -172,16 +192,15 @@ The normative details are in [`spec/`](spec/README.md).
 
 | Crate | Status (Dec 2026) | Notes |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, last released 2020 | Partial: unit tables 6–23 and arbitrary units not implemented; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depends on `thiserror`, reads the XML with `roxmltree` at build time |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-oriented, `rust_decimal`, CLI, WASM; about a dozen dependencies |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
 
 ## Development
 
 ```sh
-cargo test                            # all three crates: unit, integration, functional suite, doctests
-cargo clippy --all-targets -- -D warnings
+cargo test --all-features                            # all four crates: unit, integration, functional suite, doctests
+cargo clippy --all-targets --all-features -- -D warnings
 cargo fmt
 make ci-minimum-supported-rust-version  # check and test on Rust N-2 (MSRV) and N-1
 make test-coverage                    # cargo-llvm-cov report
@@ -202,7 +221,7 @@ The code in this repository is licensed under any one of the
 [GNU General Public License v3.0](LICENSES/gpl-3.0-only/index.md), at your
 option (`MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`). See [LICENSE.md](LICENSE.md) for the details.
 
-**The UCUM table is not under those licenses.** `data/ucum-essence.xml` is
+**The UCUM table is not under those licenses.** `ucum-core/data/ucum-essence.xml` is
 the UCUM Work:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
@@ -214,10 +233,10 @@ the UCUM Work:
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-The full text is in [`data/UCUM-LICENSE.md`](data/UCUM-LICENSE.md). The
+The full text is in [`ucum-core/data/UCUM-LICENSE.md`](ucum-core/data/UCUM-LICENSE.md). The
 crate ships the table unmodified, as that license requires.
 
-The functional test suite in `tests/data/UcumFunctionalTests.xml` is
+The functional test suite in `ucum-core/tests/data/UcumFunctionalTests.xml` is
 copyright © 2008–2009 Grahame Grieve and contributors, licensed under the
 [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). It is
 test data only and is not included in the published crate.

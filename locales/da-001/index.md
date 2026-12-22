@@ -12,19 +12,17 @@ Fortolk, valider, kanonisér og omregn måleenheder i Rust, med den komplette of
 
 Website: <https://ucum-rust.github.io/da-001/> · [Oversættelser](../../README.md#translations)
 
-Crate'n hedder `ucum-rust`, fordi navnet `ucum` på crates.io allerede er optaget; biblioteket importeres som `ucum_rust`, og programmet hedder `ucum`.
-
 ## Installation
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Kom i gang
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ De normative detaljer findes i [`spec/`](../../spec/README.md).
 
 | Crate | Status (dec. 2026) | Noter |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, senest udgivet 2020 | Delvis: enhedstabel 6–23 og vilkårlige enheder er ikke implementeret; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; afhænger af `thiserror`; læser XML med `roxmltree` ved bygning |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; rettet mod FHIRPath; `rust_decimal`, CLI, WASM; omkring et dusin afhængigheder |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nul afhængigheder; indlejrer den uændrede officielle tabel; består hele den funktionelle testsuite |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nul afhængigheder; indlejrer den uændrede officielle tabel; består hele den funktionelle testsuite |
 
 ## Udvikling
 
@@ -121,7 +118,7 @@ Se [`CLAUDE.md`](../../CLAUDE.md) og [`AGENTS.md`](../../AGENTS.md) for projekte
 
 Koden i dette repositorium er licenseret under en vilkårlig af [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) eller [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md), efter eget valg. Se [LICENSE.md](../../LICENSE.md) for detaljerne.
 
-**UCUM-tabellen er ikke omfattet af disse licenser.** `data/ucum-essence.xml` er UCUM Work. Dens licensmeddelelse, på originalsproget engelsk:
+**UCUM-tabellen er ikke omfattet af disse licenser.** `ucum-core/data/ucum-essence.xml` er UCUM Work. Dens licensmeddelelse, på originalsproget engelsk:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Koden i dette repositorium er licenseret under en vilkårlig af [MIT License](..
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Den fulde tekst findes i [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate'n leveres med den uændrede tabel, som licensen kræver.
+Den fulde tekst findes i [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate'n leveres med den uændrede tabel, som licensen kræver.
 
-Den funktionelle testsuite i `tests/data/UcumFunctionalTests.xml` er ophavsretligt beskyttet © 2008–2009 Grahame Grieve og bidragydere og licenseret under [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Den er kun testdata og indgår ikke i den udgivne crate.
+Den funktionelle testsuite i `ucum-core/tests/data/UcumFunctionalTests.xml` er ophavsretligt beskyttet © 2008–2009 Grahame Grieve og bidragydere og licenseret under [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Den er kun testdata og indgår ikke i den udgivne crate.
 
 Dette projekt er en uafhængig implementering. Det er ikke tilknyttet, godkendt eller certificeret af Regenstrief Institute, Inc. eller The UCUM Organization.

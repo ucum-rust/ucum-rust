@@ -1,21 +1,23 @@
 # 09 — Command-line tool
 
 The `ucum` binary is the `ucum-cli` crate (`cargo install ucum-cli`). It
-is a thin layer over `ucum-rust` and `ucum-random`; its logic is in the
+is a thin layer over `ucum-core` and `ucum-fake`; its logic is in the
 `ucum_cli` library so it can be tested and embedded.
 
 ## Rules
 
 **Rule 1.** The `ucum` binary exposes the library: `validate`,
 `convert`, `canonical`, `commensurable`, `display`, `info`, `search`,
-`table`, `random`, `license`, `version` (also `-V`/`--version`), and
+`table`, `fake`, `license`, `version` (also `-V`/`--version`), and
 `help` (also `-h`/`--help`).
 
 **Rule 2.** Exit status is 0 on success, 1 when an expression is invalid, a
 conversion fails, a search finds nothing, or two units are not
 commensurable, and 2 on a usage error. Numbers print with
 `format_number` (15 significant digits). Arguments that cannot be
-decoded as UTF-8 are a usage error.
+decoded as UTF-8 are a usage error. When the reader of the output goes
+away (a broken pipe, as in `ucum table | head -1`), `ucum` stops quietly
+with status 0.
 
 **Rule 3.** `ucum table --json` prints every prefix and atom, with each
 proper atom's canonical magnitude and unit, as JSON. The website generates
@@ -31,8 +33,8 @@ only, never of the library (spec/01 rule 2). A value that is well-formed
 but not a number (`ucum convert x m m`) is an invalid input, exit 1, not a
 usage error.
 
-**Rule 5.** `ucum random [KIND]` prints `--count` items (default 1) from
-`ucum-random` (spec/10), one per line: `atom`, `prefix`, `unit`,
+**Rule 5.** `ucum fake [KIND]` prints `--count` items (default 1) from
+`ucum-fake` (spec/10), one per line: `atom`, `prefix`, `unit`,
 `expression` (the default), `quantity`, `pair`, `conversion`, or
 `invalid`. Fields are tab-separated; `--json` prints one JSON object per
 line instead. `--seed` makes the output reproducible (spec/10 rule 2).

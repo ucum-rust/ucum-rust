@@ -12,19 +12,17 @@ Rust میں پیمائش کی اکائیوں کو پارس، تصدیق، کین
 
 ویب سائٹ: <https://ucum-rust.github.io/ur-001/> · [تراجم](../../README.md#translations)
 
-اس crate کا نام `ucum-rust` اس لیے ہے کہ crates.io پر `ucum` نام پہلے سے لیا جا چکا ہے؛ لائبریری `ucum_rust` کے نام سے امپورٹ ہوتی ہے اور بائنری `ucum` ہے۔
-
 ## انسٹالیشن
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## فوری آغاز
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Crate | حیثیت (دسمبر 2026) | نوٹس |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0، آخری ریلیز 2020 | جزوی: یونٹ جدول 6–23 اور من مانی اکائیاں نافذ نہیں؛ CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0، 2026 | MIT؛ `thiserror` پر منحصر؛ بلڈ کے وقت `roxmltree` سے XML پڑھتا ہے |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9، 2026 | Apache-2.0؛ FHIRPath پر مرکوز؛ `rust_decimal`، CLI، WASM؛ تقریباً درجن بھر انحصاریاں |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ صفر انحصاریاں؛ غیر ترمیم شدہ سرکاری جدول شامل کرتا ہے؛ مکمل فنکشنل ٹیسٹ سویٹ پاس کرتا ہے |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ صفر انحصاریاں؛ غیر ترمیم شدہ سرکاری جدول شامل کرتا ہے؛ مکمل فنکشنل ٹیسٹ سویٹ پاس کرتا ہے |
 
 ## ڈیولپمنٹ
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 اس ریپوزٹری کا کوڈ آپ کے اختیار پر [MIT License](../../LICENSES/mit/index.md)، [Apache License 2.0](../../LICENSES/apache-2.0/index.md)، [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md)، [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) یا [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) میں سے کسی بھی ایک کے تحت لائسنس یافتہ ہے۔ تفصیلات کے لیے [LICENSE.md](../../LICENSE.md) دیکھیں۔
 
-**UCUM جدول ان لائسنسوں کے تحت نہیں ہے۔** `data/ucum-essence.xml` UCUM Work ہے۔ اس کا لائسنس نوٹس، اصل انگریزی میں:
+**UCUM جدول ان لائسنسوں کے تحت نہیں ہے۔** `ucum-core/data/ucum-essence.xml` UCUM Work ہے۔ اس کا لائسنس نوٹس، اصل انگریزی میں:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-مکمل متن [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) میں ہے۔ crate جدول کو بلا ترمیم فراہم کرتا ہے، جیسا کہ اس لائسنس کا تقاضا ہے۔
+مکمل متن [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) میں ہے۔ crate جدول کو بلا ترمیم فراہم کرتا ہے، جیسا کہ اس لائسنس کا تقاضا ہے۔
 
-`tests/data/UcumFunctionalTests.xml` میں فنکشنل ٹیسٹ سویٹ کا کاپی رائٹ © 2008–2009 Grahame Grieve اور معاونین کے پاس ہے، اور یہ [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) کے تحت لائسنس یافتہ ہے۔ یہ صرف ٹیسٹ ڈیٹا ہے اور شائع شدہ crate میں شامل نہیں۔
+`ucum-core/tests/data/UcumFunctionalTests.xml` میں فنکشنل ٹیسٹ سویٹ کا کاپی رائٹ © 2008–2009 Grahame Grieve اور معاونین کے پاس ہے، اور یہ [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) کے تحت لائسنس یافتہ ہے۔ یہ صرف ٹیسٹ ڈیٹا ہے اور شائع شدہ crate میں شامل نہیں۔
 
 یہ پروجیکٹ ایک آزاد نفاذ ہے۔ اس کا Regenstrief Institute, Inc. یا The UCUM Organization سے کوئی الحاق نہیں، نہ ان کی طرف سے تائید یا توثیق ہے۔

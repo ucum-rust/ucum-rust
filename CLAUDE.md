@@ -1,10 +1,11 @@
 # CLAUDE.md
 
-Cargo workspace for the Unified Code for Units of Measure: the library crate
-`ucum-rust` (library `ucum_rust`) — parsing, validation, canonical forms,
-commensurability, conversion (including special and arbitrary units),
-quantities, display names — plus `ucum-cli` (binary `ucum`, clap) and
-`ucum-random` (random, valid fake UCUM data). Plus the website in
+Cargo workspace for the Unified Code for Units of Measure: `ucum` (the root
+package, a thin wrapper with features `fake`, `cli`, `full`), `ucum-core`
+(library `ucum_core`: parsing, validation, canonical forms, commensurability,
+conversion including special and arbitrary units, quantities, display names),
+`ucum-cli` (binary `ucum`, clap), and `ucum-fake` (random, valid fake UCUM
+data). Plus the website in
 `ucum-rust.github.io/`.
 
 ## Commands
@@ -13,11 +14,12 @@ When the user asks to publish, release the crate and deploy the website
 as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 
 - Build: `cargo build`
-- Test everything: `cargo test` (all three crates via `default-members`: unit,
+- Test everything: `cargo test` (all four crates via `default-members`: unit,
   `tests/main.rs` suites, doctests incl. READMEs)
-- One suite: `cargo test --test main functional` (or `api`, `spec_citations`);
-  the CLI suites are `cargo test -p ucum-cli --test main cli` (or `random`)
-- Lint (must stay clean): `cargo clippy --all-targets -- -D warnings`
+- One suite: `cargo test -p ucum-core --test main functional` (or `api`);
+  `cargo test --test main spec_citations` (or `locales`, `facade`);
+  the CLI suites are `cargo test -p ucum-cli --test main cli` (or `fake`)
+- Lint (must stay clean): `cargo clippy --all-targets --all-features -- -D warnings`
 - Format: `cargo fmt`
 - Everything CI runs: `make check`
 - Fast iterative local CI: `make smoke`, `make test-changed`, `make ci-fast`,
@@ -26,7 +28,7 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 - Rust N-2 (MSRV, `rust-version`) and N-1: `make ci-minimum-supported-rust-version`
   (`rust-toolchain.toml` pins N, the current stable)
 - Coverage: `make test-coverage` (cargo-llvm-cov)
-- Benchmarks: `make test-benchmarks` (criterion; `benches/ucum.rs`)
+- Benchmarks: `make test-benchmarks` (criterion; `ucum-core/benches/ucum.rs`)
 - Run the CLI: `cargo run --bin ucum -- <subcommand> [args...]`
 - Website: `cd ucum-rust.github.io && pnpm install && pnpm run dev`
 - Publish the website (spec/monorepo-github-pages/index.md): `make publish` (splits `ucum-rust.github.io/` and
@@ -34,21 +36,23 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 
 ## Layout
 
-- `src/xml.rs` — minimal XML reader for the essence file (spec/07 rule 3).
-- `src/essence.rs` — table model (`Prefix`, `Atom`, `Definition`), the
+- `src/lib.rs` — the `ucum` wrapper: re-exports only (spec/01 rule 7).
+- `ucum-core/src/xml.rs` — minimal XML reader for the essence file (spec/07 rule 3).
+- `ucum-core/src/essence.rs` — table model (`Prefix`, `Atom`, `Definition`), the
   embedded `ESSENCE_XML`, and `UCUM_COPYRIGHT_NOTICE`.
-- `src/parser.rs` + `src/ast.rs` — grammar and syntax tree (spec/02, spec/03).
-- `src/semantics.rs` — `Magnitude`, evaluation, `Canonical` (spec/04).
-- `src/special.rs` — special-unit functions (spec/05).
-- `src/registry.rs` — `Ucum`: table loading, atom resolution, the public API.
-- `src/display.rs` — display names (spec/08). `src/quantity.rs` — `Quantity`.
+- `ucum-core/src/parser.rs` + `ucum-core/src/ast.rs` — grammar and syntax tree (spec/02, spec/03).
+- `ucum-core/src/semantics.rs` — `Magnitude`, evaluation, `Canonical` (spec/04).
+- `ucum-core/src/special.rs` — special-unit functions (spec/05).
+- `ucum-core/src/registry.rs` — `Ucum`: table loading, atom resolution, the public API.
+- `ucum-core/src/display.rs` — display names (spec/08). `ucum-core/src/quantity.rs` — `Quantity`.
 - `ucum-cli/` — the `ucum` binary (spec/09): `src/args.rs` (clap
-  declarations), `src/commands.rs`, `src/random.rs`, `src/lib.rs` (`run`,
-  `run_from`, `Failure`), `src/main.rs` (thin), `tests/{cli,random}`.
-- `ucum-random/` — fake data (spec/10): `Rng` (SplitMix64), `Config`,
-  `Generator`, `Conversion`, `RandomError`; `examples/`.
-- `data/` — `ucum-essence.xml` and `UCUM-LICENSE.md`. **Never edit.**
-- `tests/` — the library's `main.rs` plus one module per suite; `tests/data/`
+  declarations), `src/commands.rs`, `src/fake.rs`, `src/lib.rs` (`run`,
+  `run_from`, `Failure`), `src/main.rs` (thin), `tests/{cli,fake}`.
+- `ucum-fake/` — fake data (spec/10): `Rng` (SplitMix64), `Config`,
+  `Generator`, `Conversion`, `FakeError`; `examples/`.
+- `ucum-core/data/` — `ucum-essence.xml` and `UCUM-LICENSE.md`. **Never edit.**
+- `tests/` — wrapper and repository-wide suites. `ucum-core/tests/` — the
+  library suites; `ucum-core/tests/data/`
   holds the EPL-licensed functional test file.
 - `skills/` — agent skills (user and maintainer); `llms.txt`/`llms.json`
   — machine-readable project summary. Keep both current with the API.
@@ -63,12 +67,13 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 1. **Spec-driven:** behavior changes start in `spec/*.md`; code cites rules as
    `spec/NN rule M`, and `tests/spec_citations` fails on a citation to a rule
    that does not exist. Renumbering a rule means updating its citations.
-2. **Never modify `data/ucum-essence.xml`** or transcribe it into Rust: the UCUM
+2. **Never modify `ucum-core/data/ucum-essence.xml`** or transcribe it into Rust: the UCUM
    License forbids modified or derivative versions of the table. Update it
    only by replacing it with a newer official release (spec/07 rule 1).
-3. **Zero runtime dependencies in `ucum-rust`**; the only dev-dependency is
-   `criterion` for `benches/` (spec/01 rule 2). `ucum-random` depends only on
-   `ucum-rust`; `ucum-cli` only on `ucum-rust`, `ucum-random`, and `clap`.
+3. **Zero runtime dependencies in `ucum-core`** (`ucum` depends only on
+   workspace crates); the only dev-dependency is
+   `criterion` for `ucum-core/benches/` (spec/01 rule 2). `ucum-fake` depends only on
+   `ucum-core`; `ucum-cli` only on `ucum-core`, `ucum-fake`, and `clap`.
    Add no others.
 4. **No panics on input:** no `unwrap`/`expect`/indexing/string slicing outside
    tests (clippy denies them); `#![forbid(unsafe_code)]` (spec/01 rule 4).

@@ -12,19 +12,17 @@ Tolka, validera, kanonisera och konvertera måttenheter i Rust, med den komplett
 
 Website: <https://ucum-rust.github.io/sv-se/> · [Översättningar](../../README.md#translations)
 
-Cratet heter `ucum-rust` eftersom namnet `ucum` på crates.io är upptaget; biblioteket importeras som `ucum_rust` och binären heter `ucum`.
-
 ## Installation
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Snabbstart
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ De normativa detaljerna finns i [`spec/`](../../spec/README.md).
 
 | Crate | Status (dec 2026) | Anmärkningar |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, senast utgiven 2020 | Partiell: enhetstabellerna 6–23 och godtyckliga enheter är inte implementerade; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; beror på `thiserror`; läser XML med `roxmltree` vid byggtid |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-orienterad; `rust_decimal`, CLI, WASM; ett dussin beroenden |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; noll beroenden; bäddar in den oförändrade officiella tabellen; klarar hela den funktionella testsviten |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; noll beroenden; bäddar in den oförändrade officiella tabellen; klarar hela den funktionella testsviten |
 
 ## Utveckling
 
@@ -121,7 +118,7 @@ Se [`CLAUDE.md`](../../CLAUDE.md) och [`AGENTS.md`](../../AGENTS.md) för projek
 
 Koden i detta repository är licensierad under någon av [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) eller [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md), efter eget val. Se [LICENSE.md](../../LICENSE.md) för detaljer.
 
-**UCUM-tabellen omfattas inte av dessa licenser.** `data/ucum-essence.xml` är UCUM Work. Dess licensmeddelande, på originalets engelska:
+**UCUM-tabellen omfattas inte av dessa licenser.** `ucum-core/data/ucum-essence.xml` är UCUM Work. Dess licensmeddelande, på originalets engelska:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Koden i detta repository är licensierad under någon av [MIT License](../../LIC
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Hela texten finns i [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Cratet levererar tabellen oförändrad, vilket den licensen kräver.
+Hela texten finns i [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Cratet levererar tabellen oförändrad, vilket den licensen kräver.
 
-The functional test suite in `tests/data/UcumFunctionalTests.xml` har upphovsrätt © 2008–2009 Grahame Grieve och bidragsgivare och är licensierad under [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Det är enbart testdata och ingår inte i det publicerade cratet.
+The functional test suite in `ucum-core/tests/data/UcumFunctionalTests.xml` har upphovsrätt © 2008–2009 Grahame Grieve och bidragsgivare och är licensierad under [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Det är enbart testdata och ingår inte i det publicerade cratet.
 
 Detta projekt är en oberoende implementation. Det är inte knutet till, godkänt av eller certifierat av Regenstrief Institute, Inc. eller The UCUM Organization.

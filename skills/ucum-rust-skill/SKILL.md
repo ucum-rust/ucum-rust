@@ -1,25 +1,26 @@
 ---
 name: ucum-rust-skill
-description: Use the ucum-rust crate or the ucum CLI to validate, canonicalize, compare, and convert UCUM unit expressions (mg/dL, mmol/L, Cel, [degF], [iU]/L) in Rust code or on the command line, and ucum-random to generate valid fake UCUM data for tests. Use when a task involves UCUM codes, FHIR Quantity units, lab-unit conversion, or UCUM test fixtures in Rust.
+description: Use the ucum crate or the ucum CLI to validate, canonicalize, compare, and convert UCUM unit expressions (mg/dL, mmol/L, Cel, [degF], [iU]/L) in Rust code or on the command line, and ucum-fake to generate valid fake UCUM data for tests. Use when a task involves UCUM codes, FHIR Quantity units, lab-unit conversion, or UCUM test fixtures in Rust.
 ---
 
 # Using ucum-rust
 
-`ucum-rust` implements UCUM 2.2 with zero runtime dependencies. Library: `ucum_rust`.
-CLI binary: `ucum`, from the `ucum-cli` crate. Fake data: the `ucum-random` crate.
+The `ucum` crate implements UCUM 2.2 with zero third-party dependencies by default.
+Features: `fake` (`ucum::fake`), `cli` (`ucum::cli`), `full`. Logic: `ucum-core`.
+CLI binary: `ucum`, from the `ucum-cli` crate. Fake data: the `ucum-fake` crate.
 
 ## Install
 
 ```sh
-cargo add ucum-rust        # library
+cargo add ucum        # library
 cargo install ucum-cli     # CLI
-cargo add --dev ucum-random  # fake data for tests
+cargo add --dev ucum-fake  # fake data for tests
 ```
 
 ## Library
 
 ```rust
-use ucum_rust::{ucum, Case, Quantity};
+use ucum::{ucum, Case, Quantity};
 
 let u = ucum()?;                                   // shared, loaded once
 u.validate("mg/dL")?;                              // Err for "mg/12h"
@@ -29,10 +30,10 @@ assert!(u.is_commensurable("mmol/L", "umol/mL")?);
 let q = u.convert_quantity(&u.parse_quantity("36 km/h")?, "m/s")?;
 let e = u.parse_with("MG/DL", Case::Insensitive)?; // "mg/dl"
 let name = u.display_name("m/s2")?;
-# Ok::<(), ucum_rust::Error>(())
+# Ok::<(), ucum::Error>(())
 ```
 
-Free functions `ucum_rust::{validate, parse, parse_with, parse_quantity,
+Free functions `ucum::{validate, parse, parse_with, parse_quantity,
 convert, canonical, is_commensurable, display_name}` wrap the shared registry,
 and `ast::Expression` and `Quantity` implement `FromStr`. `Ucum::from_xml` loads
 another `ucum-essence.xml` revision.
@@ -48,7 +49,7 @@ ucum display 'm3.kg-1.s-2'
 ucum info '[in_i]'
 ucum search inch
 ucum table --json
-ucum random quantity -n 10 --seed 7 --common   # fake data; kinds: atom prefix unit
+ucum fake quantity -n 10 --seed 7 --common   # fake data; kinds: atom prefix unit
                                                # expression quantity pair conversion invalid
 ```
 
@@ -56,10 +57,10 @@ The CLI exits with 0 on success, 1 on an invalid expression, failed
 conversion, unsuccessful search or incompatible dimensions, and 2 on
 usage errors including arguments that cannot be decoded as UTF-8.
 
-## Fake data (ucum-random)
+## Fake data (ucum-fake)
 
 ```rust,ignore
-use ucum_random::{Config, Generator};
+use ucum_fake::{Config, Generator};
 
 let mut fake = Generator::seeded(42)?;               // same seed, same data
 let e = fake.expression();                           // canonicalizes

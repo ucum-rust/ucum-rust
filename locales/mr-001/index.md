@@ -12,19 +12,17 @@
 
 वेबसाइट: <https://ucum-rust.github.io/mr-001/> · [भाषांतरे](../../README.md#translations)
 
-या क्रेटचे नाव `ucum-rust` आहे कारण crates.io वर `ucum` हे नाव आधीच घेतलेले आहे; लायब्ररी `ucum_rust` म्हणून आयात केली जाते आणि बायनेरी `ucum` आहे.
-
 ## स्थापना
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## झटपट सुरुवात
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | क्रेट | स्थिती (डिसेंबर 2026) | टिप्पण्या |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, शेवटची आवृत्ती 2020 | अपूर्ण: एकक तक्ते 6–23 आणि स्वैर एकके लागू नाहीत; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` वर अवलंबून; बिल्ड वेळी `roxmltree` ने XML वाचते |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-केंद्रित; `rust_decimal`, CLI, WASM; सुमारे डझनभर अवलंबित्व |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; शून्य अवलंबित्व; अपरिवर्तित अधिकृत तक्ता समाविष्ट करते; संपूर्ण कार्यात्मक चाचणी संच उत्तीर्ण होते |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; शून्य अवलंबित्व; अपरिवर्तित अधिकृत तक्ता समाविष्ट करते; संपूर्ण कार्यात्मक चाचणी संच उत्तीर्ण होते |
 
 ## विकास
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 या रिपॉझिटरीमधील कोड तुमच्या निवडीनुसार [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) किंवा [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) अंतर्गत परवानाकृत आहे. तपशिलांसाठी [LICENSE.md](../../LICENSE.md) पहा.
 
-**UCUM तक्ता या परवान्यांच्या अंतर्गत येत नाही.** `data/ucum-essence.xml` हे UCUM Work आहे. त्याची परवाना सूचना, मूळ इंग्रजीत:
+**UCUM तक्ता या परवान्यांच्या अंतर्गत येत नाही.** `ucum-core/data/ucum-essence.xml` हे UCUM Work आहे. त्याची परवाना सूचना, मूळ इंग्रजीत:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-संपूर्ण मजकूर [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) मध्ये आहे. या परवान्यानुसार क्रेट हा तक्ता कोणत्याही बदलाशिवाय वितरीत करते.
+संपूर्ण मजकूर [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) मध्ये आहे. या परवान्यानुसार क्रेट हा तक्ता कोणत्याही बदलाशिवाय वितरीत करते.
 
-`tests/data/UcumFunctionalTests.xml` मधील कार्यात्मक चाचणी संच © 2008–2009 Grahame Grieve आणि योगदानकर्त्यांच्या कॉपीराइट अंतर्गत आहे आणि [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) अंतर्गत परवानाकृत आहे. हा केवळ चाचणी डेटा आहे आणि प्रकाशित क्रेटमध्ये समाविष्ट नाही.
+`ucum-core/tests/data/UcumFunctionalTests.xml` मधील कार्यात्मक चाचणी संच © 2008–2009 Grahame Grieve आणि योगदानकर्त्यांच्या कॉपीराइट अंतर्गत आहे आणि [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) अंतर्गत परवानाकृत आहे. हा केवळ चाचणी डेटा आहे आणि प्रकाशित क्रेटमध्ये समाविष्ट नाही.
 
 हा प्रकल्प एक स्वतंत्र अंमलबजावणी आहे. याचा Regenstrief Institute, Inc. किंवा The UCUM Organization शी कोणताही संबंध नाही, तसेच त्यांच्याकडून समर्थित किंवा प्रमाणित केलेला नाही.

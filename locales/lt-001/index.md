@@ -12,19 +12,17 @@ Analizuokite, tikrinkite, kanonizuokite ir konvertuokite matavimo vienetus Rust 
 
 Svetainė: <https://ucum-rust.github.io/lt-001/> · [Vertimai](../../README.md#translations)
 
-Crate pavadinta `ucum-rust`, nes pavadinimas `ucum` crates.io sistemoje jau užimtas; biblioteka importuojama kaip `ucum_rust`, o vykdomoji programa yra `ucum`.
-
 ## Diegimas
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Greita pradžia
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Normatyvinė informacija pateikiama [`spec/`](../../spec/README.md).
 
 | Crate | Būsena (2026 m. gruodis) | Pastabos |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, paskutinis leidimas 2020 | Dalinis: vienetų lentelės 6–23 ir laisvieji vienetai neįgyvendinti; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; priklauso nuo `thiserror`; kompiliavimo metu skaito XML su `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; skirtas FHIRPath; `rust_decimal`, CLI, WASM; apie tuziną priklausomybių |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; be priklausomybių; įterpia nepakeistą oficialią lentelę; išlaiko visą funkcinių testų rinkinį |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; be priklausomybių; įterpia nepakeistą oficialią lentelę; išlaiko visą funkcinių testų rinkinį |
 
 ## Kūrimas
 
@@ -121,7 +118,7 @@ Projekto taisykles rasite [`CLAUDE.md`](../../CLAUDE.md) ir [`AGENTS.md`](../../
 
 Kodas šioje saugykloje licencijuojamas jūsų pasirinkimu pagal vieną iš šių licencijų: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) arba [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Išsamiau žr. [LICENSE.md](../../LICENSE.md).
 
-**Šios licencijos netaikomos UCUM lentelei.** `data/ucum-essence.xml` yra UCUM Work. Jos licencijos pranešimas originalo anglų kalba:
+**Šios licencijos netaikomos UCUM lentelei.** `ucum-core/data/ucum-essence.xml` yra UCUM Work. Jos licencijos pranešimas originalo anglų kalba:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Kodas šioje saugykloje licencijuojamas jūsų pasirinkimu pagal vieną iš ši�
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Visas tekstas yra [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate platina lentelę nepakeistą, kaip reikalauja ši licencija.
+Visas tekstas yra [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate platina lentelę nepakeistą, kaip reikalauja ši licencija.
 
-Funkcinių testų rinkinio faile `tests/data/UcumFunctionalTests.xml` autorių teisės priklauso © 2008–2009 Grahame Grieve ir bendraautoriams, licencijuota pagal [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Tai tik testų duomenys ir jie neįtraukiami į publikuotą crate.
+Funkcinių testų rinkinio faile `ucum-core/tests/data/UcumFunctionalTests.xml` autorių teisės priklauso © 2008–2009 Grahame Grieve ir bendraautoriams, licencijuota pagal [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Tai tik testų duomenys ir jie neįtraukiami į publikuotą crate.
 
 Šis projektas yra nepriklausomas įgyvendinimas. Jis nėra susijęs su Regenstrief Institute, Inc. ar The UCUM Organization, ir nėra jų patvirtintas ar sertifikuotas.

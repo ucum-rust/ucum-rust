@@ -12,19 +12,17 @@
 
 Ιστότοπος: <https://ucum-rust.github.io/el-001/> · [Μεταφράσεις](../../README.md#translations)
 
-Το crate ονομάζεται `ucum-rust` επειδή το όνομα `ucum` στο crates.io είναι κατειλημμένο· η βιβλιοθήκη εισάγεται ως `ucum_rust` και το εκτελέσιμο είναι `ucum`.
-
 ## Εγκατάσταση
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Γρήγορη εκκίνηση
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Crate | Κατάσταση (Δεκ. 2026) | Σημειώσεις |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, τελευταία έκδοση 2020 | Μερικό: οι πίνακες μονάδων 6–23 και οι αυθαίρετες μονάδες δεν υλοποιούνται· CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT· εξαρτάται από το `thiserror`· διαβάζει την XML με `roxmltree` κατά τη μεταγλώττιση |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0· προσανατολισμένο στο FHIRPath· `rust_decimal`, CLI, WASM· περίπου δώδεκα εξαρτήσεις |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`· μηδέν εξαρτήσεις· ενσωματώνει τον αμετάβλητο επίσημο πίνακα· περνά όλη τη λειτουργική σουίτα δοκιμών |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`· μηδέν εξαρτήσεις· ενσωματώνει τον αμετάβλητο επίσημο πίνακα· περνά όλη τη λειτουργική σουίτα δοκιμών |
 
 ## Ανάπτυξη
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 Ο κώδικας σε αυτό το αποθετήριο αδειοδοτείται κατά την επιλογή σας υπό [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) ή [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Δείτε το [LICENSE.md](../../LICENSE.md) για λεπτομέρειες.
 
-**Ο πίνακας UCUM δεν καλύπτεται από αυτές τις άδειες.** Το `data/ucum-essence.xml` είναι το UCUM Work. Η σημείωση άδειας χρήσης του, στο πρωτότυπο αγγλικό κείμενο:
+**Ο πίνακας UCUM δεν καλύπτεται από αυτές τις άδειες.** Το `ucum-core/data/ucum-essence.xml` είναι το UCUM Work. Η σημείωση άδειας χρήσης του, στο πρωτότυπο αγγλικό κείμενο:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Το πλήρες κείμενο βρίσκεται στο [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Το crate διανέμει τον πίνακα αμετάβλητο, όπως απαιτεί αυτή η άδεια.
+Το πλήρες κείμενο βρίσκεται στο [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Το crate διανέμει τον πίνακα αμετάβλητο, όπως απαιτεί αυτή η άδεια.
 
-Η λειτουργική σουίτα δοκιμών στο `tests/data/UcumFunctionalTests.xml` φέρει πνευματικά δικαιώματα © 2008–2009 Grahame Grieve και συνεργάτες, υπό την [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Αποτελεί μόνο δεδομένα δοκιμών και δεν περιλαμβάνεται στο δημοσιευμένο crate.
+Η λειτουργική σουίτα δοκιμών στο `ucum-core/tests/data/UcumFunctionalTests.xml` φέρει πνευματικά δικαιώματα © 2008–2009 Grahame Grieve και συνεργάτες, υπό την [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Αποτελεί μόνο δεδομένα δοκιμών και δεν περιλαμβάνεται στο δημοσιευμένο crate.
 
 Αυτό το έργο είναι μια ανεξάρτητη υλοποίηση. Δεν συνδέεται, δεν εγκρίνεται και δεν πιστοποιείται από το Regenstrief Institute, Inc. ή το The UCUM Organization.

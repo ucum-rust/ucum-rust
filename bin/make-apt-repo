@@ -1,0 +1,47 @@
+#!/bin/sh
+# Turn the packages in target/debian/ into a signed apt repository in
+# target/apt-repo/, ready to be served as static files.
+#
+# Usage: APT_SIGNING_KEY=<gpg key id> bin/make-apt-repo
+# Needs: dpkg-scanpackages, gpg.
+
+set -eu
+
+cd "$(dirname "$0")/.."
+umask 022
+
+: "${APT_SIGNING_KEY:?set APT_SIGNING_KEY to the gpg key that signs the repository}"
+
+repo=target/apt-repo
+rm -rf "$repo"
+mkdir -p "$repo"
+cp target/debian/*.deb "$repo/"
+cd "$repo"
+
+dpkg-scanpackages --multiversion . > Packages
+gzip -9nc Packages > Packages.gz
+
+sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -d' ' -f1
+    else
+        shasum -a 256 "$1" | cut -d' ' -f1
+    fi
+}
+
+{
+    echo "Origin: ucum-rust"
+    echo "Label: ucum-rust"
+    echo "Architectures: amd64 arm64"
+    echo "Date: $(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S UTC')"
+    echo "SHA256:"
+    for f in Packages Packages.gz; do
+        echo " $(sha256 "$f") $(wc -c < "$f" | tr -d ' ') $f"
+    done
+} > Release
+
+gpg --batch --yes --local-user "$APT_SIGNING_KEY" --clearsign -o InRelease Release
+gpg --batch --yes --local-user "$APT_SIGNING_KEY" --armor --detach-sign -o Release.gpg Release
+gpg --batch --yes --export "$APT_SIGNING_KEY" > ucum-rust.gpg
+
+echo "wrote $repo"

@@ -12,19 +12,17 @@ Parsējiet, validējiet, kanonizējiet un pārveidojiet mērvienības Rust valod
 
 Tīmekļa vietne: <https://ucum-rust.github.io/lv-001/> · [Tulkojumi](../../README.md#translations)
 
-Crate nosaukums ir `ucum-rust`, jo nosaukums `ucum` vietnē crates.io jau ir aizņemts; bibliotēku importē kā `ucum_rust`, bet izpildāmā programma ir `ucum`.
-
 ## Uzstādīšana
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Ātrais sākums
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Normatīvā informācija ir pieejama [`spec/`](../../spec/README.md).
 
 | Crate | Statuss (2026. g. dec.) | Piezīmes |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, pēdējais izlaidums 2020 | Daļējs: vienību tabulas 6–23 un patvaļīgās vienības nav ieviestas; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; atkarīgs no `thiserror`; kompilācijas laikā nolasa XML ar `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orientēts uz FHIRPath; `rust_decimal`, CLI, WASM; apmēram ducis atkarību |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bez atkarībām; ietver nemainītu oficiālo tabulu; iztur visu funkcionālo testu kopu |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bez atkarībām; ietver nemainītu oficiālo tabulu; iztur visu funkcionālo testu kopu |
 
 ## Izstrāde
 
@@ -121,7 +118,7 @@ Skatiet [`CLAUDE.md`](../../CLAUDE.md) un [`AGENTS.md`](../../AGENTS.md) projekt
 
 Kods šajā repozitorijā ir licencēts pēc jūsu izvēles saskaņā ar kādu no šīm licencēm: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) vai [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Sīkāku informāciju skatiet [LICENSE.md](../../LICENSE.md).
 
-**UCUM tabula neietilpst šajās licencēs.** `data/ucum-essence.xml` ir UCUM Work. Tās licences paziņojums oriģinālajā angļu valodā:
+**UCUM tabula neietilpst šajās licencēs.** `ucum-core/data/ucum-essence.xml` ir UCUM Work. Tās licences paziņojums oriģinālajā angļu valodā:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Kods šajā repozitorijā ir licencēts pēc jūsu izvēles saskaņā ar kādu n
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Pilns teksts atrodas [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate izplata tabulu nemainītu, kā to pieprasa šī licence.
+Pilns teksts atrodas [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate izplata tabulu nemainītu, kā to pieprasa šī licence.
 
-Funkcionālo testu kopai failā `tests/data/UcumFunctionalTests.xml` autortiesības pieder © 2008–2009 Grahame Grieve un līdzautoriem, un tā ir licencēta saskaņā ar [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Tie ir tikai testa dati un nav iekļauti publicētajā crate.
+Funkcionālo testu kopai failā `ucum-core/tests/data/UcumFunctionalTests.xml` autortiesības pieder © 2008–2009 Grahame Grieve un līdzautoriem, un tā ir licencēta saskaņā ar [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Tie ir tikai testa dati un nav iekļauti publicētajā crate.
 
 Šis projekts ir neatkarīga implementācija. Tas nav saistīts ar Regenstrief Institute, Inc. vai The UCUM Organization un nav to apstiprināts vai sertificēts.

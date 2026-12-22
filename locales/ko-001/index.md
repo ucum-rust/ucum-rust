@@ -12,19 +12,17 @@ Rust에서 측정 단위를 파싱, 검증, 정규화, 변환합니다. 공식 U
 
 웹사이트: <https://ucum-rust.github.io/ko-001/> · [번역](../../README.md#translations)
 
-crates.io에서 `ucum` 이름은 이미 사용 중이므로 이 크레이트의 이름은 `ucum-rust`입니다. 라이브러리는 `ucum_rust`로 가져오고(import) 바이너리는 `ucum`입니다.
-
 ## 설치
 
 ```sh
-cargo add ucum-rust            # 라이브러리
+cargo add ucum            # 라이브러리
 cargo install ucum-cli         # ucum 명령줄 도구
 ```
 
 ## 빠른 시작
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | 크레이트 | 상태 (2026년 12월) | 비고 |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, 2020년 마지막 릴리스 | 부분 구현: 단위 표 6–23과 임의 단위 미구현; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026년 | MIT; `thiserror`에 의존; 빌드 시 `roxmltree`로 XML을 읽음 |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026년 | Apache-2.0; FHIRPath 지향; `rust_decimal`, CLI, WASM; 의존성 약 12개 |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; 의존성 없음; 수정되지 않은 공식 표를 내장; 기능 테스트 스위트 전체 통과 |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; 의존성 없음; 수정되지 않은 공식 표를 내장; 기능 테스트 스위트 전체 통과 |
 
 ## 개발
 
@@ -121,7 +118,7 @@ make publish                          # 웹사이트 서브트리를 pages 저�
 
 이 저장소의 코드는 [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md), [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) 중 원하는 하나를 선택하여 사용할 수 있습니다. 자세한 내용은 [LICENSE.md](../../LICENSE.md)를 참고하세요.
 
-**UCUM 표는 위 라이선스의 적용 대상이 아닙니다.** `data/ucum-essence.xml`은 UCUM Work입니다. 해당 라이선스 고지는 영어 원문 그대로 다음과 같습니다.
+**UCUM 표는 위 라이선스의 적용 대상이 아닙니다.** `ucum-core/data/ucum-essence.xml`은 UCUM Work입니다. 해당 라이선스 고지는 영어 원문 그대로 다음과 같습니다.
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # 웹사이트 서브트리를 pages 저�
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-전문은 [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md)에 있습니다. 해당 라이선스가 요구하는 대로 이 크레이트는 표를 수정 없이 배포합니다.
+전문은 [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md)에 있습니다. 해당 라이선스가 요구하는 대로 이 크레이트는 표를 수정 없이 배포합니다.
 
-`tests/data/UcumFunctionalTests.xml`의 기능 테스트 스위트는 저작권 © 2008–2009 Grahame Grieve 및 기여자에게 있으며 [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html)에 따라 라이선스됩니다. 테스트 데이터일 뿐이며 배포되는 크레이트에는 포함되지 않습니다.
+`ucum-core/tests/data/UcumFunctionalTests.xml`의 기능 테스트 스위트는 저작권 © 2008–2009 Grahame Grieve 및 기여자에게 있으며 [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html)에 따라 라이선스됩니다. 테스트 데이터일 뿐이며 배포되는 크레이트에는 포함되지 않습니다.
 
 이 프로젝트는 독립적인 구현입니다. Regenstrief Institute, Inc. 또는 The UCUM Organization과 제휴 관계가 아니며, 이들의 보증이나 인증을 받지 않았습니다.

@@ -12,19 +12,17 @@ Parsige, valideerige, kanoniseerige ja teisendage mõõtühikuid Rustis täielik
 
 Veebisait: <https://ucum-rust.github.io/et-001/> · [Tõlked](../../README.md#translations)
 
-Crate'i nimi on `ucum-rust`, kuna nimi `ucum` on crates.io-s juba hõivatud; teeki imporditakse kui `ucum_rust` ja käivitatav fail on `ucum`.
-
 ## Paigaldamine
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Kiire algus
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Normatiivsed üksikasjad on kaustas [`spec/`](../../spec/README.md).
 
 | Crate | Seis (dets 2026) | Märkused |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, viimati välja antud 2020 | Osaline: ühikute tabelid 6–23 ja meelevaldsed ühikud puuduvad; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; sõltub paketist `thiserror`; loeb XML-i kompileerimisel `roxmltree` abil |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; suunatud FHIRPathile; `rust_decimal`, CLI, WASM; umbes tosin sõltuvust |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; null sõltuvust; sisaldab muutmata ametlikku tabelit; läbib kogu funktsionaalse testikomplekti |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; null sõltuvust; sisaldab muutmata ametlikku tabelit; läbib kogu funktsionaalse testikomplekti |
 
 ## Arendus
 
@@ -121,7 +118,7 @@ Projekti reeglid leiate failidest [`CLAUDE.md`](../../CLAUDE.md) ja [`AGENTS.md`
 
 Selle hoidla kood on litsentsitud teie valikul ühe järgneva litsentsi alusel: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) või [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Üksikasjad leiate failist [LICENSE.md](../../LICENSE.md).
 
-**UCUM-i tabel ei kuulu nende litsentside alla.** `data/ucum-essence.xml` on UCUM Work. Selle litsentsiteade algses inglise keeles:
+**UCUM-i tabel ei kuulu nende litsentside alla.** `ucum-core/data/ucum-essence.xml` on UCUM Work. Selle litsentsiteade algses inglise keeles:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Selle hoidla kood on litsentsitud teie valikul ühe järgneva litsentsi alusel: 
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Täistekst on failis [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate levitab tabelit muutmata kujul, nagu see litsents nõuab.
+Täistekst on failis [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate levitab tabelit muutmata kujul, nagu see litsents nõuab.
 
-Funktsionaalne testikomplekt failis `tests/data/UcumFunctionalTests.xml` on autoriõigusega kaitstud © 2008–2009 Grahame Grieve ja kaasautorid ning litsentsitud litsentsi [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) alusel. Need on ainult testiandmed ega kuulu avaldatud crate'i.
+Funktsionaalne testikomplekt failis `ucum-core/tests/data/UcumFunctionalTests.xml` on autoriõigusega kaitstud © 2008–2009 Grahame Grieve ja kaasautorid ning litsentsitud litsentsi [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) alusel. Need on ainult testiandmed ega kuulu avaldatud crate'i.
 
 See projekt on sõltumatu teostus. See ei ole seotud asutusega Regenstrief Institute, Inc. ega organisatsiooniga The UCUM Organization ega ole nende poolt heaks kiidetud või sertifitseeritud.

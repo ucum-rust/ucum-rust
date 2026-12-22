@@ -3,5 +3,5 @@
 # Prints a summary and writes an HTML report to target/llvm-cov/html/.
 set -eu
 cd "$(dirname "$0")/.."
-cargo llvm-cov --all-targets --html
+cargo llvm-cov --all-targets --all-features --html
 cargo llvm-cov report --summary-only

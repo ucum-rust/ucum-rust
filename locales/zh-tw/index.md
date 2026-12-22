@@ -12,19 +12,17 @@
 
 網站: <https://ucum-rust.github.io/zh-tw/> · [翻譯版本](../../README.md#translations)
 
-由於 crates.io 上的 `ucum` 名稱已被占用，本 crate 命名為 `ucum-rust`；函式庫以 `ucum_rust` 匯入，命令列程式名為 `ucum`。
-
 ## 安裝
 
 ```sh
-cargo add ucum-rust            # 函式庫
+cargo add ucum            # 函式庫
 cargo install ucum-cli         # ucum 命令列工具
 ```
 
 ## 快速上手
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Crate | 狀態（2026 年 12 月） | 說明 |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0，最後發布於 2020 年 | 不完整：未實作單位表 6–23 與任意單位；CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0，2026 年 | MIT；相依 `thiserror`；建置時用 `roxmltree` 讀取 XML |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9，2026 年 | Apache-2.0；面向 FHIRPath；`rust_decimal`、命令列、WASM；約十幾個相依套件 |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零相依套件；嵌入未經修改的官方表；通過完整的功能測試套件 |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零相依套件；嵌入未經修改的官方表；通過完整的功能測試套件 |
 
 ## 開發
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 本儲存庫中的程式碼可任選以下任一授權條款：[MIT 授權條款](../../LICENSES/mit/index.md)、[Apache 授權條款 2.0 版](../../LICENSES/apache-2.0/index.md)、[BSD 三條款授權條款](../../LICENSES/bsd-3-clause/index.md)、[GNU 通用公共授權條款 2.0 版](../../LICENSES/gpl-2.0-only/index.md)或 [GNU 通用公共授權條款 3.0 版](../../LICENSES/gpl-3.0-only/index.md)。詳見 [LICENSE.md](../../LICENSE.md)。
 
-**UCUM 表不適用上述授權條款。** `data/ucum-essence.xml` 屬於 UCUM 作品（UCUM Work），其授權聲明的英文原文如下：
+**UCUM 表不適用上述授權條款。** `ucum-core/data/ucum-essence.xml` 屬於 UCUM 作品（UCUM Work），其授權聲明的英文原文如下：
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-完整內容見 [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md)。依照該授權條款的要求，本 crate 以未經修改的形式附帶該表。
+完整內容見 [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md)。依照該授權條款的要求，本 crate 以未經修改的形式附帶該表。
 
-`tests/data/UcumFunctionalTests.xml` 中的功能測試套件著作權歸 Grahame Grieve 及貢獻者所有（© 2008–2009），採用 [Eclipse 公共授權條款 1.0](https://www.eclipse.org/legal/epl-v10.html)。它僅是測試資料，不包含在發布的 crate 中。
+`ucum-core/tests/data/UcumFunctionalTests.xml` 中的功能測試套件著作權歸 Grahame Grieve 及貢獻者所有（© 2008–2009），採用 [Eclipse 公共授權條款 1.0](https://www.eclipse.org/legal/epl-v10.html)。它僅是測試資料，不包含在發布的 crate 中。
 
 本專案為獨立實作，與 Regenstrief Institute, Inc. 或 The UCUM Organization 沒有隸屬關係，也未獲得其認可或認證。

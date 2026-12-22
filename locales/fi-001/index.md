@@ -12,19 +12,17 @@ Jäsennä, validoi, kanonisoi ja muunna mittayksiköitä Rustissa täydellisen v
 
 Verkkosivusto: <https://ucum-rust.github.io/fi-001/> · [Käännökset](../../README.md#translations)
 
-Crate on nimetty `ucum-rust`-nimellä, koska nimi `ucum` on crates.io-palvelussa jo varattu; kirjasto tuodaan nimellä `ucum_rust` ja suoritettava ohjelma on `ucum`.
-
 ## Asennus
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Pika-aloitus
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Normatiiviset yksityiskohdat ovat kansiossa [`spec/`](../../spec/README.md).
 
 | Crate | Tila (joulu 2026) | Huomautukset |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, viimeisin julkaisu 2020 | Osittainen: yksikkötaulukot 6–23 ja mielivaltaiset yksiköt puuttuvat; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; riippuu `thiserror`-cratesta; lukee XML:n käännösaikana `roxmltree`-kirjastolla |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-painotteinen; `rust_decimal`, CLI, WASM; noin tusina riippuvuutta |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nolla riippuvuutta; sisältää muuttamattoman virallisen taulukon; läpäisee koko toiminnallisen testisarjan |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nolla riippuvuutta; sisältää muuttamattoman virallisen taulukon; läpäisee koko toiminnallisen testisarjan |
 
 ## Kehitys
 
@@ -121,7 +118,7 @@ Katso projektin säännöt tiedostoista [`CLAUDE.md`](../../CLAUDE.md) ja [`AGEN
 
 Tämän arkiston koodi on lisensoitu valintasi mukaan jollakin seuraavista lisensseistä: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) tai [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Katso lisätiedot tiedostosta [LICENSE.md](../../LICENSE.md).
 
-**UCUM-taulukko ei kuulu näiden lisenssien piiriin.** `data/ucum-essence.xml` on UCUM Work. Sen lisenssi-ilmoitus alkuperäisellä englannin kielellä:
+**UCUM-taulukko ei kuulu näiden lisenssien piiriin.** `ucum-core/data/ucum-essence.xml` on UCUM Work. Sen lisenssi-ilmoitus alkuperäisellä englannin kielellä:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Tämän arkiston koodi on lisensoitu valintasi mukaan jollakin seuraavista lisen
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Koko teksti on tiedostossa [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate jakelee taulukon muuttamattomana, kuten kyseinen lisenssi edellyttää.
+Koko teksti on tiedostossa [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate jakelee taulukon muuttamattomana, kuten kyseinen lisenssi edellyttää.
 
-Tiedostossa `tests/data/UcumFunctionalTests.xml` olevan toiminnallisen testisarjan tekijänoikeudet kuuluvat © 2008–2009 Grahame Grievelle ja avustajille, ja se on lisensoitu [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) -lisenssillä. Se on vain testiaineistoa eikä sisälly julkaistuun crateen.
+Tiedostossa `ucum-core/tests/data/UcumFunctionalTests.xml` olevan toiminnallisen testisarjan tekijänoikeudet kuuluvat © 2008–2009 Grahame Grievelle ja avustajille, ja se on lisensoitu [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) -lisenssillä. Se on vain testiaineistoa eikä sisälly julkaistuun crateen.
 
 Tämä projekti on itsenäinen toteutus. Se ei ole sidoksissa Regenstrief Institute, Inc:iin tai The UCUM Organizationiin eikä niiden hyväksymä tai sertifioima.

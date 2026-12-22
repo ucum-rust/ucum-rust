@@ -12,11 +12,11 @@ short version.
 
 1. **Spec first.** Behavior changes start in `spec/*.md`. Code cites
    `spec/NN rule M`; `tests/spec_citations` fails on a dangling citation.
-2. **Never edit `data/ucum-essence.xml`** or copy its content into Rust (UCUM
+2. **Never edit `ucum-core/data/ucum-essence.xml`** or copy its content into Rust (UCUM
    License). Replace it only with a newer official release (spec/07 rule 1).
-3. **Zero runtime dependencies in the library**; `criterion` (for `benches/`)
-   is the only dev-dependency (spec/01 rule 2). `ucum-random` depends only on
-   `ucum-rust`; `ucum-cli` only on `ucum-rust`, `ucum-random`, and `clap`.
+3. **Zero runtime dependencies in the library**; `criterion` (for `ucum-core/benches/`)
+   is the only dev-dependency (spec/01 rule 2). `ucum-fake` depends only on
+   `ucum-core`; `ucum-cli` only on `ucum-core`, `ucum-fake`, and `clap`.
    Tools run as cargo subcommands (`cargo llvm-cov`, `cargo mutants`) are
    fine; other crates are not.
 4. **No panics on input**, no `unsafe`. Clippy denies unwrap/expect/indexing/
@@ -36,8 +36,8 @@ short version.
 | Coverage | `make test-coverage` (cargo-llvm-cov) |
 | Benchmarks | `make test-benchmarks` (criterion) |
 | Check benchmark inputs without timing | `cargo test --bench ucum` |
-| One test suite | `cargo test --test main functional` |
-| One crate | `cargo test -p ucum-random` / `-p ucum-cli` |
+| One test suite | `cargo test -p ucum-core --test main functional` |
+| One crate | `cargo test -p ucum-fake` / `-p ucum-cli` |
 | Site dev / check | `cd ucum-rust.github.io && pnpm run dev` / `pnpm run check` |
 | Publish the site | `make publish` (subtree split → `pages` remote) |
 
@@ -53,7 +53,7 @@ bump both, run the MSRV target, and update the CI `msrv` job's toolchains.
 specifies a narrower scope.
 
 1. Check the latest versions on crates.io. Update `[workspace.package]` and
-   `[workspace.dependencies]` versions in `Cargo.toml` (all three crates share
+   `[workspace.dependencies]` versions in `Cargo.toml` (all four crates share
    one version), `Cargo.lock`,
    `llms.json`, the README and all localized READMEs. Move the unreleased
    changelog entries under the new version and date.
@@ -62,8 +62,8 @@ specifies a narrower scope.
    also refreshes `static/llms.txt` and `static/llms.json` from the crate root).
 3. Commit, check `cargo publish --locked --dry-run`, and push `origin`.
    Verify that GitHub has the release commit before deploying the site.
-4. Run `cargo publish --locked -p ucum-rust`, then `-p ucum-random`, then
-   `-p ucum-cli` (each depends on the one before), and verify each new
+4. Run `cargo publish --locked -p ucum-core`, then `-p ucum-fake`, then
+   `-p ucum-cli`, then `-p ucum` (each depends on the one before), and verify each new
    version on crates.io.
    If the login is missing or fails, stop and report the authentication
    problem. Do not work around it.
@@ -71,6 +71,9 @@ specifies a narrower scope.
    refresh the generated crate data with
    `gh workflow run deploy.yml --repo ucum-rust/ucum-rust.github.io --ref main`.
    Verify the deployment and the crate version on the live homepage.
+6. Update the Homebrew formula in `homebrew-tap/Formula/ucum.rb`: the
+   `url` version and the `sha256` of the downloaded `.crate`. Commit, push
+   `origin`, then run `make publish-homebrew`.
 
 ## Gotchas
 

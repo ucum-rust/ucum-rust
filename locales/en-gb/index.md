@@ -12,22 +12,22 @@ Parse, validate, canonicalise, and convert units of measure in Rust, with the co
 
 Website: <https://ucum-rust.github.io/en-gb/> · [Translations](../../README.md#translations)
 
-The crate is named `ucum-rust` because the `ucum` name on crates.io is taken; the library imports as `ucum_rust`. The `ucum` binary is the
-`ucum-cli` crate, and random fake UCUM data for tests is the `ucum-random`
-crate.
+The `ucum` crate is the library, with optional `fake` and `cli` features; it
+wraps `ucum-core` (the logic), `ucum-fake` (fake data for tests), and
+`ucum-cli` (the `ucum` command).
 
 ## Install
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
-cargo add --dev ucum-random    # random, valid fake UCUM data for tests
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 ```
 
 ## Quick start
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -86,7 +86,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Also: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum random [KIND]` (random, valid fake data from the `ucum-random` crate), and `ucum license`. The exit status is 0 on success, 1 on an invalid unit or failed conversion, and 2 on a usage error.
+Also: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (random, valid fake data from the `ucum-fake` crate), and `ucum license`. The exit status is 0 on success, 1 on an invalid unit or failed conversion, and 2 on a usage error.
 
 ## What UCUM rules mean here
 
@@ -101,10 +101,9 @@ The normative details are in [`spec/`](../../spec/README.md).
 
 | Crate | Status (Dec 2026) | Notes |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, last released 2020 | Partial: unit tables 6–23 and arbitrary units not implemented; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depends on `thiserror`; reads the XML with `roxmltree` at build time |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-oriented; `rust_decimal`, CLI, WASM; about a dozen dependencies |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
 
 ## Development
 
@@ -124,7 +123,7 @@ See [`CLAUDE.md`](../../CLAUDE.md) and [`AGENTS.md`](../../AGENTS.md) for the pr
 
 The code in this repository is licensed under any one of the [MIT License](../../LICENSES/mit/index.md), the [Apache License 2.0](../../LICENSES/apache-2.0/index.md), the [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), the [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) or the [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md), at your option. See [LICENSE.md](../../LICENSE.md) for the details.
 
-**The UCUM table is not under those licences.** `data/ucum-essence.xml` is the UCUM Work. Its licence notice, in the original English:
+**The UCUM table is not under those licences.** `ucum-core/data/ucum-essence.xml` is the UCUM Work. Its licence notice, in the original English:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -135,8 +134,8 @@ The code in this repository is licensed under any one of the [MIT License](../..
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-The full text is in [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). The crate ships the table unmodified, as that licence requires.
+The full text is in [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). The crate ships the table unmodified, as that licence requires.
 
-The functional test suite in `tests/data/UcumFunctionalTests.xml` is copyright © 2008–2009 Grahame Grieve and contributors, licensed under the [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). It is test data only and is not included in the published crate.
+The functional test suite in `ucum-core/tests/data/UcumFunctionalTests.xml` is copyright © 2008–2009 Grahame Grieve and contributors, licensed under the [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). It is test data only and is not included in the published crate.
 
 This project is an independent implementation. It is not affiliated with, endorsed by, or certified by Regenstrief Institute, Inc. or The UCUM Organization.

@@ -12,19 +12,17 @@ Parseer, valideer, canonicaliseer en converteer meeteenheden in Rust, met de vol
 
 Website: <https://ucum-rust.github.io/nl-nl/> · [Vertalingen](../../README.md#translations)
 
-De crate heet `ucum-rust`, omdat de naam `ucum` op crates.io al bezet is; de bibliotheek importeer je als `ucum_rust` en het uitvoerbare bestand heet `ucum`.
-
 ## Installeren
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Snel aan de slag
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ De normatieve details staan in [`spec/`](../../spec/README.md) (in het Engels).
 
 | Crate | Status (dec. 2026) | Opmerkingen |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, laatst uitgebracht in 2020 | Gedeeltelijk: eenheidstabellen 6–23 en arbitraire eenheden niet geïmplementeerd; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; hangt af van `thiserror`; leest de XML met `roxmltree` tijdens het bouwen |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; gericht op FHIRPath; `rust_decimal`, CLI, WASM; ongeveer een dozijn afhankelijkheden |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; geen afhankelijkheden; bevat de ongewijzigde officiële tabel; slaagt voor de volledige functionele testsuite |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; geen afhankelijkheden; bevat de ongewijzigde officiële tabel; slaagt voor de volledige functionele testsuite |
 
 ## Ontwikkeling
 
@@ -121,7 +118,7 @@ Zie [`CLAUDE.md`](../../CLAUDE.md) en [`AGENTS.md`](../../AGENTS.md) voor de reg
 
 De code in deze repository is gelicentieerd onder een van de volgende licenties, naar keuze: de [MIT License](../../LICENSES/mit/index.md), de [Apache License 2.0](../../LICENSES/apache-2.0/index.md), de [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), de [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) of de [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Zie [LICENSE.md](../../LICENSE.md) voor de details.
 
-**De UCUM-tabel valt niet onder die licenties.** `data/ucum-essence.xml` is het UCUM Work. De licentiemelding ervan, in het oorspronkelijke Engels:
+**De UCUM-tabel valt niet onder die licenties.** `ucum-core/data/ucum-essence.xml` is het UCUM Work. De licentiemelding ervan, in het oorspronkelijke Engels:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ De code in deze repository is gelicentieerd onder een van de volgende licenties,
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-De volledige tekst staat in [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). De crate levert de tabel ongewijzigd mee, zoals die licentie vereist.
+De volledige tekst staat in [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). De crate levert de tabel ongewijzigd mee, zoals die licentie vereist.
 
-De functionele testsuite in `tests/data/UcumFunctionalTests.xml` is auteursrechtelijk beschermd © 2008–2009 door Grahame Grieve en medewerkers en gelicentieerd onder de [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Het zijn uitsluitend testgegevens en ze zitten niet in de gepubliceerde crate.
+De functionele testsuite in `ucum-core/tests/data/UcumFunctionalTests.xml` is auteursrechtelijk beschermd © 2008–2009 door Grahame Grieve en medewerkers en gelicentieerd onder de [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Het zijn uitsluitend testgegevens en ze zitten niet in de gepubliceerde crate.
 
 Dit project is een onafhankelijke implementatie. Het is niet verbonden aan, goedgekeurd door of gecertificeerd door Regenstrief Institute, Inc. of The UCUM Organization.

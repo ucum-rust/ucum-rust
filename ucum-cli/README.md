@@ -4,8 +4,8 @@ The `ucum` command-line tool for the
 [Unified Code for Units of Measure](https://ucum.org/) (UCUM): validate,
 convert, canonicalize, compare, describe, and search unit expressions, print
 the unit table, and generate random fake UCUM data. Built on
-[`ucum-rust`](https://crates.io/crates/ucum-rust) and
-[`ucum-random`](https://crates.io/crates/ucum-random), with
+[`ucum-core`](https://crates.io/crates/ucum-core) and
+[`ucum-fake`](https://crates.io/crates/ucum-fake), with
 [`clap`](https://crates.io/crates/clap) for the command line.
 
 ## Install
@@ -60,7 +60,7 @@ $ ucum search inch
 | `info <CODE>` | describes an atom, a prefix, or an expression |
 | `search <TEXT>` | units whose code, name, or property contains TEXT |
 | `table [--json]` | every prefix and unit |
-| `random [KIND]` | random fake data (below) |
+| `fake [KIND]` | random fake data (below) |
 | `license`, `version`, `help` | the UCUM notice, versions, help |
 
 Every subcommand has its own `--help` with examples.
@@ -68,12 +68,12 @@ Every subcommand has its own `--help` with examples.
 ## Random fake data
 
 ```console
-$ ucum random                                   # one random expression
-$ ucum random expression --count 5 --seed 42    # five, reproducibly
-$ ucum random quantity -n 10 --common           # everyday units: mmol/L, mm[Hg], ...
-$ ucum random pair -n 3                         # two commensurable units per line
-$ ucum random conversion --special 0.5          # VALUE FROM RESULT TO, half with Cel/[degF]/[pH]...
-$ ucum random invalid -n 100 --json             # bad input for testing a validator
+$ ucum fake                                   # one random expression
+$ ucum fake expression --count 5 --seed 42    # five, reproducibly
+$ ucum fake quantity -n 10 --common           # everyday units: mmol/L, mm[Hg], ...
+$ ucum fake pair -n 3                         # two commensurable units per line
+$ ucum fake conversion --special 0.5          # VALUE FROM RESULT TO, half with Cel/[degF]/[pH]...
+$ ucum fake invalid -n 100 --json             # bad input for testing a validator
 ```
 
 Kinds: `atom`, `prefix`, `unit`, `expression` (default), `quantity`,
@@ -103,5 +103,5 @@ assert_eq!(String::from_utf8(out).unwrap(), "1000 g.m.s-2\n");
 ## License
 
 `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`. The
-UCUM table is embedded in `ucum-rust` under the UCUM License; `ucum license`
+UCUM table is embedded in `ucum-core` under the UCUM License; `ucum license`
 prints its notice.

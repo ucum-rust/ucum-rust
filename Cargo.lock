@@ -633,26 +633,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "ucum"
+version = "0.3.0"
+dependencies = [
+ "ucum-cli",
+ "ucum-core",
+ "ucum-fake",
+]
+
+[[package]]
 name = "ucum-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "clap",
- "ucum-random",
- "ucum-rust",
+ "ucum-core",
+ "ucum-fake",
 ]
 
 [[package]]
-name = "ucum-random"
-version = "0.2.0"
-dependencies = [
- "ucum-rust",
-]
-
-[[package]]
-name = "ucum-rust"
-version = "0.2.0"
+name = "ucum-core"
+version = "0.3.0"
 dependencies = [
  "criterion",
+]
+
+[[package]]
+name = "ucum-fake"
+version = "0.3.0"
+dependencies = [
+ "ucum-core",
 ]
 
 [[package]]

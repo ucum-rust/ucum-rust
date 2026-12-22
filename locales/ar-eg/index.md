@@ -12,19 +12,17 @@
 
 الموقع: <https://ucum-rust.github.io/ar-eg/> · [الترجمات](../../README.md#translations)
 
-اسم الحزمة `ucum-rust` لأن الاسم `ucum` محجوز على crates.io؛ تُستورد المكتبة باسم `ucum_rust`، واسم البرنامج التنفيذي `ucum`.
-
 ## التثبيت
 
 ```sh
-cargo add ucum-rust            # المكتبة
+cargo add ucum            # المكتبة
 cargo install ucum-cli         # أداة سطر الأوامر ucum
 ```
 
 ## البدء السريع
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | الحزمة | الحالة (ديسمبر 2026) | ملاحظات |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0، آخر إصدار في 2020 | جزئية: جداول الوحدات 6–23 والوحدات الاعتباطية غير منفَّذة؛ CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0، 2026 | MIT؛ تعتمد على `thiserror`؛ تقرأ XML باستخدام `roxmltree` وقت البناء |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9، 2026 | Apache-2.0؛ موجّهة إلى FHIRPath؛ `rust_decimal` وسطر أوامر وWASM؛ نحو اثنتي عشرة اعتمادية |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ بلا اعتماديات؛ تضمّن الجدول الرسمي دون تعديل؛ تجتاز مجموعة الاختبارات الوظيفية كاملة |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ بلا اعتماديات؛ تضمّن الجدول الرسمي دون تعديل؛ تجتاز مجموعة الاختبارات الوظيفية كاملة |
 
 ## التطوير
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 الشيفرة في هذا المستودع مرخّصة بموجب أيٍّ من الرخص التالية، حسب اختيارك: [رخصة MIT](../../LICENSES/mit/index.md)، أو [رخصة Apache 2.0](../../LICENSES/apache-2.0/index.md)، أو [رخصة BSD ذات البنود الثلاثة](../../LICENSES/bsd-3-clause/index.md)، أو [رخصة GNU العمومية v2.0](../../LICENSES/gpl-2.0-only/index.md)، أو [رخصة GNU العمومية v3.0](../../LICENSES/gpl-3.0-only/index.md). راجع [LICENSE.md](../../LICENSE.md) للتفاصيل.
 
-**جدول UCUM لا يخضع لهاتين الرخصتين.** الملف `data/ucum-essence.xml` هو عمل UCUM ‏(UCUM Work). وهذا إشعار ترخيصه بلغته الإنجليزية الأصلية:
+**جدول UCUM لا يخضع لهاتين الرخصتين.** الملف `ucum-core/data/ucum-essence.xml` هو عمل UCUM ‏(UCUM Work). وهذا إشعار ترخيصه بلغته الإنجليزية الأصلية:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-النص الكامل في [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). وتتضمّن الحزمة الجدول دون تعديل، كما تشترط تلك الرخصة.
+النص الكامل في [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). وتتضمّن الحزمة الجدول دون تعديل، كما تشترط تلك الرخصة.
 
-مجموعة الاختبارات الوظيفية في `tests/data/UcumFunctionalTests.xml` حقوقها محفوظة © 2008–2009 لـ Grahame Grieve والمساهمين، ومرخّصة بموجب [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). وهي بيانات اختبار فقط، وليست مضمَّنة في الحزمة المنشورة.
+مجموعة الاختبارات الوظيفية في `ucum-core/tests/data/UcumFunctionalTests.xml` حقوقها محفوظة © 2008–2009 لـ Grahame Grieve والمساهمين، ومرخّصة بموجب [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). وهي بيانات اختبار فقط، وليست مضمَّنة في الحزمة المنشورة.
 
 هذا المشروع تنفيذ مستقل، وهو غير تابع لـ Regenstrief Institute, Inc. أو The UCUM Organization، وغير معتمد أو مصدَّق منهما.

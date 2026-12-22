@@ -12,19 +12,17 @@ Parsirajte, provjeravajte, svodite na kanonski oblik i pretvarajte mjerne jedini
 
 Web-stranica: <https://ucum-rust.github.io/hr-001/> · [Prijevodi](../../README.md#translations)
 
-Crate se zove `ucum-rust` jer je naziv `ucum` na crates.io već zauzet; biblioteka se uvozi kao `ucum_rust`, a izvršna datoteka je `ucum`.
-
 ## Instalacija
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Brzi početak
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Normativne pojedinosti nalaze se u [`spec/`](../../spec/README.md).
 
 | Crate | Stanje (pro. 2026.) | Napomene |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, zadnje izdanje 2020. | Djelomičan: tablice jedinica 6–23 i proizvoljne jedinice nisu implementirane; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; ovisi o `thiserror`; čita XML pomoću `roxmltree` pri prevođenju |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; usmjeren na FHIRPath; `rust_decimal`, CLI, WASM; oko desetak ovisnosti |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nula ovisnosti; ugrađuje neizmijenjenu službenu tablicu; prolazi cijeli skup funkcijskih testova |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; nula ovisnosti; ugrađuje neizmijenjenu službenu tablicu; prolazi cijeli skup funkcijskih testova |
 
 ## Razvoj
 
@@ -121,7 +118,7 @@ Pogledajte [`CLAUDE.md`](../../CLAUDE.md) i [`AGENTS.md`](../../AGENTS.md) za pr
 
 Kod u ovom repozitoriju licenciran je po vašem izboru pod jednom od sljedećih licenci: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) ili [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Pojedinosti potražite u [LICENSE.md](../../LICENSE.md).
 
-**Tablica UCUM nije pod tim licencama.** `data/ucum-essence.xml` je UCUM Work. Njezina obavijest o licenci, na izvornom engleskom jeziku:
+**Tablica UCUM nije pod tim licencama.** `ucum-core/data/ucum-essence.xml` je UCUM Work. Njezina obavijest o licenci, na izvornom engleskom jeziku:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Kod u ovom repozitoriju licenciran je po vašem izboru pod jednom od sljedećih 
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Cijeli tekst nalazi se u [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate isporučuje tablicu neizmijenjenu, kako ta licenca zahtijeva.
+Cijeli tekst nalazi se u [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate isporučuje tablicu neizmijenjenu, kako ta licenca zahtijeva.
 
-Skup funkcijskih testova u `tests/data/UcumFunctionalTests.xml` zaštićen je autorskim pravom © 2008–2009 Grahame Grieve i suradnici te je licenciran pod [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). To su samo testni podaci i nisu uključeni u objavljeni crate.
+Skup funkcijskih testova u `ucum-core/tests/data/UcumFunctionalTests.xml` zaštićen je autorskim pravom © 2008–2009 Grahame Grieve i suradnici te je licenciran pod [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). To su samo testni podaci i nisu uključeni u objavljeni crate.
 
 Ovaj projekt je neovisna implementacija. Nije povezan s Regenstrief Institute, Inc. ni The UCUM Organization, niti ga oni podržavaju ili certificiraju.

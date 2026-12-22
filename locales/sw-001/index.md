@@ -12,19 +12,17 @@ Changanua, thibitisha, rekebisha kuwa umbo la kanuni, na ubadilishe vipimo katik
 
 Website: <https://ucum-rust.github.io/sw-001/> · [Tafsiri](../../README.md#translations)
 
-Crate inaitwa `ucum-rust` kwa sababu jina `ucum` kwenye crates.io tayari limechukuliwa; maktaba huingizwa kama `ucum_rust` na faili tekelezi ni `ucum`.
-
 ## Usakinishaji
 
 ```sh
-cargo add ucum-rust            # maktaba
+cargo add ucum            # maktaba
 cargo install ucum-cli         # zana ya mstari wa amri ya ucum
 ```
 
 ## Kuanza haraka
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Maelezo ya kanuni rasmi yako katika [`spec/`](../../spec/README.md).
 
 | Crate | Hali (Des 2026) | Maelezo |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, toleo la mwisho 2020 | Haijakamilika: majedwali ya vipimo 6–23 na vipimo holela havijatekelezwa; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; inategemea `thiserror`; inasoma XML kwa `roxmltree` wakati wa ujenzi |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; imelenga FHIRPath; `rust_decimal`, CLI, WASM; takriban tegemezi kumi na mbili |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bila tegemezi; hupachika jedwali rasmi lisilobadilishwa; hupita seti kamili ya majaribio ya kiutendaji |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bila tegemezi; hupachika jedwali rasmi lisilobadilishwa; hupita seti kamili ya majaribio ya kiutendaji |
 
 ## Uundaji
 
@@ -121,7 +118,7 @@ Tazama [`CLAUDE.md`](../../CLAUDE.md) na [`AGENTS.md`](../../AGENTS.md) kwa kanu
 
 Msimbo katika hazina hii umepewa leseni chini ya mojawapo ya [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) au [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md), kwa hiari yako. Tazama [LICENSE.md](../../LICENSE.md) kwa maelezo.
 
-**Jedwali la UCUM haliko chini ya leseni hizo.** `data/ucum-essence.xml` ni UCUM Work. Notisi yake ya leseni, kwa Kiingereza asilia:
+**Jedwali la UCUM haliko chini ya leseni hizo.** `ucum-core/data/ucum-essence.xml` ni UCUM Work. Notisi yake ya leseni, kwa Kiingereza asilia:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Msimbo katika hazina hii umepewa leseni chini ya mojawapo ya [MIT License](../..
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Maandishi kamili yako katika [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate husafirisha jedwali bila kulibadilisha, kama leseni hiyo inavyohitaji.
+Maandishi kamili yako katika [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate husafirisha jedwali bila kulibadilisha, kama leseni hiyo inavyohitaji.
 
-Seti ya majaribio ya kiutendaji katika `tests/data/UcumFunctionalTests.xml` ina hakimiliki © 2008–2009 Grahame Grieve na wachangiaji, na imepewa leseni chini ya [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Ni data ya majaribio tu na haijajumuishwa katika crate iliyochapishwa.
+Seti ya majaribio ya kiutendaji katika `ucum-core/tests/data/UcumFunctionalTests.xml` ina hakimiliki © 2008–2009 Grahame Grieve na wachangiaji, na imepewa leseni chini ya [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Ni data ya majaribio tu na haijajumuishwa katika crate iliyochapishwa.
 
 Mradi huu ni utekelezaji huru. Hauhusiani na, haujaidhinishwa wala kuthibitishwa na Regenstrief Institute, Inc. au The UCUM Organization.

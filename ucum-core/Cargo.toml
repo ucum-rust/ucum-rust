@@ -1,0 +1,35 @@
+[package]
+name = "ucum-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "The logic of the ucum crate: parse, validate, canonicalize, and convert UCUM (Unified Code for Units of Measure) expressions. Zero dependencies; embeds the unmodified official ucum-essence.xml table."
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/ucum-core"
+readme = "README.md"
+keywords = ["ucum", "units", "measurement", "healthcare", "fhir"]
+categories = ["science", "parser-implementations", "encoding"]
+authors.workspace = true
+# The integration tests need the EPL-1.0 functional-test fixture, which is
+# for a checkout's `cargo test` only. data/ (the UCUM table and its license)
+# ships.
+exclude = ["/tests/"]
+
+[lib]
+name = "ucum_core"
+path = "src/lib.rs"
+
+[dependencies]
+
+# Benchmarks only; the sole dev-dependency (spec/01 rule 2).
+[dev-dependencies]
+criterion = "0.8"
+
+[[bench]]
+name = "ucum"
+harness = false
+
+[lints]
+workspace = true

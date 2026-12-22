@@ -3,13 +3,13 @@
 ## Rules
 
 **Rule 1.** The crate embeds the official `ucum-essence.xml` byte for byte
-at `data/ucum-essence.xml` and reads it on first use. It is never edited,
+at `ucum-core/data/ucum-essence.xml` and reads it on first use. It is never edited,
 abridged, or transcribed into Rust source: the UCUM License forbids
 modifying the Work's content and making derivative works of it. To update,
 replace the file with a new official release and run the tests.
 `Ucum::from_xml` loads any other revision at run time.
 
-**Rule 2.** The table travels with its license: `data/UCUM-LICENSE.md` (the
+**Rule 2.** The table travels with its license: `ucum-core/data/UCUM-LICENSE.md` (the
 license text, version 1.1), the notice in `UCUM_COPYRIGHT_NOTICE` (the
 license's own boilerplate: copyright, license reference, disclaimer, URL),
 the `ucum license` command, and the README and website. The crate's own

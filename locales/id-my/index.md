@@ -12,19 +12,17 @@ Mengurai, memvalidasi, mengkanonikalkan, dan mengonversi satuan ukur di Rust, de
 
 Situs web: <https://ucum-rust.github.io/id-my/> · [Terjemahan](../../README.md#translations)
 
-Crate ini bernama `ucum-rust` karena nama `ucum` di crates.io sudah dipakai; pustakanya diimpor sebagai `ucum_rust` dan binernya bernama `ucum`.
-
 ## Pemasangan
 
 ```sh
-cargo add ucum-rust            # pustaka
+cargo add ucum            # pustaka
 cargo install ucum-cli         # alat baris perintah ucum
 ```
 
 ## Mulai cepat
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Rincian normatifnya ada di [`spec/`](../../spec/README.md).
 
 | Crate | Status (Des 2026) | Catatan |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, rilis terakhir 2020 | Parsial: tabel satuan 6–23 dan satuan sembarang belum diimplementasikan; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; bergantung pada `thiserror`; membaca XML dengan `roxmltree` saat build |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; berorientasi FHIRPath; `rust_decimal`, CLI, WASM; sekitar selusin dependensi |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; tanpa dependensi; menyematkan tabel resmi yang tidak dimodifikasi; lulus seluruh rangkaian uji fungsional |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; tanpa dependensi; menyematkan tabel resmi yang tidak dimodifikasi; lulus seluruh rangkaian uji fungsional |
 
 ## Pengembangan
 
@@ -121,7 +118,7 @@ Lihat [`CLAUDE.md`](../../CLAUDE.md) dan [`AGENTS.md`](../../AGENTS.md) untuk at
 
 Kode dalam repositori ini dilisensikan di bawah salah satu dari [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) atau [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md), sesuai pilihan Anda. Lihat [LICENSE.md](../../LICENSE.md) untuk rinciannya.
 
-**Tabel UCUM tidak berada di bawah lisensi-lisensi tersebut.** `data/ucum-essence.xml` adalah UCUM Work. Pemberitahuan lisensinya, dalam bahasa Inggris aslinya:
+**Tabel UCUM tidak berada di bawah lisensi-lisensi tersebut.** `ucum-core/data/ucum-essence.xml` adalah UCUM Work. Pemberitahuan lisensinya, dalam bahasa Inggris aslinya:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Kode dalam repositori ini dilisensikan di bawah salah satu dari [MIT License](..
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Teks lengkapnya ada di [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate ini menyertakan tabel tanpa modifikasi, sebagaimana disyaratkan lisensi tersebut.
+Teks lengkapnya ada di [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate ini menyertakan tabel tanpa modifikasi, sebagaimana disyaratkan lisensi tersebut.
 
-Rangkaian uji fungsional di `tests/data/UcumFunctionalTests.xml` berhak cipta © 2008–2009 Grahame Grieve dan para kontributor, dilisensikan di bawah [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Berkas ini hanya berisi data uji dan tidak disertakan dalam crate yang dipublikasikan.
+Rangkaian uji fungsional di `ucum-core/tests/data/UcumFunctionalTests.xml` berhak cipta © 2008–2009 Grahame Grieve dan para kontributor, dilisensikan di bawah [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Berkas ini hanya berisi data uji dan tidak disertakan dalam crate yang dipublikasikan.
 
 Proyek ini adalah implementasi independen. Proyek ini tidak berafiliasi dengan, tidak didukung oleh, dan tidak disertifikasi oleh Regenstrief Institute, Inc. maupun The UCUM Organization.

@@ -12,19 +12,17 @@ Analizuj, waliduj, sprowadzaj do postaci kanonicznej i przeliczaj jednostki miar
 
 Strona internetowa: <https://ucum-rust.github.io/pl-001/> · [Tłumaczenia](../../README.md#translations)
 
-Crate nosi nazwę `ucum-rust`, ponieważ nazwa `ucum` na crates.io jest już zajęta; bibliotekę importuje się jako `ucum_rust`, a plik wykonywalny to `ucum`.
-
 ## Instalacja
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Szybki start
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Szczegóły normatywne znajdują się w katalogu [`spec/`](../../spec/README.md)
 
 | Crate | Stan (gru. 2026) | Uwagi |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, ostatnie wydanie 2020 | Częściowy: tabele jednostek 6–23 oraz jednostki arbitralne nie są zaimplementowane; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; zależy od `thiserror`; podczas kompilacji czyta XML za pomocą `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; zorientowany na FHIRPath; `rust_decimal`, CLI, WASM; około tuzina zależności |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero zależności; osadza niezmienioną oficjalną tabelę; przechodzi cały funkcjonalny zestaw testów |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero zależności; osadza niezmienioną oficjalną tabelę; przechodzi cały funkcjonalny zestaw testów |
 
 ## Rozwój
 
@@ -121,7 +118,7 @@ Zasady projektu znajdują się w [`CLAUDE.md`](../../CLAUDE.md) i [`AGENTS.md`](
 
 Kod w tym repozytorium jest objęty licencją — do wyboru — [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) lub [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Szczegóły w [LICENSE.md](../../LICENSE.md).
 
-**Tabela UCUM nie jest objęta tymi licencjami.** `data/ucum-essence.xml` to UCUM Work. Jej nota licencyjna, w oryginalnym języku angielskim:
+**Tabela UCUM nie jest objęta tymi licencjami.** `ucum-core/data/ucum-essence.xml` to UCUM Work. Jej nota licencyjna, w oryginalnym języku angielskim:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Kod w tym repozytorium jest objęty licencją — do wyboru — [MIT License](..
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Pełny tekst znajduje się w [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate udostępnia tabelę w niezmienionej postaci, zgodnie z wymogiem tej licencji.
+Pełny tekst znajduje się w [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate udostępnia tabelę w niezmienionej postaci, zgodnie z wymogiem tej licencji.
 
-Funkcjonalny zestaw testów w `tests/data/UcumFunctionalTests.xml` jest objęty prawami autorskimi © 2008–2009 Grahame Grieve i współtwórców, na licencji [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Stanowi on wyłącznie dane testowe i nie jest dołączony do publikowanego crate.
+Funkcjonalny zestaw testów w `ucum-core/tests/data/UcumFunctionalTests.xml` jest objęty prawami autorskimi © 2008–2009 Grahame Grieve i współtwórców, na licencji [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Stanowi on wyłącznie dane testowe i nie jest dołączony do publikowanego crate.
 
 Ten projekt jest niezależną implementacją. Nie jest powiązany z Regenstrief Institute, Inc. ani The UCUM Organization, ani przez nie zatwierdzony czy certyfikowany.

@@ -12,19 +12,17 @@ Maßeinheiten in Rust parsen, validieren, kanonisieren und umrechnen – mit der
 
 Website: <https://ucum-rust.github.io/de-at/> · [Übersetzungen](../../README.md#translations)
 
-Das Crate heißt `ucum-rust`, weil der Name `ucum` auf crates.io bereits vergeben ist; die Bibliothek wird als `ucum_rust` importiert, und das Binary heißt `ucum`.
-
 ## Installation
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Schnellstart
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Die normativen Details stehen in [`spec/`](../../spec/README.md).
 
 | Crate | Status (Dez. 2026) | Hinweise |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, zuletzt veröffentlicht 2020 | Teilweise: Einheitentabellen 6–23 und arbiträre Einheiten nicht implementiert; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; hängt von `thiserror` ab; liest das XML zur Build-Zeit mit `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; auf FHIRPath ausgerichtet; `rust_decimal`, CLI, WASM; rund ein Dutzend Abhängigkeiten |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; keine Abhängigkeiten; bettet die unveränderte offizielle Tabelle ein; besteht die vollständige funktionale Testsuite |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; keine Abhängigkeiten; bettet die unveränderte offizielle Tabelle ein; besteht die vollständige funktionale Testsuite |
 
 ## Entwicklung
 
@@ -121,7 +118,7 @@ Die Regeln des Projekts stehen in [`CLAUDE.md`](../../CLAUDE.md) und [`AGENTS.md
 
 Der Code in diesem Repository steht wahlweise unter einer der folgenden Lizenzen: [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) oder [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Einzelheiten stehen in [LICENSE.md](../../LICENSE.md).
 
-**Die UCUM-Tabelle fällt nicht unter diese Lizenzen.** `data/ucum-essence.xml` ist das UCUM Work. Sein Lizenzhinweis im englischen Original:
+**Die UCUM-Tabelle fällt nicht unter diese Lizenzen.** `ucum-core/data/ucum-essence.xml` ist das UCUM Work. Sein Lizenzhinweis im englischen Original:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Der Code in diesem Repository steht wahlweise unter einer der folgenden Lizenzen
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Der vollständige Text steht in [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Das Crate liefert die Tabelle unverändert aus, wie es diese Lizenz verlangt.
+Der vollständige Text steht in [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Das Crate liefert die Tabelle unverändert aus, wie es diese Lizenz verlangt.
 
-Die funktionale Testsuite in `tests/data/UcumFunctionalTests.xml` unterliegt dem Copyright © 2008–2009 Grahame Grieve und Mitwirkende und steht unter der [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Sie besteht nur aus Testdaten und ist nicht im veröffentlichten Crate enthalten.
+Die funktionale Testsuite in `ucum-core/tests/data/UcumFunctionalTests.xml` unterliegt dem Copyright © 2008–2009 Grahame Grieve und Mitwirkende und steht unter der [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Sie besteht nur aus Testdaten und ist nicht im veröffentlichten Crate enthalten.
 
 Dieses Projekt ist eine unabhängige Implementierung. Es steht in keiner Verbindung zu Regenstrief Institute, Inc. oder The UCUM Organization und wird weder von ihnen unterstützt noch zertifiziert.

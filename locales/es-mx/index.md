@@ -12,19 +12,17 @@ Analiza, valida, canonicaliza y convierte unidades de medida en Rust, con la tab
 
 Sitio web: <https://ucum-rust.github.io/es-mx/> · [Traducciones](../../README.md#translations)
 
-El crate se llama `ucum-rust` porque el nombre `ucum` en crates.io ya está ocupado; la biblioteca se importa como `ucum_rust` y el binario es `ucum`.
-
 ## Instalación
 
 ```sh
-cargo add ucum-rust            # la biblioteca
+cargo add ucum            # la biblioteca
 cargo install ucum-cli         # la herramienta de línea de comandos ucum
 ```
 
 ## Inicio rápido
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Los detalles normativos están en [`spec/`](../../spec/README.md) (en inglés).
 
 | Crate | Estado (dic. 2026) | Notas |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, última versión en 2020 | Parcial: las tablas de unidades 6–23 y las unidades arbitrarias no están implementadas; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depende de `thiserror`; lee el XML con `roxmltree` en tiempo de compilación |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orientado a FHIRPath; `rust_decimal`, CLI, WASM; una docena de dependencias |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; cero dependencias; incluye la tabla oficial sin modificar; pasa la suite funcional completa |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; cero dependencias; incluye la tabla oficial sin modificar; pasa la suite funcional completa |
 
 ## Desarrollo
 
@@ -121,7 +118,7 @@ Consulta [`CLAUDE.md`](../../CLAUDE.md) y [`AGENTS.md`](../../AGENTS.md) para ve
 
 El código de este repositorio se licencia bajo cualquiera de las siguientes licencias, a tu elección: la [Licencia MIT](../../LICENSES/mit/index.md), la [Licencia Apache 2.0](../../LICENSES/apache-2.0/index.md), la [Licencia BSD de 3 cláusulas](../../LICENSES/bsd-3-clause/index.md), la [Licencia Pública General de GNU v2.0](../../LICENSES/gpl-2.0-only/index.md) o la [Licencia Pública General de GNU v3.0](../../LICENSES/gpl-3.0-only/index.md). Consulta [LICENSE.md](../../LICENSE.md) para más detalles.
 
-**La tabla UCUM no está bajo esas licencias.** `data/ucum-essence.xml` es la obra UCUM (UCUM Work). Su aviso de licencia, en el inglés original:
+**La tabla UCUM no está bajo esas licencias.** `ucum-core/data/ucum-essence.xml` es la obra UCUM (UCUM Work). Su aviso de licencia, en el inglés original:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ El código de este repositorio se licencia bajo cualquiera de las siguientes lic
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-El texto completo está en [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). El crate incluye la tabla sin modificar, como exige esa licencia.
+El texto completo está en [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). El crate incluye la tabla sin modificar, como exige esa licencia.
 
-La suite funcional de pruebas de `tests/data/UcumFunctionalTests.xml` tiene copyright © 2008–2009 de Grahame Grieve y colaboradores, y se licencia bajo la [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Son solo datos de prueba y no se incluyen en el crate publicado.
+La suite funcional de pruebas de `ucum-core/tests/data/UcumFunctionalTests.xml` tiene copyright © 2008–2009 de Grahame Grieve y colaboradores, y se licencia bajo la [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Son solo datos de prueba y no se incluyen en el crate publicado.
 
 Este proyecto es una implementación independiente. No está afiliado a Regenstrief Institute, Inc. ni a The UCUM Organization, ni cuenta con su respaldo o certificación.

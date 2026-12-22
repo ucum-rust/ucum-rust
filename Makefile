@@ -10,15 +10,15 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish github-pages site-table
+.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew deb apt-repo github-pages site-table
 
 # Everything CI runs for the crate.
 check:
 	cargo fmt --all -- --check
-	cargo clippy --all-targets -- -D warnings
-	cargo test
+	cargo clippy --all-targets --all-features -- -D warnings
+	cargo test --all-features
 	cargo test --bench ucum
-	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+	RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
 
 # Cheap-first local smoke checks (docs/links, ci-local tests, fmt, clippy, unit tests).
 smoke:
@@ -63,6 +63,25 @@ publish:
 	git push $(PAGES_REMOTE) \
 		"$$(git subtree split -q --prefix=$(PAGES_PREFIX))":refs/heads/main \
 		--force-with-lease
+
+# Debian packages of the ucum command (amd64 and arm64), and a signed apt
+# repository of them (needs APT_SIGNING_KEY).
+deb:
+	bin/make-deb
+
+apt-repo: deb
+	bin/make-apt-repo
+
+# Publish the Homebrew tap, a git subtree like the website. Commit first, and
+# release the ucum-cli version the formula names before publishing it.
+TAP_REPO := git@github.com:ucum-rust/homebrew-tap.git
+TAP_PREFIX := homebrew-tap
+
+publish-homebrew:
+	@git diff --quiet HEAD -- $(TAP_PREFIX) \
+		|| { echo "error: uncommitted changes in $(TAP_PREFIX); commit them first"; exit 1; }
+	git push $(TAP_REPO) \
+		"$$(git subtree split -q --prefix=$(TAP_PREFIX))":refs/heads/main
 
 # The plain `git subtree push` porcelain (spec/monorepo-github-pages/index.md);
 # see bin/make-github-pages. Prefer `publish`.

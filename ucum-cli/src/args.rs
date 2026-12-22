@@ -13,7 +13,7 @@ Examples:
   ucum convert 98.6 '[degF]' Cel
   ucum canonical 'mmol/L'
   ucum display 'm3.kg-1.s-2'
-  ucum random expression --count 5 --seed 42
+  ucum fake expression --count 5 --seed 42
 
 Exit status:
   0 success; 1 an expression was invalid, a conversion failed, a search found
@@ -130,7 +130,7 @@ pub enum Command {
 
     // spec/09 rule 5, spec/10
     /// Generate random, valid fake UCUM data.
-    Random(RandomArgs),
+    Fake(FakeArgs),
 
     /// Print the UCUM table's copyright and license notice.
     License,
@@ -139,10 +139,10 @@ pub enum Command {
     Version,
 }
 
-/// What `ucum random` generates.
+/// What `ucum fake` generates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 #[non_exhaustive]
-pub enum RandomKind {
+pub enum FakeKind {
     /// A table atom: code, name, property, kind.
     Atom,
     /// A table prefix: code, name, value.
@@ -163,7 +163,7 @@ pub enum RandomKind {
     Invalid,
 }
 
-/// Options for `ucum random`.
+/// Options for `ucum fake`.
 #[derive(Debug, Clone, Args)]
 #[command(after_help = "\
 Output (one item per line; --json prints one JSON object per line):
@@ -177,16 +177,16 @@ Output (one item per line; --json prints one JSON object per line):
   invalid     EXPRESSION
 
 Examples:
-  ucum random                              # one expression
-  ucum random quantity -n 10 --seed 7      # ten reproducible quantities
-  ucum random quantity -n 10 --common      # everyday units: 4.2 mmol/L, 120 mm[Hg]
-  ucum random conversion --special 0.5     # half use Cel, [degF], [pH], ...
-  ucum random invalid -n 100 --json        # bad input for a validator's tests")]
+  ucum fake                              # one expression
+  ucum fake quantity -n 10 --seed 7      # ten reproducible quantities
+  ucum fake quantity -n 10 --common      # everyday units: 4.2 mmol/L, 120 mm[Hg]
+  ucum fake conversion --special 0.5     # half use Cel, [degF], [pH], ...
+  ucum fake invalid -n 100 --json        # bad input for a validator's tests")]
 #[non_exhaustive]
-pub struct RandomArgs {
+pub struct FakeArgs {
     /// What to generate.
-    #[arg(value_enum, default_value_t = RandomKind::Expression)]
-    pub kind: RandomKind,
+    #[arg(value_enum, default_value_t = FakeKind::Expression)]
+    pub kind: FakeKind,
 
     /// How many items to print.
     #[arg(short = 'n', long, default_value_t = 1, value_name = "N")]

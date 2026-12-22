@@ -12,19 +12,17 @@ Tam resmî UCUM tablosuyla ve sıfır bağımlılıkla Rust'ta ölçü birimleri
 
 Web sitesi: <https://ucum-rust.github.io/tr-001/> · [Çeviriler](../../README.md#translations)
 
-Crate'in adı `ucum-rust`'tır çünkü crates.io üzerinde `ucum` adı zaten alınmıştır; kütüphane `ucum_rust` olarak içe aktarılır ve çalıştırılabilir dosya `ucum`'dur.
-
 ## Kurulum
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Hızlı başlangıç
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Normatif ayrıntılar [`spec/`](../../spec/README.md) içindedir.
 
 | Crate | Durum (Ara 2026) | Notlar |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, son sürüm 2020 | Kısmi: birim tabloları 6–23 ve keyfî birimler uygulanmamış; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` bağımlı; derleme zamanında XML'i `roxmltree` ile okur |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath odaklı; `rust_decimal`, CLI, WASM; yaklaşık bir düzine bağımlılık |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; sıfır bağımlılık; değiştirilmemiş resmî tabloyu gömer; tüm işlevsel test paketini geçer |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; sıfır bağımlılık; değiştirilmemiş resmî tabloyu gömer; tüm işlevsel test paketini geçer |
 
 ## Geliştirme
 
@@ -121,7 +118,7 @@ Proje kuralları için [`CLAUDE.md`](../../CLAUDE.md) ve [`AGENTS.md`](../../AGE
 
 Bu depodaki kod, seçiminize göre [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) veya [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) lisanslarından biri altında lisanslanmıştır. Ayrıntılar için [LICENSE.md](../../LICENSE.md) dosyasına bakın.
 
-**UCUM tablosu bu lisanslar kapsamında değildir.** `data/ucum-essence.xml`, UCUM Work'tür. Özgün İngilizce lisans bildirimi:
+**UCUM tablosu bu lisanslar kapsamında değildir.** `ucum-core/data/ucum-essence.xml`, UCUM Work'tür. Özgün İngilizce lisans bildirimi:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Bu depodaki kod, seçiminize göre [MIT License](../../LICENSES/mit/index.md), [
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Tam metin [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) dosyasındadır. Crate, söz konusu lisansın gerektirdiği şekilde tabloyu değiştirmeden dağıtır.
+Tam metin [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) dosyasındadır. Crate, söz konusu lisansın gerektirdiği şekilde tabloyu değiştirmeden dağıtır.
 
-`tests/data/UcumFunctionalTests.xml` dosyasındaki işlevsel test paketinin telif hakkı © 2008–2009 Grahame Grieve ve katkıda bulunanlara aittir ve [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) altında lisanslanmıştır. Yalnızca test verisidir ve yayımlanan crate'e dâhil değildir.
+`ucum-core/tests/data/UcumFunctionalTests.xml` dosyasındaki işlevsel test paketinin telif hakkı © 2008–2009 Grahame Grieve ve katkıda bulunanlara aittir ve [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) altında lisanslanmıştır. Yalnızca test verisidir ve yayımlanan crate'e dâhil değildir.
 
 Bu proje bağımsız bir uygulamadır. Regenstrief Institute, Inc. veya The UCUM Organization ile bağlantılı değildir ve bunlar tarafından onaylanmamış ya da sertifikalandırılmamıştır.

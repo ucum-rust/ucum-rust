@@ -12,19 +12,17 @@ Rust-এ পরিমাপ একক পার্স, যাচাই, ক্�
 
 ওয়েবসাইট: <https://ucum-rust.github.io/bn-in/> · [অনুবাদ](../../README.md#translations)
 
-ক্রেটের নাম `ucum-rust`, কারণ crates.io-তে `ucum` নামটি আগেই নেওয়া; লাইব্রেরি `ucum_rust` নামে ইমপোর্ট হয় এবং বাইনারির নাম `ucum`।
-
 ## ইনস্টল
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## দ্রুত শুরু
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | ক্রেট | অবস্থা (ডিসেম্বর ২০২৬) | মন্তব্য |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, সর্বশেষ প্রকাশ ২০২০ | আংশিক: ইউনিট টেবিল ৬–২৩ ও নির্বিচার একক বাস্তবায়িত নয়; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, ২০২৬ | MIT; `thiserror`-এর ওপর নির্ভরশীল; বিল্ড টাইমে `roxmltree` দিয়ে XML পড়ে |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, ২০২৬ | Apache-2.0; FHIRPath-কেন্দ্রিক; `rust_decimal`, CLI, WASM; প্রায় এক ডজন নির্ভরতা |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; শূন্য নির্ভরতা; অফিসিয়াল টেবিল অপরিবর্তিত অবস্থায় এমবেড করে; সম্পূর্ণ ফাংশনাল টেস্ট স্যুট পাস করে |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; শূন্য নির্ভরতা; অফিসিয়াল টেবিল অপরিবর্তিত অবস্থায় এমবেড করে; সম্পূর্ণ ফাংশনাল টেস্ট স্যুট পাস করে |
 
 ## ডেভেলপমেন্ট
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 এই রিপজিটরির কোড [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) অথবা [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md)-এর যেকোনো একটির অধীনে লাইসেন্সকৃত, আপনার পছন্দ অনুযায়ী। বিস্তারিত জানতে [LICENSE.md](../../LICENSE.md) দেখুন।
 
-**UCUM টেবিল ওই লাইসেন্সগুলোর অধীনে নয়।** `data/ucum-essence.xml` হলো UCUM Work। এর লাইসেন্স বিজ্ঞপ্তি মূল ইংরেজিতে:
+**UCUM টেবিল ওই লাইসেন্সগুলোর অধীনে নয়।** `ucum-core/data/ucum-essence.xml` হলো UCUM Work। এর লাইসেন্স বিজ্ঞপ্তি মূল ইংরেজিতে:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-পূর্ণ পাঠ রয়েছে [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md)-এ। ওই লাইসেন্সের শর্ত অনুযায়ী ক্রেটটি টেবিলটি অপরিবর্তিত অবস্থায় বিতরণ করে।
+পূর্ণ পাঠ রয়েছে [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md)-এ। ওই লাইসেন্সের শর্ত অনুযায়ী ক্রেটটি টেবিলটি অপরিবর্তিত অবস্থায় বিতরণ করে।
 
-`tests/data/UcumFunctionalTests.xml`-এর ফাংশনাল টেস্ট স্যুটের কপিরাইট © ২০০৮–২০০৯ Grahame Grieve ও অবদানকারীদের, এবং এটি [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html)-এর অধীনে লাইসেন্সকৃত। এটি শুধুই টেস্ট ডেটা এবং প্রকাশিত ক্রেটে অন্তর্ভুক্ত নয়।
+`ucum-core/tests/data/UcumFunctionalTests.xml`-এর ফাংশনাল টেস্ট স্যুটের কপিরাইট © ২০০৮–২০০৯ Grahame Grieve ও অবদানকারীদের, এবং এটি [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html)-এর অধীনে লাইসেন্সকৃত। এটি শুধুই টেস্ট ডেটা এবং প্রকাশিত ক্রেটে অন্তর্ভুক্ত নয়।
 
 এই প্রকল্পটি একটি স্বাধীন বাস্তবায়ন। Regenstrief Institute, Inc. বা The UCUM Organization-এর সঙ্গে এর কোনো সংশ্লিষ্টতা নেই, এবং তারা একে অনুমোদন বা সনদ প্রদান করেনি।

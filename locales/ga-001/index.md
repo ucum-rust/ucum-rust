@@ -12,19 +12,17 @@ Cuireann **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (U
 
 Suíomh gréasáin: <https://ucum-rust.github.io/ga-001/> · [Aistriúcháin](../../README.md#translations)
 
-Is é `ucum-rust` ainm an crate mar tá an t-ainm `ucum` tógtha ar crates.io cheana; iompórtálfar an leabharlann mar `ucum_rust` agus is é `ucum` an clár inrite.
-
 ## Suiteáil
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Tús tapa
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Tá na sonraí normatacha i [`spec/`](../../spec/README.md).
 
 | Crate | Stádas (Noll. 2026) | Nótaí |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, eisiúint dheireanach 2020 | Páirteach: táblaí aonad 6–23 agus aonaid threallacha gan cur i bhfeidhm; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; spleách ar `thiserror`; léann XML le `roxmltree` ag am tiomsaithe |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; dírithe ar FHIRPath; `rust_decimal`, CLI, WASM; thart ar dhosaen spleáchas |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; gan spleáchais; leabaíonn sé an tábla oifigiúil neamhathraithe; éiríonn leis an tsraith tástálacha feidhmiúla iomlán |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; gan spleáchais; leabaíonn sé an tábla oifigiúil neamhathraithe; éiríonn leis an tsraith tástálacha feidhmiúla iomlán |
 
 ## Forbairt
 
@@ -121,7 +118,7 @@ Féach [`CLAUDE.md`](../../CLAUDE.md) agus [`AGENTS.md`](../../AGENTS.md) le hag
 
 Tá an cód sa stór seo ceadúnaithe faoi do rogha de [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) nó [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Féach [LICENSE.md](../../LICENSE.md) le haghaidh na sonraí.
 
-**Níl tábla UCUM faoi na ceadúnais sin.** Is é `data/ucum-essence.xml` an UCUM Work. A fhógra ceadúnais, sa Bhéarla bunaidh:
+**Níl tábla UCUM faoi na ceadúnais sin.** Is é `ucum-core/data/ucum-essence.xml` an UCUM Work. A fhógra ceadúnais, sa Bhéarla bunaidh:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Tá an cód sa stór seo ceadúnaithe faoi do rogha de [MIT License](../../LICEN
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Tá an téacs iomlán i [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Dáileann an crate an tábla gan athrú, mar a éilíonn an ceadúnas sin.
+Tá an téacs iomlán i [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Dáileann an crate an tábla gan athrú, mar a éilíonn an ceadúnas sin.
 
-Tá an tsraith tástálacha feidhmiúla i `tests/data/UcumFunctionalTests.xml` faoi chóipcheart © 2008–2009 Grahame Grieve agus rannpháirtithe, ceadúnaithe faoi [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Is sonraí tástála amháin iad agus níl siad san áireamh sa crate foilsithe.
+Tá an tsraith tástálacha feidhmiúla i `ucum-core/tests/data/UcumFunctionalTests.xml` faoi chóipcheart © 2008–2009 Grahame Grieve agus rannpháirtithe, ceadúnaithe faoi [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Is sonraí tástála amháin iad agus níl siad san áireamh sa crate foilsithe.
 
 Is cur i bhfeidhm neamhspleách é an tionscadal seo. Níl baint aige le Regenstrief Institute, Inc. ná le The UCUM Organization, agus ní fhaigheann sé formhuiniú ná deimhniú uathu.

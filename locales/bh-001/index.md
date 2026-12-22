@@ -12,19 +12,17 @@ Rust में पूरा आधिकारिक UCUM तालिका आ
 
 वेबसाइट: <https://ucum-rust.github.io/bh-001/> · [अनुवाद](../../README.md#translations)
 
-एह क्रेट के नाम `ucum-rust` बा काहे कि crates.io पर `ucum` नाम पहिले से लेहल बा; लाइब्रेरी `ucum_rust` के रूप में आयात होला आ बाइनरी `ucum` बा।
-
 ## इंस्टालेशन
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## त्वरित शुरुआत
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | क्रेट | स्थिति (दिसंबर 2026) | टिप्पणी |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, अंतिम रिलीज 2020 | आंशिक: इकाई तालिका 6–23 आ मनमानी इकाई लागू नइखे; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` पर निर्भर; बिल्ड के समय `roxmltree` से XML पढ़ेला |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-आधारित; `rust_decimal`, CLI, WASM; लगभग एक दर्जन निर्भरता |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; शून्य निर्भरता; अपरिवर्तित आधिकारिक तालिका समाहित करेला; पूरा कार्यात्मक परीक्षण सूट पास करेला |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; शून्य निर्भरता; अपरिवर्तित आधिकारिक तालिका समाहित करेला; पूरा कार्यात्मक परीक्षण सूट पास करेला |
 
 ## विकास
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 एह रिपॉजिटरी के कोड रउआ पसंद अनुसार [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) भा [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) के तहत लाइसेंस प्राप्त बा। विवरण खातिर [LICENSE.md](../../LICENSE.md) देखीं।
 
-**UCUM तालिका एह लाइसेंस के अंतर्गत नइखे।** `data/ucum-essence.xml` UCUM Work ह। एकर लाइसेंस सूचना, मूल अंग्रेजी में:
+**UCUM तालिका एह लाइसेंस के अंतर्गत नइखे।** `ucum-core/data/ucum-essence.xml` UCUM Work ह। एकर लाइसेंस सूचना, मूल अंग्रेजी में:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-पूरा पाठ [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) में बा। ई क्रेट तालिका के बिना बदलाव के भेजेला, जइसे एह लाइसेंस में माँग बा।
+पूरा पाठ [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) में बा। ई क्रेट तालिका के बिना बदलाव के भेजेला, जइसे एह लाइसेंस में माँग बा।
 
-`tests/data/UcumFunctionalTests.xml` में कार्यात्मक परीक्षण सूट पर कॉपीराइट © 2008–2009 Grahame Grieve आ योगदानकर्ता के बा, आ [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) के तहत लाइसेंस प्राप्त बा। ई खाली परीक्षण डेटा ह आ प्रकाशित क्रेट में शामिल नइखे।
+`ucum-core/tests/data/UcumFunctionalTests.xml` में कार्यात्मक परीक्षण सूट पर कॉपीराइट © 2008–2009 Grahame Grieve आ योगदानकर्ता के बा, आ [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) के तहत लाइसेंस प्राप्त बा। ई खाली परीक्षण डेटा ह आ प्रकाशित क्रेट में शामिल नइखे।
 
 ई परियोजना एगो स्वतंत्र कार्यान्वयन ह। ई Regenstrief Institute, Inc. भा The UCUM Organization से संबद्ध, समर्थित भा प्रमाणित नइखे।

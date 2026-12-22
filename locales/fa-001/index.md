@@ -12,19 +12,17 @@
 
 وب‌سایت: <https://ucum-rust.github.io/fa-001/> · [ترجمه‌ها](../../README.md#translations)
 
-نام این crate برابر `ucum-rust` است زیرا نام `ucum` در crates.io قبلاً ثبت شده است؛ کتابخانه با نام `ucum_rust` وارد می‌شود و ابزار خط فرمان `ucum` است.
-
 ## نصب
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## شروع سریع
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Crate | وضعیت (دسامبر 2026) | نکات |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0، آخرین انتشار 2020 | جزئی: جداول واحدهای 6 تا 23 و واحدهای اختیاری پیاده‌سازی نشده‌اند؛ CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0، 2026 | MIT؛ وابسته به `thiserror`؛ هنگام ساخت با `roxmltree` فایل XML را می‌خواند |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9، 2026 | Apache-2.0؛ متمرکز بر FHIRPath؛ `rust_decimal`، CLI، WASM؛ حدود دوازده وابستگی |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ صفر وابستگی؛ جدول رسمی دست‌نخورده را شامل می‌شود؛ تمام مجموعه آزمون عملکردی را می‌گذراند |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ صفر وابستگی؛ جدول رسمی دست‌نخورده را شامل می‌شود؛ تمام مجموعه آزمون عملکردی را می‌گذراند |
 
 ## توسعه
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 کد این مخزن به انتخاب شما تحت یکی از مجوزهای [MIT License](../../LICENSES/mit/index.md)، [Apache License 2.0](../../LICENSES/apache-2.0/index.md)، [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md)، [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) یا [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) ارائه می‌شود. برای جزئیات [LICENSE.md](../../LICENSE.md) را ببینید.
 
-**جدول UCUM مشمول این مجوزها نیست.** فایل `data/ucum-essence.xml` همان UCUM Work است. متن مجوز آن به زبان اصلی انگلیسی:
+**جدول UCUM مشمول این مجوزها نیست.** فایل `ucum-core/data/ucum-essence.xml` همان UCUM Work است. متن مجوز آن به زبان اصلی انگلیسی:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-متن کامل در [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) آمده است. این crate جدول را بدون تغییر توزیع می‌کند، همان‌طور که این مجوز لازم می‌داند.
+متن کامل در [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) آمده است. این crate جدول را بدون تغییر توزیع می‌کند، همان‌طور که این مجوز لازم می‌داند.
 
-مجموعه آزمون عملکردی در `tests/data/UcumFunctionalTests.xml` دارای حق نشر © 2008–2009 متعلق به Grahame Grieve و مشارکت‌کنندگان است و تحت [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) منتشر شده است. این فایل فقط دادهٔ آزمون است و در crate منتشرشده وجود ندارد.
+مجموعه آزمون عملکردی در `ucum-core/tests/data/UcumFunctionalTests.xml` دارای حق نشر © 2008–2009 متعلق به Grahame Grieve و مشارکت‌کنندگان است و تحت [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) منتشر شده است. این فایل فقط دادهٔ آزمون است و در crate منتشرشده وجود ندارد.
 
 این پروژه یک پیاده‌سازی مستقل است و هیچ‌گونه وابستگی، تأیید یا گواهی از سوی Regenstrief Institute, Inc. یا The UCUM Organization ندارد.

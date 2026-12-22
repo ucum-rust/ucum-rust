@@ -27,8 +27,8 @@ export function homeJsonLd(opts: { locale: Locale; rooted: boolean; description:
 				sameAs: [
 					'https://github.com/ucum-rust',
 					'https://github.com/ucum-rust/ucum-rust',
-					'https://crates.io/crates/ucum-rust',
-					'https://docs.rs/ucum-rust'
+					'https://crates.io/crates/ucum',
+					'https://docs.rs/ucum'
 				]
 			},
 			{
@@ -49,15 +49,15 @@ export function homeJsonLd(opts: { locale: Locale; rooted: boolean; description:
 				'@type': ['SoftwareSourceCode', 'SoftwareApplication'],
 				'@id': `${SITE}/#software`,
 				name: 'ucum-rust',
-				alternateName: ['ucum_rust', 'ucum'],
+				alternateName: ['ucum', 'ucum-rust'],
 				version: ucumTable.crateVersion,
 				description: opts.description,
 				inLanguage: lang,
 				url: pageUrl,
 				codeRepository: 'https://github.com/ucum-rust/ucum-rust',
-				downloadUrl: 'https://crates.io/crates/ucum-rust',
-				installUrl: 'https://crates.io/crates/ucum-rust',
-				softwareHelp: 'https://docs.rs/ucum-rust',
+				downloadUrl: 'https://crates.io/crates/ucum',
+				installUrl: 'https://crates.io/crates/ucum',
+				softwareHelp: 'https://docs.rs/ucum',
 				programmingLanguage: {
 					'@type': 'ComputerLanguage',
 					name: 'Rust',
@@ -91,7 +91,7 @@ export function homeJsonLd(opts: { locale: Locale; rooted: boolean; description:
 						name: 'What does ucum-rust implement?',
 						acceptedAnswer: {
 							'@type': 'Answer',
-							text: `Crate ucum-rust v${ucumTable.crateVersion} (library ucum_rust, CLI ucum) implements UCUM ${ucumTable.ucumVersion} using the official, unmodified ucum-essence.xml table (revision ${ucumTable.revisionDate}): all ${ucumTable.units.length} unit atoms and ${ucumTable.prefixes.length} prefixes. It passes all 558 UCUM functional validation test cases plus display-name, conversion, multiplication, and division suites.`
+							text: `Crate ucum v${ucumTable.crateVersion} (library ucum, CLI ucum) implements UCUM ${ucumTable.ucumVersion} using the official, unmodified ucum-essence.xml table (revision ${ucumTable.revisionDate}): all ${ucumTable.units.length} unit atoms and ${ucumTable.prefixes.length} prefixes. It passes all 558 UCUM functional validation test cases plus display-name, conversion, multiplication, and division suites.`
 						}
 					},
 					{
@@ -99,7 +99,7 @@ export function homeJsonLd(opts: { locale: Locale; rooted: boolean; description:
 						name: 'What are the dependencies, safety guarantees, and MSRV of ucum-rust?',
 						acceptedAnswer: {
 							'@type': 'Answer',
-							text: 'ucum-rust has zero runtime dependencies (criterion is the sole dev-dependency, used only for benchmarks), enforces #![forbid(unsafe_code)], denies panic-prone constructs via Clippy, returns typed ucum_rust::Error diagnostics with byte positions, and targets Rust MSRV 1.98 (edition 2024).'
+							text: 'ucum-rust has zero runtime dependencies (criterion is the sole dev-dependency, used only for benchmarks), enforces #![forbid(unsafe_code)], denies panic-prone constructs via Clippy, returns typed ucum::Error diagnostics with byte positions, and targets Rust MSRV 1.98 (edition 2024).'
 						}
 					},
 					{
@@ -115,7 +115,7 @@ export function homeJsonLd(opts: { locale: Locale; rooted: boolean; description:
 						name: 'How are ucum-rust and the embedded UCUM table licensed?',
 						acceptedAnswer: {
 							'@type': 'Answer',
-							text: 'The ucum-rust crate and website source code are disjunctively licensed under MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. The embedded ucum-essence.xml table is the UCUM Work, copyright Regenstrief Institute, Inc., distributed unmodified under the UCUM License, Version 1.1 (https://unitsofmeasure.org/license). ucum-rust is an independent implementation not affiliated with, endorsed by, or certified by Regenstrief Institute, Inc. or The UCUM Organization.'
+							text: 'The ucum crate and website source code are disjunctively licensed under MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. The embedded ucum-essence.xml table is the UCUM Work, copyright Regenstrief Institute, Inc., distributed unmodified under the UCUM License, Version 1.1 (https://unitsofmeasure.org/license). ucum-rust is an independent implementation not affiliated with, endorsed by, or certified by Regenstrief Institute, Inc. or The UCUM Organization.'
 						}
 					}
 				]

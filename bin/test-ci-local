@@ -43,11 +43,11 @@ eval "$(printf 'ucum-rust.github.io/src/routes/+page.svelte\n' | sh "$root/bin/c
 assert_eq "$site" "true" "site-only site"
 assert_eq "$rust" "false" "site-only rust"
 
-eval "$(printf 'data/ucum-essence.xml\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+eval "$(printf 'ucum-core/data/ucum-essence.xml\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$data" "true" "data/ data"
 assert_eq "$rust" "true" "data/ rust"
 
-eval "$(printf 'tests/data/UcumFunctionalTests.xml\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+eval "$(printf 'ucum-core/tests/data/UcumFunctionalTests.xml\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$data" "true" "tests/data/ data"
 assert_eq "$rust" "true" "tests/data/ rust"
 
@@ -55,11 +55,11 @@ eval "$(printf 'src/lib.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$rust" "true" "src/lib.rs rust"
 assert_eq "$docs" "false" "src/lib.rs docs"
 
-eval "$(printf 'ucum-cli/README.md\nucum-random/src/lib.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+eval "$(printf 'ucum-cli/README.md\nucum-fake/src/lib.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$rust" "true" "workspace crates rust"
 assert_eq "$docs" "false" "workspace crates docs"
 
-eval "$(printf 'benches/ucum.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+eval "$(printf 'ucum-core/benches/ucum.rs\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$benches" "true" "benches benches"
 assert_eq "$rust" "true" "benches rust"
 
@@ -93,7 +93,7 @@ list_full="$(sh "$root/bin/ci-local" --full --list)"
 assert_contains "$list_full" "site-check" "full --list site-check"
 
 list_fallback="$(CARGO_NEXTEST=0 sh "$root/bin/ci-local" --smoke --list)"
-assert_contains "$list_fallback" "cargo test --lib" "CARGO_NEXTEST=0 fallback"
+assert_contains "$list_fallback" "cargo test --all-features --lib" "CARGO_NEXTEST=0 fallback"
 
 # 3. Docs-only zero-Cargo skip + --base/worktree detection in isolated temp repo
 doc_repo="$tmp/doc-repo"

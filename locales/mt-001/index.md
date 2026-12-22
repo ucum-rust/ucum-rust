@@ -12,19 +12,17 @@ Analizza, ivvalida, kanonizza u ikkonverti l-unitajiet ta' kejl f'Rust, bit-tabe
 
 Sit elettroniku: <https://ucum-rust.github.io/mt-001/> · [Traduzzjonijiet](../../README.md#translations)
 
-Il-crate jismu `ucum-rust` għax l-isem `ucum` fuq crates.io diġà huwa meħud; il-librerija tiġi importata bħala `ucum_rust` u l-programm eżekutibbli huwa `ucum`.
-
 ## Installazzjoni
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Bidu malajr
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Id-dettalji normattivi jinsabu fi [`spec/`](../../spec/README.md).
 
 | Crate | Status (Diċ. 2026) | Noti |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, l-aħħar rilaxx 2020 | Parzjali: it-tabelli tal-unitajiet 6–23 u l-unitajiet arbitrarji mhumiex implimentati; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; jiddependi fuq `thiserror`; jaqra l-XML b'`roxmltree` waqt il-kumpilazzjoni |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orjentat lejn FHIRPath; `rust_decimal`, CLI, WASM; madwar tużżana dipendenzi |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; żero dipendenzi; jinkorpora t-tabella uffiċjali mhux mibdula; jgħaddi mis-suite sħiħa ta' testijiet funzjonali |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; żero dipendenzi; jinkorpora t-tabella uffiċjali mhux mibdula; jgħaddi mis-suite sħiħa ta' testijiet funzjonali |
 
 ## Żvilupp
 
@@ -121,7 +118,7 @@ Ara [`CLAUDE.md`](../../CLAUDE.md) u [`AGENTS.md`](../../AGENTS.md) għar-regoli
 
 Il-kodiċi f'dan ir-repożitorju huwa liċenzjat skont l-għażla tiegħek taħt kwalunkwe waħda minn [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) jew [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Ara [LICENSE.md](../../LICENSE.md) għad-dettalji.
 
-**It-tabella UCUM mhijiex taħt dawk il-liċenzji.** `data/ucum-essence.xml` hija l-UCUM Work. L-avviż tal-liċenzja tagħha, bl-Ingliż oriġinali:
+**It-tabella UCUM mhijiex taħt dawk il-liċenzji.** `ucum-core/data/ucum-essence.xml` hija l-UCUM Work. L-avviż tal-liċenzja tagħha, bl-Ingliż oriġinali:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Il-kodiċi f'dan ir-repożitorju huwa liċenzjat skont l-għażla tiegħek taħt
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-It-test sħiħ jinsab fi [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Il-crate jqassam it-tabella mingħajr tibdil, kif titlob dik il-liċenzja.
+It-test sħiħ jinsab fi [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Il-crate jqassam it-tabella mingħajr tibdil, kif titlob dik il-liċenzja.
 
-Is-suite ta' testijiet funzjonali fi `tests/data/UcumFunctionalTests.xml` għandha drittijiet tal-awtur © 2008–2009 Grahame Grieve u kontributuri, liċenzjata taħt l-[Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Hija biss dejta għat-testijiet u mhijiex inkluża fil-crate ippubblikat.
+Is-suite ta' testijiet funzjonali fi `ucum-core/tests/data/UcumFunctionalTests.xml` għandha drittijiet tal-awtur © 2008–2009 Grahame Grieve u kontributuri, liċenzjata taħt l-[Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Hija biss dejta għat-testijiet u mhijiex inkluża fil-crate ippubblikat.
 
 Dan il-proġett huwa implimentazzjoni indipendenti. Mhuwiex affiljat ma', approvat minn, jew iċċertifikat minn Regenstrief Institute, Inc. jew The UCUM Organization.

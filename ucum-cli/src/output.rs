@@ -1,6 +1,6 @@
 //! Small output helpers shared by the subcommands.
 
-use ucum_rust::{Atom, format_number};
+use ucum_core::{Atom, format_number};
 
 /// The kind of an atom, as `info` and `table` print it.
 pub(crate) fn kind(atom: &Atom) -> &'static str {

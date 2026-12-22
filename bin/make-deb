@@ -1,0 +1,63 @@
+#!/bin/sh
+# Build the Debian package of the ucum command, one per architecture, in
+# target/debian/. The binary is statically linked (musl), so the package has
+# no dependencies and installs on any Debian or Ubuntu release.
+#
+# Usage: bin/make-deb [amd64|arm64]...   (default: both)
+# Needs: dpkg-deb, and each Rust target (rustup target add <triple>).
+
+set -eu
+
+cd "$(dirname "$0")/.."
+umask 022
+
+[ "$#" -gt 0 ] || set -- amd64 arm64
+
+version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+maintainer=$(sed -n 's/^authors = \["\([^"]*\)".*/\1/p' Cargo.toml)
+out=target/debian
+
+for arch in "$@"; do
+    case $arch in
+        amd64) triple=x86_64-unknown-linux-musl ;;
+        arm64) triple=aarch64-unknown-linux-musl ;;
+        *) echo "error: unknown architecture: $arch" >&2; exit 2 ;;
+    esac
+
+    # rust-lld ships with Rust, so cross-building needs no C toolchain.
+    linker_var=CARGO_TARGET_$(echo "$triple" | tr 'a-z-' 'A-Z_')_LINKER
+    env "$linker_var=rust-lld" CARGO_PROFILE_RELEASE_STRIP=true \
+        cargo build --release --locked -p ucum-cli --target "$triple"
+
+    root=$out/ucum_$version-1_$arch
+    rm -rf "$root"
+    mkdir -p "$root/DEBIAN" "$root/usr/bin" "$root/usr/share/doc/ucum"
+    cp "target/$triple/release/ucum" "$root/usr/bin/ucum"
+    chmod 755 "$root/usr/bin/ucum"
+
+    # The binary embeds the UCUM table, so its license ships with it (spec/07
+    # rule 2).
+    {
+        cat LICENSE.md
+        printf '\n---\n\nThe embedded UCUM table is under its own license:\n\n'
+        cat ucum-core/data/UCUM-LICENSE.md
+    } > "$root/usr/share/doc/ucum/copyright"
+
+    cat > "$root/DEBIAN/control" <<EOF
+Package: ucum
+Version: $version-1
+Architecture: $arch
+Maintainer: $maintainer
+Installed-Size: $(du -sk "$root/usr" | cut -f1)
+Section: science
+Priority: optional
+Homepage: https://ucum-rust.github.io
+Description: validate and convert UCUM units of measure
+ The ucum command validates, converts, canonicalizes, compares, and describes
+ expressions in the Unified Code for Units of Measure (UCUM), and generates
+ fake UCUM data for tests.
+EOF
+
+    dpkg-deb --root-owner-group --build "$root" "$root.deb"
+    rm -rf "$root"
+done

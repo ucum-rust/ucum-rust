@@ -1,6 +1,6 @@
 // Client-side UCUM parser, evaluator, formatter, and converter matching the
-// `ucum-rust` crate's semantics (`src/parser.rs`, `src/semantics.rs`,
-// `src/special.rs`, `src/registry.rs`, `src/display.rs`), operating over the
+// `ucum-core` crate's semantics (`ucum-core/src/parser.rs`, `ucum-core/src/semantics.rs`,
+// `ucum-core/src/special.rs`, `ucum-core/src/registry.rs`, `ucum-core/src/display.rs`), operating over the
 // generated `units.json` table with zero external dependencies.
 
 import type { Prefix, Table, Unit } from './units.js';

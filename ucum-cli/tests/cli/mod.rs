@@ -1,4 +1,4 @@
-//! The `ucum` binary's subcommands other than `random` (spec/09).
+//! The `ucum` binary's subcommands other than `fake` (spec/09).
 
 use std::process::{Command, Output};
 

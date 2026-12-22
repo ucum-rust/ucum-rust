@@ -12,19 +12,17 @@ Analise, valide, canonicalize e converta unidades de medida em Rust, com a tabel
 
 Website: <https://ucum-rust.github.io/pt-pt/> · [Traduções](../../README.md#translations)
 
-O crate chama-se `ucum-rust` porque o nome `ucum` no crates.io já está ocupado; a biblioteca é importada como `ucum_rust` e o binário é `ucum`.
-
 ## Instalação
 
 ```sh
-cargo add ucum-rust            # a biblioteca
+cargo add ucum            # a biblioteca
 cargo install ucum-cli         # a ferramenta de linha de comandos ucum
 ```
 
 ## Início rápido
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Os detalhes normativos estão em [`spec/`](../../spec/README.md) (em inglês).
 
 | Crate | Situação (dez. 2026) | Observações |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, última versão em 2020 | Parcial: as tabelas de unidades 6–23 e as unidades arbitrárias não estão implementadas; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depende de `thiserror`; lê o XML com `roxmltree` em tempo de compilação |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orientado para o FHIRPath; `rust_decimal`, CLI, WASM; cerca de uma dúzia de dependências |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependências; incorpora a tabela oficial sem modificações; passa em toda a suíte funcional de testes |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependências; incorpora a tabela oficial sem modificações; passa em toda a suíte funcional de testes |
 
 ## Desenvolvimento
 
@@ -121,7 +118,7 @@ Consulte [`CLAUDE.md`](../../CLAUDE.md) e [`AGENTS.md`](../../AGENTS.md) para ve
 
 O código deste repositório é licenciado sob qualquer uma das seguintes licenças, à sua escolha: a [Licença MIT](../../LICENSES/mit/index.md), a [Licença Apache 2.0](../../LICENSES/apache-2.0/index.md), a [Licença BSD de 3 cláusulas](../../LICENSES/bsd-3-clause/index.md), a [Licença Pública Geral GNU v2.0](../../LICENSES/gpl-2.0-only/index.md) ou a [Licença Pública Geral GNU v3.0](../../LICENSES/gpl-3.0-only/index.md). Consulte [LICENSE.md](../../LICENSE.md) para mais detalhes.
 
-**A tabela UCUM não está sob essas licenças.** `data/ucum-essence.xml` é a obra UCUM (UCUM Work). Seu aviso de licença, no inglês original:
+**A tabela UCUM não está sob essas licenças.** `ucum-core/data/ucum-essence.xml` é a obra UCUM (UCUM Work). Seu aviso de licença, no inglês original:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ O código deste repositório é licenciado sob qualquer uma das seguintes licen�
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-O texto completo está em [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). O crate distribui a tabela sem modificações, como essa licença exige.
+O texto completo está em [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). O crate distribui a tabela sem modificações, como essa licença exige.
 
-A suíte funcional de testes em `tests/data/UcumFunctionalTests.xml` tem copyright © 2008–2009 de Grahame Grieve e colaboradores, e é licenciada sob a [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). São apenas dados de teste e não estão incluídos no crate publicado.
+A suíte funcional de testes em `ucum-core/tests/data/UcumFunctionalTests.xml` tem copyright © 2008–2009 de Grahame Grieve e colaboradores, e é licenciada sob a [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). São apenas dados de teste e não estão incluídos no crate publicado.
 
 Este projeto é uma implementação independente. Não é afiliado à Regenstrief Institute, Inc. nem à The UCUM Organization, e não é por elas aprovado nem certificado.

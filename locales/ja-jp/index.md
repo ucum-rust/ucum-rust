@@ -12,19 +12,17 @@ Rust で計量単位の構文解析、検証、正準化、変換を行います
 
 Website: <https://ucum-rust.github.io/ja-jp/> · [翻訳](../../README.md#translations)
 
-クレート名が `ucum-rust` なのは、crates.io の `ucum` という名前がすでに使われているためです。ライブラリは `ucum_rust` としてインポートし、バイナリは `ucum` です。
-
 ## インストール
 
 ```sh
-cargo add ucum-rust            # ライブラリ
+cargo add ucum            # ライブラリ
 cargo install ucum-cli         # ucum コマンドラインツール
 ```
 
 ## クイックスタート
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | クレート | 状況(2026年12月) | 備考 |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0、最終リリースは 2020 年 | 一部のみ: 単位表 6–23 と任意単位は未実装。CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0、2026 年 | MIT。`thiserror` に依存。ビルド時に `roxmltree` で XML を読み込む |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9、2026 年 | Apache-2.0。FHIRPath 指向。`rust_decimal`、CLI、WASM。依存クレートは十数個 |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`。依存ゼロ。公式の表を無修正で埋め込み。機能テストスイートに全件合格 |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`。依存ゼロ。公式の表を無修正で埋め込み。機能テストスイートに全件合格 |
 
 ## 開発
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 このリポジトリのコードは、次のいずれかのライセンスを選んで利用できます。[MIT License](../../LICENSES/mit/index.md)、[Apache License 2.0](../../LICENSES/apache-2.0/index.md)、[BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md)、[GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md)、[GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md)。詳細は [LICENSE.md](../../LICENSE.md) を参照してください。
 
-**UCUM 表は、これらのライセンスの対象ではありません。** `data/ucum-essence.xml` は UCUM Work(UCUM の著作物)です。そのライセンス通知を、英語の原文のまま示します。
+**UCUM 表は、これらのライセンスの対象ではありません。** `ucum-core/data/ucum-essence.xml` は UCUM Work(UCUM の著作物)です。そのライセンス通知を、英語の原文のまま示します。
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-全文は [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) にあります。このクレートは、そのライセンスの要件どおり、表を無修正のまま同梱しています。
+全文は [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) にあります。このクレートは、そのライセンスの要件どおり、表を無修正のまま同梱しています。
 
-`tests/data/UcumFunctionalTests.xml` の機能テストスイートは、著作権 © 2008–2009 Grahame Grieve and contributors が保有し、[Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) でライセンスされています。これはテストデータにすぎず、公開されるクレートには含まれません。
+`ucum-core/tests/data/UcumFunctionalTests.xml` の機能テストスイートは、著作権 © 2008–2009 Grahame Grieve and contributors が保有し、[Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) でライセンスされています。これはテストデータにすぎず、公開されるクレートには含まれません。
 
 このプロジェクトは独立した実装です。Regenstrief Institute, Inc. および The UCUM Organization とは提携しておらず、承認も認証も受けていません。

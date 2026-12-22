@@ -40,10 +40,10 @@
 	const fromInspect = $derived(evaluator.inspect(convFrom, convCi));
 	const toInspect = $derived(evaluator.inspect(convTo, convCi));
 
-	const install = $derived(`cargo add ucum-rust          # ${t.installLibrary}
+	const install = $derived(`cargo add ucum          # ${t.installLibrary}
 cargo install ucum-cli       # ${t.installCli}`);
 
-	const quickStart = `use ucum_rust::{ucum, Quantity};
+	const quickStart = `use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -128,7 +128,7 @@ canonical:     0.0254 m`;
 				<div class="cta-row">
 					<ActionLink href="https://github.com/ucum-rust/ucum-rust">{t.ctaGitHub}</ActionLink>
 					<ActionLink class="secondary" href="{base}/units/">{t.ctaUnits}</ActionLink>
-					<ActionLink class="secondary" href="https://docs.rs/ucum-rust">{t.ctaDocs}</ActionLink>
+					<ActionLink class="secondary" href="https://docs.rs/ucum">{t.ctaDocs}</ActionLink>
 				</div>
 			</HeroHeadline>
 		</div>
@@ -344,7 +344,6 @@ canonical:     0.0254 m`;
 	<section aria-labelledby="compare-heading">
 		<div class="container">
 			<h2 id="compare-heading">{t.compareHeading}</h2>
-			<p>{@html t.compareIntroHtml}</p>
 			<div class="table-scroll">
 				<DataTable label={t.compareLabel}>
 					<DataTableHead>
@@ -355,11 +354,6 @@ canonical:     0.0254 m`;
 						</DataTableRow>
 					</DataTableHead>
 					<DataTableBody>
-						<DataTableRow>
-							<DataTableTD><a href="https://crates.io/crates/ucum"><code>ucum</code></a></DataTableTD>
-							<DataTableTD>{t.status1}</DataTableTD>
-							<DataTableTD>{t.notes1}</DataTableTD>
-						</DataTableRow>
 						<DataTableRow>
 							<DataTableTD
 								><a href="https://crates.io/crates/ucum-units"><code>ucum-units</code></a></DataTableTD
@@ -376,7 +370,7 @@ canonical:     0.0254 m`;
 							<DataTableTD>{@html t.notes3Html}</DataTableTD>
 						</DataTableRow>
 						<DataTableRow>
-							<DataTableTD><strong><code>ucum-rust</code></strong></DataTableTD>
+							<DataTableTD><strong><code>ucum</code></strong></DataTableTD>
 							<DataTableTD>{ucumTable.crateVersion}</DataTableTD>
 							<DataTableTD>{t.notes4}</DataTableTD>
 						</DataTableRow>

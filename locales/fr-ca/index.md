@@ -12,19 +12,17 @@ Analysez, validez, canonisez et convertissez des unités de mesure en Rust, avec
 
 Site Web : <https://ucum-rust.github.io/fr-ca/> · [Traductions](../../README.md#translations)
 
-La crate s'appelle `ucum-rust` parce que le nom `ucum` est déjà pris sur crates.io ; la bibliothèque s'importe sous le nom `ucum_rust` et le binaire s'appelle `ucum`.
-
 ## Installation
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Démarrage rapide
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Les détails normatifs figurent dans [`spec/`](../../spec/README.md).
 
 | Crate | État (déc. 2026) | Remarques |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, dernière publication en 2020 | Partielle : tables d'unités 6–23 et unités arbitraires non implémentées ; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT ; dépend de `thiserror` ; lit le XML avec `roxmltree` à la compilation |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0 ; orientée FHIRPath ; `rust_decimal`, CLI, WASM ; une douzaine de dépendances environ |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` ; zéro dépendance ; intègre la table officielle non modifiée ; réussit toute la suite de tests fonctionnels |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` ; zéro dépendance ; intègre la table officielle non modifiée ; réussit toute la suite de tests fonctionnels |
 
 ## Développement
 
@@ -121,7 +118,7 @@ Consultez [`CLAUDE.md`](../../CLAUDE.md) et [`AGENTS.md`](../../AGENTS.md) pour 
 
 Le code de ce dépôt est placé sous l'une quelconque des licences suivantes, à votre choix : la [MIT License](../../LICENSES/mit/index.md), l'[Apache License 2.0](../../LICENSES/apache-2.0/index.md), la [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), la [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) ou la [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Voir [LICENSE.md](../../LICENSE.md) pour les détails.
 
-**La table UCUM n'est pas soumise à ces licences.** `data/ucum-essence.xml` est l'œuvre UCUM (UCUM Work). Voici son avis de licence, dans l'original anglais :
+**La table UCUM n'est pas soumise à ces licences.** `ucum-core/data/ucum-essence.xml` est l'œuvre UCUM (UCUM Work). Voici son avis de licence, dans l'original anglais :
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Le code de ce dépôt est placé sous l'une quelconque des licences suivantes, �
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Le texte intégral se trouve dans [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). La crate livre la table sans modification, comme l'exige cette licence.
+Le texte intégral se trouve dans [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). La crate livre la table sans modification, comme l'exige cette licence.
 
-La suite de tests fonctionnels `tests/data/UcumFunctionalTests.xml` est protégée par le droit d'auteur © 2008–2009 Grahame Grieve et ses contributeurs, et placée sous l'[Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Il s'agit uniquement de données de test, non incluses dans la crate publiée.
+La suite de tests fonctionnels `ucum-core/tests/data/UcumFunctionalTests.xml` est protégée par le droit d'auteur © 2008–2009 Grahame Grieve et ses contributeurs, et placée sous l'[Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Il s'agit uniquement de données de test, non incluses dans la crate publiée.
 
 Ce projet est une implémentation indépendante. Il n'est ni affilié à Regenstrief Institute, Inc. ou à The UCUM Organization, ni approuvé ni certifié par ceux-ci.

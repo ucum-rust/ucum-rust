@@ -7,6 +7,38 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-22
+
+The workspace is now four crates, all at 0.3.0.
+
+- **Breaking:** the logic of `ucum-rust` moved to the new `ucum-core` crate
+  (library `ucum_core`), with `data/`, the benchmarks, and the library tests.
+- **Breaking:** `ucum-rust` is replaced by `ucum`, a thin wrapper that
+  re-exports `ucum-core` and offers `fake`, `cli`, and `full` features, all off
+  by default (spec/01 rule 7). Change `use ucum_rust::…` to `use ucum::…`.
+  It succeeds the earlier, partial `ucum` 0.2.0, with a different API.
+
+### Added
+- A Homebrew formula in `homebrew-tap/` for installing the `ucum` command,
+  published with `make publish-homebrew`.
+- Debian packages of the `ucum` command (`make deb`) and a signed apt
+  repository of them (`make apt-repo`).
+
+### Changed
+- **Breaking:** the `ucum-random` crate is renamed to `ucum-fake` (library
+  `ucum_fake`), and its `RandomError` to `FakeError`.
+- **Breaking:** `ucum random` is now `ucum fake`. In `ucum_cli`,
+  `RandomArgs`, `RandomKind`, `Command::Random`, and `Failure::Random` are
+  now `FakeArgs`, `FakeKind`, `Command::Fake`, and `Failure::Fake`.
+
+### Fixed
+- `ucum-fake`: large `max_components` or `max_depth` values (for example
+  `ucum fake --max-components 100 --max-depth 64`) no longer hang;
+  expression size is now bounded (spec/10 rule 8). Seeded output changes
+  only for configurations that exceed the bound.
+- `ucum-cli`: piping into a command that exits early, such as `head`, no
+  longer prints "Broken pipe" and exits 1 (spec/09 rule 2).
+
 ## [0.2.0] — 2026-12-21
 
 The repository is now a Cargo workspace of three crates, all at 0.2.0.

@@ -190,24 +190,24 @@ gate_command_desc() {
         docs-links) echo "fast shell syntax, llms.json, markdown relative links, and locale index checks" ;;
         test-ci-local) echo "sh bin/test-ci-local" ;;
         rust-fmt) echo "cargo fmt --all -- --check" ;;
-        rust-clippy) echo "cargo clippy --all-targets -- -D warnings" ;;
+        rust-clippy) echo "cargo clippy --all-targets --all-features -- -D warnings" ;;
         rust-lib-test)
             if [ "$use_nextest" -eq 1 ]; then
-                echo "cargo nextest run --profile smoke --lib"
+                echo "cargo nextest run --profile smoke --all-features --lib"
             else
-                echo "cargo test --lib"
+                echo "cargo test --all-features --lib"
             fi
             ;;
         rust-tests)
             if [ "$use_nextest" -eq 1 ]; then
-                echo "cargo nextest run --profile ci"
+                echo "cargo nextest run --profile ci --all-features"
             else
-                echo "cargo test --lib --bins --tests"
+                echo "cargo test --all-features --lib --bins --tests"
             fi
             ;;
-        rust-doctests) echo "cargo test --doc" ;;
+        rust-doctests) echo "cargo test --all-features --doc" ;;
         rust-bench-check) echo "cargo test --bench ucum" ;;
-        rust-doc) echo "RUSTDOCFLAGS=\"-D warnings\" cargo doc --no-deps" ;;
+        rust-doc) echo "RUSTDOCFLAGS=\"-D warnings\" cargo doc --all-features --no-deps" ;;
         site-check) echo "cd ucum-rust.github.io && pnpm run check && pnpm run build" ;;
     esac
 }
@@ -321,30 +321,30 @@ run_gate() {
             cargo fmt --all -- --check
             ;;
         rust-clippy)
-            cargo clippy --all-targets -- -D warnings
+            cargo clippy --all-targets --all-features -- -D warnings
             ;;
         rust-lib-test)
             if [ "$use_nextest" -eq 1 ]; then
-                cargo nextest run --profile smoke --lib
+                cargo nextest run --profile smoke --all-features --lib
             else
-                cargo test --lib
+                cargo test --all-features --lib
             fi
             ;;
         rust-tests)
             if [ "$use_nextest" -eq 1 ]; then
-                cargo nextest run --profile ci
+                cargo nextest run --profile ci --all-features
             else
-                cargo test --lib --bins --tests
+                cargo test --all-features --lib --bins --tests
             fi
             ;;
         rust-doctests)
-            cargo test --doc
+            cargo test --all-features --doc
             ;;
         rust-bench-check)
             cargo test --bench ucum
             ;;
         rust-doc)
-            RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+            RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
             ;;
         site-check)
             if ! command -v pnpm >/dev/null 2>&1; then

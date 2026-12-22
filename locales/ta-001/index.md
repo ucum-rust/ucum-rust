@@ -12,19 +12,17 @@
 
 வலைத்தளம்: <https://ucum-rust.github.io/ta-001/> · [மொழிபெயர்ப்புகள்](../../README.md#translations)
 
-crates.io-வில் `ucum` என்ற பெயர் ஏற்கனவே எடுக்கப்பட்டதால் இந்த crate `ucum-rust` எனப் பெயரிடப்பட்டுள்ளது; நூலகம் `ucum_rust` என இறக்குமதி செய்யப்படுகிறது, இயக்கக் கோப்பு `ucum` ஆகும்.
-
 ## நிறுவல்
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## விரைவுத் தொடக்கம்
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Crate | நிலை (டிச. 2026) | குறிப்புகள் |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, கடைசி வெளியீடு 2020 | பகுதியளவு: அலகு அட்டவணைகள் 6–23 மற்றும் தன்னிச்சையான அலகுகள் இல்லை; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror`-ஐச் சார்ந்தது; தொகுப்பு நேரத்தில் `roxmltree` கொண்டு XML-ஐப் படிக்கிறது |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath நோக்குடையது; `rust_decimal`, CLI, WASM; சுமார் ஒரு டஜன் சார்புகள் |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; பூஜ்ஜிய சார்புகள்; மாற்றப்படாத அதிகாரப்பூர்வ அட்டவணையைக் கொண்டுள்ளது; முழு செயல்பாட்டுச் சோதனைத் தொகுப்பிலும் தேர்ச்சி பெறுகிறது |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; பூஜ்ஜிய சார்புகள்; மாற்றப்படாத அதிகாரப்பூர்வ அட்டவணையைக் கொண்டுள்ளது; முழு செயல்பாட்டுச் சோதனைத் தொகுப்பிலும் தேர்ச்சி பெறுகிறது |
 
 ## மேம்பாடு
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 இந்தக் களஞ்சியத்தில் உள்ள குறியீடு உங்கள் விருப்பப்படி [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) அல்லது [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) ஆகியவற்றில் ஒன்றின் கீழ் உரிமம் பெற்றுள்ளது. விவரங்களுக்கு [LICENSE.md](../../LICENSE.md) பார்க்கவும்.
 
-**UCUM அட்டவணை அந்த உரிமங்களின் கீழ் வராது.** `data/ucum-essence.xml` என்பது UCUM Work ஆகும். அதன் உரிம அறிவிப்பு, மூல ஆங்கிலத்தில்:
+**UCUM அட்டவணை அந்த உரிமங்களின் கீழ் வராது.** `ucum-core/data/ucum-essence.xml` என்பது UCUM Work ஆகும். அதன் உரிம அறிவிப்பு, மூல ஆங்கிலத்தில்:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-முழு உரை [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md)-இல் உள்ளது. அந்த உரிமம் கோருவது போல், crate அட்டவணையை மாற்றமின்றி வழங்குகிறது.
+முழு உரை [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md)-இல் உள்ளது. அந்த உரிமம் கோருவது போல், crate அட்டவணையை மாற்றமின்றி வழங்குகிறது.
 
-`tests/data/UcumFunctionalTests.xml`-இல் உள்ள செயல்பாட்டுச் சோதனைத் தொகுப்பு © 2008–2009 Grahame Grieve மற்றும் பங்களிப்பாளர்களின் பதிப்புரிமைக்கு உட்பட்டது, [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) கீழ் உரிமம் பெற்றுள்ளது. இது சோதனைத் தரவு மட்டுமே, வெளியிடப்பட்ட crate-இல் சேர்க்கப்படவில்லை.
+`ucum-core/tests/data/UcumFunctionalTests.xml`-இல் உள்ள செயல்பாட்டுச் சோதனைத் தொகுப்பு © 2008–2009 Grahame Grieve மற்றும் பங்களிப்பாளர்களின் பதிப்புரிமைக்கு உட்பட்டது, [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) கீழ் உரிமம் பெற்றுள்ளது. இது சோதனைத் தரவு மட்டுமே, வெளியிடப்பட்ட crate-இல் சேர்க்கப்படவில்லை.
 
 இந்தத் திட்டம் ஒரு சுயாதீன செயல்படுத்தலாகும். இது Regenstrief Institute, Inc. அல்லது The UCUM Organization உடன் தொடர்புடையதோ, அங்கீகரிக்கப்பட்டதோ அல்லது சான்றளிக்கப்பட்டதோ அல்ல.

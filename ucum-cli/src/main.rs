@@ -1,4 +1,4 @@
-//! `ucum`: the command-line front end for the `ucum-rust` crate (spec/09).
+//! `ucum`: the command-line front end for the `ucum-core` crate (spec/09).
 //!
 //! All logic lives in the `ucum_cli` library so it can be tested and
 //! embedded; this file only connects it to the process.

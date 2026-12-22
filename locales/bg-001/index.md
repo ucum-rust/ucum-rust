@@ -12,19 +12,17 @@
 
 Уебсайт: <https://ucum-rust.github.io/bg-001/> · [Преводи](../../README.md#translations)
 
-Крейтът се казва `ucum-rust`, защото името `ucum` в crates.io е заето; библиотеката се импортира като `ucum_rust`, а изпълнимият файл е `ucum`.
-
 ## Инсталиране
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Бърз старт
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Крейт | Състояние (дек. 2026) | Бележки |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, последно издание 2020 | Частичен: таблиците с единици 6–23 и произволните единици не са реализирани; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; зависи от `thiserror`; чете XML с `roxmltree` по време на компилация |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; насочен към FHIRPath; `rust_decimal`, CLI, WASM; около дузина зависимости |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; нула зависимости; вгражда непроменената официална таблица; преминава пълния функционален тестов пакет |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; нула зависимости; вгражда непроменената официална таблица; преминава пълния функционален тестов пакет |
 
 ## Разработка
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 Кодът в това хранилище е лицензиран по ваш избор под [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) или [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Вижте [LICENSE.md](../../LICENSE.md) за подробности.
 
-**Таблицата UCUM не е под тези лицензи.** `data/ucum-essence.xml` е UCUM Work. Лицензното ѝ известие, в оригинал на английски:
+**Таблицата UCUM не е под тези лицензи.** `ucum-core/data/ucum-essence.xml` е UCUM Work. Лицензното ѝ известие, в оригинал на английски:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Пълният текст е в [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Крейтът разпространява таблицата непроменена, както изисква този лиценз.
+Пълният текст е в [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Крейтът разпространява таблицата непроменена, както изисква този лиценз.
 
-Функционалният тестов пакет в `tests/data/UcumFunctionalTests.xml` е с авторски права © 2008–2009 Grahame Grieve и сътрудници, лицензиран под [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Това са само тестови данни и не са включени в публикувания крейт.
+Функционалният тестов пакет в `ucum-core/tests/data/UcumFunctionalTests.xml` е с авторски права © 2008–2009 Grahame Grieve и сътрудници, лицензиран под [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Това са само тестови данни и не са включени в публикувания крейт.
 
 Този проект е независима реализация. Той не е свързан с, одобрен от или сертифициран от Regenstrief Institute, Inc. или The UCUM Organization.

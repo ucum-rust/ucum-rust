@@ -12,12 +12,12 @@ import type { Table } from '../src/lib/units.ts';
 const siteRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const unitsPath = join(siteRoot, 'src/lib/generated/units.json');
 const suiteCandidates = [
-	join(siteRoot, '../tests/data/UcumFunctionalTests.xml'),
-	join(siteRoot, '.monorepo/tests/data/UcumFunctionalTests.xml')
+	join(siteRoot, '../ucum-core/tests/data/UcumFunctionalTests.xml'),
+	join(siteRoot, '.monorepo/ucum-core/tests/data/UcumFunctionalTests.xml')
 ];
 const suitePath = suiteCandidates.find((p) => existsSync(p));
 if (!suitePath) {
-	throw new Error('UcumFunctionalTests.xml not found; expected in ../tests/data or .monorepo/tests/data');
+	throw new Error('UcumFunctionalTests.xml not found; expected in ../ucum-core/tests/data or .monorepo/ucum-core/tests/data');
 }
 
 const table = JSON.parse(readFileSync(unitsPath, 'utf8')) as Table;

@@ -12,19 +12,17 @@ Urai, validasi, kanonisasi, lan konversi ékan ukuran ing Rust, nganggo tabel re
 
 Situs web: <https://ucum-rust.github.io/jv-001/> · [Terjemahan](../../README.md#translations)
 
-Crate iki dijenengi `ucum-rust` amarga jeneng `ucum` ing crates.io wis dienggo; pustakané diimpor minangka `ucum_rust` lan berkas binèré yaiku `ucum`.
-
 ## Instalasi
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Miwiti cepet
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Rincian normatif ana ing [`spec/`](../../spec/README.md).
 
 | Crate | Status (Des. 2026) | Cathetan |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, rilis pungkasan 2020 | Sapérangan: tabel ékan 6–23 lan ékan arbiter durung diimplementasi; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; gumantung marang `thiserror`; maca XML nganggo `roxmltree` nalika kompilasi |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; fokus FHIRPath; `rust_decimal`, CLI, WASM; udakara selusin dependensi |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; tanpa dependensi; nyakup tabel resmi tanpa owah-owahan; lulus kabèh suite uji fungsional |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; tanpa dependensi; nyakup tabel resmi tanpa owah-owahan; lulus kabèh suite uji fungsional |
 
 ## Pangembangan
 
@@ -121,7 +118,7 @@ Delengen [`CLAUDE.md`](../../CLAUDE.md) lan [`AGENTS.md`](../../AGENTS.md) kangg
 
 Kodhe ing répositori iki dilisènsikaké miturut pilihan sampeyan ing ngisor [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md), utawa [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Delengen [LICENSE.md](../../LICENSE.md) kanggo rinciané.
 
-**Tabel UCUM ora kalebu ing lisènsi kasebut.** `data/ucum-essence.xml` iku UCUM Work. Wara-wara lisènsiné, ing basa Inggris asliné:
+**Tabel UCUM ora kalebu ing lisènsi kasebut.** `ucum-core/data/ucum-essence.xml` iku UCUM Work. Wara-wara lisènsiné, ing basa Inggris asliné:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Kodhe ing répositori iki dilisènsikaké miturut pilihan sampeyan ing ngisor [M
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Tèks pepak ana ing [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate iki nyebaraké tabel tanpa owah-owahan, kaya sing diwajibaké déning lisènsi kasebut.
+Tèks pepak ana ing [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate iki nyebaraké tabel tanpa owah-owahan, kaya sing diwajibaké déning lisènsi kasebut.
 
-Suite uji fungsional ing `tests/data/UcumFunctionalTests.xml` nduwèni hak cipta © 2008–2009 Grahame Grieve lan para kontributor, dilisènsikaké miturut [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Iki mung data uji lan ora kalebu ing crate sing diterbitaké.
+Suite uji fungsional ing `ucum-core/tests/data/UcumFunctionalTests.xml` nduwèni hak cipta © 2008–2009 Grahame Grieve lan para kontributor, dilisènsikaké miturut [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Iki mung data uji lan ora kalebu ing crate sing diterbitaké.
 
 Proyèk iki minangka implementasi mandhiri. Ora ana afiliasi, panyengkuyung, utawa sèrtifikasi saka Regenstrief Institute, Inc. utawa The UCUM Organization.

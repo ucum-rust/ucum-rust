@@ -2,7 +2,7 @@
 //!
 //! ```sh
 //! cargo run -p ucum-cli --example embed -- convert 1 '[ft_i]' cm
-//! cargo run -p ucum-cli --example embed -- random quantity -n 3 --seed 1
+//! cargo run -p ucum-cli --example embed -- fake quantity -n 3 --seed 1
 //! ```
 
 use std::process::ExitCode;

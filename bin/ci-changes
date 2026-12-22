@@ -86,26 +86,26 @@ classify_path() {
     count=$((count + 1))
 
     case "$p" in
-        data | data/*)
-            # src/essence.rs embeds data/ucum-essence.xml via include_str!.
+        ucum-core/data | ucum-core/data/*)
+            # ucum-core/src/essence.rs embeds data/ucum-essence.xml via include_str!.
             data=true
             rust=true
             ;;
-        tests/data | tests/data/*)
-            # tests/functional/mod.rs embeds tests/data/UcumFunctionalTests.xml.
+        ucum-core/tests/data | ucum-core/tests/data/*)
+            # tests/functional/mod.rs there embeds UcumFunctionalTests.xml.
             data=true
             rust=true
             ;;
-        src | src/* | tests | tests/* | rust-toolchain.toml | clippy.toml | ucum-cli | ucum-cli/* | ucum-random | ucum-random/*)
+        ucum-core/benches | ucum-core/benches/*)
+            benches=true
+            rust=true
+            ;;
+        ucum-core | ucum-core/* | src | src/* | tests | tests/* | rust-toolchain.toml | clippy.toml | ucum-cli | ucum-cli/* | ucum-fake | ucum-fake/*)
             rust=true
             ;;
         Cargo.toml | Cargo.lock)
             rust=true
             benches=true
-            ;;
-        benches | benches/*)
-            benches=true
-            rust=true
             ;;
         .config/nextest.toml)
             ci=true

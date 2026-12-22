@@ -1,15 +1,15 @@
 # ucum-rust
 
-> Zero-dependency Rust implementation of UCUM, the Unified Code for Units of Measure: parse, validate, canonicalize, test commensurability, and convert unit expressions, including special units (Cel, [degF], [pH], B[SPL]) and arbitrary units ([iU], [CFU]). Embeds the unmodified official ucum-essence.xml (UCUM 2.2, 2024-06-17). Crate `ucum-rust`, library `ucum_rust`. Workspace crates: `ucum-cli` (binary `ucum`, `cargo install ucum-cli`) and `ucum-random` (library `ucum_random`: random, valid fake UCUM data). License: MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only.
+> Zero-dependency Rust implementation of UCUM, the Unified Code for Units of Measure: parse, validate, canonicalize, test commensurability, and convert unit expressions, including special units (Cel, [degF], [pH], B[SPL]) and arbitrary units ([iU], [CFU]). Embeds the unmodified official ucum-essence.xml (UCUM 2.2, 2024-06-17). Crate `ucum`, a thin wrapper with features `fake`, `cli`, and `full` (all off by default). Workspace crates: `ucum-core` (all the logic, zero dependencies), `ucum-cli` (binary `ucum`, `cargo install ucum-cli`) and `ucum-fake` (library `ucum_fake`: random, valid fake UCUM data). License: MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only.
 
 Key facts:
 
-- Entry point: `ucum_rust::ucum()` returns a shared `&'static Ucum`; methods: `validate`, `parse`, `parse_with(expr, Case::Insensitive)`, `canonical`, `is_commensurable`, `convert`, `display_name`, `parse_quantity`, `convert_quantity`, `multiply`, `divide`, `compare`, `atom`, `prefix`, `search`. `ast::Expression` and `Quantity` implement `FromStr`, and top-level free functions mirror `validate`, `parse`, `parse_with`, `parse_quantity`, `convert`, `canonical`, `is_commensurable`, and `display_name`.
-- `ucum_rust::Error` is typed and `#[non_exhaustive]`. Parse errors carry byte positions. An all-zero factor gives `ParseError::ZeroFactor`. Zero exponents and zero quantity values are valid.
+- Entry point: `ucum::ucum()` returns a shared `&'static Ucum`; methods: `validate`, `parse`, `parse_with(expr, Case::Insensitive)`, `canonical`, `is_commensurable`, `convert`, `display_name`, `parse_quantity`, `convert_quantity`, `multiply`, `divide`, `compare`, `atom`, `prefix`, `search`. `ast::Expression` and `Quantity` implement `FromStr`, and top-level free functions mirror `validate`, `parse`, `parse_with`, `parse_quantity`, `convert`, `canonical`, `is_commensurable`, and `display_name`.
+- `ucum::Error` is typed and `#[non_exhaustive]`. Parse errors carry byte positions. An all-zero factor gives `ParseError::ZeroFactor`. Zero exponents and zero quantity values are valid.
 - `canonical` returns `Error::NonFinite` for magnitudes outside the positive finite `f64` range. Use `convert` directly so large decimal scales can cancel.
 - `Ucum::from_xml` resolves custom table definitions and reports circular references as `EssenceError::Cycle`.
-- The CLI (`ucum-cli`, built with clap) requires UTF-8 arguments and returns exit status 2 for usage errors. `ucum random [atom|prefix|unit|expression|quantity|pair|conversion|invalid] [--count N] [--seed S] [--json] [--common] [--special P]` prints fake data.
-- `ucum_random::Generator::seeded(seed)?` (or `Generator::new(&ucum, Rng::new(seed))?`) has `atom`, `prefix`, `unit`, `expression`, `expressions`, `value`, `quantity`, `commensurable_pair`, `conversion`, `invalid_expression`; every result is checked against `ucum-rust`, and the same seed gives the same data. `Config::default().with_common(true)` limits it to everyday units.
+- The CLI (`ucum-cli`, built with clap) requires UTF-8 arguments and returns exit status 2 for usage errors. `ucum fake [atom|prefix|unit|expression|quantity|pair|conversion|invalid] [--count N] [--seed S] [--json] [--common] [--special P]` prints fake data.
+- `ucum_fake::Generator::seeded(seed)?` (or `Generator::new(&ucum, Rng::new(seed))?`) has `atom`, `prefix`, `unit`, `expression`, `expressions`, `value`, `quantity`, `commensurable_pair`, `conversion`, `invalid_expression`; every result is checked against `ucum-core`, and the same seed gives the same data. `Config::default().with_common(true)` limits it to everyday units.
 - Special units cannot be used in algebra: `Cel/s` validates but `canonical`/`convert` return `Error::SpecialUnit`.
 - A leading `/` inverts only the next component: `/s.m` is `m/s`.
 - Arbitrary units are each their own dimension: `[iU]` never converts to `[CFU]`.
@@ -18,8 +18,8 @@ Key facts:
 ## Docs
 
 - [README](https://github.com/ucum-rust/ucum-rust/blob/main/README.md): install, quick start, CLI, rule notes
-- [API docs](https://docs.rs/ucum-rust): rustdoc; also [ucum-random](https://docs.rs/ucum-random) and [ucum-cli](https://docs.rs/ucum-cli)
-- [ucum-random README](https://github.com/ucum-rust/ucum-rust/blob/main/ucum-random/README.md) and [ucum-cli README](https://github.com/ucum-rust/ucum-rust/blob/main/ucum-cli/README.md)
+- [API docs](https://docs.rs/ucum): rustdoc; also [ucum-fake](https://docs.rs/ucum-fake) and [ucum-cli](https://docs.rs/ucum-cli)
+- [ucum-fake README](https://github.com/ucum-rust/ucum-rust/blob/main/ucum-fake/README.md) and [ucum-cli README](https://github.com/ucum-rust/ucum-rust/blob/main/ucum-cli/README.md)
 - [Specification](https://github.com/ucum-rust/ucum-rust/blob/main/spec/README.md): the crate's normative rules, cited as `spec/NN rule M`
 - [Testing & local CI](https://github.com/ucum-rust/ucum-rust/blob/main/spec/tests/optimizations/index.md): `bin/ci-local`, `bin/ci-changes`, `.config/nextest.toml`, and pre-push hook deduplication
 - [Website](https://ucum-rust.github.io): overview and unit browser
@@ -27,7 +27,7 @@ Key facts:
 
 ## Agent skills
 
-- [User skill](https://github.com/ucum-rust/ucum-rust/blob/main/skills/ucum-rust-skill/SKILL.md): using the crate, the CLI, and ucum-random
+- [User skill](https://github.com/ucum-rust/ucum-rust/blob/main/skills/ucum-rust-skill/SKILL.md): using the crate, the CLI, and ucum-fake
 - [Maintainer skill](https://github.com/ucum-rust/ucum-rust/blob/main/skills/ucum-rust-maintainer-skill/SKILL.md): changing and releasing the crate
 
 ## Optional

@@ -12,19 +12,17 @@ Analizați, validați, aduceți la forma canonică și convertiți unități de 
 
 Site web: <https://ucum-rust.github.io/ro-001/> · [Traduceri](../../README.md#translations)
 
-Crate-ul se numește `ucum-rust` deoarece numele `ucum` pe crates.io este deja ocupat; biblioteca se importă ca `ucum_rust`, iar executabilul este `ucum`.
-
 ## Instalare
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## Pornire rapidă
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ Detaliile normative se află în [`spec/`](../../spec/README.md).
 
 | Crate | Stare (dec. 2026) | Note |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, ultima versiune 2020 | Parțial: tabelele de unități 6–23 și unitățile arbitrare nu sunt implementate; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depinde de `thiserror`; citește XML cu `roxmltree` la compilare |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orientat spre FHIRPath; `rust_decimal`, CLI, WASM; aproximativ o duzină de dependențe |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependențe; include tabelul oficial nemodificat; trece întreaga suită de teste funcționale |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependențe; include tabelul oficial nemodificat; trece întreaga suită de teste funcționale |
 
 ## Dezvoltare
 
@@ -121,7 +118,7 @@ Consultați [`CLAUDE.md`](../../CLAUDE.md) și [`AGENTS.md`](../../AGENTS.md) pe
 
 Codul din acest depozit este licențiat la alegerea dvs. sub [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) sau [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md). Consultați [LICENSE.md](../../LICENSE.md) pentru detalii.
 
-**Tabelul UCUM nu intră sub aceste licențe.** `data/ucum-essence.xml` este UCUM Work. Notificarea sa de licență, în limba engleză originală:
+**Tabelul UCUM nu intră sub aceste licențe.** `ucum-core/data/ucum-essence.xml` este UCUM Work. Notificarea sa de licență, în limba engleză originală:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ Codul din acest depozit este licențiat la alegerea dvs. sub [MIT License](../..
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-Textul complet se află în [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md). Crate-ul distribuie tabelul nemodificat, așa cum cere această licență.
+Textul complet se află în [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md). Crate-ul distribuie tabelul nemodificat, așa cum cere această licență.
 
-Suita de teste funcționale din `tests/data/UcumFunctionalTests.xml` este protejată prin drepturi de autor © 2008–2009 Grahame Grieve și colaboratorii, sub licența [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Reprezintă doar date de test și nu este inclusă în crate-ul publicat.
+Suita de teste funcționale din `ucum-core/tests/data/UcumFunctionalTests.xml` este protejată prin drepturi de autor © 2008–2009 Grahame Grieve și colaboratorii, sub licența [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). Reprezintă doar date de test și nu este inclusă în crate-ul publicat.
 
 Acest proiect este o implementare independentă. Nu este afiliat, aprobat sau certificat de Regenstrief Institute, Inc. sau The UCUM Organization.

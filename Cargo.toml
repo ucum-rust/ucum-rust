@@ -1,52 +1,53 @@
 [package]
-name = "ucum-rust"
+name = "ucum"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-description = "Unified Code for Units of Measure (UCUM): parse, validate, canonicalize, and convert unit expressions, including special and arbitrary units. Zero dependencies; embeds the unmodified official ucum-essence.xml table."
+description = "Unified Code for Units of Measure (UCUM): parse, validate, canonicalize, and convert unit expressions. A thin wrapper over ucum-core, with fake data and the command line behind feature flags."
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
-documentation = "https://docs.rs/ucum-rust"
+documentation = "https://docs.rs/ucum"
 readme = "README.md"
 keywords = ["ucum", "units", "measurement", "healthcare", "fhir"]
 categories = ["science", "parser-implementations", "encoding"]
 authors.workspace = true
-# The integration tests need the EPL-1.0 functional-test fixture, which is
-# for a checkout's `cargo test` only; the website has its own toolchain.
-# Neither ships in the published crate, nor do the ucum-cli and
-# ucum-random workspace crates, which are published on their own. data/ (the UCUM table and its
-# license) does.
-exclude = ["/tests/", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/AGENTS.md", "/CLAUDE.md", "/ucum-cli/", "/ucum-random/"]
+# The other workspace crates are published on their own. The website has its
+# own toolchain, and the integration tests are for a checkout.
+exclude = ["/tests/", "/.config/", "/.githooks/", "/.gitignore", "/rust-toolchain.toml", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/AGENTS.md", "/CLAUDE.md", "/ucum-core/", "/ucum-cli/", "/ucum-fake/", "/homebrew-tap/"]
 
 [lib]
-name = "ucum_rust"
+name = "ucum"
 path = "src/lib.rs"
 
+[features]
+default = []
+# Random fake UCUM data, as `ucum::fake`.
+fake = ["dep:ucum-fake"]
+# The command line, as `ucum::cli`, for embedding in another program. The
+# `ucum` binary itself is installed with `cargo install ucum-cli`.
+cli = ["dep:ucum-cli", "fake"]
+# Everything.
+full = ["fake", "cli"]
+
 [dependencies]
-
-# Benchmarks only; the sole dev-dependency (spec/01 rule 2).
-[dev-dependencies]
-criterion = "0.8"
-
-[[bench]]
-name = "ucum"
-harness = false
+ucum-core.workspace = true
+ucum-fake = { workspace = true, optional = true }
+ucum-cli = { workspace = true, optional = true }
 
 [lints]
 workspace = true
 
-# The library is the root package; the command-line tool and the fake-data
-# generator are separate crates so the library keeps zero dependencies
-# (spec/01 rule 2). `cargo test`, `cargo clippy`, and `cargo run --bin ucum`
-# at the root cover all three through default-members.
+# The root package, `ucum`, only re-exports: the logic is in ucum-core, which
+# keeps zero dependencies (spec/01 rule 2). `cargo test`, `cargo clippy`, and
+# `cargo run --bin ucum` at the root cover all four through default-members.
 [workspace]
-members = [".", "ucum-cli", "ucum-random"]
-default-members = [".", "ucum-cli", "ucum-random"]
+members = [".", "ucum-core", "ucum-cli", "ucum-fake"]
+default-members = [".", "ucum-core", "ucum-cli", "ucum-fake"]
 resolver = "3"
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.98"
 license = "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only"
@@ -55,8 +56,9 @@ homepage = "https://ucum-rust.github.io"
 authors = ["Joel Parker Henderson <joel@joelparkerhenderson.com>"]
 
 [workspace.dependencies]
-ucum-rust = { path = ".", version = "0.2.0" }
-ucum-random = { path = "ucum-random", version = "0.2.0" }
+ucum-core = { path = "ucum-core", version = "0.3.0" }
+ucum-fake = { path = "ucum-fake", version = "0.3.0" }
+ucum-cli = { path = "ucum-cli", version = "0.3.0" }
 # Argument parsing for ucum-cli only; never a dependency of the library
 # (spec/01 rule 2, spec/09 rule 4).
 clap = { version = "4.5", features = ["derive", "wrap_help"] }

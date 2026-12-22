@@ -1,4 +1,4 @@
-//! The subcommands other than `random` (spec/09 rule 1).
+//! The subcommands other than `fake` (spec/09 rule 1).
 //!
 //! Each writes to `out` and returns the exit status for an outcome it
 //! reports itself ("invalid", "no"), or a [`Failure`] for one the caller
@@ -7,7 +7,7 @@
 use std::io::Write;
 use std::process::ExitCode;
 
-use ucum_rust::{Case, Error, Ucum, format_number};
+use ucum_core::{Case, Error, Ucum, format_number};
 
 use crate::output::{definition_text, json, json_opt, kind};
 use crate::{Command, Failure};
@@ -24,10 +24,10 @@ pub(crate) fn dispatch(command: &Command, out: &mut dyn Write) -> Result<ExitCod
             } else {
                 Case::Sensitive
             };
-            validate(ucum_rust::ucum()?, case, expressions, out)
+            validate(ucum_core::ucum()?, case, expressions, out)
         }
         Command::Convert { value, from, to } => {
-            let ucum = ucum_rust::ucum()?;
+            let ucum = ucum_core::ucum()?;
             // Parsed here rather than by clap so a bad number is an invalid
             // input (exit 1), like a bad unit, not a usage error.
             let number: f64 = value
@@ -39,11 +39,11 @@ pub(crate) fn dispatch(command: &Command, out: &mut dyn Write) -> Result<ExitCod
             Ok(ExitCode::SUCCESS)
         }
         Command::Canonical { expression } => {
-            writeln!(out, "{}", ucum_rust::ucum()?.canonical(expression)?)?;
+            writeln!(out, "{}", ucum_core::ucum()?.canonical(expression)?)?;
             Ok(ExitCode::SUCCESS)
         }
         Command::Commensurable { a, b } => {
-            let yes = ucum_rust::ucum()?.is_commensurable(a, b)?;
+            let yes = ucum_core::ucum()?.is_commensurable(a, b)?;
             writeln!(out, "{}", if yes { "yes" } else { "no" })?;
             Ok(if yes {
                 ExitCode::SUCCESS
@@ -52,12 +52,12 @@ pub(crate) fn dispatch(command: &Command, out: &mut dyn Write) -> Result<ExitCod
             })
         }
         Command::Display { expression } => {
-            writeln!(out, "{}", ucum_rust::ucum()?.display_name(expression)?)?;
+            writeln!(out, "{}", ucum_core::ucum()?.display_name(expression)?)?;
             Ok(ExitCode::SUCCESS)
         }
-        Command::Info { code } => info(ucum_rust::ucum()?, code, out),
+        Command::Info { code } => info(ucum_core::ucum()?, code, out),
         Command::Search { text } => {
-            let found = ucum_rust::ucum()?.search(text);
+            let found = ucum_core::ucum()?.search(text);
             for atom in &found {
                 writeln!(out, "{}\t{}\t{}", atom.code, atom.name(), atom.property)?;
             }
@@ -68,7 +68,7 @@ pub(crate) fn dispatch(command: &Command, out: &mut dyn Write) -> Result<ExitCod
             })
         }
         Command::Table { json } => {
-            let ucum = ucum_rust::ucum()?;
+            let ucum = ucum_core::ucum()?;
             if *json {
                 table_json(ucum, out)?;
             } else {
@@ -76,9 +76,9 @@ pub(crate) fn dispatch(command: &Command, out: &mut dyn Write) -> Result<ExitCod
             }
             Ok(ExitCode::SUCCESS)
         }
-        Command::Random(args) => crate::random::random(args, out),
+        Command::Fake(args) => crate::fake::fake(args, out),
         Command::License => {
-            writeln!(out, "{}", ucum_rust::UCUM_COPYRIGHT_NOTICE)?;
+            writeln!(out, "{}", ucum_core::UCUM_COPYRIGHT_NOTICE)?;
             Ok(ExitCode::SUCCESS)
         }
         Command::Version => version(out),
@@ -87,7 +87,7 @@ pub(crate) fn dispatch(command: &Command, out: &mut dyn Write) -> Result<ExitCod
 
 /// `ucum --version`: the crate and table versions.
 pub(crate) fn version(out: &mut dyn Write) -> Result<ExitCode, Failure> {
-    let ucum = ucum_rust::ucum()?;
+    let ucum = ucum_core::ucum()?;
     writeln!(
         out,
         "ucum {} (UCUM {} table, revision {})",
@@ -223,7 +223,7 @@ fn table_json(ucum: &Ucum, out: &mut dyn Write) -> Result<(), Failure> {
     writeln!(
         out,
         "  \"notice\": {},",
-        json(ucum_rust::UCUM_COPYRIGHT_NOTICE)
+        json(ucum_core::UCUM_COPYRIGHT_NOTICE)
     )?;
     writeln!(out, "  \"prefixes\": [")?;
     let prefixes = ucum.prefixes();
@@ -275,7 +275,7 @@ fn table_json(ucum: &Ucum, out: &mut dyn Write) -> Result<(), Failure> {
             json_opt(
                 canonical
                     .as_ref()
-                    .map(ucum_rust::Canonical::unit)
+                    .map(ucum_core::Canonical::unit)
                     .as_deref()
             ),
         )?;

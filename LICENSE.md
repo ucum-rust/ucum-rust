@@ -58,7 +58,7 @@ documentation, the build configuration, and the website in
 
 **The UCUM table.** `data/ucum-essence.xml` is the UCUM Work, copyright
 Regenstrief Institute, Inc., licensed under the UCUM License, Version 1.1
-(full text in [`data/UCUM-LICENSE.md`](data/UCUM-LICENSE.md)). None of the
+(full text in [`ucum-core/data/UCUM-LICENSE.md`](https://github.com/ucum-rust/ucum-rust/blob/main/ucum-core/data/UCUM-LICENSE.md)). None of the
 five licenses above extends to it, and that license forbids modified or
 derivative versions of the table, so the crate ships it unmodified.
 

@@ -72,7 +72,7 @@
 			<NavigationMenu label={t.navPrimary}>
 				<a href="{base}/" aria-current={!onUnits ? 'page' : undefined}>{t.navOverview}</a>
 				<a href="{base}/units/" aria-current={onUnits ? 'page' : undefined}>{t.navUnits}</a>
-				<a href="https://docs.rs/ucum-rust">{t.navApiDocs}</a>
+				<a href="https://docs.rs/ucum">{t.navApiDocs}</a>
 				<a href="https://github.com/ucum-rust/ucum-rust">GitHub</a>
 			</NavigationMenu>
 			<div class="header-utilities">

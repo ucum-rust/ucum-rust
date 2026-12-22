@@ -12,19 +12,17 @@
 
 વેબસાઈટ: <https://ucum-rust.github.io/gu-001/> · [અનુવાદો](../../README.md#translations)
 
-આ crate નું નામ `ucum-rust` છે કારણ કે crates.io પર `ucum` નામ પહેલેથી લેવાયેલું છે; લાઈબ્રેરી `ucum_rust` તરીકે આયાત થાય છે અને બાઈનરી `ucum` છે.
-
 ## સ્થાપન
 
 ```sh
-cargo add ucum-rust            # the library
+cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 ```
 
 ## ઝડપી શરૂઆત
 
 ```rust
-use ucum_rust::{ucum, Quantity};
+use ucum::{ucum, Quantity};
 
 let ucum = ucum()?;
 
@@ -98,10 +96,9 @@ canonical:     0.0254 m
 
 | Crate | સ્થિતિ (ડિસે. 2026) | નોંધો |
 |---|---|---|
-| [`ucum`](https://crates.io/crates/ucum) | 0.1.0, છેલ્લું પ્રકાશન 2020 | આંશિક: એકમ કોષ્ટકો 6–23 અને મનસ્વી એકમો અમલી નથી; CeCILL-B |
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` પર નિર્ભર; બિલ્ડ સમયે `roxmltree` વડે XML વાંચે છે |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-કેન્દ્રિત; `rust_decimal`, CLI, WASM; આશરે એક ડઝન નિર્ભરતાઓ |
-| **`ucum-rust`** | 0.2.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; શૂન્ય નિર્ભરતાઓ; અપરિવર્તિત સત્તાવાર કોષ્ટક સમાવે છે; સંપૂર્ણ ફંક્શનલ ટેસ્ટ સ્યુટ પાસ કરે છે |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; શૂન્ય નિર્ભરતાઓ; અપરિવર્તિત સત્તાવાર કોષ્ટક સમાવે છે; સંપૂર્ણ ફંક્શનલ ટેસ્ટ સ્યુટ પાસ કરે છે |
 
 ## વિકાસ
 
@@ -121,7 +118,7 @@ make publish                          # push the website subtree to the pages re
 
 આ રિપોઝિટરીમાંનો કોડ તમારી પસંદગી મુજબ [MIT License](../../LICENSES/mit/index.md), [Apache License 2.0](../../LICENSES/apache-2.0/index.md), [BSD 3-Clause License](../../LICENSES/bsd-3-clause/index.md), [GNU General Public License v2.0](../../LICENSES/gpl-2.0-only/index.md) અથવા [GNU General Public License v3.0](../../LICENSES/gpl-3.0-only/index.md) હેઠળ લાઈસન્સ પ્રાપ્ત છે. વિગતો માટે [LICENSE.md](../../LICENSE.md) જુઓ.
 
-**UCUM કોષ્ટક આ લાઈસન્સ હેઠળ નથી.** `data/ucum-essence.xml` એ UCUM Work છે. તેની લાઈસન્સ સૂચના, મૂળ અંગ્રેજીમાં:
+**UCUM કોષ્ટક આ લાઈસન્સ હેઠળ નથી.** `ucum-core/data/ucum-essence.xml` એ UCUM Work છે. તેની લાઈસન્સ સૂચના, મૂળ અંગ્રેજીમાં:
 
 > Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
 > Licensed under the UCUM License, Version 1.1 (the "License"); you may not
@@ -132,8 +129,8 @@ make publish                          # push the website subtree to the pages re
 > CONDITIONS OF ANY KIND, either express or implied. See the License for the
 > specific language governing permissions and limitations under the License.
 
-સંપૂર્ણ લખાણ [`data/UCUM-LICENSE.md`](../../data/UCUM-LICENSE.md) માં છે. આ લાઈસન્સની જરૂરિયાત મુજબ crate કોષ્ટકને કોઈ ફેરફાર વિના વિતરિત કરે છે.
+સંપૂર્ણ લખાણ [`ucum-core/data/UCUM-LICENSE.md`](../../ucum-core/data/UCUM-LICENSE.md) માં છે. આ લાઈસન્સની જરૂરિયાત મુજબ crate કોષ્ટકને કોઈ ફેરફાર વિના વિતરિત કરે છે.
 
-`tests/data/UcumFunctionalTests.xml` માંનો ફંક્શનલ ટેસ્ટ સ્યુટ © 2008–2009 Grahame Grieve અને યોગદાનકર્તાઓના કૉપિરાઇટ હેઠળ છે, અને [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) હેઠળ લાઈસન્સ પ્રાપ્ત છે. તે માત્ર પરીક્ષણ ડેટા છે અને પ્રકાશિત crate માં સામેલ નથી.
+`ucum-core/tests/data/UcumFunctionalTests.xml` માંનો ફંક્શનલ ટેસ્ટ સ્યુટ © 2008–2009 Grahame Grieve અને યોગદાનકર્તાઓના કૉપિરાઇટ હેઠળ છે, અને [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html) હેઠળ લાઈસન્સ પ્રાપ્ત છે. તે માત્ર પરીક્ષણ ડેટા છે અને પ્રકાશિત crate માં સામેલ નથી.
 
 આ પ્રોજેક્ટ એક સ્વતંત્ર અમલીકરણ છે. તે Regenstrief Institute, Inc. અથવા The UCUM Organization સાથે સંકળાયેલ, સમર્થિત કે પ્રમાણિત નથી.
