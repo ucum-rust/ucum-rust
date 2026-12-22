@@ -7,6 +7,11 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Changed
+- Pushing a version tag now builds macOS and Linux archives and Debian
+  packages and creates a GitHub release. The Homebrew formula installs those
+  prebuilt binaries instead of building from source.
+
 ## [0.3.0] — 2026-12-22
 
 The workspace is now four crates, all at 0.3.0.

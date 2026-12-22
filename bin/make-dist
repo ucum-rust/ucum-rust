@@ -1,0 +1,62 @@
+#!/bin/sh
+# Build release archives of the ucum command, with a checksum for each, in
+# target/dist/. These are the files of a GitHub release
+# (.github/workflows/release.yml), which the Homebrew formula installs.
+#
+# Usage: bin/make-dist [target-triple]...   (default: all four)
+# Needs: each Rust target (rustup target add <triple>); the macOS targets
+# build only on macOS.
+
+set -eu
+
+cd "$(dirname "$0")/.."
+umask 022
+
+# Cross targets come with rustup's toolchain; don't pick up another rustc that
+# is earlier on PATH.
+if command -v rustup >/dev/null 2>&1; then
+    RUSTC=$(rustup which rustc)
+    export RUSTC
+fi
+
+[ "$#" -gt 0 ] || set -- aarch64-apple-darwin x86_64-apple-darwin \
+    aarch64-unknown-linux-musl x86_64-unknown-linux-musl
+
+version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+out=target/dist
+mkdir -p "$out"
+
+sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1"
+    else
+        shasum -a 256 "$1"
+    fi | cut -d' ' -f1
+}
+
+for triple in "$@"; do
+    case $triple in
+        *-linux-musl)
+            # rust-lld ships with Rust, so cross-building needs no C toolchain.
+            linker_var=CARGO_TARGET_$(echo "$triple" | tr 'a-z-' 'A-Z_')_LINKER
+            env "$linker_var=rust-lld" CARGO_PROFILE_RELEASE_STRIP=true \
+                cargo build --release --locked -p ucum-cli --target "$triple"
+            ;;
+        *)
+            CARGO_PROFILE_RELEASE_STRIP=true \
+                cargo build --release --locked -p ucum-cli --target "$triple"
+            ;;
+    esac
+
+    name=ucum-$version-$triple
+    rm -rf "${out:?}/$name"
+    mkdir "$out/$name"
+    # The binary embeds the UCUM table, so its license ships with it (spec/07
+    # rule 2).
+    cp "target/$triple/release/ucum" LICENSE.md ucum-core/data/UCUM-LICENSE.md "$out/$name/"
+    cp ucum-cli/README.md "$out/$name/README.md"
+    COPYFILE_DISABLE=1 tar -C "$out" -czf "$out/$name.tar.gz" "$name"
+    rm -rf "${out:?}/$name"
+    sha256 "$out/$name.tar.gz" > "$out/$name.tar.gz.sha256"
+    echo "wrote $out/$name.tar.gz"
+done

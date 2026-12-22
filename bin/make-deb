@@ -11,6 +11,13 @@ set -eu
 cd "$(dirname "$0")/.."
 umask 022
 
+# Cross targets come with rustup's toolchain; don't pick up another rustc that
+# is earlier on PATH.
+if command -v rustup >/dev/null 2>&1; then
+    RUSTC=$(rustup which rustc)
+    export RUSTC
+fi
+
 [ "$#" -gt 0 ] || set -- amd64 arm64
 
 version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)

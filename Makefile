@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew deb apt-repo github-pages site-table
+.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew deb apt-repo dist formula github-pages site-table
 
 # Everything CI runs for the crate.
 check:
@@ -72,6 +72,17 @@ deb:
 apt-repo: deb
 	bin/make-apt-repo
 
+# Release archives of the ucum command, as .github/workflows/release.yml builds.
+dist:
+	bin/make-dist
+
+# Point the Homebrew formula at a published release's prebuilt binaries.
+formula:
+	rm -rf target/release-sums && mkdir -p target/release-sums
+	gh release download "v$$(sed -n '/^\[workspace\.package\]/,/^$$/s/^version = "\(.*\)"/\1/p' Cargo.toml)" \
+		--pattern '*.sha256' --dir target/release-sums
+	bin/make-formula target/release-sums > $(TAP_PREFIX)/Formula/ucum.rb
+
 # Publish the Homebrew tap, a git subtree like the website. Commit first, and
 # release the ucum-cli version the formula names before publishing it.
 TAP_REPO := git@github.com:ucum-rust/homebrew-tap.git
@@ -80,6 +91,8 @@ TAP_PREFIX := homebrew-tap
 publish-homebrew:
 	@git diff --quiet HEAD -- $(TAP_PREFIX) \
 		|| { echo "error: uncommitted changes in $(TAP_PREFIX); commit them first"; exit 1; }
+	@! grep -q '"0\{64\}"' $(TAP_PREFIX)/Formula/ucum.rb \
+		|| { echo "error: the formula has no checksums; run 'make formula' after the release"; exit 1; }
 	git push $(TAP_REPO) \
 		"$$(git subtree split -q --prefix=$(TAP_PREFIX))":refs/heads/main
 

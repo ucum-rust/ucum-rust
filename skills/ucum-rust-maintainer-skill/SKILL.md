@@ -71,9 +71,10 @@ specifies a narrower scope.
    refresh the generated crate data with
    `gh workflow run deploy.yml --repo ucum-rust/ucum-rust.github.io --ref main`.
    Verify the deployment and the crate version on the live homepage.
-6. Update the Homebrew formula in `homebrew-tap/Formula/ucum.rb`: the
-   `url` version and the `sha256` of the downloaded `.crate`. Commit, push
-   `origin`, then run `make publish-homebrew`.
+6. Push the tag `v<version>`. `.github/workflows/release.yml` builds the
+   macOS and Linux archives and Debian packages and creates the GitHub release.
+7. Run `make formula` to point `homebrew-tap/Formula/ucum.rb` at them, commit,
+   push `origin`, then run `make publish-homebrew`.
 
 ## Gotchas
 

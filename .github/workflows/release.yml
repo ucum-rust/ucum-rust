@@ -1,0 +1,71 @@
+# Pushing a version tag (v1.2.3) builds the ucum command for macOS and Linux
+# and attaches the archives, Debian packages, and Homebrew formula to a GitHub
+# release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            targets: x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+          - os: macos-latest
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches the crate version
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+
+      - name: Add Rust targets
+        run: rustup target add ${{ matrix.targets }}
+
+      - name: Build the archives
+        run: bin/make-dist ${{ matrix.targets }}
+
+      - name: Build the Debian packages
+        if: runner.os == 'Linux'
+        run: |
+          bin/make-deb
+          cp target/debian/*.deb target/dist/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.os }}
+          path: target/dist/
+          if-no-files-found: error
+
+  release:
+    name: publish the GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: target/dist
+          merge-multiple: true
+
+      - name: Write the Homebrew formula
+        run: bin/make-formula target/dist > target/dist/ucum.rb
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" target/dist/* --verify-tag --generate-notes
