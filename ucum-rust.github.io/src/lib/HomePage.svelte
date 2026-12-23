@@ -21,6 +21,7 @@
 	import { ui, fmt } from '#lib/i18n.js';
 	import { hero } from '#lib/content.js';
 	import { LOCALE_LABELS, WORLD_LOCALES, bcp47, prefix, type Locale } from '#lib/locales.js';
+	import { scrollable } from '#lib/scrollable.js';
 	import { homeJsonLd, jsonLdScript } from '#lib/schema.js';
 
 	let { locale, rooted }: { locale: Locale; rooted: boolean } = $props();
@@ -160,9 +161,9 @@ canonical:     0.0254 m`;
 	<section aria-labelledby="quick-start-heading">
 		<div class="container">
 			<h2 id="quick-start-heading">{t.quickStartHeading}</h2>
-			<pre class="code-block" dir="ltr" role="region" aria-label={t.installLabel}><code>{install}</code></pre>
+			<pre class="code-block" dir="ltr" role="region" aria-label={t.installLabel} {@attach scrollable()}><code>{install}</code></pre>
 			<!-- Not Lily's CodeBlock: 0.13 renders its own <pre> with an indent inside it. -->
-			<pre class="code-block" dir="ltr" role="region" aria-label={t.quickStartLabel}><code
+			<pre class="code-block" dir="ltr" role="region" aria-label={t.quickStartLabel} {@attach scrollable()}><code
 					>{quickStart}</code
 				></pre>
 		</div>
@@ -172,7 +173,7 @@ canonical:     0.0254 m`;
 		<div class="container">
 			<h2 id="examples-heading">{t.examplesHeading}</h2>
 			<p class="muted">{@html t.examplesIntroHtml}</p>
-			<div class="table-scroll">
+			<div class="table-scroll" {@attach scrollable(t.examplesLabel)}>
 				<DataTable label={t.examplesLabel}>
 					<DataTableHead>
 						<DataTableRow>
@@ -275,7 +276,7 @@ canonical:     0.0254 m`;
 			<div class="two-column">
 				<div>
 					<h3>{t.conversionsHeading}</h3>
-					<div class="table-scroll">
+					<div class="table-scroll" {@attach scrollable(t.conversionsLabel)}>
 						<DataTable label={t.conversionsLabel}>
 							<DataTableHead>
 								<DataTableRow>
@@ -312,7 +313,7 @@ canonical:     0.0254 m`;
 				</div>
 				<div>
 					<h3>{t.errorsHeading}</h3>
-					<div class="table-scroll">
+					<div class="table-scroll" {@attach scrollable(t.errorsLabel)}>
 						<DataTable label={t.errorsLabel}>
 							<DataTableHead>
 								<DataTableRow>
@@ -339,14 +340,14 @@ canonical:     0.0254 m`;
 		<div class="container">
 			<h2 id="cli-heading">{t.cliHeading}</h2>
 			<p>{@html t.cliIntroHtml}</p>
-			<pre class="code-block" dir="ltr" role="region" aria-label={t.cliLabel}><code>{cli}</code></pre>
+			<pre class="code-block" dir="ltr" role="region" aria-label={t.cliLabel} {@attach scrollable()}><code>{cli}</code></pre>
 		</div>
 	</section>
 
 	<section aria-labelledby="compare-heading">
 		<div class="container">
 			<h2 id="compare-heading">{t.compareHeading}</h2>
-			<div class="table-scroll">
+			<div class="table-scroll" {@attach scrollable(t.compareLabel)}>
 				<DataTable label={t.compareLabel}>
 					<DataTableHead>
 						<DataTableRow>

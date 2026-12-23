@@ -2,6 +2,8 @@
 
 use std::process::{Command, Output};
 
+use ucum_core::ast::Component;
+
 #[expect(
     clippy::unwrap_used,
     reason = "a test helper: a binary that cannot run, or prints non-UTF-8, fails the test"
@@ -179,6 +181,29 @@ fn bad_options_are_usage_errors() {
         vec!["fake", "--max-components", "0"],
     ] {
         assert_eq!(ucum(&args).status.code(), Some(2), "{args:?}");
+    }
+}
+
+#[test]
+fn a_maximum_exponent_of_one_is_allowed() {
+    // spec/09 rule 5: only a maximum below 1 is a usage error.
+    let ucum_lib = ucum_core::ucum().unwrap();
+    let units = lines(&ucum(&[
+        "fake",
+        "unit",
+        "-n",
+        "200",
+        "-s",
+        "8",
+        "--max-exponent",
+        "1",
+    ]));
+    assert_eq!(units.len(), 200);
+    for line in units {
+        let Component::Unit { exponent, .. } = ucum_lib.parse(&line).unwrap().term.first else {
+            panic!("not a unit: {line}");
+        };
+        assert!(exponent.unwrap_or(1).abs() <= 1, "{line}");
     }
 }
 

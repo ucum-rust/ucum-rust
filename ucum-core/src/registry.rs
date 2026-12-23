@@ -281,7 +281,7 @@ impl Ucum {
             })
     }
 
-    /// The UCUM version of the loaded table, e.g. `2.2`.
+    /// The UCUM version of the loaded table, e.g. `2.3`.
     pub fn version(&self) -> &str {
         &self.version
     }

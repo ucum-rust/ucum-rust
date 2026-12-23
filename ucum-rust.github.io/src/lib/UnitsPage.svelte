@@ -16,6 +16,7 @@
 	import { ucumTable, kinds, type Kind, type Unit } from '#lib/units.js';
 	import { ui, fmt, type Strings } from '#lib/i18n.js';
 	import type { Locale } from '#lib/locales.js';
+	import { scrollable } from '#lib/scrollable.js';
 	import { jsonLdScript, unitsJsonLd } from '#lib/schema.js';
 
 	let { locale, rooted = false }: { locale: Locale; rooted?: boolean } = $props();
@@ -89,7 +90,7 @@
 				</p>
 			</div>
 
-			<div class="table-scroll">
+			<div class="table-scroll" {@attach scrollable(t.unitsTableLabel)}>
 				<DataTable label={t.unitsTableLabel}>
 					<DataTableHead>
 						<DataTableRow>
@@ -117,7 +118,7 @@
 									><span class="kind" data-kind={unit.kind}>{kindLabel(unit.kind)}</span></DataTableTD
 								>
 								<DataTableTD>{unit.isMetric ? t.yes : t.no}</DataTableTD>
-								<DataTableTD>
+								<DataTableTD class="definition">
 									{#if unit.definition}<code>{unit.definition}</code>{/if}
 								</DataTableTD>
 								<DataTableTD>
@@ -138,7 +139,7 @@
 		<div class="container">
 			<h2 id="prefixes-heading">{t.prefixesHeading}</h2>
 			<p>{@html t.prefixesIntroHtml}</p>
-			<div class="table-scroll">
+			<div class="table-scroll" {@attach scrollable(t.prefixesLabel)}>
 				<DataTable label={t.prefixesLabel}>
 					<DataTableHead>
 						<DataTableRow>

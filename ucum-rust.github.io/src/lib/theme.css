@@ -144,6 +144,7 @@ body {
 	font-family: var(--font-sans);
 	font-size: 1rem;
 	line-height: 1.6;
+	overflow-wrap: break-word;
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -276,7 +277,13 @@ section + section {
 	color: var(--color-primary);
 }
 
+/*
+ * Menus open from the end of this row, not from their own button: in a narrow
+ * header the row wraps, and a menu could open beyond the screen's edge.
+ */
 .header-utilities {
+	position: relative;
+	margin-inline-start: auto;
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
@@ -288,7 +295,7 @@ section + section {
 .theme-picker,
 .text-size-picker,
 .share-picker {
-	position: relative;
+	display: flex;
 }
 
 .locale-picker-button,
@@ -407,11 +414,34 @@ section + section {
 	background: var(--color-surface);
 }
 
+/* Says that the link was copied, then goes away. Empty until then. */
 .share-picker-status {
-	margin: var(--space-1) 0 0;
-	padding: 0 var(--space-3);
+	position: absolute;
+	top: calc(100% + var(--space-2));
+	inset-inline-end: 0;
+	z-index: 45;
+	margin: 0;
 	font-size: 0.8rem;
-	color: var(--color-text-muted);
+}
+
+.share-picker-status:not(:empty) {
+	padding: var(--space-1) var(--space-2);
+	white-space: nowrap;
+	background: var(--color-surface-raised);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	animation: share-picker-status 5s forwards;
+}
+
+@keyframes share-picker-status {
+	90% {
+		opacity: 1;
+		visibility: visible;
+	}
+	100% {
+		opacity: 0;
+		visibility: hidden;
+	}
 }
 
 .footer {
@@ -446,6 +476,10 @@ section + section {
 
 .hero-headline {
 	max-width: 44rem;
+}
+
+.hero-headline .tag-group {
+	margin-bottom: var(--space-4);
 }
 
 .hero-headline h1 {
@@ -547,7 +581,7 @@ section + section {
 
 .card-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 	gap: var(--space-4);
 }
 
@@ -777,7 +811,7 @@ pre.code-block + pre.code-block {
 
 .stat-row {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
 	gap: var(--space-4);
 	margin-bottom: var(--space-6);
 }
@@ -804,7 +838,7 @@ pre.code-block + pre.code-block {
 .two-column {
 	margin-top: var(--space-6);
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 	gap: var(--space-5);
 	align-items: start;
 }
@@ -819,6 +853,12 @@ pre.code-block + pre.code-block {
 
 .notice {
 	font-size: 0.85rem;
+}
+
+/* UCUM gives pi to 64 digits; wrap it, or it hides the next column. */
+td.definition {
+	min-width: 12rem;
+	overflow-wrap: anywhere;
 }
 
 td.number {
@@ -881,7 +921,7 @@ td.number {
 
 .converter-form {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
 	gap: var(--space-3);
 	align-items: end;
 }
@@ -920,7 +960,7 @@ td.number {
 
 .converter-meta {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 	gap: var(--space-3);
 	margin: 0;
 	padding-top: var(--space-3);

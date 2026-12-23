@@ -1,5 +1,7 @@
 //! The generator's guarantees (spec/10).
 
+use std::collections::BTreeSet;
+
 use ucum_core::Ucum;
 use ucum_fake::{Config, FakeError, Generator, Rng};
 
@@ -295,7 +297,7 @@ fn atom_and_prefix_honor_the_config() {
     let both = atoms(Config::default().with_common(true).with_arbitrary(false));
     assert!(both.iter().all(|a| !a.is_arbitrary && a.code != "[car_m]"));
 
-    let prefixes = |config: Config| -> std::collections::BTreeSet<&'static str> {
+    let prefixes = |config: Config| -> BTreeSet<&'static str> {
         let mut fake = Generator::seeded(15).unwrap().with_config(config);
         (0..2000)
             .map(|_| fake.prefix().unwrap().code.as_str())
@@ -303,6 +305,42 @@ fn atom_and_prefix_honor_the_config() {
     };
     assert_eq!(prefixes(Config::default()).len(), 24);
     assert_eq!(prefixes(Config::default().with_common(true)).len(), 9);
+}
+
+#[test]
+fn common_applies_to_units_special_units_and_pairs() {
+    // spec/10 rule 9
+    type Draw = fn(&mut Generator<'static>) -> Vec<String>;
+    let draws: [(&str, f64, Draw); 4] = [
+        ("unit", 0.0, |fake| vec![fake.unit()]),
+        ("special unit", 1.0, |fake| vec![fake.expression()]),
+        ("pair", 0.0, |fake| {
+            let (a, b) = fake.commensurable_pair();
+            vec![a, b]
+        }),
+        ("special pair", 1.0, |fake| {
+            let (a, b) = fake.commensurable_pair();
+            vec![a, b]
+        }),
+    ];
+    let config = Config::default().with_prefix_probability(0.0);
+    let mut atoms = Generator::seeded(16)
+        .unwrap()
+        .with_config(config.clone().with_common(true));
+    let everyday: BTreeSet<&str> = (0..5000).map(|_| atoms.atom().code.as_str()).collect();
+    for (name, special, draw) in draws {
+        for common in [false, true] {
+            let config = config
+                .clone()
+                .with_common(common)
+                .with_special_probability(special);
+            let mut fake = Generator::seeded(17).unwrap().with_config(config);
+            let rare = (0..1000)
+                .flat_map(|_| draw(&mut fake))
+                .find(|code| !everyday.contains(code.as_str()));
+            assert_eq!(rare.is_none(), common, "{name}, common {common}: {rare:?}");
+        }
+    }
 }
 
 type IsKind<'a> = &'a dyn Fn(&str) -> bool;

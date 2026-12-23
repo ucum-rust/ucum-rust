@@ -861,6 +861,9 @@ fn comparing_in_either_order_agrees() {
         (q(37.0, "Cel"), q(98.6, "[degF]"), Ordering::Equal),
         (q(1.0, "[in_i]"), q(2.54, "cm"), Ordering::Equal),
         (q(0.1, "[ft_i]"), q(1.2, "[in_i]"), Ordering::Greater),
+        // Rounding makes each of these greater than the other.
+        (q(48.9, "[ft_i]"), q(14.90472, "m"), Ordering::Equal),
+        (q(14.90472, "m"), q(48.9, "[ft_i]"), Ordering::Equal),
         (q(7.0, "[pH]"), q(8.0, "[pH]"), Ordering::Less),
         (q(7.0, "[pH]"), q(100.0, "nmol/L"), Ordering::Equal),
         // In nanometers, 1e305 km is not finite; in kilometers, both are.
@@ -874,6 +877,19 @@ fn comparing_in_either_order_agrees() {
     let (ph, umol) = (q(7.0, "[pH]"), q(1.0, "umol/L"));
     assert_eq!(ucum.compare(&ph, &umol).unwrap(), Some(Ordering::Greater));
     assert_eq!(ucum.compare(&umol, &ph).unwrap(), Some(Ordering::Greater));
+    // Equal one way is enough, also where the scales run opposite ways:
+    // 0.2 [pH] in mol/L does not convert back to exactly 0.2.
+    for i in 1..140 {
+        let ph = q(f64::from(i) / 10.0, "[pH]");
+        let molar = ucum.convert_quantity(&ph, "mol/L").unwrap();
+        for (a, b) in [(&ph, &molar), (&molar, &ph)] {
+            assert_eq!(
+                ucum.compare(a, b).unwrap(),
+                Some(Ordering::Equal),
+                "{a} {b}"
+            );
+        }
+    }
     for i in 1..500 {
         let feet = f64::from(i) / 10.0;
         let (a, b) = (q(feet, "[ft_i]"), q(feet * 12.0, "[in_i]"));

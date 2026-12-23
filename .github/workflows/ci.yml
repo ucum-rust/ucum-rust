@@ -17,8 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Releases ship binaries for both.
-        os: [ubuntu-latest, macos-latest]
+        # Releases ship binaries for each. The macOS runner is Arm too.
+        os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,8 +50,19 @@ jobs:
           RUSTDOCFLAGS: -D warnings
 
   windows:
-    name: test + package (windows-latest)
-    runs-on: windows-latest
+    name: test + package (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # x64 builds both archives, as release.yml does.
+          - os: windows-latest
+            triple: x86_64-pc-windows-msvc
+            targets: x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+          - os: windows-11-arm
+            triple: aarch64-pc-windows-msvc
+            targets: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
@@ -77,14 +88,18 @@ jobs:
       # As release.yml does, so that a release does not find a problem first.
       - name: Build the release archives
         run: |
-          rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
-          bin/make-dist x86_64-pc-windows-msvc aarch64-pc-windows-msvc
-          bin/make-winget
+          rustup target add ${{ matrix.targets }}
+          bin/make-dist ${{ matrix.targets }}
+
+      - name: Write the winget manifest
+        if: matrix.os == 'windows-latest'
+        run: bin/make-winget
 
       - name: Run the packaged command
         run: |
           cd target/dist
-          7z x -oout ucum-*-x86_64-pc-windows-msvc.zip
+          mkdir out
+          "$SYSTEMROOT/System32/tar.exe" -xf ucum-*-${{ matrix.triple }}.zip -C out
           out/*/ucum.exe --version
           test "$(out/*/ucum.exe convert 1 '[in_i]' cm | tr -d '\r')" = 2.54
           ls -R out
