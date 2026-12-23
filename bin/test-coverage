@@ -23,8 +23,9 @@ not_source='/(tests|benches|examples)/'
 
 # Objects of earlier builds would be counted too.
 cargo llvm-cov clean --workspace
-# The root package only re-exports: --workspace covers the crates it wraps.
+# The root package only re-exports: --workspace covers the crates it wraps, and
+# the report needs it too, or it is empty.
 cargo llvm-cov --workspace --all-targets --all-features --html \
     --ignore-filename-regex "$not_source"
-cargo llvm-cov report --summary-only \
+cargo llvm-cov report --workspace --summary-only \
     --ignore-filename-regex "$not_source" --fail-under-lines "$floor"
