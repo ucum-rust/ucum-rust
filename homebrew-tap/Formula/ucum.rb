@@ -6,23 +6,23 @@ class Ucum < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.0/ucum-0.4.0-aarch64-apple-darwin.tar.gz"
-      sha256 "65f31b39fbb1e45d8d2cce8174790d29d50bd5d059a771bf75900d07fc2a58d5"
+      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.1/ucum-0.4.1-aarch64-apple-darwin.tar.gz"
+      sha256 "8c09bf713974f26ed95e4c5f8647672246603eb70c6198f04e02e9b870d27205"
     end
     on_intel do
-      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.0/ucum-0.4.0-x86_64-apple-darwin.tar.gz"
-      sha256 "3fefb7653d2eab5315f57a76799ba1b13656a28529965f84ef949ed930c1bd6b"
+      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.1/ucum-0.4.1-x86_64-apple-darwin.tar.gz"
+      sha256 "b1806b7f7c0a18596ca22c65d0e8a5ee9054ca71534f14e51e3f1aa7a614ec7a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.0/ucum-0.4.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "6ac3d32df9b576a90b5d31bdac0b071634b1c0fc65f4facf54e64c386d74a570"
+      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.1/ucum-0.4.1-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "3fa46611121796fadcd8557b19c2fbde438de8bb77f78e6135b2f0ee2e87575f"
     end
     on_intel do
-      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.0/ucum-0.4.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "3b477475bc553719b3859c8b8bac43bd4de976b8d8b06554f7d32f10a1694575"
+      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.1/ucum-0.4.1-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "7ead3e9e3a1899b1b2f57931d2666eacda943fc3f3650260a6169f4145576052"
     end
   end
 

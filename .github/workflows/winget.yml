@@ -1,0 +1,67 @@
+# Installs a published release with winget, from the manifest bin/make-winget
+# writes, and runs it. Every release runs this; to run it again, use
+# `gh workflow run winget.yml -f tag=v1.2.3`.
+name: winget
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release's tag, which must match the version in Cargo.toml
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, which must match the version in Cargo.toml
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: validate, install, and run
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Write the manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$TAG" --pattern '*-windows-msvc.zip.sha256' --dir target/release-sums
+          bin/make-winget target/release-sums
+
+      - name: Validate the manifest
+        run: |
+          winget --version
+          $manifest = (Get-ChildItem target/winget/manifests/u/ucum-rust/ucum -Directory).FullName
+          winget validate --manifest $manifest --disable-interactivity
+          # A winget older than the manifest's schema warns about the schema.
+          $warnings = 0x8A150049
+          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne $warnings) { exit 1 }
+          exit 0
+
+      - name: Install and run
+        run: |
+          $manifest = (Get-ChildItem target/winget/manifests/u/ucum-rust/ucum -Directory).FullName
+          winget settings --enable LocalManifestFiles
+          winget install --manifest $manifest --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $links = "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:ProgramFiles\WinGet\Links"
+          $env:PATH = ($links -join ';') + ';' +
+            [Environment]::GetEnvironmentVariable('PATH', 'User') + ';' + $env:PATH
+          (Get-Command ucum).Source
+          ucum --version
+          if ((ucum convert 1 '[in_i]' cm) -ne '2.54') { exit 1 }
+
+      # Submit these to microsoft/winget-pkgs.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: winget-manifest
+          path: target/winget/
+          if-no-files-found: error
