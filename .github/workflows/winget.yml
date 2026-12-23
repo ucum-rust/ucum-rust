@@ -42,7 +42,7 @@ jobs:
           $manifest = (Get-ChildItem target/winget/manifests/u/ucum-rust/ucum -Directory).FullName
           winget validate --manifest $manifest --disable-interactivity
           # A winget older than the manifest's schema warns about the schema.
-          $warnings = 0x8A150049
+          $warnings = 0x8A150028 # APPINSTALLER_CLI_ERROR_MANIFEST_VALIDATION_WARNING
           if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne $warnings) { exit 1 }
           exit 0
 
