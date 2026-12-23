@@ -7,7 +7,7 @@ This document specifies the local testing, change-classification, and pre-push d
 1. **Cheap-first fail-fast feedback (`--smoke`).** Run shell syntax checks, JSON validation, relative Markdown link checks, locale reachability checks, self-tests, `cargo fmt`, `cargo clippy`, and library unit tests before heavier suites.
 2. **Change-aware local execution (`--changed`).** Classify touched paths so documentation-only and website-only edits run zero Cargo invocations during smoke checks, while `data/` and `ucum-core/tests/data/` edits still trigger full Rust checks because `src/essence.rs` and `ucum-core/tests/functional/mod.rs` embed them via `include_str!`.
 3. **Clean-room reproducibility.** Strip ambient compiler cache wrappers (`kache`, `RUSTC_WRAPPER`, `CARGO_BUILD_RUSTC_WRAPPER`, `rustdoc` shims, and `kache` test-runners) by default so local passes match clean builds (`CI_KEEP_CACHE=1` opts back in).
-4. **4-mirror push deduplication.** The `origin` remote pushes to four mirrors (`github.com`, `gitlab.com`, `codefloe.com`, `codeberg.org`). `.githooks/pre-push` fingerprints the push mode, `HEAD`, index, working tree, and untracked files into `$(git rev-parse --git-dir)/ci-local-pre-push.stamp` so mirrors 2–4 reuse the passing result from mirror 1.
+4. **Multi-mirror push deduplication.** The `origin` remote pushes to three mirrors (`github.com`, `gitlab.com`, `codefloe.com`). `.githooks/pre-push` fingerprints the push mode, `HEAD`, index, working tree, and untracked files into `$(git rev-parse --git-dir)/ci-local-pre-push.stamp` so the later mirrors reuse the passing result from the first.
 
 ## Configuration and Scripts
 

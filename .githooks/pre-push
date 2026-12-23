@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pre-push hook with 4-mirror deduplication for ucum-rust.
+# Pre-push hook with multi-mirror deduplication for ucum-rust.
 #
 # Environment:
 #   CI_PRE_PUSH_MODE=smoke|changed|fast|full|off   (default: smoke)
