@@ -710,6 +710,7 @@ fn table_metadata() {
     let ucum = ucum().unwrap();
     assert_eq!(ucum.version(), "2.2");
     assert_eq!(ucum.revision_date(), "2024-06-17");
+    assert_eq!(ucum.atoms().len(), 312);
     assert_eq!(ucum.atoms().iter().filter(|a| a.is_base).count(), 7);
     assert_eq!(ucum.prefixes().len(), 24);
     assert_eq!(ucum.atom("[in_i]").unwrap().name(), "inch");
@@ -847,6 +848,53 @@ fn convenience_functions_use_the_shared_registry() {
     assert_eq!(ucum_core::canonical("km").unwrap().unit(), "m");
     assert!(ucum_core::is_commensurable("km", "[mi_i]").unwrap());
     assert_eq!(ucum_core::display_name("km").unwrap(), "(kilometer)");
+    assert!(ucum_core::validate("mg/12h").is_err());
+    assert!(!ucum_core::is_commensurable("km", "s").unwrap());
+}
+
+#[test]
+fn comparing_in_either_order_agrees() {
+    // spec/04 rule 9
+    let ucum = ucum().unwrap();
+    let q = Quantity::new;
+    for (a, b, expected) in [
+        (q(37.0, "Cel"), q(98.6, "[degF]"), Ordering::Equal),
+        (q(1.0, "[in_i]"), q(2.54, "cm"), Ordering::Equal),
+        (q(0.1, "[ft_i]"), q(1.2, "[in_i]"), Ordering::Greater),
+        (q(7.0, "[pH]"), q(8.0, "[pH]"), Ordering::Less),
+        (q(7.0, "[pH]"), q(100.0, "nmol/L"), Ordering::Equal),
+        // In nanometers, 1e305 km is not finite; in kilometers, both are.
+        (q(1e305, "km"), q(1.0, "nm"), Ordering::Greater),
+    ] {
+        assert_eq!(ucum.compare(&a, &b).unwrap(), Some(expected), "{a} {b}");
+    }
+    let (body, same) = (q(37.0, "Cel"), q(98.6, "[degF]"));
+    assert_eq!(ucum.compare(&same, &body).unwrap(), Some(Ordering::Equal));
+    // A greater pH is a smaller concentration: the first unit's order holds.
+    let (ph, umol) = (q(7.0, "[pH]"), q(1.0, "umol/L"));
+    assert_eq!(ucum.compare(&ph, &umol).unwrap(), Some(Ordering::Greater));
+    assert_eq!(ucum.compare(&umol, &ph).unwrap(), Some(Ordering::Greater));
+    for i in 1..500 {
+        let feet = f64::from(i) / 10.0;
+        let (a, b) = (q(feet, "[ft_i]"), q(feet * 12.0, "[in_i]"));
+        let one = ucum.compare(&a, &b).unwrap().unwrap();
+        let other = ucum.compare(&b, &a).unwrap().unwrap();
+        assert_eq!(one, other.reverse(), "{a} {b}");
+    }
+}
+
+#[test]
+fn special_unit_misuse_explains_itself() {
+    use ucum_core::SpecialUnitMisuse as Misuse;
+    for (misuse, words) in [
+        (Misuse::Exponent, "power"),
+        (Misuse::Inverted, "inverted"),
+        (Misuse::Multiple, "at most one"),
+        (Misuse::WithDimensionedUnit, "scaled by"),
+        (Misuse::NoRatioScale, "ratio scale"),
+    ] {
+        assert!(misuse.to_string().contains(words), "{misuse:?}");
+    }
 }
 
 #[test]

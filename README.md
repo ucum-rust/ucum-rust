@@ -158,10 +158,10 @@ pairs, worked conversions, and invalid expressions for testing error paths.
 A seed makes it reproducible.
 
 ```console
-$ ucum fake conversion --count 3 --seed 3 --common --special 0.3
-0.006	[degF]	-17.7744444444444	Cel
-0.48	[mi_i]	2534.4	[ft_i]
-93.57	h	336852000	ms
+$ ucum fake conversion --count 3 --seed 21 --common --special 0.3
+690	K	416.85	Cel
+790	[gal_us]	2990.47530936	L
+0.05191	cJ	0.5191	mJ
 $ ucum fake invalid --count 3 --seed 1
 [gil_br]{spermatozoa
 [ch_br] [Ch]

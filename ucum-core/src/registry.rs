@@ -650,8 +650,32 @@ impl Ucum {
         self.arithmetic(a, b, Operator::Divide)
     }
 
-    /// Compare two quantities by converting `b` into `a`'s unit.
-    /// `None` when either value is NaN.
+    /// Compare two quantities (spec/04 rule 9). `None` when either value is
+    /// NaN.
+    ///
+    /// The answer is `a`'s order against `b` converted to `a`'s unit, except
+    /// that the two are equal when they are equal converted either way, so
+    /// rounding cannot make the answer depend on which comes first. On a
+    /// decreasing scale such as `[pH]`, a greater value is a smaller quantity;
+    /// compared with a unit on an increasing scale, the order is that of
+    /// `a`'s unit.
+    ///
+    /// Values are `f64`s: `0.1 [ft_i]` is greater than `1.2 [in_i]`, because
+    /// twelve times the `f64` nearest 0.1 is greater than the `f64` nearest
+    /// 1.2. To allow a tolerance, use [`Ucum::convert`] and compare the
+    /// numbers yourself.
+    ///
+    /// ```
+    /// use std::cmp::Ordering;
+    /// use ucum_core::Quantity;
+    ///
+    /// let ucum = ucum_core::ucum()?;
+    /// let body = Quantity::new(37.0, "Cel");
+    /// let same = Quantity::new(98.6, "[degF]");
+    /// assert_eq!(ucum.compare(&body, &same)?, Some(Ordering::Equal));
+    /// assert_eq!(ucum.compare(&same, &body)?, Some(Ordering::Equal));
+    /// # Ok::<(), ucum_core::Error>(())
+    /// ```
     ///
     /// # Errors
     ///
@@ -676,7 +700,27 @@ impl Ucum {
                 expression: format!("{} {} -> {}", a.value, a.unit, b.unit),
             });
         }
-        Ok(a.value.partial_cmp(&b_in_a))
+        let forward = a.value.partial_cmp(&b_in_a);
+        // The other way can overflow where this one does not; then this one
+        // decides.
+        let backward = self
+            .convert(a.value, &a.unit, &b.unit)
+            .ok()
+            .and_then(|a_in_b| a_in_b.partial_cmp(&b.value));
+        let decreasing = |unit: &str| -> Result<bool, Error> {
+            let special = self.evaluate(unit)?.special;
+            Ok(special.is_some_and(|(function, _)| function.is_decreasing()))
+        };
+        Ok(match backward {
+            Some(Ordering::Equal) => Some(Ordering::Equal),
+            // Two scales that run the same way disagree only by rounding.
+            Some(other)
+                if forward != Some(other) && decreasing(&a.unit)? == decreasing(&b.unit)? =>
+            {
+                Some(Ordering::Equal)
+            }
+            _ => forward,
+        })
     }
 }
 

@@ -175,7 +175,36 @@ fn bad_options_are_usage_errors() {
         vec!["fake", "--special", "1.5"],
         vec!["fake", "--prefix-probability", "-0.1"],
         vec!["fake", "--annotation-probability", "NaN"],
+        vec!["fake", "--max-exponent", "0"],
+        vec!["fake", "--max-components", "0"],
     ] {
         assert_eq!(ucum(&args).status.code(), Some(2), "{args:?}");
+    }
+}
+
+#[test]
+fn atom_and_prefix_honor_the_options() {
+    // spec/10 rule 9
+    let ucum_lib = ucum_core::ucum().unwrap();
+    for line in lines(&ucum(&[
+        "fake",
+        "atom",
+        "--no-arbitrary",
+        "-n",
+        "500",
+        "-s",
+        "1",
+    ])) {
+        assert!(!line.ends_with("\tarbitrary"), "{line}");
+    }
+    for line in lines(&ucum(&[
+        "fake", "prefix", "--common", "-n", "200", "-s", "1",
+    ])) {
+        let code = line.split('\t').next().unwrap();
+        assert!(
+            ["k", "c", "m", "u", "n", "p", "d", "M", "G"].contains(&code),
+            "{line}"
+        );
+        assert!(ucum_lib.prefix(code).is_some());
     }
 }

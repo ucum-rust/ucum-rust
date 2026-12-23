@@ -244,3 +244,213 @@ fn extreme_shapes_finish() {
         assert!(ucum.canonical(&e).is_ok(), "{e}");
     }
 }
+
+#[test]
+fn exponents_stay_within_the_maximum() {
+    // spec/10 rule 9
+    for (max, expected) in [
+        (1, vec![-1]),
+        (2, vec![-2, -1, 2]),
+        (3, vec![-3, -2, -1, 2, 3]),
+    ] {
+        let config = Config::default()
+            .with_max_components(1)
+            .with_max_depth(0)
+            .with_annotation_probability(0.0)
+            .with_factor_probability(0.0)
+            .with_exponent_probability(1.0)
+            .with_max_exponent(max);
+        let mut fake = Generator::seeded(13).unwrap().with_config(config);
+        let mut seen: Vec<i32> = fake
+            .expressions()
+            .take(1000)
+            .map(|e| {
+                // No UCUM code ends in a digit outside brackets.
+                let unit = e.trim_end_matches(|c: char| c.is_ascii_digit() || c == '-');
+                e.strip_prefix(unit).unwrap().parse().unwrap()
+            })
+            .collect();
+        seen.sort_unstable();
+        seen.dedup();
+        assert_eq!(seen, expected, "max {max}");
+    }
+}
+
+#[test]
+fn atom_and_prefix_honor_the_config() {
+    // spec/10 rule 9
+    let atoms = |config: Config| -> Vec<&'static ucum_core::Atom> {
+        let mut fake = Generator::seeded(14).unwrap().with_config(config);
+        (0..2000).map(|_| fake.atom()).collect()
+    };
+    let any = atoms(Config::default());
+    assert!(any.iter().any(|a| a.is_arbitrary) && any.iter().any(|a| a.is_special));
+    let proper = atoms(Config::default().with_arbitrary(false));
+    assert!(proper.iter().all(|a| !a.is_arbitrary));
+    assert!(proper.iter().any(|a| a.code == "[car_m]"));
+    let common = atoms(Config::default().with_common(true));
+    assert!(common.iter().any(|a| a.code == "[iU]"));
+    assert!(common.iter().any(|a| a.code == "m[Hg]"));
+    assert!(common.iter().all(|a| a.code != "[car_m]"));
+    let both = atoms(Config::default().with_common(true).with_arbitrary(false));
+    assert!(both.iter().all(|a| !a.is_arbitrary && a.code != "[car_m]"));
+
+    let prefixes = |config: Config| -> std::collections::BTreeSet<&'static str> {
+        let mut fake = Generator::seeded(15).unwrap().with_config(config);
+        (0..2000)
+            .map(|_| fake.prefix().unwrap().code.as_str())
+            .collect()
+    };
+    assert_eq!(prefixes(Config::default()).len(), 24);
+    assert_eq!(prefixes(Config::default().with_common(true)).len(), 9);
+}
+
+type IsKind<'a> = &'a dyn Fn(&str) -> bool;
+
+#[test]
+fn every_kind_of_invalid_expression_appears() {
+    // spec/10 rule 7
+    let ucum = ucum_core::ucum().unwrap();
+    let mut fake = Generator::seeded(16).unwrap();
+    let all: Vec<String> = (0..3000).map(|_| fake.invalid_expression()).collect();
+    let known = |e: &str| ucum.validate(e).is_ok();
+    let kinds: [(&str, IsKind); 9] = [
+        ("dangling operator", &|e| {
+            e.strip_suffix('.').is_some_and(known)
+        }),
+        ("doubled operator", &|e| e.contains("../")),
+        ("unclosed parenthesis", &|e| {
+            e.starts_with('(') && !e.contains(')')
+        }),
+        ("unopened parenthesis", &|e| {
+            e.strip_suffix(')').is_some_and(known)
+        }),
+        ("unknown atom", &|e| {
+            e.strip_prefix('[')
+                .and_then(|rest| rest.strip_suffix(']'))
+                .is_some_and(|name| name.len() == 6 && name.bytes().all(|b| b.is_ascii_lowercase()))
+        }),
+        ("prefix on a non-metric atom", &|e| {
+            ucum.prefixes().iter().any(|p| {
+                e.strip_prefix(p.code.as_str())
+                    .and_then(|rest| ucum.atom(rest))
+                    .is_some_and(|a| !a.is_metric)
+            })
+        }),
+        ("digits glued to a unit", &|e| {
+            let unit = e.trim_start_matches(|c: char| c.is_ascii_digit());
+            unit != e && known(unit)
+        }),
+        ("space", &|e| {
+            e.split_once(' ').is_some_and(|(a, b)| known(a) && known(b))
+        }),
+        ("unclosed annotation", &|e| {
+            e.contains('{') && !e.contains('}')
+        }),
+    ];
+    for (name, is_kind) in kinds {
+        let count = all.iter().filter(|e| is_kind(e)).count();
+        // Each is one in nine draws.
+        assert!(count > 200, "{name}: {count} of {}", all.len());
+    }
+}
+
+#[test]
+fn values_vary_over_their_range() {
+    let mut fake = Generator::seeded(17).unwrap();
+    let values: Vec<f64> = (0..5000).map(|_| fake.value()).collect();
+    for v in &values {
+        assert!((1e-6..=9999.0).contains(v), "{v}");
+        let digits = ucum_core::format_number(*v)
+            .replace('.', "")
+            .trim_matches('0')
+            .len();
+        assert!((1..=4).contains(&digits), "{v}");
+    }
+    assert!(values.iter().any(|v| *v < 1e-2));
+    assert!(values.iter().any(|v| *v > 1e3));
+    assert!(values.iter().any(|v| v.fract() == 0.0));
+}
+
+#[test]
+fn drawing_from_the_random_source_advances_the_generator() {
+    let mut a = Generator::seeded(18).unwrap();
+    let mut b = Generator::seeded(18).unwrap();
+    let drawn = a.rng_mut().next_u64();
+    assert_eq!(drawn, Rng::new(18).next_u64());
+    let ours: Vec<String> = a.expressions().take(20).collect();
+    let theirs: Vec<String> = b.expressions().take(20).collect();
+    assert_ne!(ours, theirs);
+}
+
+#[test]
+fn conversions_display_as_equations() {
+    let mut fake = Generator::seeded(3).unwrap();
+    let mut c = fake.conversion();
+    c.value = 2.0;
+    c.from = "[ft_i]".into();
+    c.result = 24.0;
+    c.to = "[in_i]".into();
+    assert_eq!(c.to_string(), "2 [ft_i] = 24 [in_i]");
+}
+
+#[test]
+fn table_errors_are_reported() {
+    let cause = ucum_core::ucum().unwrap().validate("nope").unwrap_err();
+    let error = FakeError::from(cause.clone());
+    assert_eq!(
+        error.to_string(),
+        format!("cannot load the UCUM table: {cause}")
+    );
+    let source = std::error::Error::source(&error).unwrap();
+    assert_eq!(source.to_string(), cause.to_string());
+}
+
+#[test]
+fn a_table_of_one_unit_still_generates() {
+    // spec/10 rules 6 and 8: nothing fails, though no two units differ.
+    let one = Ucum::from_xml(r#"<root><base-unit Code="x" CODE="X" dim="L"/></root>"#).unwrap();
+    for config in [Config::default(), Config::default().with_common(true)] {
+        let mut fake = Generator::new(&one, Rng::new(1))
+            .unwrap()
+            .with_config(config);
+        assert!(fake.prefix().is_none());
+        assert_eq!(fake.atom().code, "x");
+        assert_eq!(fake.commensurable_pair(), ("x".into(), "x".into()));
+        let c = fake.conversion();
+        assert_eq!((c.from.as_str(), c.to.as_str()), ("x", "x"));
+        for _ in 0..200 {
+            assert!(one.canonical(&fake.expression()).is_ok());
+            assert!(one.validate(&fake.invalid_expression()).is_err());
+        }
+    }
+    // With a prefix, a unit pairs with its canonical form.
+    let two = Ucum::from_xml(
+        r#"<root><prefix Code="k" CODE="K"><name>kilo</name><value value="1e3"/></prefix><base-unit Code="x" CODE="X" dim="L"/></root>"#,
+    )
+    .unwrap();
+    let mut fake = Generator::new(&two, Rng::new(2)).unwrap();
+    assert_eq!(fake.commensurable_pair(), ("kx".into(), "x".into()));
+}
+
+#[test]
+fn a_unit_the_library_always_rejects_falls_back() {
+    // spec/10 rule 3: `k` on `x` spells the special unit `kx`, which has no
+    // canonical form, so every prefixed candidate is rejected.
+    let table = Ucum::from_xml(
+        r#"<root><prefix Code="k" CODE="K"><name>kilo</name><value value="1e3"/></prefix><base-unit Code="x" CODE="X" dim="L"/><unit Code="kx" CODE="KX" isMetric="no" isSpecial="yes"><name>s</name><property>p</property><value Unit="x" UNIT="X"><function name="Cel" value="1" Unit="x"/></value></unit></root>"#,
+    )
+    .unwrap();
+    let config = Config::default()
+        .with_max_components(1)
+        .with_max_depth(0)
+        .with_prefix_probability(1.0)
+        .with_annotation_probability(0.0)
+        .with_factor_probability(0.0)
+        .with_exponent_probability(0.0);
+    let mut fake = Generator::new(&table, Rng::new(1))
+        .unwrap()
+        .with_config(config);
+    assert_eq!(fake.unit(), "x");
+    assert_eq!(fake.expression(), "x");
+}

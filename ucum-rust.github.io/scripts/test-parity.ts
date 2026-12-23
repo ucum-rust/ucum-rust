@@ -1,0 +1,72 @@
+// Differential test for `#lib/ucum-eval.js`: the website's evaluator must agree
+// with the ucum-rust crate on random expressions, which `ucum fake` generates.
+//
+//   node scripts/test-parity.ts [path-to-ucum-rust]   (default: .. or .monorepo)
+
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createEvaluator } from '../src/lib/ucum-eval.ts';
+import type { Table } from '../src/lib/units.ts';
+
+const COUNT = 2000;
+const SEED = 1;
+
+const siteRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const defaultRoot = existsSync(join(siteRoot, '..', 'Cargo.toml'))
+	? join(siteRoot, '..')
+	: join(siteRoot, '.monorepo');
+const root = process.argv[2] ?? defaultRoot;
+
+const table = JSON.parse(
+	readFileSync(join(siteRoot, 'src/lib/generated/units.json'), 'utf8')
+) as Table;
+const ucum = createEvaluator(table);
+
+function fake<T>(...args: string[]): T[] {
+	const command = ['run', '--quiet', '--bin', 'ucum', '--', 'fake', ...args];
+	const options = ['--json', '-n', String(COUNT), '--seed', String(SEED)];
+	const result = spawnSync('cargo', [...command, ...options], {
+		cwd: root,
+		encoding: 'utf8',
+		maxBuffer: 64 * 1024 * 1024
+	});
+	if (result.error) throw result.error;
+	assert.equal(result.status, 0, result.stderr);
+	const items = result.stdout
+		.trim()
+		.split('\n')
+		.map((line) => JSON.parse(line) as T);
+	assert.equal(items.length, COUNT);
+	return items;
+}
+
+// The two round differently in the last digits, so compare with a tolerance.
+// Offsets such as 273.15 K can cancel, so near zero it is absolute.
+for (const c of fake<{ value: number; from: string; to: string; result: number }>(
+	'conversion',
+	'--special',
+	'0.3'
+)) {
+	const res = ucum.convert(c.value, c.from, c.to);
+	const label = `${c.value} ${c.from} -> ${c.to}`;
+	assert.equal(res.ok, true, `${label}: ${res.error ?? ''}`);
+	const tolerance = 1e-11 * Math.max(Math.abs(c.result), 1e-2);
+	assert.ok(
+		Math.abs(res.value! - c.result) <= tolerance,
+		`${label}: site ${res.value}, crate ${c.result}`
+	);
+}
+
+for (const { expression } of fake<{ expression: string }>('expression', '--special', '0.1')) {
+	const res = ucum.validate(expression);
+	assert.equal(res.ok, true, `${expression}: ${res.error ?? ''}`);
+}
+
+for (const { expression } of fake<{ expression: string }>('invalid')) {
+	assert.equal(ucum.validate(expression).ok, false, `${expression} should be invalid`);
+}
+
+console.log(`ucum-eval agrees with the crate on ${COUNT} conversions, valid, and invalid expressions`);

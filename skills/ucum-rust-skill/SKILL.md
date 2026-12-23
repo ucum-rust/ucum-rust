@@ -73,6 +73,9 @@ let mut lab = Generator::seeded(1)?.with_config(Config::default().with_common(tr
 
 The `Rng` is SplitMix64: reproducible, not cryptographic.
 
+`Ucum::compare` applies no tolerance, and a conversion can be off by a few units
+in the last place. To compare measurements, `convert` one and allow a tolerance.
+
 ## Pitfalls
 
 - Expressions are case-sensitive by default: `mL` not `ML`; use

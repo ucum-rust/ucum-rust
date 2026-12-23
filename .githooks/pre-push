@@ -6,6 +6,9 @@
 #   CI_PRE_PUSH_NO_CACHE=1                         Bypass stamp cache
 #   CI_PRE_PUSH_DRY_RUN=1                          Print planned action and exit 0
 #
+# The checks run on the working tree. When that is not what is being pushed (a
+# commit other than HEAD, or uncommitted changes), the hook says so.
+#
 # Skip once with `git push --no-verify` or `CI_PRE_PUSH_MODE=off`.
 set -eu
 
@@ -36,6 +39,7 @@ all_zero() {
 saw_ref=0
 saw_push=0
 everything=0
+other_commit=""
 changed_files=""
 base_ref=""
 
@@ -44,6 +48,12 @@ while IFS=' ' read -r _local_ref local_sha _remote_ref remote_sha || [ -n "${_lo
     saw_ref=1
     all_zero "$local_sha" && continue
     saw_push=1
+
+    # A tag may be an object of its own: compare the commit it names.
+    pushed="$(git rev-parse --verify --quiet "$local_sha^{commit}" || true)"
+    if [ "$pushed" != "$(git rev-parse HEAD)" ]; then
+        other_commit="$_local_ref"
+    fi
 
     if all_zero "${remote_sha:-}"; then
         base="$(git merge-base "$local_sha" origin/main 2>/dev/null || true)"
@@ -66,6 +76,13 @@ done
 # A pure branch/tag deletion carries no commits to test.
 if [ "$saw_ref" -eq 1 ] && [ "$saw_push" -eq 0 ]; then
     exit 0
+fi
+
+if [ -n "$other_commit" ]; then
+    echo "pre-push: warning: $other_commit is not HEAD; the checks run on the working tree, not on it" >&2
+fi
+if [ -n "$(git status --porcelain=v1 2>/dev/null)" ]; then
+    echo "pre-push: warning: uncommitted changes; the checks include them, but the push does not" >&2
 fi
 
 areas="all"

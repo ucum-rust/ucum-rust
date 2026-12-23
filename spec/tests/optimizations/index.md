@@ -52,7 +52,9 @@ POSIX `sh` self-test suite verifying:
 1. `bin/ci-changes` classification (`--stdin`, `--base`, working tree + untracked, `--format=env|human`), including `data/` -> `rust=true` and docs/site -> `rust=false`.
 2. `bin/ci-local --list` across `--smoke`, `--fast`, `--full`, and `CARGO_NEXTEST=0`.
 3. Isolated temp-repo docs-only `bin/ci-local --changed` run with a failing `cargo` shim on `PATH`, proving zero Cargo invocations.
-4. Isolated temp-repo 4-mirror `git push` through `.githooks/pre-push`, verifying `$(git rev-parse --git-dir)/ci-local-pre-push.stamp` deduplicates mirrors 2–4, while `CI_PRE_PUSH_NO_CACHE=1`, `CI_PRE_PUSH_DRY_RUN=1`, and `CI_PRE_PUSH_MODE=off` behave as specified.
+4. Isolated temp-repo 4-mirror `git push` through `.githooks/pre-push`, verifying `$(git rev-parse --git-dir)/ci-local-pre-push.stamp` deduplicates mirrors 2–4, while `CI_PRE_PUSH_NO_CACHE=1`, `CI_PRE_PUSH_DRY_RUN=1`, and `CI_PRE_PUSH_MODE=off` behave as specified, and that the hook warns when the checks do not run on what is pushed.
+
+The suite ignores the global and system Git configuration, so commit signing and personal hooks do not affect it.
 
 ### `.githooks/pre-push` and `bin/install-hooks`
 
@@ -63,6 +65,8 @@ POSIX `sh` self-test suite verifying:
 - `CI_PRE_PUSH_MODE=smoke|changed|fast|full|off` (default `smoke`).
 - `CI_PRE_PUSH_NO_CACHE=1` to bypass the stamp file.
 - `CI_PRE_PUSH_DRY_RUN=1` to print the planned command and cache status without running `bin/ci-local` or writing the stamp.
+
+The checks run on the working tree. The hook warns when a pushed commit is not `HEAD`, or when uncommitted changes are present, because then the checks do not cover exactly what is pushed.
 
 ### `Makefile` Targets
 

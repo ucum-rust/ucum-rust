@@ -250,13 +250,12 @@ impl Magnitude {
         if exp < -400 {
             return mantissa.signum() * 0.0;
         }
-        match i32::try_from(exp) {
-            Ok(exponent) => Magnitude { mantissa, exponent }.to_f64(),
-            Err(_) => f64::NAN,
-        }
+        i32::try_from(exp).map_or(f64::NAN, |exponent| {
+            Magnitude { mantissa, exponent }.to_f64()
+        })
     }
 
-    /// `value × self`, rounding once at the end.
+    /// `value × self`, applying the power of ten last (spec/04 rule 8).
     pub(crate) fn scale(self, value: f64) -> f64 {
         if !value.is_finite()
             || is_zero(value)
@@ -285,8 +284,8 @@ impl Magnitude {
         Self::scale_parts(vm * sm, exp)
     }
 
-    /// `(a × b) × self` or `(a / b) × self`, rounding once at the end without
-    /// premature `f64` overflow or underflow between `a` and `b`.
+    /// `(a × b) × self` or `(a / b) × self`, applying the power of ten last,
+    /// without premature `f64` overflow or underflow between `a` and `b`.
     pub(crate) fn combine_values(self, a: f64, b: f64, divide: bool) -> f64 {
         if !a.is_finite() || !b.is_finite() || !self.mantissa.is_finite() || (divide && is_zero(b))
         {
@@ -596,6 +595,11 @@ mod tests {
 
     #[test]
     fn exponent_overflow_is_an_error() {
+        // The power of ten overflows whether or not the mantissa is 1.
+        for text in ["1e2000000000", "2e2000000000"] {
+            let huge = Magnitude::from_decimal(text);
+            assert!(matches!(huge.powi(2), Err(Failure::Overflow)), "{text}");
+        }
         let big = Magnitude {
             mantissa: 1.0,
             exponent: i32::MAX,

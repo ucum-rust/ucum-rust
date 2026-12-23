@@ -12,7 +12,7 @@
 		"build": "node scripts/gen-units.js && vite build && node scripts/build-sitemap.js build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
-		"check": "node scripts/gen-units.js && node scripts/test-eval.ts && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check": "node scripts/gen-units.js && node scripts/test-eval.ts && node scripts/test-parity.ts && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"gen:units": "node scripts/gen-units.js"
 	},

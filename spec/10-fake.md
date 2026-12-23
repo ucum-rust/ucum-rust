@@ -14,7 +14,9 @@ cryptographically secure and is documented as such.
 
 **Rule 2.** Output is a pure function of the table, the `Config`, and the
 seed: the same three give the same sequence on every platform and in every
-process. Anything chosen from a map is chosen in sorted order (spec/01
+process. The exception is the `result` of a conversion that involves a
+special unit: it uses `f64` functions such as `ln` and `powf`, whose last
+digits Rust does not guarantee across platforms. Anything chosen from a map is chosen in sorted order (spec/01
 rule 6). An unseeded generator (`from_entropy`) differs from run to run.
 
 **Rule 3.** Every expression and simple unit the generator returns
@@ -33,7 +35,10 @@ it is 0 by default.
 
 **Rule 6.** A commensurable pair is two different expressions for which
 `is_commensurable` is true. A conversion is such a pair with a positive
-value and the finite result that `convert` gives for it.
+value and the finite result that `convert` gives for it. The one exception is
+a custom table too small to offer two commensurable expressions, such as one
+unit and no prefixes: there the pair is the same unit twice, so that no
+method fails (rule 8).
 
 **Rule 7.** An invalid expression is one that `validate` rejects. It is
 built by a known way of breaking an expression (a dangling or doubled
@@ -47,3 +52,9 @@ that, no generator method fails or panics. Every method also finishes in
 bounded time whatever the `Config`: groups nest no deeper than
 `MAX_DEPTH` (spec/02 rule 9), and one expression has at most about 256
 components.
+
+**Rule 9.** `Config::common` and `Config::arbitrary` apply to `atom` and
+`prefix` as well as to units and expressions: `common` limits both to everyday
+codes, and `arbitrary` set to false leaves arbitrary atoms out. Exponents
+never exceed `Config::max_exponent` in magnitude; a maximum of 1 allows only
+-1, since an exponent of 1 is not written.

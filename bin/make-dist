@@ -52,8 +52,12 @@ for triple in "$@"; do
     rm -rf "${out:?}/$name"
     mkdir "$out/$name"
     # The binary embeds the UCUM table, so its license ships with it (spec/07
-    # rule 2).
-    cp "target/$triple/release/ucum" LICENSE.md ucum-core/data/UCUM-LICENSE.md "$out/$name/"
+    # rule 2), along with the full license texts and the notices of the crates
+    # built in.
+    cp "target/$triple/release/ucum" LICENSE.md LICENSE-APACHE LICENSE-MIT \
+        ucum-core/data/UCUM-LICENSE.md "$out/$name/"
+    cp -R LICENSES "$out/$name/LICENSES"
+    bin/make-third-party-notices "$triple" > "$out/$name/THIRD-PARTY-NOTICES.md"
     cp ucum-cli/README.md "$out/$name/README.md"
     COPYFILE_DISABLE=1 tar -C "$out" -czf "$out/$name.tar.gz" "$name"
     rm -rf "${out:?}/$name"

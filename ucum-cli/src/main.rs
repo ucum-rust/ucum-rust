@@ -8,7 +8,9 @@
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    let stdout = std::io::stdout();
+    // Buffered: `ucum fake -n 100000` would otherwise write line by line.
+    // `run_from` flushes it.
+    let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
     let stderr = std::io::stderr();
-    ucum_cli::run_from(std::env::args_os(), &mut stdout.lock(), &mut stderr.lock())
+    ucum_cli::run_from(std::env::args_os(), &mut stdout, &mut stderr.lock())
 }

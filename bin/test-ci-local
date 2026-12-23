@@ -2,6 +2,12 @@
 # Tests for bin/ci-changes, bin/ci-local, and .githooks/pre-push.
 set -eu
 
+# The temporary repositories below commit: don't let the caller's Git settings,
+# such as commit signing or a hooks path, take part.
+GIT_CONFIG_GLOBAL=/dev/null
+GIT_CONFIG_SYSTEM=/dev/null
+export GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
+
 if git_env_vars=$(git rev-parse --local-env-vars 2>/dev/null); then
     for _v in $git_env_vars; do
         unset "$_v" 2>/dev/null || true
@@ -204,6 +210,20 @@ done
     printf 'refs/heads/main %s refs/heads/main %s\n' "$head_sha" "$zero_sha" | CI_PRE_PUSH_MODE=off CI_PRE_PUSH_NO_CACHE=1 sh .githooks/pre-push origin "$tmp/mirror-1.git" 2>/dev/null
     count="$(cat "$(git rev-parse --git-dir)/ci-local.count")"
     assert_eq "$count" "2" "CI_PRE_PUSH_MODE=off skipped ci-local"
+
+    # The checks run on the working tree: warn when that is not what is pushed.
+    hook() {
+        printf '%s %s refs/heads/x %s\n' "$1" "$2" "$zero_sha" |
+            CI_PRE_PUSH_DRY_RUN=1 sh .githooks/pre-push origin "$tmp/mirror-1.git" 2>&1
+    }
+    assert_eq "$(hook refs/heads/main "$head_sha" | grep -c warning || true)" "0" "no warning for a clean HEAD"
+    git tag -a -m "tag" v1
+    assert_eq "$(hook refs/tags/v1 "$(git rev-parse v1)" | grep -c warning || true)" "0" "no warning for an annotated tag of HEAD"
+    printf 'more\n' >>README.md
+    assert_contains "$(hook refs/heads/main "$head_sha")" "uncommitted changes" "warns about a dirty tree"
+    git add README.md
+    git commit -q -m "second"
+    assert_contains "$(hook refs/heads/other "$head_sha")" "refs/heads/other is not HEAD" "warns about another commit"
 )
 
 echo "test-ci-local: all assertions passed"

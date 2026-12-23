@@ -148,3 +148,27 @@ fn usage_errors_exit_2() {
     assert!(help.status.success());
     assert!(stdout(&help).contains("Usage:"));
 }
+
+#[test]
+fn validate_escapes_control_characters() {
+    // spec/09 rule 6: input cannot forge a column or a line.
+    let forged = ucum(&["validate", "m\nvalid\tkg"]);
+    assert_eq!(forged.status.code(), Some(1));
+    let out = stdout(&forged);
+    assert_eq!(out.lines().count(), 1, "{out}");
+    assert!(out.starts_with("invalid\tm\\nvalid\\tkg\t"), "{out}");
+    assert_eq!(out.split('\t').count(), 3, "{out}");
+}
+
+#[test]
+fn info_describes_a_code_that_is_an_atom_and_a_prefix() {
+    // spec/09 rule 7
+    let both = ucum(&["info", "m"]);
+    assert!(both.status.success());
+    let out = stdout(&both);
+    assert!(out.contains("name:          meter"), "{out}");
+    assert!(out.contains("prefix:        m"), "{out}");
+    assert!(out.contains("name:          milli"), "{out}");
+    assert!(!stdout(&ucum(&["info", "k"])).starts_with('\n'));
+    assert!(!stdout(&ucum(&["info", "[in_i]"])).contains("prefix:"));
+}

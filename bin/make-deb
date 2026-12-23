@@ -43,7 +43,10 @@ for arch in "$@"; do
     chmod 755 "$root/usr/bin/ucum"
 
     # The binary embeds the UCUM table, so its license ships with it (spec/07
-    # rule 2).
+    # rule 2), along with the full license texts and the notices of the crates
+    # built in.
+    cp -R LICENSES LICENSE-APACHE LICENSE-MIT "$root/usr/share/doc/ucum/"
+    bin/make-third-party-notices "$triple" > "$root/usr/share/doc/ucum/THIRD-PARTY-NOTICES.md"
     {
         cat LICENSE.md
         printf '\n---\n\nThe embedded UCUM table is under its own license:\n\n'

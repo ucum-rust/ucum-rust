@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 use ucum_core::{Case, Error, Ucum, format_number};
 
-use crate::output::{definition_text, json, json_opt, kind};
+use crate::output::{column, definition_text, json, json_opt, kind};
 use crate::{Command, Failure};
 
 /// Runs one subcommand.
@@ -121,7 +121,7 @@ fn validate(
             }
             Err(error) => {
                 all_valid = false;
-                writeln!(out, "invalid\t{expression}\t{error}")?;
+                writeln!(out, "invalid\t{}\t{error}", column(expression))?;
             }
         }
     }
@@ -132,7 +132,8 @@ fn validate(
     })
 }
 
-/// `ucum info`: an atom, else a prefix, else an expression.
+/// `ucum info`: an atom, a prefix, or both when the code is both (`m` is
+/// meter and milli), else an expression.
 pub(crate) fn info(ucum: &Ucum, code: &str, out: &mut dyn Write) -> Result<ExitCode, Failure> {
     if let Some(atom) = ucum.atom(code) {
         writeln!(out, "code:          {}", atom.code)?;
@@ -157,9 +158,11 @@ pub(crate) fn info(ucum: &Ucum, code: &str, out: &mut dyn Write) -> Result<ExitC
         if let Ok(canonical) = ucum.canonical(&atom.code) {
             writeln!(out, "canonical:     {canonical}")?;
         }
-        return Ok(ExitCode::SUCCESS);
     }
     if let Some(prefix) = ucum.prefix(code) {
+        if ucum.atom(code).is_some() {
+            writeln!(out)?;
+        }
         writeln!(out, "prefix:        {}", prefix.code)?;
         writeln!(out, "code (c/i):    {}", prefix.code_ci)?;
         writeln!(out, "name:          {}", prefix.name)?;
@@ -167,6 +170,8 @@ pub(crate) fn info(ucum: &Ucum, code: &str, out: &mut dyn Write) -> Result<ExitC
             writeln!(out, "print symbol:  {}", prefix.print_symbol)?;
         }
         writeln!(out, "value:         {}", prefix.value_text)?;
+    }
+    if ucum.atom(code).is_some() || ucum.prefix(code).is_some() {
         return Ok(ExitCode::SUCCESS);
     }
     // Not a single atom or prefix: describe it as an expression.
@@ -283,4 +288,40 @@ fn table_json(ucum: &Ucum, out: &mut dyn Write) -> Result<(), Failure> {
     writeln!(out, "  ]")?;
     writeln!(out, "}}")?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_write_error_anywhere_is_reported() {
+        let ucum = Ucum::from_xml(
+            r#"<root><prefix Code="k" CODE="K"><name>kilo</name><printSymbol>k</printSymbol><value value="1e3"/></prefix><base-unit Code="m" CODE="M" dim="L"><name>meter</name><printSymbol>m</printSymbol><property>length</property></base-unit><unit Code="k" CODE="KU" isMetric="no" class="c"><name>unit</name><property>length</property><value Unit="m" value="2"/></unit></root>"#,
+        )
+        .unwrap();
+        type Run<'a> = &'a dyn Fn(&mut dyn Write) -> Result<(), Failure>;
+        let commands: [(&str, Run); 6] = [
+            ("version", &|out| version(out).map(drop)),
+            ("info k", &|out| info(&ucum, "k", out).map(drop)),
+            ("info k.m", &|out| info(&ucum, "k.m", out).map(drop)),
+            ("validate", &|out| {
+                let expressions = ["m".to_string(), "m.".to_string()];
+                validate(&ucum, Case::Sensitive, &expressions, out).map(drop)
+            }),
+            ("table", &|out| table_text(&ucum, out)),
+            ("table --json", &|out| table_json(&ucum, out)),
+        ];
+        for (name, run) in commands {
+            // A byte slice takes only as much as it holds: fail at the first
+            // byte, then the second, and so on.
+            let mut room = vec![0; 1 << 14];
+            let mut size = 0;
+            while let Err(failure) = run(&mut &mut room[..size]) {
+                assert!(matches!(failure, Failure::Io(_)), "{name}: {failure}");
+                size += 1;
+            }
+            assert!(size > 10, "{name} wrote only {size} bytes");
+        }
+    }
 }

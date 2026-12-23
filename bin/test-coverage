@@ -1,7 +1,30 @@
 #!/bin/sh
 # Test coverage with cargo-llvm-cov (`cargo install cargo-llvm-cov`).
-# Prints a summary and writes an HTML report to target/llvm-cov/html/.
+# Prints a summary, writes an HTML report to target/llvm-cov/html/, and fails
+# when line coverage is below COVERAGE_FLOOR percent. What is missed is nearly
+# all defensive branches that no input reaches (spec/01 rule 4).
+#
+# Only the crates' source files are measured, not the tests, benchmarks, and
+# examples themselves. Doctests do not count towards it: that needs a nightly
+# toolchain.
 set -eu
 cd "$(dirname "$0")/.."
-cargo llvm-cov --all-targets --all-features --html
-cargo llvm-cov report --summary-only
+
+floor="${COVERAGE_FLOOR:-98}"
+
+# llvm-tools come with rustup's toolchain; don't pick up another cargo or rustc
+# that is earlier on PATH.
+if command -v rustup >/dev/null 2>&1; then
+    PATH="$(dirname "$(rustup which rustc)"):$PATH"
+    export PATH
+fi
+
+not_source='/(tests|benches|examples)/'
+
+# Objects of earlier builds would be counted too.
+cargo llvm-cov clean --workspace
+# The root package only re-exports: --workspace covers the crates it wraps.
+cargo llvm-cov --workspace --all-targets --all-features --html \
+    --ignore-filename-regex "$not_source"
+cargo llvm-cov report --summary-only \
+    --ignore-filename-regex "$not_source" --fail-under-lines "$floor"

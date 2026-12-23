@@ -65,6 +65,19 @@ impl SpecialFunction {
         })
     }
 
+    /// Whether a larger value in the special unit is a smaller quantity, as
+    /// for pH.
+    pub(crate) fn is_decreasing(self) -> bool {
+        matches!(
+            self,
+            SpecialFunction::HomeopathicX
+                | SpecialFunction::HomeopathicC
+                | SpecialFunction::HomeopathicM
+                | SpecialFunction::HomeopathicQ
+                | SpecialFunction::PH
+        )
+    }
+
     /// Convert `x`, a value in the special unit, to the canonical value.
     /// `u` is the canonical magnitude of the function's proper unit.
     pub fn to_canonical(self, x: f64, u: f64) -> f64 {

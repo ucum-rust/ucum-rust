@@ -91,11 +91,11 @@ cargo run -p ucum-fake --example quiz            # a unit-conversion quiz
 ```console
 $ ucum fake quantity --count 3 --seed 3 --common
 70 eq.mK
-19.1 [gal_us]3
-50 W{beats}
-$ ucum fake conversion --count 2 --seed 3 --common --special 0.3
-0.006	[degF]	-17.7744444444444	Cel
-0.48	[mi_i]	2534.4	[ft_i]
+19.1 [foz_us]3
+50 A{beats}
+$ ucum fake conversion --count 2 --seed 21 --common --special 0.3
+690	K	416.85	Cel
+790	[gal_us]	2990.47530936	L
 ```
 
 See `ucum fake --help` for every option.

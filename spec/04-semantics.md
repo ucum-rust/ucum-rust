@@ -34,8 +34,12 @@ infinite or NaN).
 
 **Rule 8.** Magnitudes are kept as `mantissa × 10^exponent` with an
 integer exponent, so the decimal factors UCUM is built from (prefixes,
-`10*`, values such as `254e-2`) combine without rounding; a conversion
-between proper units rounds once, at the end. `1 [in_i]` is exactly
+`10*`, values such as `254e-2`) combine without rounding while the mantissa
+fits in an `f64`. A conversion between proper units then rounds the ratio of
+the two mantissas, its product with the value, and the power of ten, so a
+result can differ from the correctly rounded one by a few units in the last
+place, which now and then shows in the fifteenth digit that `format_number`
+prints. `1 [in_i]` is exactly
 `2.54 cm` and `1 [ft_i]` exactly `12 [in_i]`. A result that is infinite
 or NaN is `Error::NonFinite`. A canonical magnitude must also be positive
 when expressed as an `f64`. Check this when returning a canonical form,
@@ -52,7 +56,12 @@ quantities gives a pure number with unit `1` (functional test 4-103).
 Special units cannot take part, and both quantity values must be finite
 (`Error::NonFinite`). `compare` validates both units and commensurability
 first, returns `None` if either value is NaN, and returns
-`Error::NonFinite` if either value is infinite.
+`Error::NonFinite` if either value is infinite. It orders the first value
+against the second converted to the first's unit, but calls the two equal when
+they are equal converted either way, or when the two ways disagree only by
+rounding. Swapping the two then reverses the answer, unless exactly one of
+them is on a decreasing scale such as `[pH]`: the order is that of the first
+quantity's unit. It applies no tolerance.
 
 **Rule 10.** A quantity's text form is a decimal number, whitespace, and a
 unit expression; a bare number has the unit `1`. The number must be finite. `Quantity` implements `FromStr` using the shared registry.

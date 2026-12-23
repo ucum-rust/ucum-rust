@@ -27,6 +27,21 @@ pub(crate) fn definition_text(atom: &Atom) -> String {
     }
 }
 
+/// Text for one tab-separated column: control characters, such as a tab or
+/// a line break, are escaped so they cannot start a new column or line
+/// (spec/09 rule 6).
+pub(crate) fn column(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c.is_control() {
+            out.extend(c.escape_default());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// A JSON string literal with the required escapes.
 pub(crate) fn json(text: &str) -> String {
     let mut out = String::with_capacity(text.len().saturating_add(2));
@@ -65,6 +80,12 @@ pub(crate) fn json_number(value: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn columns_escape_control_characters() {
+        assert_eq!(column("mg/dL µ"), "mg/dL µ");
+        assert_eq!(column("m\nvalid\tkg\r\x1b"), "m\\nvalid\\tkg\\r\\u{1b}");
+    }
 
     #[test]
     fn json_escapes_special_characters() {

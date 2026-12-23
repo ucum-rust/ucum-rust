@@ -25,7 +25,7 @@ arrangement.
 | Copyright holder | Joel Parker Henderson |
 
 The license set matches the [assertables](https://crates.io/crates/assertables)
-crate. Until this change the expression was `MIT OR Apache-2.0`.
+crate.
 
 ## What "OR" means
 
@@ -56,13 +56,13 @@ documentation, the build configuration, and the website in
 
 ## Scope: what it does not cover
 
-**The UCUM table.** `data/ucum-essence.xml` is the UCUM Work, copyright
+**The UCUM table.** `ucum-core/data/ucum-essence.xml` is the UCUM Work, copyright
 Regenstrief Institute, Inc., licensed under the UCUM License, Version 1.1
 (full text in [`ucum-core/data/UCUM-LICENSE.md`](https://github.com/ucum-rust/ucum-rust/blob/main/ucum-core/data/UCUM-LICENSE.md)). None of the
 five licenses above extends to it, and that license forbids modified or
 derivative versions of the table, so the crate ships it unmodified.
 
-**The functional test suite.** `tests/data/UcumFunctionalTests.xml` is
+**The functional test suite.** `ucum-core/tests/data/UcumFunctionalTests.xml` is
 copyright © 2008–2009 Grahame Grieve and contributors, licensed under the
 [Eclipse Public License 1.0](https://www.eclipse.org/legal/epl-v10.html). It
 is test data only and is not included in the published crate.
@@ -73,9 +73,13 @@ Organization.
 
 ## Third-party code and dependencies
 
-The published crate and binary have zero runtime dependencies. The
-repository's sole dev-dependency is `criterion`, used only for the
-benchmarks in `benches/`, which never ships in a downstream build
+The `ucum-core` library has zero runtime dependencies, and `ucum-fake`
+depends only on `ucum-core`. The `ucum` command (`ucum-cli`) also uses
+`clap` and the crates it depends on, all available under the MIT License;
+the release archives and Debian packages carry their notices in
+`THIRD-PARTY-NOTICES.md`, which `bin/make-third-party-notices` generates.
+The repository's sole dev-dependency is `criterion`, used only for the
+benchmarks in `ucum-core/benches/`, which never ships in a downstream build
 (spec/01 rule 2).
 
 ## Contributions

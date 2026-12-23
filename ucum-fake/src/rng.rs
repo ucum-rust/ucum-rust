@@ -152,6 +152,12 @@ mod tests {
             let x = rng.unit_f64();
             assert!((0.0..1.0).contains(&x));
         }
+        let mut seen = [false; 7];
+        for _ in 0..1_000 {
+            let i = usize::try_from(rng.range_i32(-3, 3) + 3).unwrap();
+            seen[i] = true;
+        }
+        assert_eq!(seen, [true; 7]);
         assert_eq!(rng.range_i32(4, 4), 4);
         assert_eq!(rng.range_i32(4, 1), 4);
         assert_eq!(rng.index(0), 0);

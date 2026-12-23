@@ -13,14 +13,20 @@ env:
 
 jobs:
   test:
-    name: fmt + clippy + test + docs
-    runs-on: ubuntu-latest
+    name: fmt + clippy + test + docs (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Releases ship binaries for both.
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
+          toolchain: stable
           components: rustfmt, clippy
 
       - name: Check formatting
@@ -31,6 +37,9 @@ jobs:
 
       - name: Test
         run: cargo test --all-features
+
+      - name: Test the local CI scripts and the pre-push hook
+        run: bin/test-ci-local
 
       - name: Check benchmark workloads
         run: cargo test --bench ucum
@@ -44,17 +53,59 @@ jobs:
     name: Rust N-2 (MSRV) and N-1
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Rust 1.98 (N-2)
-        uses: dtolnay/rust-toolchain@master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.98"
 
       - name: Install Rust 1.99 (N-1)
-        uses: dtolnay/rust-toolchain@master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.99"
 
       - name: Check and test on N-2 and N-1
         run: make ci-minimum-supported-rust-version
+
+  coverage:
+    name: coverage floor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # rust-toolchain.toml picks the toolchain, so add the component to that one.
+      - name: Install cargo-llvm-cov
+        run: |
+          rustup component add llvm-tools
+          cargo install cargo-llvm-cov --locked
+
+      - name: Measure coverage
+        run: make test-coverage
+
+  site:
+    name: website
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ucum-rust.github.io
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: ucum-rust.github.io/package.json
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: ucum-rust.github.io/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Check, including the evaluator against the crate
+        run: pnpm run check

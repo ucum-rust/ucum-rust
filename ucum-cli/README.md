@@ -57,7 +57,7 @@ $ ucum search inch
 | `canonical <EXPRESSION>` | magnitude and base units |
 | `commensurable <A> <B>` | `yes` or `no` (exit 1) |
 | `display <EXPRESSION>` | a readable name |
-| `info <CODE>` | describes an atom, a prefix, or an expression |
+| `info <CODE>` | describes an atom, a prefix (or both, as for `m`), or an expression |
 | `search <TEXT>` | units whose code, name, or property contains TEXT |
 | `table [--json]` | every prefix and unit |
 | `fake [KIND]` | random fake data (below) |

@@ -7,10 +7,43 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Added
+- `ucum info` describes both the atom and the prefix when a code is both, such
+  as `m` (meter, milli).
+- Release archives and Debian packages carry the full license texts and the
+  notices of the crates built in (`bin/make-third-party-notices`). Releases
+  have build provenance attestations.
+- CI also runs on macOS, runs the local CI self-tests, checks the website, and
+  fails when line coverage is below 98%. The website's evaluator is tested
+  against the crate on random expressions.
+
 ### Changed
+- `Ucum::compare` gives the same answer in either order for quantities that
+  differ only by rounding: `98.6 [degF]` and `37 Cel` are equal both ways.
+- `ucum-fake`: `Generator::atom` and `Generator::prefix` honor
+  `Config::common` and `Config::arbitrary`, so `ucum fake atom` and
+  `ucum fake prefix` no longer ignore `--common` and `--no-arbitrary`.
+- `ucum fake` rejects `--max-exponent` and `--max-components` below 1 instead
+  of raising them to 1.
+- `ucum` buffers its output, so `ucum fake -n 100000` makes fewer writes.
+- spec/04 rule 8 and spec/10 rule 2 no longer promise more than the code does
+  about rounding and about identical digits on every platform.
+- GitHub Actions are pinned by commit.
 - Pushing a version tag now builds macOS and Linux archives and Debian
   packages and creates a GitHub release. The Homebrew formula installs those
   prebuilt binaries instead of building from source.
+
+### Fixed
+- `ucum-fake` and `ucum-cli` include their license files.
+- `ucum-fake`: an exponent never exceeds `Config::max_exponent`; with a
+  maximum of 1 it could be 2.
+- `ucum-fake`: `Config::common` includes `mm[Hg]`, as documented. With
+  `common`, a seed gives different data than before.
+- `ucum validate` escapes control characters in an invalid expression, so a
+  tab or a line break cannot forge a column or a line.
+- `make test-coverage` measures all four crates; it reported nothing.
+- `bin/test-ci-local` and the pre-push hook work when Git signs commits, and
+  the hook warns when the checks do not cover exactly what is pushed.
 
 ## [0.3.0] — 2026-12-22
 

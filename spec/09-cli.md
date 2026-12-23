@@ -38,4 +38,13 @@ usage error.
 `expression` (the default), `quantity`, `pair`, `conversion`, or
 `invalid`. Fields are tab-separated; `--json` prints one JSON object per
 line instead. `--seed` makes the output reproducible (spec/10 rule 2).
-Probability options outside 0 to 1 are usage errors.
+Probability options outside 0 to 1, and a `--max-components` or
+`--max-exponent` below 1, are usage errors.
+
+**Rule 6.** `ucum validate` prints one line per expression, in tab-separated
+columns. Control characters in an invalid expression, such as a tab or a line
+break, are escaped (`\t`, `\n`), so input cannot forge a column or a line.
+
+**Rule 7.** `ucum info` describes an atom or a prefix. For a code that is
+both, such as `m` (meter, milli), it describes the atom, then the prefix.
+Any other code is described as an expression.

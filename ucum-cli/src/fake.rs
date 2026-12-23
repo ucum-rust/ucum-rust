@@ -22,6 +22,16 @@ fn probability(name: &str, p: f64) -> Result<f64, Failure> {
 
 /// The generator configuration the options describe.
 fn config(args: &FakeArgs) -> Result<Config, Failure> {
+    // The library raises these to 1; on the command line, say so instead.
+    if args.max_components < 1 {
+        return Err(Failure::Usage("--max-components must be at least 1".into()));
+    }
+    if args.max_exponent < 1 {
+        return Err(Failure::Usage(format!(
+            "--max-exponent must be at least 1, got {}",
+            args.max_exponent
+        )));
+    }
     Ok(Config::default()
         .with_max_components(args.max_components)
         .with_max_depth(args.max_depth)

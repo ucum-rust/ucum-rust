@@ -208,7 +208,7 @@ pub struct FakeArgs {
     #[arg(long, value_name = "P", default_value_t = 0.0)]
     pub special: f64,
 
-    /// Use only everyday units and prefixes.
+    /// Use only everyday units and prefixes, for every kind (spec/10 rule 9).
     #[arg(
         help = "Use only everyday units and prefixes (m, g, L, mol, h, [in_i], mm[Hg], k, m, u, ...)"
     )]

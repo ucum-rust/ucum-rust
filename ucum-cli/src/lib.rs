@@ -165,8 +165,8 @@ pub fn run(cli: &Cli, out: &mut dyn Write) -> Result<ExitCode, Failure> {
 }
 
 /// Parses `args` (including the program name first) and runs them: help
-/// and results go to `out`, errors to `err`. This is the whole `ucum`
-/// binary; it never panics.
+/// and results go to `out`, which is flushed, and errors to `err`. This is
+/// the whole `ucum` binary; it never panics.
 pub fn run_from<I, T>(args: I, out: &mut dyn Write, err: &mut dyn Write) -> ExitCode
 where
     I: IntoIterator<Item = T>,
@@ -179,10 +179,14 @@ where
             let target: &mut dyn Write = if error.use_stderr() { err } else { out };
             // A failed write here has nowhere better to be reported.
             let _ = write!(target, "{}", error.render());
+            let _ = target.flush();
             return ExitCode::from(u8::try_from(error.exit_code()).unwrap_or(2));
         }
     };
-    match run(&cli, out) {
+    // Flush whatever was written, also before reporting a failure.
+    let ran = run(&cli, out);
+    let flushed = out.flush();
+    match ran.and_then(|code| flushed.map(|()| code).map_err(Failure::Io)) {
         Ok(code) => code,
         // The reader went away, as in `ucum table | head -1` (spec/09 rule 2).
         Err(Failure::Io(error)) if error.kind() == std::io::ErrorKind::BrokenPipe => {
@@ -285,6 +289,24 @@ mod tests {
         assert_eq!(failure.exit_code(), ExitCode::from(1));
         assert_eq!(failure.to_string(), "broken pipe");
         assert!(std::error::Error::source(&failure).is_some());
+    }
+
+    #[test]
+    fn other_write_errors_are_reported() {
+        let mut err = Vec::new();
+        let code = run_from(["ucum", "license"], &mut BrokenWriter, &mut err);
+        assert_eq!(code, ExitCode::from(1));
+        assert_eq!(String::from_utf8(err).unwrap(), "error: broken pipe\n");
+    }
+
+    #[test]
+    fn a_buffered_write_error_is_reported() {
+        // The write goes to the buffer; only the flush reaches the writer.
+        let mut out = std::io::BufWriter::new(BrokenWriter);
+        let mut err = Vec::new();
+        let code = run_from(["ucum", "canonical", "m"], &mut out, &mut err);
+        assert_eq!(code, ExitCode::from(1));
+        assert_eq!(String::from_utf8(err).unwrap(), "error: broken pipe\n");
     }
 
     #[test]

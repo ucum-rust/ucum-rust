@@ -20,12 +20,13 @@ const ATTEMPTS: usize = 64;
 const COMPONENT_BUDGET: usize = 256;
 
 /// Units people meet every day, for [`Config::common`]: SI, clinical
-/// lab, US customary, and time units.
+/// lab, US customary, and time units. These are atoms: `mm[Hg]` is a prefix on
+/// `m[Hg]`.
 const COMMON_ATOMS: &[&str] = &[
     "m", "g", "s", "K", "mol", "A", "cd", "L", "l", "min", "h", "d", "wk", "mo", "a", "Hz", "N",
-    "Pa", "J", "W", "V", "Ohm", "%", "Cel", "[degF]", "mm[Hg]", "eq", "U", "kat", "[iU]", "[IU]",
+    "Pa", "J", "W", "V", "Ohm", "%", "Cel", "[degF]", "m[Hg]", "eq", "U", "kat", "[iU]", "[IU]",
     "[in_i]", "[ft_i]", "[mi_i]", "[lb_av]", "[oz_av]", "[gal_us]", "[foz_us]", "[pH]", "cal",
-    "[drp]", "{cells}",
+    "[drp]",
 ];
 
 /// Prefixes people meet every day, for [`Config::common`].
@@ -305,7 +306,9 @@ impl<'u> Generator<'u> {
     }
 
     /// Any atom from the table, uniformly: base, derived, special, or
-    /// arbitrary.
+    /// arbitrary. [`Config::common`] limits it to everyday atoms, and
+    /// [`Config::arbitrary`] set to false leaves out the arbitrary ones
+    /// (spec/10 rule 9).
     ///
     /// ```
     /// let mut fake = ucum_fake::Generator::seeded(1)?;
@@ -315,11 +318,33 @@ impl<'u> Generator<'u> {
     /// ```
     pub fn atom(&mut self) -> &'u Atom {
         let atoms = self.ucum.atoms();
-        self.rng.choose(atoms).unwrap_or(self.fallback)
+        let Config {
+            common, arbitrary, ..
+        } = self.config;
+        if !common && arbitrary {
+            return self.rng.choose(atoms).unwrap_or(self.fallback);
+        }
+        let allowed: Vec<&'u Atom> = atoms
+            .iter()
+            .filter(|a| arbitrary || !a.is_arbitrary)
+            .collect();
+        let everyday: Vec<&'u Atom> = allowed
+            .iter()
+            .copied()
+            .filter(|a| common && COMMON_ATOMS.contains(&a.code.as_str()))
+            .collect();
+        // A custom table may have no everyday atoms.
+        let pool = if everyday.is_empty() {
+            &allowed
+        } else {
+            &everyday
+        };
+        self.rng.choose(pool).copied().unwrap_or(self.fallback)
     }
 
-    /// Any prefix from the table (`k`, `m`, `Ki`, …); `None` only for a
-    /// custom table without prefixes.
+    /// Any prefix from the table (`k`, `m`, `Ki`, …), or an everyday one
+    /// with [`Config::common`]; `None` only for a custom table without
+    /// prefixes.
     ///
     /// ```
     /// let mut fake = ucum_fake::Generator::seeded(1)?;
@@ -328,7 +353,7 @@ impl<'u> Generator<'u> {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn prefix(&mut self) -> Option<&'u Prefix> {
-        self.rng.choose(self.ucum.prefixes())
+        self.any_prefix()
     }
 
     /// A simple unit: a ratio-scale atom, with a prefix when it is metric
@@ -427,6 +452,7 @@ impl<'u> Generator<'u> {
 
     /// Two different unit expressions that measure the same kind of
     /// quantity, e.g. `([ft_i], cm)` or `(Cel, [degF])` (spec/10 rule 6).
+    /// The two are the same only for a custom table too small to offer two.
     pub fn commensurable_pair(&mut self) -> (String, String) {
         for _ in 0..ATTEMPTS {
             let (a, b) = self.pair_candidate();
@@ -554,7 +580,8 @@ impl<'u> Generator<'u> {
         let mut e = self.rng.range_i32(-max, max);
         if e == 0 || e == 1 {
             // An exponent of 1 is legal but reads oddly; 0 is not useful.
-            e = 2;
+            // A maximum of 1 leaves only -1.
+            e = if max > 1 { 2 } else { -1 };
         }
         e.to_string()
     }
@@ -671,6 +698,22 @@ impl<'u> Generator<'u> {
             6 => format!("{}{u}", self.rng.range_i32(2, 99)),
             7 => format!("{u} {v}"),
             _ => format!("{u}{{{}", self.annotation().trim_matches(['{', '}'])),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn everyday_codes_are_in_the_table() {
+        let ucum = ucum_core::ucum().unwrap();
+        for code in COMMON_ATOMS {
+            assert!(ucum.atom(code).is_some(), "{code}");
+        }
+        for code in COMMON_PREFIXES {
+            assert!(ucum.prefix(code).is_some(), "{code}");
         }
     }
 }
