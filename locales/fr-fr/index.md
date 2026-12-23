@@ -4,8 +4,8 @@ Analysez, validez, canonisez et convertissez des unités de mesure en Rust, avec
 
 **ucum-rust** implémente l'[Unified Code for Units of Measure](https://ucum.org/) (UCUM, « code unifié pour les unités de mesure »), le système de codes qu'utilisent HL7 FHIR, LOINC et les systèmes de laboratoire pour échanger des unités telles que `mg/dL`, `10*3/uL`, `mm[Hg]` et `Cel`. Il analyse et valide les expressions d'unités, les réduit à leur forme canonique, teste leur commensurabilité et convertit les valeurs, y compris les unités spéciales sur des échelles non proportionnelles et les unités arbitraires.
 
-- **Complet.** Les 312 atomes d'unités et les 24 préfixes d'UCUM 2.2, lus dans le fichier officiel et non modifié `ucum-essence.xml`, intégré à la crate.
-- **Conforme.** Réussit tous les cas de la suite de tests fonctionnels d'UCUM : 558 cas de validation, ainsi que les noms d'affichage, la conversion, la multiplication et la division.
+- **Complet.** Les 320 atomes d'unités et les 24 préfixes d'UCUM 2.3, lus dans le fichier officiel et non modifié `ucum-essence.xml`, intégré à la crate.
+- **Conforme.** Réussit tous les cas de la suite de tests fonctionnels d'UCUM : 558 cas de validation, ainsi que les noms d'affichage, la conversion, la multiplication et la division. La seule exception, le cas de conversion 3-124, attend une valeur périmée de `[mu_0]`.
 - **Zéro dépendance.** Aucune dépendance d'exécution (la seule dépendance de développement est `criterion`, pour les benchmarks), aucun code `unsafe`, et aucune panique (panic) quelle que soit l'entrée (garanti par clippy).
 - **Précis.** Les facteurs décimaux sont combinés exactement : `1 [in_i]` vaut exactement `2.54 cm` et `1 [ft_i]` vaut exactement `12 [in_i]`.
 - **Erreurs utiles.** Les erreurs typées indiquent des positions en octets, par exemple `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Le code de ce dépôt est placé sous l'une quelconque des licences suivantes, �
 
 **La table UCUM n'est pas soumise à ces licences.** `ucum-core/data/ucum-essence.xml` est l'œuvre UCUM (UCUM Work). Voici son avis de licence, dans l'original anglais :
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

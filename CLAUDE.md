@@ -79,7 +79,8 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
    tests (clippy denies them); `#![forbid(unsafe_code)]` (spec/01 rule 4).
 5. Public error enums are `#[non_exhaustive]` with hand-written `Display`
    (spec/01 rule 5).
-6. Every functional test case must pass (spec/01 rule 3).
+6. Every functional test case must pass, except the superseded 3-124
+   (spec/01 rule 3).
 7. Exponent arithmetic is checked; magnitudes stay `mantissa × 10^exponent`
    until the final `f64` (spec/04 rule 8). Don't collapse them early.
 

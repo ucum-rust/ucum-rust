@@ -4,8 +4,8 @@ Rust میں پیمائش کی اکائیوں کو پارس، تصدیق، کین
 
 **ucum-rust** [یونیفائیڈ کوڈ فار یونٹس آف میژر](https://ucum.org/) (Unified Code for Units of Measure, UCUM) کو نافذ کرتا ہے، یعنی وہ کوڈ نظام جسے HL7 FHIR، LOINC اور لیبارٹری سسٹمز `mg/dL`، `10*3/uL`، `mm[Hg]` اور `Cel` جیسی اکائیوں کے تبادلے کے لیے استعمال کرتے ہیں۔ یہ اکائیوں کے اظہارات کو پارس اور ان کی تصدیق کرتا ہے، انہیں کینونیکل شکل میں لاتا ہے، ہم پیمائش پذیری (commensurability) جانچتا ہے اور قدروں کو کنورٹ کرتا ہے، جس میں غیر تناسبی پیمانوں پر مبنی خصوصی اکائیاں اور من مانی اکائیاں (arbitrary units) بھی شامل ہیں۔
 
-- **مکمل۔** UCUM 2.2 کے تمام 312 یونٹ ایٹم اور 24 سابقے (prefixes)، جو سرکاری اور غیر ترمیم شدہ `ucum-essence.xml` سے پڑھے جاتے ہیں، اور جو crate میں شامل ہے۔
-- **مطابق۔** UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 558 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔
+- **مکمل۔** UCUM 2.3 کے تمام 320 یونٹ ایٹم اور 24 سابقے (prefixes)، جو سرکاری اور غیر ترمیم شدہ `ucum-essence.xml` سے پڑھے جاتے ہیں، اور جو crate میں شامل ہے۔
+- **مطابق۔** UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 558 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔ واحد استثنا کنورژن کیس 3-124 ہے، جو `[mu_0]` کی پرانی قدر کی توقع رکھتا ہے۔
 - **صفر انحصاریاں۔** نہ رن ٹائم انحصاریاں (واحد ڈیولپمنٹ انحصاری بینچ مارک کے لیے `criterion` ہے)، نہ `unsafe` کوڈ، اور کسی بھی ان پٹ پر کوئی پینک (panic) نہیں (clippy اسے لازم کرتا ہے)۔
 - **درست۔** اعشاری عوامل ٹھیک ٹھیک ملائے جاتے ہیں، اس لیے `1 [in_i]` عین `2.54 cm` ہے اور `1 [ft_i]` عین `12 [in_i]` ہے۔
 - **مددگار غلطیاں۔** ٹائپ شدہ غلطیوں میں بائٹ پوزیشنز شامل ہوتی ہیں، جیسے `missing '.' or '/' operator at position 3`۔
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM جدول ان لائسنسوں کے تحت نہیں ہے۔** `ucum-core/data/ucum-essence.xml` UCUM Work ہے۔ اس کا لائسنس نوٹس، اصل انگریزی میں:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

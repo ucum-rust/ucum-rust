@@ -35,8 +35,8 @@ layout and commands.
    `ucum-cli` only on `ucum-core`, `ucum-fake`, and `clap`. Add no others
    (spec/01 rule 2).
 4. No `unsafe`, and no panics on input: return a typed error instead.
-5. Every UCUM functional test case passes; never weaken a test to make a
-   change pass.
+5. Every UCUM functional test case passes, except the one the official table
+   supersedes (spec/01 rule 3); never weaken a test to make a change pass.
 6. Cite rules as `spec/NN rule M`; when you add a rule, add the test that
    enforces it.
 7. Keep `CHANGELOG.md` current in the same change as the work.

@@ -63,7 +63,7 @@ const EN = {
 		'The crate embeds the official <code>ucum-essence.xml</code> (UCUM {version}, revision {date}) byte for byte, and can load any other revision at run time.',
 	cardConformanceHeading: 'Conformance-tested',
 	cardConformanceHtml:
-		'It passes every case of the UCUM functional test suite: 558 validation cases, plus display names, conversions, multiplication, and division.',
+		'It passes every case of the UCUM functional test suite: 558 validation cases, plus display names, conversions, multiplication, and division. The one exception, conversion case 3-124, expects an outdated value of <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Special units',
 	cardSpecialHtml:
 		'Units on non-ratio scales convert through their functions: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> and the other bels, and more. Misuse, such as <code>Cel/s</code>, is a typed error.',
@@ -115,7 +115,7 @@ const EN = {
 	licenseHeading: 'Licensing',
 	licenseAlertHeading: 'The UCUM table has its own license',
 	licenseBodyHtml:
-		'The crate\'s code is MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. The embedded UCUM table is the UCUM Work, copyright Regenstrief Institute, Inc., used unmodified under the <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, which allows redistribution but not modified or derivative versions of the table. The crate never edits it, and neither does this site, whose unit browser displays the table as the crate reads it.',
+		'The crate\'s code is MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. The embedded UCUM table is the UCUM Work, copyright Regenstrief Institute, Inc., used unmodified under the <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, which allows redistribution but not modified or derivative versions of the table. The crate never edits it, and neither does this site, whose unit browser displays the table as the crate reads it.',
 
 	// Units page
 	unitsHeading: 'UCUM units',
@@ -159,7 +159,7 @@ const EN = {
 export type Strings = typeof EN;
 
 // British spelling, for en-gb and en-001. Proper nouns such as "UCUM License,
-// Version 1.1" and "The UCUM Organization" keep their own spelling, and
+// Version 1.2" and "The UCUM Organization" keep their own spelling, and
 // "liter" in noMatch stays a UCUM name a search can find.
 const EN_GB: Partial<Strings> = {
 	metaHome:
@@ -217,7 +217,7 @@ const ZH: Partial<Strings> = {
 	cardTableHtml:
 		'本 crate 逐字节嵌入官方 <code>ucum-essence.xml</code>（UCUM {version}，修订日期 {date}），也可以在运行时加载任何其他修订版。',
 	cardConformanceHeading: '通过一致性测试',
-	cardConformanceHtml: '它通过 UCUM 功能测试套件的每一个用例：558 个验证用例，以及显示名称、换算、乘法和除法用例。',
+	cardConformanceHtml: '它通过 UCUM 功能测试套件的每一个用例：558 个验证用例，以及显示名称、换算、乘法和除法用例。唯一的例外是换算用例 3-124，它期望的是 <code>[mu_0]</code> 的过时数值。',
 	cardSpecialHeading: '特殊单位',
 	cardSpecialHtml:
 		'非比例标度上的单位通过各自的函数换算：<code>Cel</code>、<code>[degF]</code>、<code>[pH]</code>、<code>Np</code>、<code>B[SPL]</code> 及其他贝尔单位等。误用（例如 <code>Cel/s</code>）会得到类型化的错误。',
@@ -266,7 +266,7 @@ const ZH: Partial<Strings> = {
 	licenseHeading: '许可',
 	licenseAlertHeading: 'UCUM 表有自己的许可证',
 	licenseBodyHtml:
-		'本 crate 的代码采用 MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only 许可。嵌入的 UCUM 表属于 UCUM 作品，版权归 Regenstrief Institute, Inc. 所有，依据 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> 未经修改地使用。该许可证允许再分发，但不允许该表的修改版或衍生版本。本 crate 从不编辑该表，本网站也不编辑：单位浏览器按 crate 读取的原样显示该表。',
+		'本 crate 的代码采用 MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only 许可。嵌入的 UCUM 表属于 UCUM 作品，版权归 Regenstrief Institute, Inc. 所有，依据 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a> 未经修改地使用。该许可证允许再分发，但不允许该表的修改版或衍生版本。本 crate 从不编辑该表，本网站也不编辑：单位浏览器按 crate 读取的原样显示该表。',
 	unitsHeading: 'UCUM 单位',
 	unitsIntroHtml:
 		'UCUM {version}（修订日期 {date}）中的全部单位原子，由 <code>ucum</code> crate 读取。代码区分大小写；在<em>公制</em>单位前加前缀即可缩放（<code>mg</code>、<code>kPa</code>、<code>uL</code>）。规范列由 crate 计算：一个该单位等于多少 UCUM 基本单位。名称和属性按 UCUM 表原样以英文显示。',
@@ -353,7 +353,7 @@ const HI: Partial<Strings> = {
 		'यह crate आधिकारिक <code>ucum-essence.xml</code> (UCUM {version}, संशोधन {date}) को बाइट-दर-बाइट शामिल करता है, और रनटाइम पर कोई अन्य संशोधन भी लोड कर सकता है।',
 	cardConformanceHeading: 'अनुरूपता-परीक्षित',
 	cardConformanceHtml:
-		'यह UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 558 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग।',
+		'यह UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 558 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग। एकमात्र अपवाद रूपांतरण मामला 3-124 है, जो <code>[mu_0]</code> के पुराने मान की अपेक्षा करता है।',
 	cardSpecialHeading: 'विशेष इकाइयाँ',
 	cardSpecialHtml:
 		'गैर-अनुपाती पैमानों वाली इकाइयाँ अपने फलनों के माध्यम से रूपांतरित होती हैं: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> और अन्य बेल इकाइयाँ, तथा और भी। गलत उपयोग, जैसे <code>Cel/s</code>, एक टाइप की गई त्रुटि है।',
@@ -403,7 +403,7 @@ const HI: Partial<Strings> = {
 	licenseHeading: 'लाइसेंसिंग',
 	licenseAlertHeading: 'UCUM तालिका का अपना लाइसेंस है',
 	licenseBodyHtml:
-		'crate का कोड MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only के अंतर्गत है। शामिल की गई UCUM तालिका UCUM कृति है, जिसका कॉपीराइट Regenstrief Institute, Inc. के पास है, और इसका उपयोग <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> के अंतर्गत बिना बदलाव के किया गया है। यह लाइसेंस पुनर्वितरण की अनुमति देता है, लेकिन तालिका के संशोधित या व्युत्पन्न संस्करणों की नहीं। crate इसे कभी संपादित नहीं करता, और न ही यह साइट: इसका इकाई ब्राउज़र तालिका को वैसे ही दिखाता है जैसे crate उसे पढ़ता है।',
+		'crate का कोड MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only के अंतर्गत है। शामिल की गई UCUM तालिका UCUM कृति है, जिसका कॉपीराइट Regenstrief Institute, Inc. के पास है, और इसका उपयोग <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a> के अंतर्गत बिना बदलाव के किया गया है। यह लाइसेंस पुनर्वितरण की अनुमति देता है, लेकिन तालिका के संशोधित या व्युत्पन्न संस्करणों की नहीं। crate इसे कभी संपादित नहीं करता, और न ही यह साइट: इसका इकाई ब्राउज़र तालिका को वैसे ही दिखाता है जैसे crate उसे पढ़ता है।',
 	unitsHeading: 'UCUM इकाइयाँ',
 	unitsIntroHtml:
 		'UCUM {version} (संशोधन {date}) का हर इकाई परमाणु, जैसा <code>ucum</code> crate उसे पढ़ता है। कोड केस-संवेदनशील हैं; किसी <em>मीट्रिक</em> इकाई को स्केल करने के लिए उपसर्ग लगाएँ (<code>mg</code>, <code>kPa</code>, <code>uL</code>)। मानक स्तंभ crate द्वारा गणना किया जाता है: इकाई की एक मात्रा, UCUM की आधार इकाइयों में। नाम और गुण वैसे ही अंग्रेज़ी में दिखाए गए हैं जैसे UCUM तालिका में हैं।',
@@ -491,7 +491,7 @@ const CY: Partial<Strings> = {
 		"Mae'r crate yn ymgorffori'r ffeil swyddogol <code>ucum-essence.xml</code> (UCUM {version}, diwygiad {date}) beit am feit, a gall lwytho unrhyw ddiwygiad arall wrth redeg.",
 	cardConformanceHeading: "Wedi'i brofi am gydymffurfiaeth",
 	cardConformanceHtml:
-		"Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 558 o achosion dilysu, ynghyd ag enwau dangos, trosiadau, lluosi a rhannu.",
+		"Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 558 o achosion dilysu, ynghyd ag enwau dangos, trosiadau, lluosi a rhannu. Yr unig eithriad yw achos trosi 3-124, sy'n disgwyl gwerth <code>[mu_0]</code> sydd wedi dyddio.",
 	cardSpecialHeading: 'Unedau arbennig',
 	cardSpecialHtml:
 		"Mae unedau ar raddfeydd anghymarebol yn trosi drwy eu ffwythiannau: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> a'r belau eraill, a mwy. Mae camddefnydd, fel <code>Cel/s</code>, yn wall teipiedig.",
@@ -542,7 +542,7 @@ const CY: Partial<Strings> = {
 	licenseHeading: 'Trwyddedu',
 	licenseAlertHeading: 'Mae gan dabl UCUM ei drwydded ei hun',
 	licenseBodyHtml:
-		'Mae cod y crate dan drwydded MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Gwaith UCUM yw\'r tabl UCUM sydd wedi\'i ymgorffori, hawlfraint Regenstrief Institute, Inc., ac fe\'i defnyddir heb ei newid o dan y <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, sy\'n caniatáu ailddosbarthu ond nid fersiynau wedi\'u haddasu na fersiynau deilliadol o\'r tabl. Nid yw\'r crate byth yn ei olygu, na\'r wefan hon chwaith: mae ei phorwr unedau yn dangos y tabl fel y mae\'r crate yn ei ddarllen.',
+		'Mae cod y crate dan drwydded MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Gwaith UCUM yw\'r tabl UCUM sydd wedi\'i ymgorffori, hawlfraint Regenstrief Institute, Inc., ac fe\'i defnyddir heb ei newid o dan y <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, sy\'n caniatáu ailddosbarthu ond nid fersiynau wedi\'u haddasu na fersiynau deilliadol o\'r tabl. Nid yw\'r crate byth yn ei olygu, na\'r wefan hon chwaith: mae ei phorwr unedau yn dangos y tabl fel y mae\'r crate yn ei ddarllen.',
 	unitsHeading: 'Unedau UCUM',
 	unitsIntroHtml:
 		"Pob atom uned yn UCUM {version} (diwygiad {date}), fel y mae'r crate <code>ucum</code> yn eu darllen. Mae codau'n sensitif i briflythrennau; rhowch ragddodiad ar uned <em>fetrig</em> i'w graddio (<code>mg</code>, <code>kPa</code>, <code>uL</code>). Caiff y golofn ganonaidd ei chyfrifo gan y crate: un o'r uned, yn unedau sylfaen UCUM. Dangosir enwau a phriodweddau fel y mae tabl UCUM yn eu rhoi, yn Saesneg.",
@@ -630,7 +630,7 @@ const AR: Partial<Strings> = {
 		'تضمّن الحزمة الملف الرسمي <code>ucum-essence.xml</code> ‏(UCUM {version}، مراجعة {date}) بايتًا ببايت، ويمكنها تحميل أي مراجعة أخرى وقت التشغيل.',
 	cardConformanceHeading: 'مختبَرة للمطابقة',
 	cardConformanceHtml:
-		'تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 558 حالة تحقّق، إضافة إلى أسماء العرض والتحويلات والضرب والقسمة.',
+		'تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 558 حالة تحقّق، إضافة إلى أسماء العرض والتحويلات والضرب والقسمة. الاستثناء الوحيد هو حالة التحويل 3-124، التي تتوقع قيمة قديمة للثابت <code>[mu_0]</code>.',
 	cardSpecialHeading: 'الوحدات الخاصة',
 	cardSpecialHtml:
 		'تُحوَّل الوحدات ذات المقاييس غير النسبية عبر دوالها: <code>Cel</code> و<code>[degF]</code> و<code>[pH]</code> و<code>Np</code> و<code>B[SPL]</code> وسائر وحدات البل، وغيرها. وسوء الاستخدام، مثل <code>Cel/s</code>، خطأ محدَّد النوع.',
@@ -680,7 +680,7 @@ const AR: Partial<Strings> = {
 	licenseHeading: 'الترخيص',
 	licenseAlertHeading: 'لجدول UCUM ترخيصه الخاص',
 	licenseBodyHtml:
-		'شيفرة الحزمة مرخّصة بموجب MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. أما جدول UCUM المضمَّن فهو عمل UCUM، وحقوقه محفوظة لـ Regenstrief Institute, Inc.، ويُستخدم دون تعديل بموجب <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>، التي تسمح بإعادة التوزيع لكنها لا تسمح بنسخ معدَّلة أو مشتقة من الجدول. لا تعدّل الحزمة الجدول أبدًا، ولا يعدّله هذا الموقع: إذ يعرض متصفّح الوحدات الجدول كما تقرؤه الحزمة.',
+		'شيفرة الحزمة مرخّصة بموجب MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. أما جدول UCUM المضمَّن فهو عمل UCUM، وحقوقه محفوظة لـ Regenstrief Institute, Inc.، ويُستخدم دون تعديل بموجب <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>، التي تسمح بإعادة التوزيع لكنها لا تسمح بنسخ معدَّلة أو مشتقة من الجدول. لا تعدّل الحزمة الجدول أبدًا، ولا يعدّله هذا الموقع: إذ يعرض متصفّح الوحدات الجدول كما تقرؤه الحزمة.',
 	unitsHeading: 'وحدات UCUM',
 	unitsIntroHtml:
 		'كل ذرات الوحدات في UCUM {version} (مراجعة {date})، كما تقرؤها حزمة <code>ucum</code>. الرموز حساسة لحالة الأحرف؛ أضِف بادئة إلى وحدة <em>مترية</em> لتغيير مقياسها (<code>mg</code> و<code>kPa</code> و<code>uL</code>). تحسب الحزمة العمود القانوني: واحد من الوحدة، بالوحدات الأساسية في UCUM. تظهر الأسماء والخصائص كما يوردها جدول UCUM، بالإنجليزية.',
@@ -770,7 +770,7 @@ const ES: Partial<Strings> = {
 		'El crate incluye el <code>ucum-essence.xml</code> oficial (UCUM {version}, revisión {date}) byte por byte, y puede cargar cualquier otra revisión en tiempo de ejecución.',
 	cardConformanceHeading: 'Probada en conformidad',
 	cardConformanceHtml:
-		'Pasa todos los casos de la suite funcional de pruebas de UCUM: 558 casos de validación, además de nombres para mostrar, conversiones, multiplicación y división.',
+		'Pasa todos los casos de la suite funcional de pruebas de UCUM: 558 casos de validación, además de nombres para mostrar, conversiones, multiplicación y división. La única excepción, el caso de conversión 3-124, espera un valor obsoleto de <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unidades especiales',
 	cardSpecialHtml:
 		'Las unidades de escalas no proporcionales se convierten mediante sus funciones: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> y los demás belios, entre otras. El mal uso, como <code>Cel/s</code>, es un error tipado.',
@@ -822,7 +822,7 @@ const ES: Partial<Strings> = {
 	licenseHeading: 'Licencias',
 	licenseAlertHeading: 'La tabla UCUM tiene su propia licencia',
 	licenseBodyHtml:
-		'El código del crate es MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. La tabla UCUM incluida es la obra UCUM (UCUM Work), con copyright de Regenstrief Institute, Inc., y se usa sin modificar bajo la <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, que permite la redistribución pero no las versiones modificadas o derivadas de la tabla. El crate nunca la edita, y este sitio tampoco: su explorador de unidades muestra la tabla tal como la lee el crate.',
+		'El código del crate es MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. La tabla UCUM incluida es la obra UCUM (UCUM Work), con copyright de Regenstrief Institute, Inc., y se usa sin modificar bajo la <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, que permite la redistribución pero no las versiones modificadas o derivadas de la tabla. El crate nunca la edita, y este sitio tampoco: su explorador de unidades muestra la tabla tal como la lee el crate.',
 
 	// Units page
 	unitsHeading: 'Unidades UCUM',
@@ -955,7 +955,7 @@ const FR: Partial<Strings> = {
 	cardConformanceHeading:
 		'Testée pour la conformité',
 	cardConformanceHtml:
-		'Elle réussit tous les cas de la suite de tests fonctionnels d\'UCUM : 558 cas de validation, ainsi que les noms d\'affichage, les conversions, la multiplication et la division.',
+		'Elle réussit tous les cas de la suite de tests fonctionnels d\'UCUM : 558 cas de validation, ainsi que les noms d\'affichage, les conversions, la multiplication et la division. La seule exception, le cas de conversion 3-124, attend une valeur périmée de <code>[mu_0]</code>.',
 	cardSpecialHeading:
 		'Unités spéciales',
 	cardSpecialHtml:
@@ -1041,7 +1041,7 @@ const FR: Partial<Strings> = {
 	licenseAlertHeading:
 		'La table UCUM a sa propre licence',
 	licenseBodyHtml:
-		'Le code de la crate est sous licence MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. La table UCUM intégrée est l\'œuvre UCUM (UCUM Work), protégée par le droit d\'auteur de Regenstrief Institute, Inc., et utilisée sans modification en vertu de la <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, qui autorise la redistribution mais interdit les versions modifiées ou dérivées de la table. La crate ne la modifie jamais, pas plus que ce site, dont le navigateur d\'unités affiche la table telle que la crate la lit.',
+		'Le code de la crate est sous licence MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. La table UCUM intégrée est l\'œuvre UCUM (UCUM Work), protégée par le droit d\'auteur de Regenstrief Institute, Inc., et utilisée sans modification en vertu de la <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, qui autorise la redistribution mais interdit les versions modifiées ou dérivées de la table. La crate ne la modifie jamais, pas plus que ce site, dont le navigateur d\'unités affiche la table telle que la crate la lit.',
 	unitsHeading:
 		'Unités UCUM',
 	unitsIntroHtml:
@@ -1170,7 +1170,7 @@ const RU: Partial<Strings> = {
 		'Крейт встраивает официальный <code>ucum-essence.xml</code> (UCUM {version}, редакция {date}) байт в байт и может во время выполнения загрузить любую другую редакцию.',
 	cardConformanceHeading: 'Проверено на соответствие',
 	cardConformanceHtml:
-		'Проходит все случаи функционального тестового набора UCUM: 558 случаев проверки, а также отображаемые названия, преобразования, умножение и деление.',
+		'Проходит все случаи функционального тестового набора UCUM: 558 случаев проверки, а также отображаемые названия, преобразования, умножение и деление. Единственное исключение — случай преобразования 3-124, который ожидает устаревшее значение <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Специальные единицы',
 	cardSpecialHtml:
 		'Единицы на неотносительных шкалах преобразуются через свои функции: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> и другие белы, и не только. Неверное использование, например <code>Cel/s</code>, — типизированная ошибка.',
@@ -1222,7 +1222,7 @@ const RU: Partial<Strings> = {
 	licenseHeading: 'Лицензирование',
 	licenseAlertHeading: 'У таблицы UCUM своя лицензия',
 	licenseBodyHtml:
-		'Код крейта распространяется на условиях MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Встроенная таблица UCUM — это UCUM Work, авторские права принадлежат Regenstrief Institute, Inc.; она используется без изменений на условиях <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, которая допускает распространение, но не изменённые или производные версии таблицы. Крейт никогда её не изменяет, как и этот сайт, чей обозреватель единиц показывает таблицу в том виде, в каком её читает крейт.',
+		'Код крейта распространяется на условиях MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Встроенная таблица UCUM — это UCUM Work, авторские права принадлежат Regenstrief Institute, Inc.; она используется без изменений на условиях <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, которая допускает распространение, но не изменённые или производные версии таблицы. Крейт никогда её не изменяет, как и этот сайт, чей обозреватель единиц показывает таблицу в том виде, в каком её читает крейт.',
 
 	// Units page
 	unitsHeading: 'Единицы UCUM',
@@ -1311,7 +1311,7 @@ const ZH_TW: Partial<Strings> = {
 	cardTableHtml:
 		'本 crate 逐位元組嵌入官方 <code>ucum-essence.xml</code>（UCUM {version}，修訂日期 {date}），也可以在執行時載入任何其他修訂版。',
 	cardConformanceHeading: '通過一致性測試',
-	cardConformanceHtml: '它通過 UCUM 功能測試套件的每一個案例：558 個驗證案例，以及顯示名稱、換算、乘法與除法案例。',
+	cardConformanceHtml: '它通過 UCUM 功能測試套件的每一個案例：558 個驗證案例，以及顯示名稱、換算、乘法與除法案例。唯一的例外是換算案例 3-124，它預期的是 <code>[mu_0]</code> 的過時數值。',
 	cardSpecialHeading: '特殊單位',
 	cardSpecialHtml:
 		'非比例刻度上的單位透過各自的函式換算：<code>Cel</code>、<code>[degF]</code>、<code>[pH]</code>、<code>Np</code>、<code>B[SPL]</code> 及其他貝爾單位等。誤用（例如 <code>Cel/s</code>）會得到具型別的錯誤。',
@@ -1360,7 +1360,7 @@ const ZH_TW: Partial<Strings> = {
 	licenseHeading: '授權',
 	licenseAlertHeading: 'UCUM 表有自己的授權條款',
 	licenseBodyHtml:
-		'本 crate 的程式碼採用 MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only 授權。嵌入的 UCUM 表屬於 UCUM 作品，著作權歸 Regenstrief Institute, Inc. 所有，依據 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> 未經修改地使用。該授權條款允許再散布，但不允許該表的修改版或衍生版本。本 crate 從不編輯該表，本網站也不編輯：單位瀏覽器依 crate 讀取的原樣顯示該表。',
+		'本 crate 的程式碼採用 MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only 授權。嵌入的 UCUM 表屬於 UCUM 作品，著作權歸 Regenstrief Institute, Inc. 所有，依據 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a> 未經修改地使用。該授權條款允許再散布，但不允許該表的修改版或衍生版本。本 crate 從不編輯該表，本網站也不編輯：單位瀏覽器依 crate 讀取的原樣顯示該表。',
 	unitsHeading: 'UCUM 單位',
 	unitsIntroHtml:
 		'UCUM {version}（修訂日期 {date}）中的全部單位原子，由 <code>ucum</code> crate 讀取。代碼區分大小寫；在<em>公制</em>單位前加上前綴即可縮放（<code>mg</code>、<code>kPa</code>、<code>uL</code>）。正規欄由 crate 計算：一個該單位等於多少 UCUM 基本單位。名稱與屬性依 UCUM 表原樣以英文顯示。',
@@ -1449,7 +1449,7 @@ const BN: Partial<Strings> = {
 		'ক্রেটটি অফিসিয়াল <code>ucum-essence.xml</code> (UCUM {version}, রিভিশন {date}) বাইটে বাইটে হুবহু এমবেড করে, এবং রানটাইমে অন্য যেকোনো রিভিশনও লোড করতে পারে।',
 	cardConformanceHeading: 'নিয়মসম্মততা পরীক্ষিত',
 	cardConformanceHtml:
-		'এটি UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৫৮টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ।',
+		'এটি UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৫৮টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ। একমাত্র ব্যতিক্রম কনভার্শন কেস 3-124, যা <code>[mu_0]</code>-এর পুরোনো মান আশা করে।',
 	cardSpecialHeading: 'বিশেষ একক',
 	cardSpecialHtml:
 		'অ-অনুপাত স্কেলের একক নিজ নিজ ফাংশনের মাধ্যমে কনভার্ট হয়: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> ও অন্যান্য বেল, এবং আরও। ভুল ব্যবহার, যেমন <code>Cel/s</code>, একটি টাইপযুক্ত ত্রুটি।',
@@ -1501,7 +1501,7 @@ const BN: Partial<Strings> = {
 	licenseHeading: 'লাইসেন্সিং',
 	licenseAlertHeading: 'UCUM টেবিলের নিজস্ব লাইসেন্স আছে',
 	licenseBodyHtml:
-		'ক্রেটের কোড MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only। এমবেড করা UCUM টেবিল হলো UCUM Work, কপিরাইট Regenstrief Institute, Inc.-এর, যা <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>-এর অধীনে অপরিবর্তিত অবস্থায় ব্যবহৃত; এই লাইসেন্স পুনর্বিতরণের অনুমতি দেয়, কিন্তু টেবিলের পরিবর্তিত বা ব্যুৎপন্ন সংস্করণের অনুমতি দেয় না। ক্রেট কখনো এটি সম্পাদনা করে না, এই সাইটও করে না; সাইটের ইউনিট ব্রাউজার টেবিলটি ঠিক সেভাবেই দেখায়, যেভাবে ক্রেট তা পড়ে।',
+		'ক্রেটের কোড MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only। এমবেড করা UCUM টেবিল হলো UCUM Work, কপিরাইট Regenstrief Institute, Inc.-এর, যা <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>-এর অধীনে অপরিবর্তিত অবস্থায় ব্যবহৃত; এই লাইসেন্স পুনর্বিতরণের অনুমতি দেয়, কিন্তু টেবিলের পরিবর্তিত বা ব্যুৎপন্ন সংস্করণের অনুমতি দেয় না। ক্রেট কখনো এটি সম্পাদনা করে না, এই সাইটও করে না; সাইটের ইউনিট ব্রাউজার টেবিলটি ঠিক সেভাবেই দেখায়, যেভাবে ক্রেট তা পড়ে।',
 
 	// Units page
 	unitsHeading: 'UCUM একক',
@@ -1593,7 +1593,7 @@ const ID: Partial<Strings> = {
 		'Crate ini menyematkan <code>ucum-essence.xml</code> resmi (UCUM {version}, revisi {date}) byte demi byte, dan dapat memuat revisi lain mana pun saat runtime.',
 	cardConformanceHeading: 'Teruji kesesuaiannya',
 	cardConformanceHtml:
-		'Lulus setiap kasus dalam rangkaian uji fungsional UCUM: 558 kasus validasi, ditambah nama tampilan, konversi, perkalian, dan pembagian.',
+		'Lulus setiap kasus dalam rangkaian uji fungsional UCUM: 558 kasus validasi, ditambah nama tampilan, konversi, perkalian, dan pembagian. Satu-satunya pengecualian, kasus konversi 3-124, mengharapkan nilai <code>[mu_0]</code> yang sudah usang.',
 	cardSpecialHeading: 'Satuan khusus',
 	cardSpecialHtml:
 		'Satuan pada skala nonrasio dikonversi melalui fungsinya: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> dan bel lainnya, dan banyak lagi. Penggunaan yang salah, seperti <code>Cel/s</code>, menghasilkan galat bertipe.',
@@ -1645,7 +1645,7 @@ const ID: Partial<Strings> = {
 	licenseHeading: 'Lisensi',
 	licenseAlertHeading: 'Tabel UCUM memiliki lisensinya sendiri',
 	licenseBodyHtml:
-		'Kode crate ini berlisensi MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Tabel UCUM yang disematkan adalah UCUM Work, hak cipta Regenstrief Institute, Inc., digunakan tanpa modifikasi berdasarkan <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, yang mengizinkan redistribusi tetapi tidak mengizinkan versi tabel yang dimodifikasi atau turunan. Crate ini tidak pernah mengubahnya, begitu pula situs ini, yang penelusur satuannya menampilkan tabel sebagaimana dibaca oleh crate.',
+		'Kode crate ini berlisensi MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Tabel UCUM yang disematkan adalah UCUM Work, hak cipta Regenstrief Institute, Inc., digunakan tanpa modifikasi berdasarkan <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, yang mengizinkan redistribusi tetapi tidak mengizinkan versi tabel yang dimodifikasi atau turunan. Crate ini tidak pernah mengubahnya, begitu pula situs ini, yang penelusur satuannya menampilkan tabel sebagaimana dibaca oleh crate.',
 
 	// Units page
 	unitsHeading: 'Satuan UCUM',
@@ -1737,7 +1737,7 @@ const JA: Partial<Strings> = {
 		'このクレートは公式の <code>ucum-essence.xml</code>(UCUM {version}、改訂日 {date})をバイト単位でそのまま埋め込んでおり、ほかの改訂版も実行時に読み込めます。',
 	cardConformanceHeading: '適合性テスト済み',
 	cardConformanceHtml:
-		'UCUM 機能テストスイートの全ケースに合格します。558 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。',
+		'UCUM 機能テストスイートの全ケースに合格します。558 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。唯一の例外は変換ケース 3-124 で、<code>[mu_0]</code> の古い値を期待しています。',
 	cardSpecialHeading: '特殊単位',
 	cardSpecialHtml:
 		'非比例尺度の単位は、それぞれの関数を通して変換されます。<code>Cel</code>、<code>[degF]</code>、<code>[pH]</code>、<code>Np</code>、<code>B[SPL]</code> などのベル系単位が該当します。<code>Cel/s</code> のような誤った使い方は、型付きのエラーになります。',
@@ -1789,7 +1789,7 @@ const JA: Partial<Strings> = {
 	licenseHeading: 'ライセンス',
 	licenseAlertHeading: 'UCUM 表には独自のライセンスがあります',
 	licenseBodyHtml:
-		'このクレートのコードのライセンスは MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only です。埋め込まれている UCUM 表は UCUM Work(著作権は Regenstrief Institute, Inc.)であり、<a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> に基づき無修正で使用しています。このライセンスは再配布を認めていますが、表の改変版や派生版は認めていません。クレートは表を一切編集せず、このサイトの単位ブラウザーも、クレートが読み込んだとおりに表を表示します。',
+		'このクレートのコードのライセンスは MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only です。埋め込まれている UCUM 表は UCUM Work(著作権は Regenstrief Institute, Inc.)であり、<a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a> に基づき無修正で使用しています。このライセンスは再配布を認めていますが、表の改変版や派生版は認めていません。クレートは表を一切編集せず、このサイトの単位ブラウザーも、クレートが読み込んだとおりに表を表示します。',
 
 	// Units page
 	unitsHeading: 'UCUM 単位',
@@ -1881,7 +1881,7 @@ const KO: Partial<Strings> = {
 		'이 크레이트는 공식 <code>ucum-essence.xml</code>(UCUM {version}, 개정일 {date})을 바이트 단위까지 그대로 내장하며, 다른 개정판도 실행 중에 불러올 수 있습니다.',
 	cardConformanceHeading: '적합성 테스트 통과',
 	cardConformanceHtml:
-		'UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 558개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다.',
+		'UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 558개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다. 유일한 예외인 변환 케이스 3-124는 <code>[mu_0]</code>의 오래된 값을 기대합니다.',
 	cardSpecialHeading: '특수 단위',
 	cardSpecialHtml:
 		'비비례 척도의 단위는 각자의 함수를 거쳐 변환됩니다. <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code>과 그 밖의 벨 단위 등이 해당합니다. <code>Cel/s</code>처럼 잘못 사용하면 타입이 있는 오류가 됩니다.',
@@ -1933,7 +1933,7 @@ const KO: Partial<Strings> = {
 	licenseHeading: '라이선스',
 	licenseAlertHeading: 'UCUM 표에는 별도의 라이선스가 있습니다',
 	licenseBodyHtml:
-		'이 크레이트의 코드는 MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only입니다. 내장된 UCUM 표는 Regenstrief Institute, Inc.가 저작권을 가진 UCUM Work이며, 재배포는 허용하지만 표의 수정본이나 파생본은 허용하지 않는 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>에 따라 수정 없이 사용합니다. 크레이트는 표를 절대 편집하지 않으며, 이 사이트의 단위 탐색기도 크레이트가 읽은 그대로 표를 보여 줄 뿐입니다.',
+		'이 크레이트의 코드는 MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only입니다. 내장된 UCUM 표는 Regenstrief Institute, Inc.가 저작권을 가진 UCUM Work이며, 재배포는 허용하지만 표의 수정본이나 파생본은 허용하지 않는 <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>에 따라 수정 없이 사용합니다. 크레이트는 표를 절대 편집하지 않으며, 이 사이트의 단위 탐색기도 크레이트가 읽은 그대로 표를 보여 줄 뿐입니다.',
 
 	// Units page
 	unitsHeading: 'UCUM 단위',
@@ -2025,7 +2025,7 @@ const SW: Partial<Strings> = {
 		'Crate hupachika <code>ucum-essence.xml</code> rasmi (UCUM {version}, marekebisho {date}) baiti kwa baiti, na inaweza kupakia marekebisho mengine yoyote wakati wa utekelezaji.',
 	cardConformanceHeading: 'Imejaribiwa kwa kufuata viwango',
 	cardConformanceHtml:
-		'Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 558 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji.',
+		'Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 558 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji. Kisa pekee kisichopita ni kisa cha ubadilishaji 3-124, ambacho kinatarajia thamani ya zamani ya <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Vipimo maalum',
 	cardSpecialHtml:
 		'Vipimo vya viwango visivyo vya uwiano hubadilishwa kupitia kazi zake: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> na beli nyingine, na zaidi. Matumizi mabaya, kama <code>Cel/s</code>, ni kosa lenye aina.',
@@ -2077,7 +2077,7 @@ const SW: Partial<Strings> = {
 	licenseHeading: 'Leseni',
 	licenseAlertHeading: 'Jedwali la UCUM lina leseni yake',
 	licenseBodyHtml:
-		'Msimbo wa crate uko chini ya MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Jedwali la UCUM lililopachikwa ni UCUM Work, hakimiliki ya Regenstrief Institute, Inc., linalotumika bila kubadilishwa chini ya <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, inayoruhusu kusambaza tena lakini si matoleo yaliyobadilishwa au yanayotokana na jedwali. Crate haulihariri kamwe, wala tovuti hii, ambayo kivinjari chake cha vipimo huonyesha jedwali kama crate inavyolisoma.',
+		'Msimbo wa crate uko chini ya MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Jedwali la UCUM lililopachikwa ni UCUM Work, hakimiliki ya Regenstrief Institute, Inc., linalotumika bila kubadilishwa chini ya <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, inayoruhusu kusambaza tena lakini si matoleo yaliyobadilishwa au yanayotokana na jedwali. Crate haulihariri kamwe, wala tovuti hii, ambayo kivinjari chake cha vipimo huonyesha jedwali kama crate inavyolisoma.',
 
 	// Units page
 	unitsHeading: 'Vipimo vya UCUM',
@@ -2169,7 +2169,7 @@ const SV: Partial<Strings> = {
 		'Cratet bäddar in den officiella <code>ucum-essence.xml</code> (UCUM {version}, revision {date}) byte för byte och kan läsa in vilken annan revision som helst vid körning.',
 	cardConformanceHeading: 'Testad för överensstämmelse',
 	cardConformanceHtml:
-		'Det klarar varje fall i UCUM:s funktionella testsvit: 558 valideringsfall, plus visningsnamn, konverteringar, multiplikation och division.',
+		'Det klarar varje fall i UCUM:s funktionella testsvit: 558 valideringsfall, plus visningsnamn, konverteringar, multiplikation och division. Det enda undantaget, konverteringsfall 3-124, förväntar sig ett föråldrat värde på <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Specialenheter',
 	cardSpecialHtml:
 		'Enheter på skalor utan kvotegenskap konverteras genom sina funktioner: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> och de andra belenheterna, med flera. Felaktig användning, som <code>Cel/s</code>, ger ett typat fel.',
@@ -2221,7 +2221,7 @@ const SV: Partial<Strings> = {
 	licenseHeading: 'Licensiering',
 	licenseAlertHeading: 'UCUM-tabellen har en egen licens',
 	licenseBodyHtml:
-		'Cratets kod är MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Den inbäddade UCUM-tabellen är UCUM Work, upphovsrätt Regenstrief Institute, Inc., och används oförändrad enligt <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, som tillåter vidaredistribution men inte ändrade eller härledda versioner av tabellen. Cratet redigerar den aldrig, och det gör inte heller den här webbplatsen, vars enhetsbläddrare visar tabellen så som cratet läser den.',
+		'Cratets kod är MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Den inbäddade UCUM-tabellen är UCUM Work, upphovsrätt Regenstrief Institute, Inc., och används oförändrad enligt <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, som tillåter vidaredistribution men inte ändrade eller härledda versioner av tabellen. Cratet redigerar den aldrig, och det gör inte heller den här webbplatsen, vars enhetsbläddrare visar tabellen så som cratet läser den.',
 
 	// Units page
 	unitsHeading: 'UCUM-enheter',
@@ -2313,7 +2313,7 @@ const NL: Partial<Strings> = {
 		'De crate bevat het officiële <code>ucum-essence.xml</code> (UCUM {version}, revisie {date}) byte voor byte en kan tijdens de uitvoering elke andere revisie laden.',
 	cardConformanceHeading: 'Getest op conformiteit',
 	cardConformanceHtml:
-		'Slaagt voor elk geval van de functionele testsuite van UCUM: 558 validatiegevallen, plus weergavenamen, conversies, vermenigvuldiging en deling.',
+		'Slaagt voor elk geval van de functionele testsuite van UCUM: 558 validatiegevallen, plus weergavenamen, conversies, vermenigvuldiging en deling. De enige uitzondering, conversiegeval 3-124, verwacht een verouderde waarde van <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Speciale eenheden',
 	cardSpecialHtml:
 		'Eenheden op niet-ratioschalen worden geconverteerd via hun functies: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> en de andere bels, en meer. Verkeerd gebruik, zoals <code>Cel/s</code>, levert een getypeerde fout op.',
@@ -2365,7 +2365,7 @@ const NL: Partial<Strings> = {
 	licenseHeading: 'Licentie',
 	licenseAlertHeading: 'De UCUM-tabel heeft een eigen licentie',
 	licenseBodyHtml:
-		'De code van de crate valt onder MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. De ingebedde UCUM-tabel is het UCUM Work, auteursrecht Regenstrief Institute, Inc., ongewijzigd gebruikt onder de <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, die herdistributie toestaat, maar geen gewijzigde of afgeleide versies van de tabel. De crate wijzigt de tabel nooit, en deze site evenmin: de eenhedenbrowser toont de tabel zoals de crate hem leest.',
+		'De code van de crate valt onder MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. De ingebedde UCUM-tabel is het UCUM Work, auteursrecht Regenstrief Institute, Inc., ongewijzigd gebruikt onder de <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, die herdistributie toestaat, maar geen gewijzigde of afgeleide versies van de tabel. De crate wijzigt de tabel nooit, en deze site evenmin: de eenhedenbrowser toont de tabel zoals de crate hem leest.',
 
 	// Units page
 	unitsHeading: 'UCUM-eenheden',
@@ -2457,7 +2457,7 @@ const VI: Partial<Strings> = {
 		'Crate nhúng sẵn tệp <code>ucum-essence.xml</code> chính thức (UCUM {version}, bản sửa đổi {date}) nguyên từng byte, và có thể nạp bất kỳ bản sửa đổi nào khác khi chạy.',
 	cardConformanceHeading: 'Đã kiểm thử tính tuân thủ',
 	cardConformanceHtml:
-		'Crate vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 558 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia.',
+		'Crate vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 558 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia. Ngoại lệ duy nhất là ca quy đổi 3-124, vốn mong đợi một giá trị đã lỗi thời của <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Đơn vị đặc biệt',
 	cardSpecialHtml:
 		'Các đơn vị trên thang không theo tỉ lệ được quy đổi thông qua các hàm của chúng: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> cùng các đơn vị bel khác, và nhiều đơn vị nữa. Dùng sai, chẳng hạn <code>Cel/s</code>, sẽ gây ra lỗi có kiểu cụ thể.',
@@ -2509,7 +2509,7 @@ const VI: Partial<Strings> = {
 	licenseHeading: 'Giấy phép',
 	licenseAlertHeading: 'Bảng UCUM có giấy phép riêng',
 	licenseBodyHtml:
-		'Mã nguồn của crate được cấp phép MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Bảng UCUM được nhúng là UCUM Work, bản quyền thuộc Regenstrief Institute, Inc., được dùng nguyên vẹn theo <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, giấy phép cho phép phân phối lại nhưng không cho phép các phiên bản sửa đổi hay phái sinh của bảng. Crate không bao giờ chỉnh sửa bảng này, và trang web này cũng vậy: trình duyệt đơn vị của trang hiển thị bảng đúng như crate đọc nó.',
+		'Mã nguồn của crate được cấp phép MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Bảng UCUM được nhúng là UCUM Work, bản quyền thuộc Regenstrief Institute, Inc., được dùng nguyên vẹn theo <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, giấy phép cho phép phân phối lại nhưng không cho phép các phiên bản sửa đổi hay phái sinh của bảng. Crate không bao giờ chỉnh sửa bảng này, và trang web này cũng vậy: trình duyệt đơn vị của trang hiển thị bảng đúng như crate đọc nó.',
 
 	// Units page
 	unitsHeading: 'Đơn vị UCUM',
@@ -2601,7 +2601,7 @@ const DE: Partial<Strings> = {
 		'Das Crate bettet die offizielle <code>ucum-essence.xml</code> (UCUM {version}, Revision {date}) Byte für Byte ein und kann zur Laufzeit jede andere Revision laden.',
 	cardConformanceHeading: 'Auf Konformität getestet',
 	cardConformanceHtml:
-		'Es besteht jeden Fall der funktionalen UCUM-Testsuite: 558 Validierungsfälle sowie Anzeigenamen, Umrechnungen, Multiplikation und Division.',
+		'Es besteht jeden Fall der funktionalen UCUM-Testsuite: 558 Validierungsfälle sowie Anzeigenamen, Umrechnungen, Multiplikation und Division. Die einzige Ausnahme, der Umrechnungsfall 3-124, erwartet einen veralteten Wert von <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Spezielle Einheiten',
 	cardSpecialHtml:
 		'Einheiten auf Nicht-Verhältnisskalen werden über ihre Funktionen umgerechnet: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> und die übrigen Bel-Einheiten und mehr. Fehlgebrauch, etwa <code>Cel/s</code>, ergibt einen typisierten Fehler.',
@@ -2653,7 +2653,7 @@ const DE: Partial<Strings> = {
 	licenseHeading: 'Lizenzierung',
 	licenseAlertHeading: 'Die UCUM-Tabelle hat eine eigene Lizenz',
 	licenseBodyHtml:
-		'Der Code des Crates steht unter MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Die eingebettete UCUM-Tabelle ist das UCUM Work, Copyright Regenstrief Institute, Inc., und wird unverändert unter der <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> verwendet, die eine Weiterverbreitung erlaubt, nicht aber veränderte oder abgeleitete Fassungen der Tabelle. Das Crate verändert sie nie, und diese Website ebenso wenig: Ihr Einheitenbrowser zeigt die Tabelle so an, wie das Crate sie liest.',
+		'Der Code des Crates steht unter MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Die eingebettete UCUM-Tabelle ist das UCUM Work, Copyright Regenstrief Institute, Inc., und wird unverändert unter der <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a> verwendet, die eine Weiterverbreitung erlaubt, nicht aber veränderte oder abgeleitete Fassungen der Tabelle. Das Crate verändert sie nie, und diese Website ebenso wenig: Ihr Einheitenbrowser zeigt die Tabelle so an, wie das Crate sie liest.',
 
 	// Units page
 	unitsHeading: 'UCUM-Einheiten',
@@ -2745,7 +2745,7 @@ const PT: Partial<Strings> = {
 		'O crate incorpora o <code>ucum-essence.xml</code> oficial (UCUM {version}, revisão {date}) byte a byte e pode carregar qualquer outra revisão em tempo de execução.',
 	cardConformanceHeading: 'Testado quanto à conformidade',
 	cardConformanceHtml:
-		'Passa em todos os casos da suíte funcional de testes da UCUM: 558 casos de validação, além de nomes de exibição, conversões, multiplicação e divisão.',
+		'Passa em todos os casos da suíte funcional de testes da UCUM: 558 casos de validação, além de nomes de exibição, conversões, multiplicação e divisão. A única exceção, o caso de conversão 3-124, espera um valor desatualizado de <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unidades especiais',
 	cardSpecialHtml:
 		'Unidades em escalas não proporcionais são convertidas por meio de suas funções: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> e os demais bels, entre outras. O uso indevido, como <code>Cel/s</code>, é um erro tipado.',
@@ -2797,7 +2797,7 @@ const PT: Partial<Strings> = {
 	licenseHeading: 'Licenciamento',
 	licenseAlertHeading: 'A tabela UCUM tem sua própria licença',
 	licenseBodyHtml:
-		'O código do crate é MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. A tabela UCUM incorporada é a obra UCUM (UCUM Work), copyright da Regenstrief Institute, Inc., usada sem modificações sob a <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, que permite a redistribuição, mas não versões modificadas ou derivadas da tabela. O crate nunca a edita, e este site também não: seu navegador de unidades exibe a tabela como o crate a lê.',
+		'O código do crate é MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. A tabela UCUM incorporada é a obra UCUM (UCUM Work), copyright da Regenstrief Institute, Inc., usada sem modificações sob a <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, que permite a redistribuição, mas não versões modificadas ou derivadas da tabela. O crate nunca a edita, e este site também não: seu navegador de unidades exibe a tabela como o crate a lê.',
 
 	// Units page
 	unitsHeading: 'Unidades UCUM',
@@ -2872,7 +2872,7 @@ const PT_PT: Partial<Strings> = {
 		'Apache-2.0; orientado para o FHIRPath; <code>rust_decimal</code>, CLI, WASM; cerca de uma dúzia de dependências',
 	licenseAlertHeading: 'A tabela UCUM tem a sua própria licença',
 	licenseBodyHtml:
-		'O código do crate é MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. A tabela UCUM incorporada é a obra UCUM (UCUM Work), copyright da Regenstrief Institute, Inc., usada sem modificações ao abrigo da <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, que permite a redistribuição, mas não versões modificadas ou derivadas da tabela. O crate nunca a edita, nem este sítio, cujo navegador de unidades apresenta a tabela tal como o crate a lê.',
+		'O código do crate é MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. A tabela UCUM incorporada é a obra UCUM (UCUM Work), copyright da Regenstrief Institute, Inc., usada sem modificações ao abrigo da <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, que permite a redistribuição, mas não versões modificadas ou derivadas da tabela. O crate nunca a edita, nem este sítio, cujo navegador de unidades apresenta a tabela tal como o crate a lê.',
 	unitsIntroHtml:
 		'Todos os átomos de unidade da UCUM {version} (revisão {date}), tal como o crate <code>ucum</code> os lê. Os códigos distinguem maiúsculas de minúsculas; coloque um prefixo numa unidade <em>métrica</em> para a escalar (<code>mg</code>, <code>kPa</code>, <code>uL</code>). A coluna canónica é calculada pelo crate: a forma da unidade expressa nas unidades de base da UCUM. Os nomes e as propriedades são apresentados tal como a tabela UCUM os fornece, em inglês.',
 	searchLabel: 'Pesquisar unidades por código, nome, símbolo ou propriedade',
@@ -2937,7 +2937,7 @@ const UR: Partial<Strings> = {
 		'Crate سرکاری <code>ucum-essence.xml</code> (UCUM {version}، ترمیم {date}) کو بائٹ بہ بائٹ شامل کرتا ہے، اور رن ٹائم پر کوئی بھی دوسری ترمیم لوڈ کر سکتا ہے۔',
 	cardConformanceHeading: 'مطابقت کے لیے جانچا گیا',
 	cardConformanceHtml:
-		'یہ UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 558 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔',
+		'یہ UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 558 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔ واحد استثنا کنورژن کیس 3-124 ہے، جو <code>[mu_0]</code> کی پرانی قدر کی توقع رکھتا ہے۔',
 	cardSpecialHeading: 'خصوصی اکائیاں',
 	cardSpecialHtml:
 		'غیر تناسبی پیمانوں کی اکائیاں اپنے فنکشنز کے ذریعے کنورٹ ہوتی ہیں: <code>Cel</code>، <code>[degF]</code>، <code>[pH]</code>، <code>Np</code>، <code>B[SPL]</code> اور دیگر بیل، وغیرہ۔ غلط استعمال، جیسے <code>Cel/s</code>، ٹائپ شدہ غلطی ہے۔',
@@ -2990,7 +2990,7 @@ const UR: Partial<Strings> = {
 	licenseHeading: 'لائسنسنگ',
 	licenseAlertHeading: 'UCUM جدول کا اپنا لائسنس ہے',
 	licenseBodyHtml:
-		'Crate کا کوڈ MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only ہے۔ شامل کردہ UCUM جدول UCUM Work ہے، جس کا کاپی رائٹ Regenstrief Institute, Inc. کے پاس ہے، اور جو <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a> کے تحت بلا ترمیم استعمال ہوتا ہے؛ یہ لائسنس دوبارہ تقسیم کی اجازت دیتا ہے لیکن جدول کے ترمیم شدہ یا مشتق ورژنز کی نہیں۔ Crate اس میں کبھی ترمیم نہیں کرتا، اور نہ ہی یہ سائٹ، جس کا یونٹ براؤزر جدول کو ویسے ہی دکھاتا ہے جیسے crate اسے پڑھتا ہے۔',
+		'Crate کا کوڈ MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only ہے۔ شامل کردہ UCUM جدول UCUM Work ہے، جس کا کاپی رائٹ Regenstrief Institute, Inc. کے پاس ہے، اور جو <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a> کے تحت بلا ترمیم استعمال ہوتا ہے؛ یہ لائسنس دوبارہ تقسیم کی اجازت دیتا ہے لیکن جدول کے ترمیم شدہ یا مشتق ورژنز کی نہیں۔ Crate اس میں کبھی ترمیم نہیں کرتا، اور نہ ہی یہ سائٹ، جس کا یونٹ براؤزر جدول کو ویسے ہی دکھاتا ہے جیسے crate اسے پڑھتا ہے۔',
 
 	// Units page
 	unitsHeading: 'UCUM اکائیاں',
@@ -3083,7 +3083,7 @@ const DA: Partial<Strings> = {
 		'Crate\'n indlejrer den officielle <code>ucum-essence.xml</code> (UCUM {version}, revision {date}) byte for byte og kan indlæse enhver anden revision under kørsel.',
 	cardConformanceHeading: 'Konformitetstestet',
 	cardConformanceHtml:
-		'Den består alle tilfælde i UCUM\'s funktionelle testsuite: 558 valideringstilfælde samt visningsnavne, omregninger, multiplikation og division.',
+		'Den består alle tilfælde i UCUM\'s funktionelle testsuite: 558 valideringstilfælde samt visningsnavne, omregninger, multiplikation og division. Den eneste undtagelse, omregningstilfælde 3-124, forventer en forældet værdi af <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Særlige enheder',
 	cardSpecialHtml:
 		'Enheder på ikke-forholdsskalaer omregnes via deres funktioner: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> og de andre bel-enheder med flere. Forkert brug, som <code>Cel/s</code>, giver en typet fejl.',
@@ -3135,7 +3135,7 @@ const DA: Partial<Strings> = {
 	licenseHeading: 'Licensering',
 	licenseAlertHeading: 'UCUM-tabellen har sin egen licens',
 	licenseBodyHtml:
-		'Crate\'ns kode er MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Den indlejrede UCUM-tabel er UCUM Work, ophavsret Regenstrief Institute, Inc., brugt uændret under <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, som tillader videredistribution, men ikke ændrede eller afledte versioner af tabellen. Crate\'n redigerer den aldrig, og det gør dette website heller ikke; dets enhedsbrowser viser tabellen, som crate\'n læser den.',
+		'Crate\'ns kode er MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. Den indlejrede UCUM-tabel er UCUM Work, ophavsret Regenstrief Institute, Inc., brugt uændret under <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, som tillader videredistribution, men ikke ændrede eller afledte versioner af tabellen. Crate\'n redigerer den aldrig, og det gør dette website heller ikke; dets enhedsbrowser viser tabellen, som crate\'n læser den.',
 
 	// Units page
 	unitsHeading: 'UCUM-enheder',
@@ -3227,7 +3227,7 @@ const IT: Partial<Strings> = {
 		'Il crate incorpora il file ufficiale <code>ucum-essence.xml</code> (UCUM {version}, revisione {date}) byte per byte e può caricare qualsiasi altra revisione in fase di esecuzione.',
 	cardConformanceHeading: 'Testato per la conformità',
 	cardConformanceHtml:
-		'Supera ogni caso della suite di test funzionali di UCUM: 558 casi di convalida, più nomi visualizzati, conversioni, moltiplicazioni e divisioni.',
+		'Supera ogni caso della suite di test funzionali di UCUM: 558 casi di convalida, più nomi visualizzati, conversioni, moltiplicazioni e divisioni. L\'unica eccezione, il caso di conversione 3-124, si aspetta un valore superato di <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unità speciali',
 	cardSpecialHtml:
 		'Le unità su scale non proporzionali si convertono tramite le rispettive funzioni: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> e gli altri bel, e altre ancora. Un uso scorretto, come <code>Cel/s</code>, è un errore tipizzato.',
@@ -3279,7 +3279,7 @@ const IT: Partial<Strings> = {
 	licenseHeading: 'Licenze',
 	licenseAlertHeading: 'La tabella UCUM ha una propria licenza',
 	licenseBodyHtml:
-		'Il codice del crate è MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. La tabella UCUM incorporata è l\'UCUM Work, copyright Regenstrief Institute, Inc., usato senza modifiche ai sensi della <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>, che consente la ridistribuzione ma non versioni modificate o derivate della tabella. Il crate non la modifica mai, e nemmeno questo sito, il cui browser delle unità mostra la tabella così come la legge il crate.',
+		'Il codice del crate è MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only. La tabella UCUM incorporata è l\'UCUM Work, copyright Regenstrief Institute, Inc., usato senza modifiche ai sensi della <a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>, che consente la ridistribuzione ma non versioni modificate o derivate della tabella. Il crate non la modifica mai, e nemmeno questo sito, il cui browser delle unità mostra la tabella così come la legge il crate.',
 
 	// Units page
 	unitsHeading: 'Unità UCUM',
@@ -3326,7 +3326,7 @@ const L5 = 'MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only';
 const LICENSE_A = `<a href="https://github.com/ucum-rust/ucum-rust/blob/main/LICENSE.md">${L5}</a>`;
 const SVELTEKIT_A = '<a href="https://svelte.dev">SvelteKit</a>';
 const LILY_A = '<a href="https://lilydesignsystem.github.io/">Lily Design System</a>';
-const UCUM_LICENSE_A = '<a href="https://unitsofmeasure.org/license">UCUM License, Version 1.1</a>';
+const UCUM_LICENSE_A = '<a href="https://unitsofmeasure.org/license">UCUM License, Version 1.2</a>';
 const specA = (text: string): string =>
 	`<a href="https://github.com/ucum-rust/ucum-rust/tree/main/spec">${text}</a>`;
 const tt = (text: string): string => `<code>${text}</code>`;
@@ -3390,7 +3390,7 @@ const BG: Partial<Strings> = {
 	cardTableHtml: `Крейтът вгражда официалния ${ESSENCE} (UCUM {version}, ревизия {date}) байт по байт и може да зареди всяка друга ревизия по време на изпълнение.`,
 	cardConformanceHeading: 'Тествана за съответствие',
 	cardConformanceHtml:
-		'Преминава всеки случай от функционалния тестов пакет на UCUM: 558 случая на валидиране, плюс имена за показване, преобразувания, умножение и деление.',
+		'Преминава всеки случай от функционалния тестов пакет на UCUM: 558 случая на валидиране, плюс имена за показване, преобразувания, умножение и деление. Единственото изключение, случаят за преобразуване 3-124, очаква остаряла стойност на <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Специални единици',
 	cardSpecialHtml: `Единиците с непропорционални скали се преобразуват чрез своите функции: ${specialList()}, другите бели и още. Неправилна употреба като ${tt('Cel/s')} е типизирана грешка.`,
 	cardArbitraryHeading: 'Произволни единици',
@@ -3520,7 +3520,7 @@ const BH: Partial<Strings> = {
 	cardTableHtml: `क्रेट आधिकारिक ${ESSENCE} (UCUM {version}, संशोधन {date}) के बाइट-दर-बाइट समाहित करेला, आ रनटाइम पर कवनो दोसर संशोधन लोड कर सकेला।`,
 	cardConformanceHeading: 'अनुरूपता परीक्षित',
 	cardConformanceHtml:
-		'ई UCUM कार्यात्मक परीक्षण सूट के हर केस पास करेला: 558 सत्यापन केस, साथ में प्रदर्शन नाम, रूपांतरण, गुणा आ भाग।',
+		'ई UCUM कार्यात्मक परीक्षण सूट के हर केस पास करेला: 558 सत्यापन केस, साथ में प्रदर्शन नाम, रूपांतरण, गुणा आ भाग। एकमात्र अपवाद रूपांतरण केस 3-124 बा, जवन <code>[mu_0]</code> के पुरान मान के उम्मीद करेला।',
 	cardSpecialHeading: 'विशेष इकाई',
 	cardSpecialHtml: `गैर-अनुपातिक पैमाना वाला इकाई आपन फ़ंक्शन से रूपांतरित होला: ${specialList()} आ दोसर बेल, आ अउरी। गलत उपयोग, जइसे ${tt('Cel/s')}, टाइप कइल त्रुटि ह।`,
 	cardArbitraryHeading: 'मनमानी इकाई',
@@ -3650,7 +3650,7 @@ const CS: Partial<Strings> = {
 	cardTableHtml: `Crate obsahuje oficiální ${ESSENCE} (UCUM {version}, revize {date}) bajt po bajtu a za běhu dokáže načíst jakoukoli jinou revizi.`,
 	cardConformanceHeading: 'Otestovaná shoda',
 	cardConformanceHtml:
-		'Prochází každým případem funkční testovací sady UCUM: 558 ověřovacích případů, plus zobrazované názvy, převody, násobení a dělení.',
+		'Prochází každým případem funkční testovací sady UCUM: 558 ověřovacích případů, plus zobrazované názvy, převody, násobení a dělení. Jediná výjimka, případ převodu 3-124, očekává zastaralou hodnotu <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Speciální jednotky',
 	cardSpecialHtml: `Jednotky na nepoměrových škálách se převádějí pomocí svých funkcí: ${specialList()}, další bely a mnoho dalších. Nesprávné použití, například ${tt('Cel/s')}, je typovaná chyba.`,
 	cardArbitraryHeading: 'Libovolné jednotky',
@@ -3780,7 +3780,7 @@ const EL: Partial<Strings> = {
 	cardTableHtml: `Το crate ενσωματώνει το επίσημο ${ESSENCE} (UCUM {version}, αναθεώρηση {date}) byte προς byte και μπορεί να φορτώσει οποιαδήποτε άλλη αναθεώρηση κατά την εκτέλεση.`,
 	cardConformanceHeading: 'Ελεγμένη συμμόρφωση',
 	cardConformanceHtml:
-		'Περνά κάθε περίπτωση της λειτουργικής σουίτας δοκιμών UCUM: 558 περιπτώσεις επικύρωσης, καθώς και ονόματα εμφάνισης, μετατροπές, πολλαπλασιασμό και διαίρεση.',
+		'Περνά κάθε περίπτωση της λειτουργικής σουίτας δοκιμών UCUM: 558 περιπτώσεις επικύρωσης, καθώς και ονόματα εμφάνισης, μετατροπές, πολλαπλασιασμό και διαίρεση. Η μόνη εξαίρεση, η περίπτωση μετατροπής 3-124, αναμένει μια παρωχημένη τιμή του <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Ειδικές μονάδες',
 	cardSpecialHtml: `Οι μονάδες σε μη αναλογικές κλίμακες μετατρέπονται μέσω των συναρτήσεών τους: ${specialList()}, τα άλλα bel και άλλες. Η κακή χρήση, όπως ${tt('Cel/s')}, είναι τυποποιημένο σφάλμα.`,
 	cardArbitraryHeading: 'Αυθαίρετες μονάδες',
@@ -3910,7 +3910,7 @@ const ET: Partial<Strings> = {
 	cardTableHtml: `Crate sisaldab ametlikku faili ${ESSENCE} (UCUM {version}, redaktsioon {date}) bait-baidilt ning suudab käitusajal laadida mis tahes muu redaktsiooni.`,
 	cardConformanceHeading: 'Vastavustestitud',
 	cardConformanceHtml:
-		'Läbib kõik UCUM-i funktsionaalse testikomplekti juhtumid: 558 valideerimisjuhtumit ning kuvatavad nimed, teisendused, korrutamise ja jagamise.',
+		'Läbib kõik UCUM-i funktsionaalse testikomplekti juhtumid: 558 valideerimisjuhtumit ning kuvatavad nimed, teisendused, korrutamise ja jagamise. Ainus erand, teisendusjuhtum 3-124, eeldab <code>[mu_0]</code> vananenud väärtust.',
 	cardSpecialHeading: 'Eriühikud',
 	cardSpecialHtml: `Mittesuhtelistel skaaladel ühikud teisendatakse nende funktsioonide kaudu: ${specialList()} ja teised bellid ning veelgi enam. Väärkasutus, nagu ${tt('Cel/s')}, on tüübiga viga.`,
 	cardArbitraryHeading: 'Meelevaldsed ühikud',
@@ -4040,7 +4040,7 @@ const EU: Partial<Strings> = {
 	cardTableHtml: `Crate-ak ${ESSENCE} ofiziala (UCUM {version}, {date} berrikuspena) bytez byte txertatzen du, eta exekuzio-denboran beste edozein berrikuspen karga dezake.`,
 	cardConformanceHeading: 'Konformitatez probatua',
 	cardConformanceHtml:
-		'UCUM proba funtzionalen multzoko kasu guztiak gainditzen ditu: 558 baliozkotze-kasu, gehi bistaratze-izenak, bihurketak, biderketa eta zatiketa.',
+		'UCUM proba funtzionalen multzoko kasu guztiak gainditzen ditu: 558 baliozkotze-kasu, gehi bistaratze-izenak, bihurketak, biderketa eta zatiketa. Salbuespen bakarra 3-124 bihurketa-kasua da, <code>[mu_0]</code> konstantearen balio zaharkitua espero baitu.',
 	cardSpecialHeading: 'Unitate bereziak',
 	cardSpecialHtml: `Eskala ez-proportzionaletako unitateak beren funtzioen bidez bihurtzen dira: ${specialList()}, beste bel-ak eta gehiago. Erabilera okerra, adibidez ${tt('Cel/s')}, motadun errorea da.`,
 	cardArbitraryHeading: 'Unitate arbitrarioak',
@@ -4170,7 +4170,7 @@ const FA: Partial<Strings> = {
 	cardTableHtml: `این crate فایل رسمی ${ESSENCE} (UCUM {version}، بازنگری {date}) را بایت‌به‌بایت در خود جای داده است و می‌تواند هر بازنگری دیگری را در زمان اجرا بارگذاری کند.`,
 	cardConformanceHeading: 'آزموده‌شده برای انطباق',
 	cardConformanceHtml:
-		'تمام موارد مجموعه آزمون عملکردی UCUM را می‌گذراند: ۵۵۸ مورد اعتبارسنجی، به‌علاوه نام‌های نمایشی، تبدیل‌ها، ضرب و تقسیم.',
+		'تمام موارد مجموعه آزمون عملکردی UCUM را می‌گذراند: ۵۵۸ مورد اعتبارسنجی، به‌علاوه نام‌های نمایشی، تبدیل‌ها، ضرب و تقسیم. تنها استثنا مورد تبدیل 3-124 است که مقدار قدیمی <code>[mu_0]</code> را انتظار دارد.',
 	cardSpecialHeading: 'واحدهای ویژه',
 	cardSpecialHtml: `واحدهای روی مقیاس‌های غیرنسبی از طریق توابع خود تبدیل می‌شوند: ${specialList()} و دیگر بل‌ها و موارد بیشتر. استفاده نادرست مانند ${tt('Cel/s')} یک خطای تایپ‌شده است.`,
 	cardArbitraryHeading: 'واحدهای اختیاری',
@@ -4300,7 +4300,7 @@ const FI: Partial<Strings> = {
 	cardTableHtml: `Crate sisältää virallisen ${ESSENCE}-tiedoston (UCUM {version}, revisio {date}) tavu tavulta ja osaa ladata minkä tahansa muun revision ajonaikaisesti.`,
 	cardConformanceHeading: 'Vaatimustenmukaisuus testattu',
 	cardConformanceHtml:
-		'Läpäisee kaikki UCUM:n toiminnallisen testisarjan tapaukset: 558 validointitapausta sekä näyttönimet, muunnokset, kertolaskun ja jakolaskun.',
+		'Läpäisee kaikki UCUM:n toiminnallisen testisarjan tapaukset: 558 validointitapausta sekä näyttönimet, muunnokset, kertolaskun ja jakolaskun. Ainoa poikkeus, muunnostapaus 3-124, odottaa vakion <code>[mu_0]</code> vanhentunutta arvoa.',
 	cardSpecialHeading: 'Erikoisyksiköt',
 	cardSpecialHtml: `Epäsuhteellisilla asteikoilla olevat yksiköt muunnetaan omilla funktioillaan: ${specialList()}, muut belit ja muut. Virheellinen käyttö, kuten ${tt('Cel/s')}, on tyypitetty virhe.`,
 	cardArbitraryHeading: 'Mielivaltaiset yksiköt',
@@ -4430,7 +4430,7 @@ const GA: Partial<Strings> = {
 	cardTableHtml: `Leabaíonn an crate an comhad oifigiúil ${ESSENCE} (UCUM {version}, athbhreithniú {date}) beart ar bheart, agus is féidir leis aon athbhreithniú eile a lódáil ag am rite.`,
 	cardConformanceHeading: 'Tástáilte le haghaidh comhlíonta',
 	cardConformanceHtml:
-		'Éiríonn leis i ngach cás de shraith tástálacha feidhmiúla UCUM: 558 cás bailíochtaithe, chomh maith le hainmneacha taispeána, tiontuithe, iolrú agus roinnt.',
+		'Éiríonn leis i ngach cás de shraith tástálacha feidhmiúla UCUM: 558 cás bailíochtaithe, chomh maith le hainmneacha taispeána, tiontuithe, iolrú agus roinnt. Is é cás tiontaithe 3-124 an t-aon eisceacht: tá sé ag súil le luach <code>[mu_0]</code> atá as dáta.',
 	cardSpecialHeading: 'Aonaid speisialta',
 	cardSpecialHtml: `Tiontaítear aonaid ar scálaí neamh-chóimheasa trína bhfeidhmeanna: ${specialList()}, na beileanna eile, agus tuilleadh. Is earráid chlóscríofa mí-úsáid ar nós ${tt('Cel/s')}.`,
 	cardArbitraryHeading: 'Aonaid threallacha',
@@ -4560,7 +4560,7 @@ const GU: Partial<Strings> = {
 	cardTableHtml: `Crate સત્તાવાર ${ESSENCE} (UCUM {version}, સુધારો {date}) ને બાઇટ-બાય-બાઇટ સમાવે છે અને રનટાઇમ પર કોઈપણ અન્ય સુધારો લોડ કરી શકે છે.`,
 	cardConformanceHeading: 'અનુરૂપતા-પરીક્ષિત',
 	cardConformanceHtml:
-		'UCUM ફંક્શનલ ટેસ્ટ સ્યુટના દરેક કેસને પાસ કરે છે: 558 માન્યતા કેસ, ઉપરાંત ડિસ્પ્લે નામો, રૂપાંતરણો, ગુણાકાર અને ભાગાકાર.',
+		'UCUM ફંક્શનલ ટેસ્ટ સ્યુટના દરેક કેસને પાસ કરે છે: 558 માન્યતા કેસ, ઉપરાંત ડિસ્પ્લે નામો, રૂપાંતરણો, ગુણાકાર અને ભાગાકાર. એકમાત્ર અપવાદ રૂપાંતરણ કેસ 3-124 છે, જે <code>[mu_0]</code> ના જૂના મૂલ્યની અપેક્ષા રાખે છે.',
 	cardSpecialHeading: 'વિશિષ્ટ એકમો',
 	cardSpecialHtml: `બિન-પ્રમાણસર માપદંડો પરના એકમો તેમના કાર્યો દ્વારા રૂપાંતરિત થાય છે: ${specialList()}, અન્ય બેલ્સ અને વધુ. ખોટો ઉપયોગ, જેમ કે ${tt('Cel/s')}, ટાઇપ કરેલી ભૂલ છે.`,
 	cardArbitraryHeading: 'મનસ્વી એકમો',
@@ -4690,7 +4690,7 @@ const HA: Partial<Strings> = {
 	cardTableHtml: `Crate ɗin yana ƙunshe da ${ESSENCE} na hukuma (UCUM {version}, gyara {date}) byte bayan byte, kuma yana iya ɗora kowace sabuwar siga a lokacin aiki.`,
 	cardConformanceHeading: 'An gwada dacewa da ƙa’ida',
 	cardConformanceHtml:
-		'Yana cin nasarar dukkan gwaje-gwajen aiki na UCUM: gwaje-gwajen tantancewa 558, tare da sunayen nuni, juyarwa, ninkawa, da rabawa.',
+		'Yana cin nasarar dukkan gwaje-gwajen aiki na UCUM: gwaje-gwajen tantancewa 558, tare da sunayen nuni, juyarwa, ninkawa, da rabawa. Gwajin juyarwa 3-124 ne kaɗai bai yi nasara ba, domin yana tsammanin tsohuwar ƙimar <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Raka’o’i na musamman',
 	cardSpecialHtml: `Raka’o’i kan ma’aunai marasa rabo suna juyawa ta ayyukansu: ${specialList()}, da sauran bel da makamantansu. Amfani ba bisa ƙa’ida ba, kamar ${tt('Cel/s')}, kuskure ne mai nau’i.`,
 	cardArbitraryHeading: 'Raka’o’i na bazuwa',
@@ -4820,7 +4820,7 @@ const HR: Partial<Strings> = {
 	cardTableHtml: `Crate ugrađuje službeni ${ESSENCE} (UCUM {version}, revizija {date}) bajt po bajt i može učitati bilo koju drugu reviziju u vremenu izvođenja.`,
 	cardConformanceHeading: 'Ispitana sukladnost',
 	cardConformanceHtml:
-		'Prolazi svaki slučaj funkcijskog skupa testova UCUM: 558 slučajeva provjere valjanosti, plus nazivi za prikaz, pretvorbe, množenje i dijeljenje.',
+		'Prolazi svaki slučaj funkcijskog skupa testova UCUM: 558 slučajeva provjere valjanosti, plus nazivi za prikaz, pretvorbe, množenje i dijeljenje. Jedina iznimka, slučaj pretvorbe 3-124, očekuje zastarjelu vrijednost <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Posebne jedinice',
 	cardSpecialHtml: `Jedinice na neproporcionalnim ljestvicama pretvaraju se putem svojih funkcija: ${specialList()}, ostali beli i više. Pogrešna uporaba, poput ${tt('Cel/s')}, tipizirana je pogreška.`,
 	cardArbitraryHeading: 'Proizvoljne jedinice',
@@ -4950,7 +4950,7 @@ const HU: Partial<Strings> = {
 	cardTableHtml: `A crate bájtról bájtra beágyazza a hivatalos ${ESSENCE} fájlt (UCUM {version}, {date} revízió), és futásidőben bármilyen más revíziót képes betölteni.`,
 	cardConformanceHeading: 'Szabványosság tesztelve',
 	cardConformanceHtml:
-		'A UCUM funkcionális tesztkészlet minden esetét teljesíti: 558 ellenőrzési esetet, valamint a megjelenítési neveket, átváltásokat, szorzást és osztást.',
+		'A UCUM funkcionális tesztkészlet minden esetét teljesíti: 558 ellenőrzési esetet, valamint a megjelenítési neveket, átváltásokat, szorzást és osztást. Az egyetlen kivétel a 3-124 átváltási eset, amely a <code>[mu_0]</code> elavult értékét várja.',
 	cardSpecialHeading: 'Speciális egységek',
 	cardSpecialHtml: `A nem arányossági skálájú egységek saját függvényeiken át váltódnak át: ${specialList()}, a többi bel és továbbiak. A helytelen használat, például a ${tt('Cel/s')}, típusos hiba.`,
 	cardArbitraryHeading: 'Tetszőleges egységek',
@@ -5080,7 +5080,7 @@ const JV: Partial<Strings> = {
 	cardTableHtml: `Crate iki nanem berkas resmi ${ESSENCE} (UCUM {version}, révisi {date}) bita demi bita, lan bisa ngemot révisi liyané nalika runtime.`,
 	cardConformanceHeading: 'Kaujèn miturut standar',
 	cardConformanceHtml:
-		'Lulus kabèh kasus ing suite uji fungsional UCUM: 558 kasus validasi, ditambah jeneng tampilan, konversi, ping-pingan, lan paran-paran.',
+		'Lulus kabèh kasus ing suite uji fungsional UCUM: 558 kasus validasi, ditambah jeneng tampilan, konversi, ping-pingan, lan paran-paran. Siji-sijiné pangecualian, kasus konversi 3-124, ngarepaké nilai <code>[mu_0]</code> sing wis lawas.',
 	cardSpecialHeading: 'Ékan mirunggan',
 	cardSpecialHtml: `Ékan ing skala dudu rasio dikonversi lumantar fungsiné: ${specialList()}, lan bel liyané, lsp. Panganggo sing klèru, kaya ${tt('Cel/s')}, dadi kasalahan mawa jinis.`,
 	cardArbitraryHeading: 'Ékan arbiter',
@@ -5210,7 +5210,7 @@ const LT: Partial<Strings> = {
 	cardTableHtml: `Crate įterpia oficialų ${ESSENCE} failą (UCUM {version}, {date} peržiūra) baitas po baito ir vykdymo metu gali įkelti bet kurią kitą peržiūrą.`,
 	cardConformanceHeading: 'Patikrinta atitiktis',
 	cardConformanceHtml:
-		'Išlaiko kiekvieną UCUM funkcinių testų rinkinio atvejį: 558 tikrinimo atvejus, taip pat rodomuosius pavadinimus, konvertavimą, daugybą ir dalybą.',
+		'Išlaiko kiekvieną UCUM funkcinių testų rinkinio atvejį: 558 tikrinimo atvejus, taip pat rodomuosius pavadinimus, konvertavimą, daugybą ir dalybą. Vienintelė išimtis – konvertavimo atvejis 3-124, kuriame tikimasi pasenusios <code>[mu_0]</code> vertės.',
 	cardSpecialHeading: 'Specialieji vienetai',
 	cardSpecialHtml: `Vienetai nesantykinėse skalėse konvertuojami per savo funkcijas: ${specialList()}, kiti belai ir kita. Netinkamas naudojimas, pavyzdžiui ${tt('Cel/s')}, yra tipizuota klaida.`,
 	cardArbitraryHeading: 'Laisvieji vienetai',
@@ -5340,7 +5340,7 @@ const LV: Partial<Strings> = {
 	cardTableHtml: `Crate baitu pa baitam ietver oficiālo ${ESSENCE} (UCUM {version}, {date} revīzija) un izpildlaikā var ielādēt jebkuru citu revīziju.`,
 	cardConformanceHeading: 'Atbilstības pārbaude',
 	cardConformanceHtml:
-		'Iztur katru UCUM funkcionālo testu kopas gadījumu: 558 validācijas gadījumus, kā arī attēlošanas nosaukumus, konversijas, reizināšanu un dalīšanu.',
+		'Iztur katru UCUM funkcionālo testu kopas gadījumu: 558 validācijas gadījumus, kā arī attēlošanas nosaukumus, konversijas, reizināšanu un dalīšanu. Vienīgais izņēmums, konversijas gadījums 3-124, sagaida novecojušu <code>[mu_0]</code> vērtību.',
 	cardSpecialHeading: 'Speciālās vienības',
 	cardSpecialHtml: `Vienības neproporcionālās skalās tiek pārveidotas ar to funkcijām: ${specialList()}, pārējie beli un citas. Nepareiza lietošana, piemēram, ${tt('Cel/s')}, ir tipizēta kļūda.`,
 	cardArbitraryHeading: 'Patvaļīgās vienības',
@@ -5470,7 +5470,7 @@ const MR: Partial<Strings> = {
 	cardTableHtml: `हे क्रेट अधिकृत ${ESSENCE} (UCUM {version}, सुधारणा {date}) बाइट-दर-बाइट समाविष्ट करते आणि रनटाइमवर कोणतीही इतर सुधारणा लोड करू शकते.`,
 	cardConformanceHeading: 'नियमानुकूलता तपासलेली',
 	cardConformanceHtml:
-		'UCUM कार्यात्मक चाचणी संचातील प्रत्येक केस उत्तीर्ण होते: 558 वैधता चाचण्या, तसेच प्रदर्शन नावे, रूपांतरणे, गुणाकार आणि भागाकार.',
+		'UCUM कार्यात्मक चाचणी संचातील प्रत्येक केस उत्तीर्ण होते: 558 वैधता चाचण्या, तसेच प्रदर्शन नावे, रूपांतरणे, गुणाकार आणि भागाकार. एकमेव अपवाद म्हणजे रूपांतरण केस 3-124, जी <code>[mu_0]</code> च्या जुन्या मूल्याची अपेक्षा करते.',
 	cardSpecialHeading: 'विशेष एकके',
 	cardSpecialHtml: `प्रमाणबाह्य मापनांवरील एकके त्यांच्या फंक्शन्सद्वारे रूपांतरित होतात: ${specialList()}, इतर बेल्स आणि बरेच काही. ${tt('Cel/s')} सारखा चुकीचा वापर ही टाइप केलेली त्रुटी आहे.`,
 	cardArbitraryHeading: 'स्वैर एकके',
@@ -5600,7 +5600,7 @@ const MT: Partial<Strings> = {
 	cardTableHtml: `Il-crate jinkorpora l-${ESSENCE} uffiċjali (UCUM {version}, reviżjoni {date}) byte b’byte, u jista’ jgħabbi kwalunkwe reviżjoni oħra waqt l-eżekuzzjoni.`,
 	cardConformanceHeading: 'Ittestjat għall-konformità',
 	cardConformanceHtml:
-		'Jgħaddi minn kull każ fis-suite ta’ testijiet funzjonali tal-UCUM: 558 każ ta’ validazzjoni, flimkien ma’ ismijiet tal-wiri, konverżjonijiet, multiplikazzjoni u diviżjoni.',
+		'Jgħaddi minn kull każ fis-suite ta’ testijiet funzjonali tal-UCUM: 558 każ ta’ validazzjoni, flimkien ma’ ismijiet tal-wiri, konverżjonijiet, multiplikazzjoni u diviżjoni. L-unika eċċezzjoni, il-każ ta\' konverżjoni 3-124, jistenna valur antikwat ta\' <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unitajiet speċjali',
 	cardSpecialHtml: `Unitajiet fuq skali mhux proporzjonali jiġu kkonvertiti permezz tal-funzjonijiet tagħhom: ${specialList()}, il-bels l-oħra, u aktar. Użu ħażin, bħal ${tt('Cel/s')}, huwa żball b’tip.`,
 	cardArbitraryHeading: 'Unitajiet arbitrarji',
@@ -5730,7 +5730,7 @@ const PA: Partial<Strings> = {
 	cardTableHtml: `ਕਰੇਟ ਅਧਿਕਾਰਤ ${ESSENCE} (UCUM {version}, ਸੁਧਾਈ {date}) ਨੂੰ ਬਾਈਟ-ਦਰ-ਬਾਈਟ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ ਅਤੇ ਰਨਟਾਈਮ ‘ਤੇ ਕੋਈ ਵੀ ਹੋਰ ਸੁਧਾਈ ਲੋਡ ਕਰ ਸਕਦਾ ਹੈ।`,
 	cardConformanceHeading: 'ਅਨੁਕੂਲਤਾ-ਪ੍ਰਮਾਣਿਤ',
 	cardConformanceHtml:
-		'UCUM ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦੇ ਹਰ ਕੇਸ ਨੂੰ ਪਾਸ ਕਰਦਾ ਹੈ: 558 ਪ੍ਰਮਾਣੀਕਰਣ ਕੇਸ, ਨਾਲ ਹੀ ਡਿਸਪਲੇ ਨਾਮ, ਰੂਪਾਂਤਰਣ, ਗੁਣਾ ਅਤੇ ਭਾਗ।',
+		'UCUM ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦੇ ਹਰ ਕੇਸ ਨੂੰ ਪਾਸ ਕਰਦਾ ਹੈ: 558 ਪ੍ਰਮਾਣੀਕਰਣ ਕੇਸ, ਨਾਲ ਹੀ ਡਿਸਪਲੇ ਨਾਮ, ਰੂਪਾਂਤਰਣ, ਗੁਣਾ ਅਤੇ ਭਾਗ। ਇਕੋ-ਇਕ ਅਪਵਾਦ ਰੂਪਾਂਤਰਣ ਕੇਸ 3-124 ਹੈ, ਜੋ <code>[mu_0]</code> ਦੇ ਪੁਰਾਣੇ ਮੁੱਲ ਦੀ ਉਮੀਦ ਕਰਦਾ ਹੈ।',
 	cardSpecialHeading: 'ਵਿਸ਼ੇਸ਼ ਇਕਾਈਆਂ',
 	cardSpecialHtml: `ਗੈਰ-ਅਨੁਪਾਤਕ ਪੈਮਾਨਿਆਂ ਵਾਲੀਆਂ ਇਕਾਈਆਂ ਆਪਣੇ ਫੰਕਸ਼ਨਾਂ ਰਾਹੀਂ ਬਦਲਦੀਆਂ ਹਨ: ${specialList()}, ਹੋਰ ਬੈਲ ਅਤੇ ਹੋਰ ਵੀ। ${tt('Cel/s')} ਵਰਗੀ ਗਲਤ ਵਰਤੋਂ ਇੱਕ ਟਾਈਪ ਕੀਤੀ ਗਲਤੀ ਹੈ।`,
 	cardArbitraryHeading: 'ਮਨਮਰਜ਼ੀ ਇਕਾਈਆਂ',
@@ -5860,7 +5860,7 @@ const PL: Partial<Strings> = {
 	cardTableHtml: `Crate osadza oficjalny plik ${ESSENCE} (UCUM {version}, rewizja {date}) bajt po bajcie i potrafi wczytać dowolną inną rewizję w czasie działania.`,
 	cardConformanceHeading: 'Przetestowana zgodność',
 	cardConformanceHtml:
-		'Zalicza każdy przypadek funkcjonalnego zestawu testów UCUM: 558 przypadków walidacji, plus nazwy wyświetlane, konwersje, mnożenie i dzielenie.',
+		'Zalicza każdy przypadek funkcjonalnego zestawu testów UCUM: 558 przypadków walidacji, plus nazwy wyświetlane, konwersje, mnożenie i dzielenie. Jedyny wyjątek, przypadek konwersji 3-124, oczekuje nieaktualnej wartości <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Jednostki specjalne',
 	cardSpecialHtml: `Jednostki o skalach nieproporcjonalnych przeliczają się przez swoje funkcje: ${specialList()}, pozostałe bele i inne. Błędne użycie, np. ${tt('Cel/s')}, daje typowany błąd.`,
 	cardArbitraryHeading: 'Jednostki arbitralne',
@@ -5990,7 +5990,7 @@ const RO: Partial<Strings> = {
 	cardTableHtml: `Crate-ul încorporează fișierul oficial ${ESSENCE} (UCUM {version}, revizia {date}) octet cu octet și poate încărca orice altă revizie la rulare.`,
 	cardConformanceHeading: 'Testat pentru conformitate',
 	cardConformanceHtml:
-		'Trece fiecare caz din suita de teste funcționale UCUM: 558 de cazuri de validare, plus nume de afișare, conversii, înmulțire și împărțire.',
+		'Trece fiecare caz din suita de teste funcționale UCUM: 558 de cazuri de validare, plus nume de afișare, conversii, înmulțire și împărțire. Singura excepție, cazul de conversie 3-124, așteaptă o valoare depășită a lui <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unități speciale',
 	cardSpecialHtml: `Unitățile pe scări neproporționale se convertesc prin funcțiile lor: ${specialList()}, ceilalți beli și altele. Folosirea greșită, precum ${tt('Cel/s')}, este o eroare tipizată.`,
 	cardArbitraryHeading: 'Unități arbitrare',
@@ -6120,7 +6120,7 @@ const SK: Partial<Strings> = {
 	cardTableHtml: `Crate obsahuje oficiálny súbor ${ESSENCE} (UCUM {version}, revízia {date}) bajt po bajte a za behu dokáže načítať akúkoľvek inú revíziu.`,
 	cardConformanceHeading: 'Overená zhoda',
 	cardConformanceHtml:
-		'Prechádza každým prípadom funkčnej testovacej sady UCUM: 558 overovacích prípadov, plus zobrazované názvy, prevody, násobenie a delenie.',
+		'Prechádza každým prípadom funkčnej testovacej sady UCUM: 558 overovacích prípadov, plus zobrazované názvy, prevody, násobenie a delenie. Jediná výnimka, prípad prevodu 3-124, očakáva zastaranú hodnotu <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Špeciálne jednotky',
 	cardSpecialHtml: `Jednotky na nepomerových škálach sa prevádzajú prostredníctvom svojich funkcií: ${specialList()}, ďalšie bely a ďalšie. Nesprávne použitie, napríklad ${tt('Cel/s')}, je typovaná chyba.`,
 	cardArbitraryHeading: 'Ľubovoľné jednotky',
@@ -6250,7 +6250,7 @@ const SL: Partial<Strings> = {
 	cardTableHtml: `Crate vključuje uradno datoteko ${ESSENCE} (UCUM {version}, revizija {date}) bajt za bajtom in lahko v času izvajanja naloži katero koli drugo revizijo.`,
 	cardConformanceHeading: 'Preizkušena skladnost',
 	cardConformanceHtml:
-		'Prestane vsak primer iz funkcionalnega nabora testov UCUM: 558 primerov preverjanja ter prikazna imena, pretvorbe, množenje in deljenje.',
+		'Prestane vsak primer iz funkcionalnega nabora testov UCUM: 558 primerov preverjanja ter prikazna imena, pretvorbe, množenje in deljenje. Edina izjema, primer pretvorbe 3-124, pričakuje zastarelo vrednost <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Posebne enote',
 	cardSpecialHtml: `Enote na nerazmernostnih lestvicah se pretvarjajo prek svojih funkcij: ${specialList()}, drugi beli in več. Napačna raba, kot je ${tt('Cel/s')}, je tipizirana napaka.`,
 	cardArbitraryHeading: 'Poljubne enote',
@@ -6380,7 +6380,7 @@ const TA: Partial<Strings> = {
 	cardTableHtml: `Crate அதிகாரப்பூர்வ ${ESSENCE} (UCUM {version}, திருத்தம் {date}) கோப்பை பைட்-பை-பைட்டாக உள்ளடக்கியுள்ளது, மேலும் இயக்க நேரத்தில் வேறு எந்தத் திருத்தத்தையும் ஏற்ற முடியும்.`,
 	cardConformanceHeading: 'இணக்கச் சோதனை செய்யப்பட்டது',
 	cardConformanceHtml:
-		'UCUM செயல்பாட்டுச் சோதனைத் தொகுப்பின் அனைத்து நிகழ்வுகளிலும் தேர்ச்சி பெறுகிறது: 558 சரிபார்ப்பு நிகழ்வுகள், மற்றும் காட்சிப் பெயர்கள், மாற்றங்கள், பெருக்கல் மற்றும் வகுத்தல்.',
+		'UCUM செயல்பாட்டுச் சோதனைத் தொகுப்பின் அனைத்து நிகழ்வுகளிலும் தேர்ச்சி பெறுகிறது: 558 சரிபார்ப்பு நிகழ்வுகள், மற்றும் காட்சிப் பெயர்கள், மாற்றங்கள், பெருக்கல் மற்றும் வகுத்தல். ஒரே விதிவிலக்கு மாற்ற நிகழ்வு 3-124; அது <code>[mu_0]</code>-இன் பழைய மதிப்பை எதிர்பார்க்கிறது.',
 	cardSpecialHeading: 'சிறப்பு அலகுகள்',
 	cardSpecialHtml: `விகிதமற்ற அளவுகோல்களில் உள்ள அலகுகள் தங்களின் சார்புகள் வழியாக மாற்றப்படுகின்றன: ${specialList()}, பிற பெல்கள் மற்றும் பல. ${tt('Cel/s')} போன்ற தவறான பயன்பாடு வகைப்படுத்தப்பட்ட பிழையாகும்.`,
 	cardArbitraryHeading: 'தன்னிச்சையான அலகுகள்',
@@ -6510,7 +6510,7 @@ const TE: Partial<Strings> = {
 	cardTableHtml: `క్రేట్ అధికారిక ${ESSENCE} (UCUM {version}, సవరణ {date}) ను బైట్ వారీగా పొందుపరుస్తుంది మరియు రన్‌టైమ్‌లో ఏ ఇతర సవరణనైనా లోడ్ చేయగలదు.`,
 	cardConformanceHeading: 'అనుగుణ్యత-పరీక్షితం',
 	cardConformanceHtml:
-		'UCUM ఫంక్షనల్ టెస్ట్ సూట్‌లోని ప్రతి కేస్‌ను పాస్ అవుతుంది: 558 ధృవీకరణ కేసులు, అలాగే ప్రదర్శన పేర్లు, మార్పిడులు, గుణకారం మరియు భాగహారం.',
+		'UCUM ఫంక్షనల్ టెస్ట్ సూట్‌లోని ప్రతి కేస్‌ను పాస్ అవుతుంది: 558 ధృవీకరణ కేసులు, అలాగే ప్రదర్శన పేర్లు, మార్పిడులు, గుణకారం మరియు భాగహారం. ఏకైక మినహాయింపు మార్పిడి కేసు 3-124; అది <code>[mu_0]</code> యొక్క పాత విలువను ఆశిస్తుంది.',
 	cardSpecialHeading: 'ప్రత్యేక ప్రమాణాలు',
 	cardSpecialHtml: `నిష్పత్తి-రహిత స్కేళ్లపై ఉన్న ప్రమాణాలు తమ ఫంక్షన్ల ద్వారా మారుతాయి: ${specialList()}, ఇతర బెల్‌లు మరియు మరిన్ని. ${tt('Cel/s')} వంటి తప్పు ఉపయోగం టైప్ చేసిన లోపం.`,
 	cardArbitraryHeading: 'ఏకపక్ష ప్రమాణాలు',
@@ -6640,7 +6640,7 @@ const TR: Partial<Strings> = {
 	cardTableHtml: `Crate resmî ${ESSENCE} dosyasını (UCUM {version}, revizyon {date}) bayt bayt gömer ve çalışma zamanında başka herhangi bir revizyonu yükleyebilir.`,
 	cardConformanceHeading: 'Uyumluluk testli',
 	cardConformanceHtml:
-		'UCUM işlevsel test paketindeki her durumu geçer: 558 doğrulama durumu, ayrıca görüntüleme adları, dönüşümler, çarpma ve bölme.',
+		'UCUM işlevsel test paketindeki her durumu geçer: 558 doğrulama durumu, ayrıca görüntüleme adları, dönüşümler, çarpma ve bölme. Tek istisna olan 3-124 numaralı dönüşüm durumu, <code>[mu_0]</code> sabitinin eski değerini bekler.',
 	cardSpecialHeading: 'Özel birimler',
 	cardSpecialHtml: `Oransal olmayan ölçeklerdeki birimler kendi fonksiyonlarıyla dönüştürülür: ${specialList()}, diğer bel birimleri ve fazlası. ${tt('Cel/s')} gibi hatalı kullanım türlendirilmiş bir hatadır.`,
 	cardArbitraryHeading: 'Keyfî birimler',

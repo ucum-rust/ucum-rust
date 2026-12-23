@@ -4,8 +4,8 @@ Rust で計量単位の構文解析、検証、正準化、変換を行います
 
 **ucum-rust** は、[Unified Code for Units of Measure](https://ucum.org/)(UCUM、計量単位統一コード)を実装したものです。UCUM は、HL7 FHIR、LOINC、検査システムが `mg/dL`、`10*3/uL`、`mm[Hg]`、`Cel` などの単位をやり取りするために使うコード体系です。単位式の構文解析と検証、正準形への簡約、可換性(commensurability)の判定、値の変換を行います。非比例尺度の特殊単位や任意単位にも対応しています。
 
-- **網羅的。** UCUM 2.2 の 312 個の単位アトムと 24 個の接頭辞をすべて収録しています。公式の無修正の `ucum-essence.xml` を読み込んでおり、このファイルはクレートに埋め込まれています。
-- **準拠。** UCUM 機能テストスイートの全ケースに合格します。558 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。
+- **網羅的。** UCUM 2.3 の 320 個の単位アトムと 24 個の接頭辞をすべて収録しています。公式の無修正の `ucum-essence.xml` を読み込んでおり、このファイルはクレートに埋め込まれています。
+- **準拠。** UCUM 機能テストスイートの全ケースに合格します。558 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。唯一の例外は変換ケース 3-124 で、`[mu_0]` の古い値を期待しています。
 - **依存ゼロ。** 実行時依存はなく(開発時依存はベンチマーク用の `criterion` のみ)、`unsafe` コードも使わず、どんな入力でもパニックしません(clippy で強制)。
 - **高精度。** 10 進数の係数を厳密に組み合わせるため、`1 [in_i]` はちょうど `2.54 cm`、`1 [ft_i]` はちょうど `12 [in_i]` になります。
 - **わかりやすいエラー。** 型付きのエラーにはバイト位置が含まれます(例: `missing '.' or '/' operator at position 3`)。
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM 表は、これらのライセンスの対象ではありません。** `ucum-core/data/ucum-essence.xml` は UCUM Work(UCUM の著作物)です。そのライセンス通知を、英語の原文のまま示します。
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

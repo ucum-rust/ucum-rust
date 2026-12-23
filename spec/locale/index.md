@@ -119,7 +119,7 @@ locale list (`src/lib/locales.ts`) and the content directories disagree.
   are what the `ucum` binary prints, in English.
 - **Code**: unit expressions, Rust, and shell commands. On right-to-left
   pages they keep left-to-right direction.
-- **Proper nouns**: "UCUM License, Version 1.1", "The UCUM Organization",
+- **Proper nouns**: "UCUM License, Version 1.2", "The UCUM Organization",
   "Regenstrief Institute, Inc.", "MIT License", "Apache License, Version
   2.0", "Eclipse Public License 1.0" (en-gb keeps "License" in these).
 

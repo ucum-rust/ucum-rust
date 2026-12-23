@@ -4,8 +4,8 @@ Tam resmî UCUM tablosuyla ve sıfır bağımlılıkla Rust'ta ölçü birimleri
 
 **ucum-rust**, HL7 FHIR, LOINC ve laboratuvar sistemlerinin `mg/dL`, `10*3/uL`, `mm[Hg]` ve `Cel` gibi birimleri paylaşmak için kullandığı [Unified Code for Units of Measure](https://ucum.org/) (UCUM) kod sistemini uygular. Birim ifadelerini ayrıştırıp doğrular, kanonik biçime indirger, eşölçülebilirliği (commensurability) sınar ve oransal olmayan ölçeklerdeki özel birimler ile keyfî birimler dâhil değerleri dönüştürür.
 
-- **Eksiksiz.** Crate içine gömülü resmî, değiştirilmemiş `ucum-essence.xml` dosyasından okunan UCUM 2.2'nin tüm 312 birim atomu ve 24 ön eki.
-- **Standartlara uyumlu.** UCUM işlevsel test paketindeki her durumu geçer: 558 doğrulama durumu, ayrıca görüntüleme adları, dönüşümler, çarpma ve bölme.
+- **Eksiksiz.** Crate içine gömülü resmî, değiştirilmemiş `ucum-essence.xml` dosyasından okunan UCUM 2.3'nin tüm 320 birim atomu ve 24 ön eki.
+- **Standartlara uyumlu.** UCUM işlevsel test paketindeki her durumu geçer: 558 doğrulama durumu, ayrıca görüntüleme adları, dönüşümler, çarpma ve bölme. Tek istisna olan 3-124 numaralı dönüşüm durumu, `[mu_0]` sabitinin eski değerini bekler.
 - **Sıfır bağımlılık.** Çalışma zamanı bağımlılığı yoktur (tek geliştirme bağımlılığı performans testleri için `criterion`'dur), `unsafe` kod içermez ve hiçbir girdide panik vermez (clippy ile zorlanır).
 - **Kesin.** Ondalık çarpanlar tam olarak birleştirilir; bu sayede `1 [in_i]` tam olarak `2.54 cm` ve `1 [ft_i]` tam olarak `12 [in_i]` olur.
 - **Yol gösterici hatalar.** Türlendirilmiş hatalar bayt konumunu bildirir; örneğin `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Bu depodaki kod, seçiminize göre [MIT License](../../LICENSES/mit/index.md), [
 
 **UCUM tablosu bu lisanslar kapsamında değildir.** `ucum-core/data/ucum-essence.xml`, UCUM Work'tür. Özgün İngilizce lisans bildirimi:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

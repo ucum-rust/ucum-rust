@@ -18,6 +18,17 @@ that a minor bump may break the API.
   against the crate on random expressions.
 
 ### Changed
+- **The embedded table is UCUM 2.3** (revision 2026-12-08; it was 2.2). Some
+  conversions give different results:
+  - The phot, `ph`, is 10,000 lux. UCUM 2.2 had 0.0001, so results were wrong
+    by a factor of 10⁸.
+  - `u`, `AU`, `[eps_0]`, and `[mu_0]` have updated values.
+  - New units: `D`, `[Torr]`, `[UA]`, `[acr_ft]`, `[acr_i]`,
+    `[Shore_A_scale]`, `[Shore_D_scale]`, and `[Shore_OO_scale]`. None is
+    removed. There are now 320 atoms.
+  - `UCUM_COPYRIGHT_NOTICE` is the notice of the UCUM License, version 1.2.
+  - Functional test case 3-124 expects the pre-2019 `[mu_0]`, so it is checked
+    against the table's value instead (spec/01 rule 3).
 - `Ucum::compare` gives the same answer in either order for quantities that
   differ only by rounding: `98.6 [degF]` and `37 Cel` are equal both ways.
 - `ucum-fake`: `Generator::atom` and `Generator::prefix` honor

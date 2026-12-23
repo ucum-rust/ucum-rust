@@ -6,11 +6,12 @@ commensurability, and convert values. It covers the full table, including
 special units on non-ratio scales (`Cel`, `[degF]`, `[pH]`, `B[SPL]`, …)
 and arbitrary units (`[iU]`, `[CFU]`, …).
 
-- **Complete.** All 312 unit atoms and 24 prefixes of UCUM 2.2, read from
+- **Complete.** All 320 unit atoms and 24 prefixes of UCUM 2.3, read from
   the official, unmodified `ucum-essence.xml`, which is embedded in the crate.
 - **Conformant.** Passes every case of the UCUM functional test suite: 558
   validation cases, plus display names, conversion, multiplication, and
-  division.
+  division. The one exception, conversion case 3-124, expects an outdated value
+  of `[mu_0]`.
 - **Zero dependencies.** The library has no runtime dependencies (the only dev-dependency is `criterion`, for benchmarks), no `unsafe`, and no
   panics on any input (clippy-enforced). The command-line tool and the fake-data
   generator are separate crates, so they add nothing to your build.
@@ -163,9 +164,9 @@ $ ucum fake conversion --count 3 --seed 21 --common --special 0.3
 790	[gal_us]	2990.47530936	L
 0.05191	cJ	0.5191	mJ
 $ ucum fake invalid --count 3 --seed 1
-[gil_br]{spermatozoa
-[ch_br] [Ch]
-[tbs_us])
+[min_br]{spermatozoa
+[hukpln]
+f[Btu_60]
 ```
 
 In Rust, `ucum_fake::Generator::seeded(42)?.expression()` and friends;
@@ -194,7 +195,7 @@ The normative details are in [`spec/`](spec/README.md).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depends on `thiserror`, reads the XML with `roxmltree` at build time |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-oriented, `rust_decimal`, CLI, WASM; about a dozen dependencies |
-| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the full functional test suite |
+| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the functional test suite |
 
 ## Development
 
@@ -224,8 +225,8 @@ option (`MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`). Se
 **The UCUM table is not under those licenses.** `ucum-core/data/ucum-essence.xml` is
 the UCUM Work:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

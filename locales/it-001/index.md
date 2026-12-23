@@ -4,8 +4,8 @@ Analizza, convalida, canonicalizza e converti unità di misura in Rust, con la t
 
 **ucum-rust** implementa lo [Unified Code for Units of Measure](https://ucum.org/) (UCUM), il sistema di codifica che HL7 FHIR, LOINC e i sistemi di laboratorio usano per scambiare unità come `mg/dL`, `10*3/uL`, `mm[Hg]` e `Cel`. Analizza e convalida le espressioni di unità, le riduce alla forma canonica, verifica la commensurabilità e converte i valori, comprese le unità speciali su scale non proporzionali e le unità arbitrarie.
 
-- **Completo.** Tutti i 312 atomi di unità e i 24 prefissi di UCUM 2.2, letti dal file ufficiale e non modificato `ucum-essence.xml`, incorporato nel crate.
-- **Conforme.** Supera ogni caso della suite di test funzionali di UCUM: 558 casi di convalida, più nomi visualizzati, conversione, moltiplicazione e divisione.
+- **Completo.** Tutti i 320 atomi di unità e i 24 prefissi di UCUM 2.3, letti dal file ufficiale e non modificato `ucum-essence.xml`, incorporato nel crate.
+- **Conforme.** Supera ogni caso della suite di test funzionali di UCUM: 558 casi di convalida, più nomi visualizzati, conversione, moltiplicazione e divisione. L'unica eccezione, il caso di conversione 3-124, si aspetta un valore superato di `[mu_0]`.
 - **Zero dipendenze.** Nessuna dipendenza di runtime (l'unica dipendenza di sviluppo è `criterion`, per i benchmark), nessun codice `unsafe` e nessun panic con qualsiasi input (verificato da clippy).
 - **Preciso.** I fattori decimali sono combinati in modo esatto, quindi `1 [in_i]` equivale esattamente a `2.54 cm` e `1 [ft_i]` esattamente a `12 [in_i]`.
 - **Errori utili.** Gli errori tipizzati riportano le posizioni in byte, come `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Il codice di questo repository è concesso in licenza a scelta con una qualsiasi
 
 **La tabella UCUM non è soggetta a queste licenze.** `ucum-core/data/ucum-essence.xml` è l'UCUM Work. Il suo avviso di licenza, nell'inglese originale:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

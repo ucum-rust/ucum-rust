@@ -4,8 +4,8 @@
 
 **ucum-rust** 实现了[统一计量单位代码](https://ucum.org/)（Unified Code for Units of Measure，UCUM）。HL7 FHIR、LOINC 和实验室系统都使用这套代码系统来交换 `mg/dL`、`10*3/uL`、`mm[Hg]`、`Cel` 等单位。它可以解析和验证单位表达式，将其化简为规范形式，判断可通约性，并换算数值，包括非比例标度上的特殊单位和任意单位。
 
-- **完整。** 包含 UCUM 2.2 的全部 312 个单位原子和 24 个前缀，读取自嵌入在 crate 中、未经修改的官方 `ucum-essence.xml`。
-- **符合标准。** 通过 UCUM 功能测试套件的每一个用例：558 个验证用例，以及显示名称、换算、乘法和除法用例。
+- **完整。** 包含 UCUM 2.3 的全部 320 个单位原子和 24 个前缀，读取自嵌入在 crate 中、未经修改的官方 `ucum-essence.xml`。
+- **符合标准。** 通过 UCUM 功能测试套件的每一个用例：558 个验证用例，以及显示名称、换算、乘法和除法用例。唯一的例外是换算用例 3-124，它期望的是 `[mu_0]` 的过时数值。
 - **零依赖。** 没有运行时依赖（唯一的开发依赖是用于基准测试的 `criterion`），没有 `unsafe` 代码，任何输入都不会导致 panic（由 clippy 强制检查）。
 - **精确。** 十进制因子精确组合，因此 `1 [in_i]` 正好等于 `2.54 cm`，`1 [ft_i]` 正好等于 `12 [in_i]`。
 - **有用的错误信息。** 类型化的错误带有字节位置，例如 `missing '.' or '/' operator at position 3`。
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM 表不适用上述许可证。** `ucum-core/data/ucum-essence.xml` 属于 UCUM 作品（UCUM Work），其许可声明的英文原文如下：
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

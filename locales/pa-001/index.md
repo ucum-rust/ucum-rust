@@ -4,8 +4,8 @@
 
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) ਨੂੰ ਲਾਗੂ ਕਰਦਾ ਹੈ — ਉਹ ਕੋਡ ਪ੍ਰਣਾਲੀ ਜੋ HL7 FHIR, LOINC ਅਤੇ ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਪ੍ਰਣਾਲੀਆਂ `mg/dL`, `10*3/uL`, `mm[Hg]` ਅਤੇ `Cel` ਵਰਗੀਆਂ ਇਕਾਈਆਂ ਦੇ ਅਦਾਨ-ਪ੍ਰਦਾਨ ਲਈ ਵਰਤਦੀਆਂ ਹਨ। ਇਹ ਇਕਾਈ ਸਮੀਕਰਨਾਂ ਨੂੰ ਪਾਰਸ ਅਤੇ ਪ੍ਰਮਾਣਿਤ ਕਰਦਾ ਹੈ, ਉਹਨਾਂ ਨੂੰ ਕੈਨੋਨੀਕਲ ਰੂਪ ਵਿੱਚ ਲਿਆਉਂਦਾ ਹੈ, ਸਮ-ਮਾਪਯੋਗਤਾ (commensurability) ਦੀ ਜਾਂਚ ਕਰਦਾ ਹੈ ਅਤੇ ਮੁੱਲਾਂ ਨੂੰ ਰੂਪਾਂਤਰਿਤ ਕਰਦਾ ਹੈ, ਜਿਸ ਵਿੱਚ ਗੈਰ-ਅਨੁਪਾਤਕ ਪੈਮਾਨਿਆਂ 'ਤੇ ਵਿਸ਼ੇਸ਼ ਇਕਾਈਆਂ ਅਤੇ ਮਨਮਰਜ਼ੀ ਇਕਾਈਆਂ (arbitrary units) ਵੀ ਸ਼ਾਮਲ ਹਨ।
 
-- **ਸੰਪੂਰਨ।** UCUM 2.2 ਦੇ ਸਾਰੇ 312 ਇਕਾਈ ਪਰਮਾਣੂ ਅਤੇ 24 ਅਗੇਤਰ, ਕਰੇਟ ਵਿੱਚ ਸ਼ਾਮਲ ਅਧਿਕਾਰਤ, ਅਣ-ਬਦਲੀ `ucum-essence.xml` ਤੋਂ ਪੜ੍ਹੇ ਗਏ।
-- **ਅਨੁਕੂਲ।** UCUM ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦੇ ਹਰ ਕੇਸ ਨੂੰ ਪਾਸ ਕਰਦਾ ਹੈ: 558 ਪ੍ਰਮਾਣੀਕਰਣ ਕੇਸ, ਨਾਲ ਹੀ ਡਿਸਪਲੇ ਨਾਮ, ਰੂਪਾਂਤਰਣ, ਗੁਣਾ ਅਤੇ ਭਾਗ।
+- **ਸੰਪੂਰਨ।** UCUM 2.3 ਦੇ ਸਾਰੇ 320 ਇਕਾਈ ਪਰਮਾਣੂ ਅਤੇ 24 ਅਗੇਤਰ, ਕਰੇਟ ਵਿੱਚ ਸ਼ਾਮਲ ਅਧਿਕਾਰਤ, ਅਣ-ਬਦਲੀ `ucum-essence.xml` ਤੋਂ ਪੜ੍ਹੇ ਗਏ।
+- **ਅਨੁਕੂਲ।** UCUM ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦੇ ਹਰ ਕੇਸ ਨੂੰ ਪਾਸ ਕਰਦਾ ਹੈ: 558 ਪ੍ਰਮਾਣੀਕਰਣ ਕੇਸ, ਨਾਲ ਹੀ ਡਿਸਪਲੇ ਨਾਮ, ਰੂਪਾਂਤਰਣ, ਗੁਣਾ ਅਤੇ ਭਾਗ। ਇਕੋ-ਇਕ ਅਪਵਾਦ ਰੂਪਾਂਤਰਣ ਕੇਸ 3-124 ਹੈ, ਜੋ `[mu_0]` ਦੇ ਪੁਰਾਣੇ ਮੁੱਲ ਦੀ ਉਮੀਦ ਕਰਦਾ ਹੈ।
 - **ਸਿਫ਼ਰ ਨਿਰਭਰਤਾਵਾਂ।** ਕੋਈ ਰਨਟਾਈਮ ਨਿਰਭਰਤਾ ਨਹੀਂ (ਬੈਂਚਮਾਰਕ ਲਈ ਕੇਵਲ `criterion` dev-dependency ਹੈ), ਕੋਈ `unsafe` ਕੋਡ ਨਹੀਂ, ਅਤੇ ਕਿਸੇ ਵੀ ਇਨਪੁੱਟ 'ਤੇ ਕੋਈ panic ਨਹੀਂ (clippy ਦੁਆਰਾ ਲਾਗੂ)।
 - **ਸਟੀਕ।** ਦਸ਼ਮਲਵ ਗੁਣਕ ਸਹੀ ਢੰਗ ਨਾਲ ਮਿਲਦੇ ਹਨ, ਇਸ ਲਈ `1 [in_i]` ਬਿਲਕੁਲ `2.54 cm` ਅਤੇ `1 [ft_i]` ਬਿਲਕੁਲ `12 [in_i]` ਹੈ।
 - **ਮਦਦਗਾਰ ਗਲਤੀਆਂ।** ਟਾਈਪ ਕੀਤੀਆਂ ਗਲਤੀਆਂ ਵਿੱਚ ਬਾਈਟ ਸਥਿਤੀਆਂ ਹੁੰਦੀਆਂ ਹਨ, ਜਿਵੇਂ ਕਿ `missing '.' or '/' operator at position 3`।
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM ਸਾਰਣੀ ਇਹਨਾਂ ਲਾਇਸੈਂਸਾਂ ਦੇ ਅਧੀਨ ਨਹੀਂ ਹੈ।** `ucum-core/data/ucum-essence.xml` UCUM Work ਹੈ। ਇਸ ਦਾ ਲਾਇਸੈਂਸ ਨੋਟਿਸ, ਮੂਲ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

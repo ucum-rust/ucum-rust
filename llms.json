@@ -94,8 +94,8 @@
     "--help"
   ],
   "ucum": {
-    "version": "2.2",
-    "table_revision": "2024-06-17"
+    "version": "2.3",
+    "table_revision": "2026-12-08"
   },
   "docs": {
     "readme": "https://github.com/ucum-rust/ucum-rust/blob/main/README.md",

@@ -1,6 +1,6 @@
 # ucum-rust
 
-> Zero-dependency Rust implementation of UCUM, the Unified Code for Units of Measure: parse, validate, canonicalize, test commensurability, and convert unit expressions, including special units (Cel, [degF], [pH], B[SPL]) and arbitrary units ([iU], [CFU]). Embeds the unmodified official ucum-essence.xml (UCUM 2.2, 2024-06-17). Crate `ucum`, a thin wrapper with features `fake`, `cli`, and `full` (all off by default). Workspace crates: `ucum-core` (all the logic, zero dependencies), `ucum-cli` (binary `ucum`, `cargo install ucum-cli`) and `ucum-fake` (library `ucum_fake`: random, valid fake UCUM data). License: MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only.
+> Zero-dependency Rust implementation of UCUM, the Unified Code for Units of Measure: parse, validate, canonicalize, test commensurability, and convert unit expressions, including special units (Cel, [degF], [pH], B[SPL]) and arbitrary units ([iU], [CFU]). Embeds the unmodified official ucum-essence.xml (UCUM 2.3, 2026-12-08). Crate `ucum`, a thin wrapper with features `fake`, `cli`, and `full` (all off by default). Workspace crates: `ucum-core` (all the logic, zero dependencies), `ucum-cli` (binary `ucum`, `cargo install ucum-cli`) and `ucum-fake` (library `ucum_fake`: random, valid fake UCUM data). License: MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only.
 
 Key facts:
 

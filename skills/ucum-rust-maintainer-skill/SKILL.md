@@ -21,7 +21,8 @@ short version.
    fine; other crates are not.
 4. **No panics on input**, no `unsafe`. Clippy denies unwrap/expect/indexing/
    slicing/`as` outside tests.
-5. Every UCUM functional test case passes; never weaken a test.
+5. Every UCUM functional test case passes, except the one the official table
+   supersedes (spec/01 rule 3); never weaken a test.
 6. Magnitudes stay `mantissa × 10^exponent` until the final `f64`
    (spec/04 rule 8).
 

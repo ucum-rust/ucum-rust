@@ -4,8 +4,8 @@ Dosrannu, dilysu, canoneiddio a throsi unedau mesur yn Rust, gyda thabl swyddogo
 
 Mae **ucum-rust** yn gweithredu'r [Cod Unedig ar gyfer Unedau Mesur](https://ucum.org/) (Unified Code for Units of Measure, UCUM), y system godau y mae HL7 FHIR, LOINC a systemau labordy yn ei defnyddio i gyfnewid unedau fel `mg/dL`, `10*3/uL`, `mm[Hg]` a `Cel`. Mae'n dosrannu ac yn dilysu mynegiadau unedau, yn eu lleihau i ffurf ganonaidd, yn profi cymesuredd ac yn trosi gwerthoedd, gan gynnwys unedau arbennig ar raddfeydd anghymarebol ac unedau mympwyol.
 
-- **Cyflawn.** Pob un o 312 atom uned a 24 rhagddodiad UCUM 2.2, wedi'u darllen o'r ffeil swyddogol `ucum-essence.xml`, heb ei newid, sydd wedi'i hymgorffori yn y crate.
-- **Cydymffurfiol.** Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 558 o achosion dilysu, ynghyd ag enwau dangos, trosi, lluosi a rhannu.
+- **Cyflawn.** Pob un o 320 atom uned a 24 rhagddodiad UCUM 2.3, wedi'u darllen o'r ffeil swyddogol `ucum-essence.xml`, heb ei newid, sydd wedi'i hymgorffori yn y crate.
+- **Cydymffurfiol.** Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 558 o achosion dilysu, ynghyd ag enwau dangos, trosi, lluosi a rhannu. Yr unig eithriad yw achos trosi 3-124, sy'n disgwyl gwerth `[mu_0]` sydd wedi dyddio.
 - **Dim dibyniaethau.** Dim dibyniaethau amser rhedeg (yr unig ddibyniaeth ddatblygu yw `criterion`, ar gyfer meincnodau), dim cod `unsafe`, a dim panig ar unrhyw fewnbwn (wedi'i orfodi gan clippy).
 - **Manwl gywir.** Caiff ffactorau degol eu cyfuno'n union, felly mae `1 [in_i]` yn union `2.54 cm` ac mae `1 [ft_i]` yn union `12 [in_i]`.
 - **Gwallau defnyddiol.** Mae gwallau teipiedig yn nodi safleoedd beit, fel `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Mae'r cod yn y storfa hon wedi'i drwyddedu o dan unrhyw un o'r canlynol, yn ôl 
 
 **Nid yw tabl UCUM o dan y trwyddedau hynny.** Mae `ucum-core/data/ucum-essence.xml` yn Waith UCUM (UCUM Work). Dyma'i hysbysiad trwydded, yn y Saesneg gwreiddiol:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

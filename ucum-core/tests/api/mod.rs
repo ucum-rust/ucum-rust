@@ -708,9 +708,9 @@ fn no_atom_code_ends_in_digit_outside_brackets() {
 #[test]
 fn table_metadata() {
     let ucum = ucum().unwrap();
-    assert_eq!(ucum.version(), "2.2");
-    assert_eq!(ucum.revision_date(), "2024-06-17");
-    assert_eq!(ucum.atoms().len(), 312);
+    assert_eq!(ucum.version(), "2.3");
+    assert_eq!(ucum.revision_date(), "2026-12-08");
+    assert_eq!(ucum.atoms().len(), 320);
     assert_eq!(ucum.atoms().iter().filter(|a| a.is_base).count(), 7);
     assert_eq!(ucum.prefixes().len(), 24);
     assert_eq!(ucum.atom("[in_i]").unwrap().name(), "inch");

@@ -9,10 +9,11 @@
 //! and arbitrary units (`[iU]`, `[CFU]`, …).
 //!
 //! The crate has no runtime dependencies. It embeds the official, unmodified
-//! `ucum-essence.xml` table (UCUM 2.2, revision 2024-06-17) and reads it
+//! `ucum-essence.xml` table (UCUM 2.3, revision 2026-12-08) and reads it
 //! on first use; [`Ucum::from_xml`] loads any other revision. It passes
 //! the UCUM functional test suite (validation, display names, conversion,
-//! multiplication, and division).
+//! multiplication, and division), except conversion case 3-124, which expects
+//! an outdated value of `[mu_0]`.
 //!
 //! ## Quick start
 //!
@@ -50,7 +51,7 @@
 //! `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`.
 //! The embedded table is the UCUM Work,
 //! copyright Regenstrief Institute, Inc., used unmodified under the UCUM
-//! License, Version 1.1 — see [`UCUM_COPYRIGHT_NOTICE`],
+//! License, Version 1.2 — see [`UCUM_COPYRIGHT_NOTICE`],
 //! `ucum-core/data/UCUM-LICENSE.md`, and <https://unitsofmeasure.org/license>.
 //! This crate is an independent implementation, not affiliated with or
 //! endorsed by Regenstrief Institute or the UCUM Organization.

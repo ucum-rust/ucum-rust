@@ -4,8 +4,8 @@ Yi fassara, tantance, daidaita zuwa sigar asali, da juyar da raka'o'in awo a cik
 
 **ucum-rust** yana aiwatar da [Unified Code for Units of Measure](https://ucum.org/) (UCUM), tsarin lambobin da HL7 FHIR, LOINC, da tsarin dakunan gwaje-gwaje ke amfani da su don musayar raka'o'i kamar `mg/dL`, `10*3/uL`, `mm[Hg]`, da `Cel`. Yana fassara tare da tantance furucin raka'o'i, yana mayar da su zuwa sigar asali, yana gwada daidaiton ma'auni, kuma yana juyar da ƙima, gami da raka'o'i na musamman kan ma'aunai marasa rabo da raka'o'i na bazuwa.
 
-- **Cikakke.** Dukkan rukunin raka'o'i 312 da ƙarin gabobi 24 na UCUM 2.2, waɗanda aka karanta daga cikakken `ucum-essence.xml` na hukuma wanda ba a sauya ba, kuma aka saka a cikin crate ɗin.
-- **Mai bin ƙa'ida.** Yana cin nasarar dukkan gwaje-gwajen aiki na UCUM: gwaje-gwajen tantancewa 558, tare da sunayen nuni, juyarwa, ninkawa, da rabawa.
+- **Cikakke.** Dukkan rukunin raka'o'i 320 da ƙarin gabobi 24 na UCUM 2.3, waɗanda aka karanta daga cikakken `ucum-essence.xml` na hukuma wanda ba a sauya ba, kuma aka saka a cikin crate ɗin.
+- **Mai bin ƙa'ida.** Yana cin nasarar dukkan gwaje-gwajen aiki na UCUM: gwaje-gwajen tantancewa 558, tare da sunayen nuni, juyarwa, ninkawa, da rabawa. Gwajin juyarwa 3-124 ne kaɗai bai yi nasara ba, domin yana tsammanin tsohuwar ƙimar `[mu_0]`.
 - **Babu dogara ta waje.** Babu dogara ta lokacin aiki (abokiyar dogara ta gina kawai ita ce `criterion` don gwaje-gwajen gudu), babu lambar `unsafe`, kuma babu fargabar panic a kan kowace shigarwa (wanda clippy ke tilastawa).
 - **Daidai.** Ana haɗa ƙididdigar goma daidai, don haka `1 [in_i]` daidai yake da `2.54 cm` kuma `1 [ft_i]` daidai yake da `12 [in_i]`.
 - **Kurakurai masu taimako.** Kurakurai masu nau'i suna ɗauke da matsayin byte, misali `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Lambar da ke cikin wannan ma'ajiyar tana da lasisi bisa zaɓinka ƙarƙashin ɗa
 
 **Teburin UCUM ba ya ƙarƙashin waɗannan lasisocin.** `ucum-core/data/ucum-essence.xml` shi ne UCUM Work. Sanarwar lasisinsa, a asalin Turanci:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

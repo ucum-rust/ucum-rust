@@ -4,8 +4,8 @@ Parsige, valideerige, kanoniseerige ja teisendage mõõtühikuid Rustis täielik
 
 **ucum-rust** rakendab standardit [Unified Code for Units of Measure](https://ucum.org/) (UCUM) — koodisüsteemi, mida HL7 FHIR, LOINC ja laboratooriumisüsteemid kasutavad ühikute, nagu `mg/dL`, `10*3/uL`, `mm[Hg]` ja `Cel`, vahetamiseks. See parsib ja valideerib ühikuavaldisi, viib need kanoonilisele kujule, kontrollib ühismõõtsust ning teisendab väärtusi, sealhulgas mittesuhtelistel skaaladel eriühikuid ja meelevaldseid ühikuid.
 
-- **Täielik.** Kõik 312 UCUM 2.2 ühikuaatomit ja 24 eesliidet, loetud ametlikust muutmata failist `ucum-essence.xml`, mis on crate'i sisse manustatud.
-- **Nõuetele vastav.** Läbib kõik UCUM-i funktsionaalse testikomplekti juhtumid: 558 valideerimisjuhtumit ning kuvatavad nimed, teisendused, korrutamise ja jagamise.
+- **Täielik.** Kõik 320 UCUM 2.3 ühikuaatomit ja 24 eesliidet, loetud ametlikust muutmata failist `ucum-essence.xml`, mis on crate'i sisse manustatud.
+- **Nõuetele vastav.** Läbib kõik UCUM-i funktsionaalse testikomplekti juhtumid: 558 valideerimisjuhtumit ning kuvatavad nimed, teisendused, korrutamise ja jagamise. Ainus erand, teisendusjuhtum 3-124, eeldab `[mu_0]` vananenud väärtust.
 - **Null sõltuvust.** Käitusaegseid sõltuvusi pole (ainus arendussõltuvus on `criterion` jõudlustestide jaoks), pole `unsafe`-koodi ega paanikat ühelgi sisendil (tagatud clippy abil).
 - **Täpne.** Kümnendtegurid ühendatakse täpselt, nii et `1 [in_i]` on täpselt `2.54 cm` ja `1 [ft_i]` täpselt `12 [in_i]`.
 - **Abivalmid vead.** Tüübiga vead sisaldavad baidipositsioone, näiteks `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Selle hoidla kood on litsentsitud teie valikul ühe järgneva litsentsi alusel: 
 
 **UCUM-i tabel ei kuulu nende litsentside alla.** `ucum-core/data/ucum-essence.xml` on UCUM Work. Selle litsentsiteade algses inglise keeles:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

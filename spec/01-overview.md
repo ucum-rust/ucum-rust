@@ -2,8 +2,8 @@
 
 ## Sources
 
-- The UCUM specification, version 2.2, <https://ucum.org/ucum> (cited as §N).
-- The UCUM table `ucum-essence.xml`, version 2.2, revision date 2024-06-17,
+- The UCUM specification, version 2.3, <https://ucum.org/ucum> (cited as §N).
+- The UCUM table `ucum-essence.xml`, version 2.3, revision date 2026-12-08,
   from <https://github.com/ucum-org/ucum>.
 - The UCUM functional tests, `UcumFunctionalTests.xml`, latest history
   entry 3-Feb 2021, from <https://github.com/FHIR/Ucum-java>
@@ -27,7 +27,12 @@ convenience.
 **Rule 3.** Every case in the functional test suite passes: validation,
 display-name generation, conversion, multiplication, and division. The
 suite lives in `ucum-core/tests/data/` and runs in `ucum-core/tests/functional`. Its case
-counts are asserted, so a suite that silently shrinks fails.
+counts are asserted, so a suite that silently shrinks fails. The one exception
+is a case that expects a value the official table has since changed: the test
+names the case, checks the table's value instead, and fails if the suite's
+outcome changes, so the exception cannot outlive its reason. Today that is
+conversion case 3-124, which expects the pre-2019 `[mu_0]`. An exception needs
+the maintainer's approval.
 
 **Rule 4.** No public function panics on any input its types allow. Parsers
 and evaluators return typed errors; indexing uses checked access; the crate

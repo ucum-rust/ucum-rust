@@ -155,6 +155,14 @@ fn display_name_generation() {
     }
 }
 
+/// Conversion cases that expect a value the table has since changed: the case,
+/// the suite's outcome, and the table's (spec/01 rule 3).
+///
+/// 3-124 expects 4π × 10⁻⁷ for `[mu_0]`, exact until 2019. UCUM 2.3 has the
+/// measured value.
+const SUPERSEDED: [(&str, &str, &str); 1] =
+    [("3-124", "0.00125663706143591729538506", "0.00125663706127")];
+
 #[test]
 fn conversion() {
     let ucum = ucum().unwrap();
@@ -168,6 +176,12 @@ fn conversion() {
             case.get("dstUnit"),
             case.get("outcome"),
         );
+        let superseded = SUPERSEDED.iter().find(|(id, _, _)| *id == case.id());
+        let outcome = superseded.map_or(outcome, |(id, suite, table)| {
+            // Drop the exception once the suite catches up.
+            assert_eq!(outcome, *suite, "case {id} changed in the suite");
+            table
+        });
         match ucum.convert(value, from, to) {
             Ok(actual) if matches(actual, outcome) => {}
             other => failures.push(format!(

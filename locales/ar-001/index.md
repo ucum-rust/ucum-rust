@@ -4,8 +4,8 @@
 
 تُنفّذ **ucum-rust** [الرمز الموحّد لوحدات القياس](https://ucum.org/) (Unified Code for Units of Measure، UCUM)، وهو نظام الرموز الذي تستخدمه HL7 FHIR وLOINC وأنظمة المختبرات لتبادل وحدات مثل `mg/dL` و`10*3/uL` و`mm[Hg]` و`Cel`. وهي تحلّل تعابير الوحدات وتتحقّق من صحتها، وتختزلها إلى صيغتها القانونية، وتختبر قابلية المقارنة بينها، وتحوّل القيم، بما في ذلك الوحدات الخاصة ذات المقاييس غير النسبية والوحدات الاعتباطية.
 
-- **كاملة.** جميع ذرات الوحدات البالغ عددها 312 والبادئات الـ24 في UCUM 2.2، مقروءة من الملف الرسمي `ucum-essence.xml` غير المعدَّل والمضمَّن في الحزمة.
-- **مطابقة للمعيار.** تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 558 حالة تحقّق، إضافة إلى أسماء العرض والتحويل والضرب والقسمة.
+- **كاملة.** جميع ذرات الوحدات البالغ عددها 320 والبادئات الـ24 في UCUM 2.3، مقروءة من الملف الرسمي `ucum-essence.xml` غير المعدَّل والمضمَّن في الحزمة.
+- **مطابقة للمعيار.** تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 558 حالة تحقّق، إضافة إلى أسماء العرض والتحويل والضرب والقسمة. الاستثناء الوحيد هو حالة التحويل 3-124، التي تتوقع قيمة قديمة للثابت `[mu_0]`.
 - **بلا اعتماديات.** لا اعتماديات تشغيل (اعتمادية التطوير الوحيدة هي `criterion` لقياس الأداء)، ولا شيفرة `unsafe`، ولا انهيار (panic) مع أي مُدخَل (يفرض ذلك clippy).
 - **دقيقة.** تُجمع العوامل العشرية بدقة تامة، فتساوي `1 [in_i]` تمامًا `2.54 cm`، وتساوي `1 [ft_i]` تمامًا `12 [in_i]`.
 - **أخطاء مفيدة.** تحمل الأخطاء محدَّدة النوع مواضع البايت، مثل `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **جدول UCUM لا يخضع لهاتين الرخصتين.** الملف `ucum-core/data/ucum-essence.xml` هو عمل UCUM ‏(UCUM Work). وهذا إشعار ترخيصه بلغته الإنجليزية الأصلية:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

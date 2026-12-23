@@ -4,8 +4,8 @@ Changanua, thibitisha, rekebisha kuwa umbo la kanuni, na ubadilishe vipimo katik
 
 **ucum-rust** inatekeleza [Unified Code for Units of Measure](https://ucum.org/) (UCUM), mfumo wa misimbo ambao HL7 FHIR, LOINC, na mifumo ya maabara hutumia kubadilishana vipimo kama vile `mg/dL`, `10*3/uL`, `mm[Hg]`, na `Cel`. Inachanganua na kuthibitisha semi za vipimo, kuzipunguza hadi umbo la kanuni, kupima ulinganifu wa vipimo, na kubadilisha thamani, ikijumuisha vipimo maalum vya vipimo visivyo vya uwiano na vipimo holela.
 
-- **Kamili.** Atomu zote 312 za vipimo na viambishi awali 24 vya UCUM 2.2, vinavyosomwa kutoka `ucum-essence.xml` rasmi isiyobadilishwa, iliyopachikwa ndani ya crate.
-- **Inazingatia viwango.** Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 558 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji.
+- **Kamili.** Atomu zote 320 za vipimo na viambishi awali 24 vya UCUM 2.3, vinavyosomwa kutoka `ucum-essence.xml` rasmi isiyobadilishwa, iliyopachikwa ndani ya crate.
+- **Inazingatia viwango.** Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 558 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji. Kisa pekee kisichopita ni kisa cha ubadilishaji 3-124, ambacho kinatarajia thamani ya zamani ya `[mu_0]`.
 - **Bila tegemezi.** Hakuna tegemezi za wakati wa utekelezaji (tegemezi pekee la uundaji ni `criterion`, kwa vipimo vya utendaji), hakuna msimbo wa `unsafe`, na hakuna panic kwa pembejeo yoyote (inalazimishwa na clippy).
 - **Sahihi.** Vipengele vya desimali huunganishwa kwa usahihi kamili, kwa hiyo `1 [in_i]` ni hasa `2.54 cm` na `1 [ft_i]` ni hasa `12 [in_i]`.
 - **Makosa yenye msaada.** Makosa yenye aina hubeba nafasi za baiti, kama vile `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Msimbo katika hazina hii umepewa leseni chini ya mojawapo ya [MIT License](../..
 
 **Jedwali la UCUM haliko chini ya leseni hizo.** `ucum-core/data/ucum-essence.xml` ni UCUM Work. Notisi yake ya leseni, kwa Kiingereza asilia:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

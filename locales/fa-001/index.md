@@ -4,8 +4,8 @@
 
 **ucum-rust** استاندارد [Unified Code for Units of Measure](https://ucum.org/) (UCUM) را پیاده‌سازی می‌کند؛ نظام کدگذاری‌ای که HL7 FHIR، LOINC و سامانه‌های آزمایشگاهی برای تبادل واحدهایی مانند `mg/dL`، `10*3/uL`، `mm[Hg]` و `Cel` به کار می‌برند. این کتابخانه عبارات واحدها را تجزیه و اعتبارسنجی می‌کند، به شکل استاندارد درمی‌آورد، هم‌اندازه‌بودن (commensurability) را بررسی می‌کند و مقادیر را تبدیل می‌کند، از جمله واحدهای ویژه روی مقیاس‌های غیرنسبی و واحدهای اختیاری.
 
-- **کامل.** هر 312 اتم واحد و 24 پیشوند در UCUM 2.2، خوانده‌شده از فایل رسمی و دست‌نخوردهٔ `ucum-essence.xml` که در crate گنجانده شده است.
-- **مطابق استاندارد.** تمام موارد مجموعه آزمون عملکردی UCUM را با موفقیت می‌گذراند: 558 مورد اعتبارسنجی، به همراه نام‌های نمایشی، تبدیل‌ها، ضرب و تقسیم.
+- **کامل.** هر 320 اتم واحد و 24 پیشوند در UCUM 2.3، خوانده‌شده از فایل رسمی و دست‌نخوردهٔ `ucum-essence.xml` که در crate گنجانده شده است.
+- **مطابق استاندارد.** تمام موارد مجموعه آزمون عملکردی UCUM را با موفقیت می‌گذراند: 558 مورد اعتبارسنجی، به همراه نام‌های نمایشی، تبدیل‌ها، ضرب و تقسیم. تنها استثنا مورد تبدیل 3-124 است که مقدار قدیمی `[mu_0]` را انتظار دارد.
 - **صفر وابستگی.** بدون وابستگی زمان اجرا (تنها dev-dependency برای بنچمارک‌ها `criterion` است)، بدون کد `unsafe` و بدون panic روی هیچ ورودی (تضمین‌شده با clippy).
 - **دقیق.** ضرایب اعشاری به‌طور دقیق ترکیب می‌شوند، بنابراین `1 [in_i]` دقیقاً برابر `2.54 cm` و `1 [ft_i]` دقیقاً برابر `12 [in_i]` است.
 - **خطاهای راهنما.** خطاهای تایپ‌شده دارای موقعیت بایت هستند، مانند `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **جدول UCUM مشمول این مجوزها نیست.** فایل `ucum-core/data/ucum-essence.xml` همان UCUM Work است. متن مجوز آن به زبان اصلی انگلیسی:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

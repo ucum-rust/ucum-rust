@@ -4,8 +4,8 @@ Rust में पूरा आधिकारिक UCUM तालिका आ
 
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) लागू करेला, ऊ कोड प्रणाली जेकरा HL7 FHIR, LOINC आ प्रयोगशाला प्रणाली `mg/dL`, `10*3/uL`, `mm[Hg]` आ `Cel` जइसन इकाई के आदान-प्रदान खातिर उपयोग करेलीं। ई इकाई व्यंजक के पार्स आ सत्यापित करेला, कैनोनिकल रूप में बदलेला, सममापनीयता (commensurability) जाँचेला आ मान के रूपांतरित करेला, जवना में गैर-अनुपातिक पैमाना वाला विशेष इकाई आ मनमानी इकाई (arbitrary units) भी शामिल बा।
 
-- **पूरा।** UCUM 2.2 के सगरी 312 इकाई परमाणु आ 24 उपसर्ग, क्रेट में समाहित आधिकारिक, अपरिवर्तित `ucum-essence.xml` से पढ़ल गइल।
-- **अनुरूप।** UCUM कार्यात्मक परीक्षण सूट के हर केस पास करेला: 558 सत्यापन केस, आ साथ ही प्रदर्शन नाम, रूपांतरण, गुणा आ भाग।
+- **पूरा।** UCUM 2.3 के सगरी 320 इकाई परमाणु आ 24 उपसर्ग, क्रेट में समाहित आधिकारिक, अपरिवर्तित `ucum-essence.xml` से पढ़ल गइल।
+- **अनुरूप।** UCUM कार्यात्मक परीक्षण सूट के हर केस पास करेला: 558 सत्यापन केस, आ साथ ही प्रदर्शन नाम, रूपांतरण, गुणा आ भाग। एकमात्र अपवाद रूपांतरण केस 3-124 बा, जवन `[mu_0]` के पुरान मान के उम्मीद करेला।
 - **शून्य निर्भरता।** कोनो रनटाइम निर्भरता नइखे (बेंचमार्क खातिर खाली `criterion` dev-dependency बा), कोनो `unsafe` कोड नइखे आ कवनो इनपुट पर panic नइखे (clippy से लागू)।
 - **सटीक।** दशमलव गुणक ठीक-ठीक मिलेला, एह से `1 [in_i]` ठीक `2.54 cm` आ `1 [ft_i]` ठीक `12 [in_i]` बा।
 - **मददगार त्रुटि।** टाइप कइल त्रुटि में बाइट स्थिति रहेला, जइसे `missing '.' or '/' operator at position 3`।
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM तालिका एह लाइसेंस के अंतर्गत नइखे।** `ucum-core/data/ucum-essence.xml` UCUM Work ह। एकर लाइसेंस सूचना, मूल अंग्रेजी में:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

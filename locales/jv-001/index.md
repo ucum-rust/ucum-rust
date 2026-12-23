@@ -4,8 +4,8 @@ Urai, validasi, kanonisasi, lan konversi ékan ukuran ing Rust, nganggo tabel re
 
 **ucum-rust** ngetrapaké [Unified Code for Units of Measure](https://ucum.org/) (UCUM), yaiku sistem kodhe sing digunakaké déning HL7 FHIR, LOINC, lan sistem laboratorium kanggo ijol-ijolan ékan kaya `mg/dL`, `10*3/uL`, `mm[Hg]`, lan `Cel`. Pustaka iki ngurai lan mvalidasi èksprèsi ékan, nyuda menyang wujud kanonis, mriksa kasapadanan ukuran (commensurability), lan ngonversi biji, kalebu ékan mirunggan ing skala dudu rasio lan ékan arbiter.
 
-- **Pepak.** Kabèh 312 atom ékan lan 24 ater-ater saka UCUM 2.2, diwaca saka berkas resmi sing ora diowahi `ucum-essence.xml` sing ditanem ing crate.
-- **Miturut standar.** Lulus kabèh kasus ing suite uji fungsional UCUM: 558 kasus validasi, ditambah jeneng tampilan, konversi, ping-pingan, lan paran-paran.
+- **Pepak.** Kabèh 320 atom ékan lan 24 ater-ater saka UCUM 2.3, diwaca saka berkas resmi sing ora diowahi `ucum-essence.xml` sing ditanem ing crate.
+- **Miturut standar.** Lulus kabèh kasus ing suite uji fungsional UCUM: 558 kasus validasi, ditambah jeneng tampilan, konversi, ping-pingan, lan paran-paran. Siji-sijiné pangecualian, kasus konversi 3-124, ngarepaké nilai `[mu_0]` sing wis lawas.
 - **Tanpa dependensi.** Ora ana dependensi runtime (siji-sijiné dependensi pangembangan mung `criterion` kanggo benchmark), ora ana kodhe `unsafe`, lan ora ana panic kanggo input apa waé (dijaga déning clippy).
 - **Tliti.** Faktor desimal digabungaké kanthi persis, mulané `1 [in_i]` persis `2.54 cm` lan `1 [ft_i]` persis `12 [in_i]`.
 - **Kasalahan sing mbiyantu.** Kasalahan mawa jinis ngemot posisi bita, contoné `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Kodhe ing répositori iki dilisènsikaké miturut pilihan sampeyan ing ngisor [M
 
 **Tabel UCUM ora kalebu ing lisènsi kasebut.** `ucum-core/data/ucum-essence.xml` iku UCUM Work. Wara-wara lisènsiné, ing basa Inggris asliné:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

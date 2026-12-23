@@ -4,8 +4,8 @@ Analizza, ivvalida, kanonizza u ikkonverti l-unitajiet ta' kejl f'Rust, bit-tabe
 
 **ucum-rust** jimplimenta l-[Unified Code for Units of Measure](https://ucum.org/) (UCUM), is-sistema ta' kodiċijiet li jużaw HL7 FHIR, LOINC u sistemi tal-laboratorji biex jiskambjaw unitajiet bħal `mg/dL`, `10*3/uL`, `mm[Hg]` u `Cel`. Jipparseja u jivvalida l-espressjonijiet tal-unitajiet, inaqqashom għall-forma kanonika, jittestja l-kommensurabbiltà u jikkonverti l-valuri, inklużi unitajiet speċjali fuq skali mhux proporzjonali u unitajiet arbitrarji.
 
-- **Komplut.** L-312 atomu ta' unitajiet u l-24 prefiss kollha tal-UCUM 2.2, moqrija mill-fajl uffiċjali u mhux mibdul `ucum-essence.xml`, li huwa inkorporat fil-crate.
-- **Konformi.** Jgħaddi minn kull każ fis-suite ta' testijiet funzjonali tal-UCUM: 558 każ ta' validazzjoni, flimkien ma' ismijiet tal-wiri, konverżjonijiet, multiplikazzjoni u diviżjoni.
+- **Komplut.** L-320 atomu ta' unitajiet u l-24 prefiss kollha tal-UCUM 2.3, moqrija mill-fajl uffiċjali u mhux mibdul `ucum-essence.xml`, li huwa inkorporat fil-crate.
+- **Konformi.** Jgħaddi minn kull każ fis-suite ta' testijiet funzjonali tal-UCUM: 558 każ ta' validazzjoni, flimkien ma' ismijiet tal-wiri, konverżjonijiet, multiplikazzjoni u diviżjoni. L-unika eċċezzjoni, il-każ ta' konverżjoni 3-124, jistenna valur antikwat ta' `[mu_0]`.
 - **Żero dipendenzi.** L-ebda dipendenza runtime (l-unika dipendenza tal-iżvilupp hija `criterion` għall-benchmarks), l-ebda kodiċi `unsafe` u l-ebda panic fuq ebda input (infurzat minn clippy).
 - **Preċiż.** Il-fatturi deċimali jingħaqdu b'eżattezza, hekk li `1 [in_i]` huwa eżattament `2.54 cm` u `1 [ft_i]` huwa eżattament `12 [in_i]`.
 - **Żbalji utli.** L-iżbalji b'tip jinkludu l-pożizzjoni tal-bytes, bħal `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Il-kodiċi f'dan ir-repożitorju huwa liċenzjat skont l-għażla tiegħek taħt
 
 **It-tabella UCUM mhijiex taħt dawk il-liċenzji.** `ucum-core/data/ucum-essence.xml` hija l-UCUM Work. L-avviż tal-liċenzja tagħha, bl-Ingliż oriġinali:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

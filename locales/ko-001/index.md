@@ -4,8 +4,8 @@ Rust에서 측정 단위를 파싱, 검증, 정규화, 변환합니다. 공식 U
 
 **ucum-rust**는 [Unified Code for Units of Measure](https://ucum.org/)(UCUM, 측정 단위 통합 코드)를 구현합니다. UCUM은 HL7 FHIR, LOINC, 검사실 시스템이 `mg/dL`, `10*3/uL`, `mm[Hg]`, `Cel` 같은 단위를 주고받을 때 쓰는 코드 체계입니다. 단위 표현식을 파싱하고 검증하며, 정규 형식으로 줄이고, 동일 차원 여부(commensurability)를 검사하고, 비비례 척도의 특수 단위와 임의 단위를 포함해 값을 변환합니다.
 
-- **완전함.** UCUM 2.2의 단위 원자 312개와 접두사 24개를 모두 담았으며, 크레이트에 내장된 공식 원본 `ucum-essence.xml`에서 수정 없이 읽습니다.
-- **적합성.** UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 558개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다.
+- **완전함.** UCUM 2.3의 단위 원자 320개와 접두사 24개를 모두 담았으며, 크레이트에 내장된 공식 원본 `ucum-essence.xml`에서 수정 없이 읽습니다.
+- **적합성.** UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 558개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다. 유일한 예외인 변환 케이스 3-124는 `[mu_0]`의 오래된 값을 기대합니다.
 - **의존성 없음.** 런타임 의존성이 없고(개발 의존성은 벤치마크용 `criterion` 하나뿐), `unsafe` 코드도 없으며, 어떤 입력에도 패닉이 발생하지 않습니다(clippy로 강제).
 - **정밀함.** 십진 계수를 정확하게 결합하므로 `1 [in_i]`는 정확히 `2.54 cm`이고 `1 [ft_i]`는 정확히 `12 [in_i]`입니다.
 - **친절한 오류.** 타입이 있는 오류에 `missing '.' or '/' operator at position 3`처럼 바이트 위치가 포함됩니다.
@@ -120,8 +120,8 @@ make publish                          # 웹사이트 서브트리를 pages 저�
 
 **UCUM 표는 위 라이선스의 적용 대상이 아닙니다.** `ucum-core/data/ucum-essence.xml`은 UCUM Work입니다. 해당 라이선스 고지는 영어 원문 그대로 다음과 같습니다.
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

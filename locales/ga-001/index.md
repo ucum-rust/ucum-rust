@@ -4,8 +4,8 @@ Parsáil, bailíochtaigh, canónaigh agus tiontaigh aonaid tomhais i Rust, leis 
 
 Cuireann **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) i bhfeidhm — an córas cód a úsáideann HL7 FHIR, LOINC agus córais saotharlainne chun aonaid ar nós `mg/dL`, `10*3/uL`, `mm[Hg]` agus `Cel` a mhalartú. Déanann sé nathanna aonad a pharsáil agus a bhailíochtú, iad a laghdú go foirm chanónach, comhthomhaisíocht a thástáil, agus luachanna a thiontú, lena n-áirítear aonaid speisialta ar scálaí neamh-chóimheasa agus aonaid threallacha.
 
-- **Iomlán.** Gach 312 adamh aonaid agus 24 réimír de UCUM 2.2, léite ón gcomhad oifigiúil neamhathraithe `ucum-essence.xml`, atá leabaithe sa crate.
-- **Comhlíontach.** Éiríonn le gach cás i sraith tástálacha feidhmiúla UCUM: 558 cás bailíochtaithe, chomh maith le hainmneacha taispeána, tiontuithe, iolrú agus roinnt.
+- **Iomlán.** Gach 320 adamh aonaid agus 24 réimír de UCUM 2.3, léite ón gcomhad oifigiúil neamhathraithe `ucum-essence.xml`, atá leabaithe sa crate.
+- **Comhlíontach.** Éiríonn le gach cás i sraith tástálacha feidhmiúla UCUM: 558 cás bailíochtaithe, chomh maith le hainmneacha taispeána, tiontuithe, iolrú agus roinnt. Is é cás tiontaithe 3-124 an t-aon eisceacht: tá sé ag súil le luach `[mu_0]` atá as dáta.
 - **Gan spleáchais.** Gan spleáchais am rite (is é `criterion` an t-aon spleáchas forbartha le haghaidh tagarmharcanna), gan cód `unsafe`, agus gan aon panic ar aon ionchur (curtha i bhfeidhm ag clippy).
 - **Beacht.** Déantar fachtóirí deachúlacha a chomhcheangal go beacht, ionas gur `2.54 cm` go díreach é `1 [in_i]` agus gur `12 [in_i]` go díreach é `1 [ft_i]`.
 - **Earráidí cabhracha.** Tá suíomhanna beart ag earráidí clóscríofa, mar shampla `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Tá an cód sa stór seo ceadúnaithe faoi do rogha de [MIT License](../../LICEN
 
 **Níl tábla UCUM faoi na ceadúnais sin.** Is é `ucum-core/data/ucum-essence.xml` an UCUM Work. A fhógra ceadúnais, sa Bhéarla bunaidh:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

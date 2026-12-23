@@ -4,8 +4,8 @@ Analiza, valida, canonicaliza y convierte unidades de medida en Rust, con la tab
 
 **ucum-rust** implementa el [Código Unificado para Unidades de Medida](https://ucum.org/) (Unified Code for Units of Measure, UCUM), el sistema de códigos que HL7 FHIR, LOINC y los sistemas de laboratorio usan para intercambiar unidades como `mg/dL`, `10*3/uL`, `mm[Hg]` y `Cel`. Analiza y valida expresiones de unidades, las reduce a su forma canónica, comprueba su conmensurabilidad y convierte valores, incluidas las unidades especiales de escalas no proporcionales y las unidades arbitrarias.
 
-- **Completa.** Los 312 átomos de unidad y los 24 prefijos de UCUM 2.2, leídos del archivo oficial `ucum-essence.xml`, sin modificar, que está incluido en el crate.
-- **Conforme.** Pasa todos los casos de la suite funcional de pruebas de UCUM: 558 casos de validación, además de nombres para mostrar, conversión, multiplicación y división.
+- **Completa.** Los 320 átomos de unidad y los 24 prefijos de UCUM 2.3, leídos del archivo oficial `ucum-essence.xml`, sin modificar, que está incluido en el crate.
+- **Conforme.** Pasa todos los casos de la suite funcional de pruebas de UCUM: 558 casos de validación, además de nombres para mostrar, conversión, multiplicación y división. La única excepción, el caso de conversión 3-124, espera un valor obsoleto de `[mu_0]`.
 - **Cero dependencias.** Sin dependencias de ejecución (la única dependencia de desarrollo es `criterion`, para benchmarks), sin código `unsafe` y sin pánicos (panic) con ninguna entrada (lo exige clippy).
 - **Precisa.** Los factores decimales se combinan de forma exacta, así que `1 [in_i]` es exactamente `2.54 cm` y `1 [ft_i]` es exactamente `12 [in_i]`.
 - **Errores útiles.** Los errores tipados incluyen posiciones en bytes, como `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ El código de este repositorio se licencia bajo cualquiera de las siguientes lic
 
 **La tabla UCUM no está bajo esas licencias.** `ucum-core/data/ucum-essence.xml` es la obra UCUM (UCUM Work). Su aviso de licencia, en el inglés original:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

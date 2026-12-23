@@ -106,11 +106,11 @@ fn info_search_table_license_version() {
     let u_start = lines.iter().position(|l| *l == "  \"units\": [").unwrap() + 1;
     let u_end = u_start + lines[u_start..].iter().position(|l| *l == "  ]").unwrap();
     let unit_lines = &lines[u_start..u_end];
-    assert_eq!(unit_lines.len(), 312);
-    assert!(unit_lines[..311].iter().all(|l| l.ends_with("},")));
-    assert!(unit_lines[311].ends_with('}'));
+    assert_eq!(unit_lines.len(), 320);
+    assert!(unit_lines[..319].iter().all(|l| l.ends_with("},")));
+    assert!(unit_lines[319].ends_with('}'));
     assert!(stdout(&ucum(&["license"])).contains("UCUM License"));
-    assert!(stdout(&ucum(&["--version"])).contains("UCUM 2.2"));
+    assert!(stdout(&ucum(&["--version"])).contains("UCUM 2.3"));
 }
 
 #[test]
@@ -171,4 +171,10 @@ fn info_describes_a_code_that_is_an_atom_and_a_prefix() {
     assert!(out.contains("name:          milli"), "{out}");
     assert!(!stdout(&ucum(&["info", "k"])).starts_with('\n'));
     assert!(!stdout(&ucum(&["info", "[in_i]"])).contains("prefix:"));
+}
+
+#[test]
+fn the_phot_is_ten_thousand_lux() {
+    // UCUM 2.2 had 1e-4 here; 2.3 corrected it.
+    assert_eq!(stdout(&ucum(&["convert", "1", "ph", "lx"])), "10000\n");
 }

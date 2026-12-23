@@ -4,8 +4,8 @@ Rust में माप की इकाइयों को पार्स क
 
 **ucum-rust** [माप की इकाइयों के लिए एकीकृत कोड](https://ucum.org/) (Unified Code for Units of Measure, UCUM) को लागू करता है। यह वह कोड प्रणाली है जिसका उपयोग HL7 FHIR, LOINC और प्रयोगशाला प्रणालियाँ `mg/dL`, `10*3/uL`, `mm[Hg]` और `Cel` जैसी इकाइयों के आदान-प्रदान के लिए करती हैं। यह इकाई व्यंजकों को पार्स और सत्यापित करता है, उन्हें मानक रूप में बदलता है, सममेयता जाँचता है और मानों को रूपांतरित करता है, जिनमें गैर-अनुपाती पैमानों वाली विशेष इकाइयाँ और स्वेच्छ इकाइयाँ भी शामिल हैं।
 
-- **पूर्ण।** UCUM 2.2 के सभी 312 इकाई परमाणु और 24 उपसर्ग, जो crate में शामिल आधिकारिक और अपरिवर्तित `ucum-essence.xml` से पढ़े जाते हैं।
-- **मानक के अनुरूप।** UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 558 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग।
+- **पूर्ण।** UCUM 2.3 के सभी 320 इकाई परमाणु और 24 उपसर्ग, जो crate में शामिल आधिकारिक और अपरिवर्तित `ucum-essence.xml` से पढ़े जाते हैं।
+- **मानक के अनुरूप।** UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 558 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग। एकमात्र अपवाद रूपांतरण मामला 3-124 है, जो `[mu_0]` के पुराने मान की अपेक्षा करता है।
 - **शून्य निर्भरताएँ।** कोई रनटाइम निर्भरता नहीं (एकमात्र विकास निर्भरता बेंचमार्क के लिए `criterion` है), कोई `unsafe` कोड नहीं, और किसी भी इनपुट पर panic नहीं (clippy द्वारा लागू)।
 - **सटीक।** दशमलव गुणक बिल्कुल सटीक रूप से जोड़े जाते हैं, इसलिए `1 [in_i]` ठीक `2.54 cm` है और `1 [ft_i]` ठीक `12 [in_i]` है।
 - **उपयोगी त्रुटियाँ।** टाइप की गई त्रुटियों में बाइट स्थिति होती है, जैसे `missing '.' or '/' operator at position 3`।
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM तालिका इन लाइसेंसों के अंतर्गत नहीं है।** `ucum-core/data/ucum-essence.xml` UCUM कृति (UCUM Work) है। इसकी लाइसेंस सूचना, मूल अंग्रेज़ी में:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

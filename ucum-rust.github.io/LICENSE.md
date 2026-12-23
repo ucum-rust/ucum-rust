@@ -21,7 +21,7 @@ need not say which. Until this change the site was `Apache-2.0` only.
 
 - **The UCUM table** that the unit browser displays is the UCUM Work,
   copyright Regenstrief Institute, Inc., under the
-  [UCUM License, Version 1.1](https://unitsofmeasure.org/license). It is
+  [UCUM License, Version 1.2](https://unitsofmeasure.org/license). It is
   shown unmodified, and none of the licenses above extends to it.
 - **Third-party packages** (the Lily Design System and others) keep their
   own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

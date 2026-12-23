@@ -5,7 +5,7 @@ description: Use the ucum crate or the ucum CLI to validate, canonicalize, compa
 
 # Using ucum-rust
 
-The `ucum` crate implements UCUM 2.2 with zero third-party dependencies by default.
+The `ucum` crate implements UCUM 2.3 with zero third-party dependencies by default.
 Features: `fake` (`ucum::fake`), `cli` (`ucum::cli`), `full`. Logic: `ucum-core`.
 CLI binary: `ucum`, from the `ucum-cli` crate. Fake data: the `ucum-fake` crate.
 

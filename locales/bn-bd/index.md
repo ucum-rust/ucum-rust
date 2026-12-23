@@ -4,8 +4,8 @@ Rust-এ পরিমাপ একক পার্স, যাচাই, ক্�
 
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) বাস্তবায়ন করে। এটি এমন একটি কোড সিস্টেম, যা HL7 FHIR, LOINC ও ল্যাবরেটরি সিস্টেম `mg/dL`, `10*3/uL`, `mm[Hg]` ও `Cel`-এর মতো একক আদান-প্রদানে ব্যবহার করে। এটি এককের এক্সপ্রেশন পার্স ও যাচাই করে, সেগুলোকে ক্যানোনিক্যাল রূপে নামিয়ে আনে, পরিমাপ-সামঞ্জস্য (commensurability) পরীক্ষা করে এবং মান কনভার্ট করে, যার মধ্যে অ-অনুপাত স্কেলের বিশেষ একক ও নির্বিচার (arbitrary) একক অন্তর্ভুক্ত।
 
-- **সম্পূর্ণ।** UCUM 2.2-এর সবকটি ৩১২টি একক অ্যাটম ও ২৪টি প্রিফিক্স, অফিসিয়াল ও অপরিবর্তিত `ucum-essence.xml` থেকে পড়া, যা ক্রেটের ভেতরেই এমবেড করা আছে।
-- **নিয়মসম্মত।** UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৫৮টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ।
+- **সম্পূর্ণ।** UCUM 2.3-এর সবকটি ৩২০টি একক অ্যাটম ও ২৪টি প্রিফিক্স, অফিসিয়াল ও অপরিবর্তিত `ucum-essence.xml` থেকে পড়া, যা ক্রেটের ভেতরেই এমবেড করা আছে।
+- **নিয়মসম্মত।** UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৫৮টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ। একমাত্র ব্যতিক্রম কনভার্শন কেস 3-124, যা `[mu_0]`-এর পুরোনো মান আশা করে।
 - **শূন্য নির্ভরতা।** কোনো রানটাইম নির্ভরতা নেই (একমাত্র dev-নির্ভরতা বেঞ্চমার্কের জন্য `criterion`), কোনো `unsafe` কোড নেই, এবং কোনো ইনপুটেই প্যানিক (panic) হয় না (clippy দিয়ে নিশ্চিত করা)।
 - **নিখুঁত।** দশমিক গুণকগুলো সুনির্দিষ্টভাবে যুক্ত হয়, তাই `1 [in_i]` ঠিক `2.54 cm` এবং `1 [ft_i]` ঠিক `12 [in_i]`।
 - **সহায়ক ত্রুটিবার্তা।** টাইপযুক্ত ত্রুটিতে বাইট অবস্থান থাকে, যেমন `missing '.' or '/' operator at position 3`।
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM টেবিল ওই লাইসেন্সগুলোর অধীনে নয়।** `ucum-core/data/ucum-essence.xml` হলো UCUM Work। এর লাইসেন্স বিজ্ঞপ্তি মূল ইংরেজিতে:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

@@ -286,7 +286,7 @@ impl Ucum {
         &self.version
     }
 
-    /// The revision date of the loaded table, e.g. `2024-06-17`.
+    /// The revision date of the loaded table, e.g. `2026-12-08`.
     pub fn revision_date(&self) -> &str {
         &self.revision_date
     }

@@ -4,8 +4,8 @@
 
 **ucum-rust** એ [Unified Code for Units of Measure](https://ucum.org/) (UCUM) નો અમલ કરે છે — તે કોડ સિસ્ટમ જેનો ઉપયોગ HL7 FHIR, LOINC અને પ્રયોગશાળા પ્રણાલીઓ `mg/dL`, `10*3/uL`, `mm[Hg]` અને `Cel` જેવા એકમોના વિનિમય માટે કરે છે. તે એકમ અભિવ્યક્તિઓનું પદચ્છેદન અને માન્યતા ચકાસે છે, તેમને કેનોનિકલ સ્વરૂપમાં લાવે છે, સમમાપતા (commensurability) ચકાસે છે અને મૂલ્યોનું રૂપાંતરણ કરે છે, જેમાં બિન-પ્રમાણસર માપદંડો પરના વિશિષ્ટ એકમો અને મનસ્વી એકમોનો સમાવેશ થાય છે.
 
-- **સંપૂર્ણ.** UCUM 2.2 ના તમામ 312 એકમ અણુઓ અને 24 ઉપસર્ગો, crate માં સમાવિષ્ટ સત્તાવાર, અપરિવર્તિત `ucum-essence.xml` માંથી વાંચેલા.
-- **અનુરૂપ.** UCUM ફંક્શનલ ટેસ્ટ સ્યુટના દરેક કેસને પાસ કરે છે: 558 માન્યતા કેસ, ઉપરાંત ડિસ્પ્લે નામો, રૂપાંતરણ, ગુણાકાર અને ભાગાકાર.
+- **સંપૂર્ણ.** UCUM 2.3 ના તમામ 320 એકમ અણુઓ અને 24 ઉપસર્ગો, crate માં સમાવિષ્ટ સત્તાવાર, અપરિવર્તિત `ucum-essence.xml` માંથી વાંચેલા.
+- **અનુરૂપ.** UCUM ફંક્શનલ ટેસ્ટ સ્યુટના દરેક કેસને પાસ કરે છે: 558 માન્યતા કેસ, ઉપરાંત ડિસ્પ્લે નામો, રૂપાંતરણ, ગુણાકાર અને ભાગાકાર. એકમાત્ર અપવાદ રૂપાંતરણ કેસ 3-124 છે, જે `[mu_0]` ના જૂના મૂલ્યની અપેક્ષા રાખે છે.
 - **શૂન્ય નિર્ભરતાઓ.** કોઈ રનટાઈમ નિર્ભરતા નથી (બેન્ચમાર્ક માટે માત્ર `criterion` dev-dependency છે), કોઈ `unsafe` કોડ નથી, અને કોઈપણ ઇનપુટ પર panic થતું નથી (clippy દ્વારા અમલી).
 - **ચોક્કસ.** દશાંશ પરિબળો ચોકસાઈપૂર્વક જોડાય છે, તેથી `1 [in_i]` બરાબર `2.54 cm` અને `1 [ft_i]` બરાબર `12 [in_i]` થાય છે.
 - **મદદરૂપ ભૂલો.** ટાઈપ કરેલી ભૂલોમાં બાઈટ સ્થાન હોય છે, જેમ કે `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM કોષ્ટક આ લાઈસન્સ હેઠળ નથી.** `ucum-core/data/ucum-essence.xml` એ UCUM Work છે. તેની લાઈસન્સ સૂચના, મૂળ અંગ્રેજીમાં:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

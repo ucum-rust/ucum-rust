@@ -4,8 +4,8 @@ Phân tích cú pháp, xác thực, chuẩn hóa và quy đổi đơn vị đo l
 
 **ucum-rust** triển khai [Unified Code for Units of Measure](https://ucum.org/) (Bộ mã thống nhất cho đơn vị đo lường, UCUM), hệ thống mã mà HL7 FHIR, LOINC và các hệ thống xét nghiệm dùng để trao đổi các đơn vị như `mg/dL`, `10*3/uL`, `mm[Hg]` và `Cel`. Nó phân tích cú pháp và xác thực biểu thức đơn vị, rút gọn chúng về dạng chuẩn, kiểm tra tính tương thích về thứ nguyên và quy đổi giá trị, kể cả các đơn vị đặc biệt trên thang không theo tỉ lệ và các đơn vị tùy ý.
 
-- **Đầy đủ.** Toàn bộ 312 nguyên tử đơn vị và 24 tiền tố của UCUM 2.2, được đọc từ tệp `ucum-essence.xml` chính thức, chưa sửa đổi, được nhúng sẵn trong crate.
-- **Tuân thủ.** Vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 558 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia.
+- **Đầy đủ.** Toàn bộ 320 nguyên tử đơn vị và 24 tiền tố của UCUM 2.3, được đọc từ tệp `ucum-essence.xml` chính thức, chưa sửa đổi, được nhúng sẵn trong crate.
+- **Tuân thủ.** Vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 558 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia. Ngoại lệ duy nhất là ca quy đổi 3-124, vốn mong đợi một giá trị đã lỗi thời của `[mu_0]`.
 - **Không phụ thuộc.** Không có phụ thuộc khi chạy (phụ thuộc phát triển duy nhất là `criterion`, dùng cho benchmark), không có mã `unsafe` và không bao giờ panic với bất kỳ đầu vào nào (do clippy bắt buộc).
 - **Chính xác.** Các hệ số thập phân được kết hợp một cách chính xác tuyệt đối, nên `1 [in_i]` đúng bằng `2.54 cm` và `1 [ft_i]` đúng bằng `12 [in_i]`.
 - **Lỗi hữu ích.** Các lỗi có kiểu cụ thể kèm vị trí theo byte, chẳng hạn `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ Mã nguồn trong kho này được cấp phép theo bất kỳ một trong các
 
 **Bảng UCUM không thuộc các giấy phép đó.** `ucum-core/data/ucum-essence.xml` là UCUM Work. Thông báo giấy phép của nó, bằng tiếng Anh gốc:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

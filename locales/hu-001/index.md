@@ -4,8 +4,8 @@ Elemezzen, ellenőrizzen, kanonizáljon és váltson át mértékegységeket Rus
 
 A **ucum-rust** a [Unified Code for Units of Measure](https://ucum.org/) (UCUM) szabványt valósítja meg — azt a kódrendszert, amelyet a HL7 FHIR, a LOINC és a laboratóriumi rendszerek használnak olyan mértékegységek cseréjére, mint a `mg/dL`, `10*3/uL`, `mm[Hg]` és `Cel`. Elemzi és ellenőrzi a mértékegység-kifejezéseket, kanonikus alakra hozza őket, vizsgálja az összemérhetőséget, és átváltja az értékeket, beleértve a nem arányossági skálán lévő speciális egységeket és a tetszőleges egységeket is.
 
-- **Teljes.** A UCUM 2.2 mind a 312 egységatomja és 24 prefixuma, a crate-be ágyazott, hivatalos és változatlan `ucum-essence.xml` fájlból beolvasva.
-- **Szabványkövető.** A UCUM funkcionális tesztkészletének minden esetét teljesíti: 558 ellenőrzési esetet, továbbá a megjelenítési neveket, az átváltásokat, a szorzást és az osztást.
+- **Teljes.** A UCUM 2.3 mind a 320 egységatomja és 24 prefixuma, a crate-be ágyazott, hivatalos és változatlan `ucum-essence.xml` fájlból beolvasva.
+- **Szabványkövető.** A UCUM funkcionális tesztkészletének minden esetét teljesíti: 558 ellenőrzési esetet, továbbá a megjelenítési neveket, az átváltásokat, a szorzást és az osztást. Az egyetlen kivétel a 3-124 átváltási eset, amely a `[mu_0]` elavult értékét várja.
 - **Nulla függőség.** Nincsenek futásidejű függőségek (az egyetlen fejlesztői függőség a `criterion` a teljesítménymérésekhez), nincs `unsafe` kód, és semmilyen bemenetre nem pánikol (clippy által kikényszerítve).
 - **Pontos.** A tizes alapú szorzók pontosan egyesülnek, így `1 [in_i]` pontosan `2.54 cm`, `1 [ft_i]` pedig pontosan `12 [in_i]`.
 - **Segítőkész hibák.** A típusos hibák tartalmazzák a bájtpozíciókat, például: `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ A tárolóban található kód az Ön választása szerint az alábbiak valamely
 
 **A UCUM-táblázat nem tartozik ezek hatálya alá.** A `ucum-core/data/ucum-essence.xml` a UCUM Work. Licencnyilatkozata az eredeti angol szöveggel:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

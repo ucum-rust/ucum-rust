@@ -2,7 +2,7 @@
 //!
 //! The crate embeds the official file byte for byte (`ucum-core/data/ucum-essence.xml`)
 //! and reads it when the registry is first used. The table's content is the
-//! UCUM Work, used under the UCUM License, Version 1.1
+//! UCUM Work, used under the UCUM License, Version 1.2
 //! (`ucum-core/data/UCUM-LICENSE.md`, <https://unitsofmeasure.org/license>); it is not
 //! modified, and no derivative table is shipped.
 
@@ -15,7 +15,7 @@ pub const ESSENCE_XML: &str = include_str!("../data/ucum-essence.xml");
 /// The notice the UCUM License requires alongside the table: copyright,
 /// license reference, disclaimer, and license URL (spec/07 rule 2). This is
 /// the boilerplate from the license's appendix.
-pub const UCUM_COPYRIGHT_NOTICE: &str = "Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved. Licensed under the UCUM License, Version 1.1 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at https://unitsofmeasure.org/license. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.";
+pub const UCUM_COPYRIGHT_NOTICE: &str = "Copyright © Regenstrief Institute, Inc. All rights reserved. Licensed under the UCUM License (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at https://unitsofmeasure.org/license. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.";
 
 /// A prefix such as `k` (kilo) or `Ki` (kibi).
 #[derive(Debug, Clone, PartialEq)]
@@ -270,8 +270,8 @@ mod tests {
     #[test]
     fn embedded_table_parses() {
         let essence = parse(ESSENCE_XML).unwrap();
-        assert_eq!(essence.version, "2.2");
-        assert_eq!(essence.revision_date, "2024-06-17");
+        assert_eq!(essence.version, "2.3");
+        assert_eq!(essence.revision_date, "2026-12-08");
         assert_eq!(essence.prefixes.len(), 20 + 4); // SI and binary
         assert_eq!(essence.atoms.iter().filter(|a| a.is_base).count(), 7);
         assert!(essence.atoms.len() > 300);

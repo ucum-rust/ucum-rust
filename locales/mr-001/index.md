@@ -4,8 +4,8 @@
 
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) लागू करते — ही अशी कोड प्रणाली आहे जी HL7 FHIR, LOINC आणि प्रयोगशाळा प्रणाली `mg/dL`, `10*3/uL`, `mm[Hg]` आणि `Cel` सारख्या एककांच्या देवाणघेवाणीसाठी वापरतात. हे एकक अभिव्यक्तींचे पार्सिंग आणि वैधता तपासणी करते, त्यांना प्रमाणित रूपात आणते, सममापता (commensurability) तपासते आणि मूल्यांचे रूपांतरण करते, ज्यात प्रमाणबाह्य मापनांवरील विशेष एकके आणि स्वैर एककांचा (arbitrary units) समावेश आहे.
 
-- **संपूर्ण.** UCUM 2.2 चे सर्व 312 एकक अणू आणि 24 उपसर्ग, क्रेटमध्ये समाविष्ट केलेल्या अधिकृत, अपरिवर्तित `ucum-essence.xml` मधून वाचलेले.
-- **नियमानुकूल.** UCUM कार्यात्मक चाचणी संचातील प्रत्येक केस उत्तीर्ण होते: 558 वैधता चाचण्या, तसेच प्रदर्शन नावे, रूपांतरणे, गुणाकार आणि भागाकार.
+- **संपूर्ण.** UCUM 2.3 चे सर्व 320 एकक अणू आणि 24 उपसर्ग, क्रेटमध्ये समाविष्ट केलेल्या अधिकृत, अपरिवर्तित `ucum-essence.xml` मधून वाचलेले.
+- **नियमानुकूल.** UCUM कार्यात्मक चाचणी संचातील प्रत्येक केस उत्तीर्ण होते: 558 वैधता चाचण्या, तसेच प्रदर्शन नावे, रूपांतरणे, गुणाकार आणि भागाकार. एकमेव अपवाद म्हणजे रूपांतरण केस 3-124, जी `[mu_0]` च्या जुन्या मूल्याची अपेक्षा करते.
 - **शून्य अवलंबित्व.** कोणतेही रनटाइम अवलंबित्व नाही (बेंचमार्कसाठी फक्त `criterion` हे dev-dependency आहे), कोणताही `unsafe` कोड नाही, आणि कोणत्याही इनपुटवर panic होत नाही (clippy द्वारे लागू).
 - **अचूक.** दशांश घटक अचूकपणे एकत्रित केले जातात, त्यामुळे `1 [in_i]` बरोबर `2.54 cm` आणि `1 [ft_i]` बरोबर `12 [in_i]` असते.
 - **मदतगार त्रुटी.** टाइप केलेल्या त्रुटींमध्ये बाइट स्थान असते, जसे की `missing '.' or '/' operator at position 3`.
@@ -120,8 +120,8 @@ make publish                          # push the website subtree to the pages re
 
 **UCUM तक्ता या परवान्यांच्या अंतर्गत येत नाही.** `ucum-core/data/ucum-essence.xml` हे UCUM Work आहे. त्याची परवाना सूचना, मूळ इंग्रजीत:
 
-> Copyright 1999-2024 Regenstrief Institute, Inc. All rights reserved.
-> Licensed under the UCUM License, Version 1.1 (the "License"); you may not
+> Copyright © Regenstrief Institute, Inc. All rights reserved.
+> Licensed under the UCUM License (the "License"); you may not
 > use this file except in compliance with the License. You may obtain a copy
 > of the License at <https://unitsofmeasure.org/license>. Unless required by
 > applicable law or agreed to in writing, software distributed under the

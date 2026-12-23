@@ -86,13 +86,19 @@ for (const c of display) {
 // 3. All 30 UCUM conversion cases
 const conversion = cases('conversion');
 assert.equal(conversion.length, 30);
+// Case 3-124 expects the exact pre-2019 [mu_0]; UCUM 2.3 has the measured value
+// (spec/01 rule 3, ucum-core/tests/functional).
+const superseded = new Map([['3-124', { suite: '0.00125663706143591729538506', table: '0.00125663706127' }]]);
 for (const c of conversion) {
 	const res = ucum.convert(Number(c.value), c.srcUnit, c.dstUnit);
 	assert.equal(res.ok, true, `convert ${c.id}: ${res.error ?? ''}`);
+	const changed = superseded.get(c.id);
+	if (changed) assert.equal(c.outcome, changed.suite, `case ${c.id} changed in the suite`);
+	const outcome = changed?.table ?? c.outcome;
 	assert.equal(
-		matches(res.value!, c.outcome),
+		matches(res.value!, outcome),
 		true,
-		`convert ${c.id}: got ${res.value}, expected ${c.outcome}`
+		`convert ${c.id}: got ${res.value}, expected ${outcome}`
 	);
 }
 
