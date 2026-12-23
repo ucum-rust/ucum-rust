@@ -98,7 +98,7 @@ canonical:     0.0254 m
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, ২০২৬ | MIT; `thiserror`-এর ওপর নির্ভরশীল; বিল্ড টাইমে `roxmltree` দিয়ে XML পড়ে |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, ২০২৬ | Apache-2.0; FHIRPath-কেন্দ্রিক; `rust_decimal`, CLI, WASM; প্রায় এক ডজন নির্ভরতা |
-| **`ucum`** | 0.4.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; শূন্য নির্ভরতা; অফিসিয়াল টেবিল অপরিবর্তিত অবস্থায় এমবেড করে; সম্পূর্ণ ফাংশনাল টেস্ট স্যুট পাস করে |
+| **`ucum`** | 0.4.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; শূন্য নির্ভরতা; অফিসিয়াল টেবিল অপরিবর্তিত অবস্থায় এমবেড করে; সম্পূর্ণ ফাংশনাল টেস্ট স্যুট পাস করে |
 
 ## ডেভেলপমেন্ট
 

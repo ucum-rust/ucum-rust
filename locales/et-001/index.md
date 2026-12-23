@@ -98,7 +98,7 @@ Normatiivsed üksikasjad on kaustas [`spec/`](../../spec/README.md).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; sõltub paketist `thiserror`; loeb XML-i kompileerimisel `roxmltree` abil |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; suunatud FHIRPathile; `rust_decimal`, CLI, WASM; umbes tosin sõltuvust |
-| **`ucum`** | 0.4.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; null sõltuvust; sisaldab muutmata ametlikku tabelit; läbib kogu funktsionaalse testikomplekti |
+| **`ucum`** | 0.4.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; null sõltuvust; sisaldab muutmata ametlikku tabelit; läbib kogu funktsionaalse testikomplekti |
 
 ## Arendus
 

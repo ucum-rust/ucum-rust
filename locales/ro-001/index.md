@@ -98,7 +98,7 @@ Detaliile normative se află în [`spec/`](../../spec/README.md).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depinde de `thiserror`; citește XML cu `roxmltree` la compilare |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; orientat spre FHIRPath; `rust_decimal`, CLI, WASM; aproximativ o duzină de dependențe |
-| **`ucum`** | 0.4.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependențe; include tabelul oficial nemodificat; trece întreaga suită de teste funcționale |
+| **`ucum`** | 0.4.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependențe; include tabelul oficial nemodificat; trece întreaga suită de teste funcționale |
 
 ## Dezvoltare
 

@@ -7,6 +7,10 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-23
+
+The libraries are unchanged; this release adds Windows downloads.
+
 ### Added
 - Windows archives of the `ucum` command, for x64 and Arm, in each release,
   and a winget manifest for them (`make winget`). The programs need no Visual
