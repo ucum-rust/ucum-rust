@@ -7,6 +7,11 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.4.2] — 2026-12-23
+
+The libraries and the command work as in 0.4.1; this release updates their
+documentation.
+
 ### Added
 - Install directions for Homebrew and winget (coming soon).
 - `SECURITY.md`, which says how to report a vulnerability privately.

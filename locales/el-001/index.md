@@ -100,7 +100,7 @@ canonical:     0.0254 m
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT· εξαρτάται από το `thiserror`· διαβάζει την XML με `roxmltree` κατά τη μεταγλώττιση |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0· προσανατολισμένο στο FHIRPath· `rust_decimal`, CLI, WASM· περίπου δώδεκα εξαρτήσεις |
-| **`ucum`** | 0.4.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`· μηδέν εξαρτήσεις· ενσωματώνει τον αμετάβλητο επίσημο πίνακα· περνά όλη τη λειτουργική σουίτα δοκιμών |
+| **`ucum`** | 0.4.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`· μηδέν εξαρτήσεις· ενσωματώνει τον αμετάβλητο επίσημο πίνακα· περνά όλη τη λειτουργική σουίτα δοκιμών |
 
 ## Ανάπτυξη
 

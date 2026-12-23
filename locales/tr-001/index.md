@@ -100,7 +100,7 @@ Normatif ayrıntılar [`spec/`](../../spec/README.md) içindedir.
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; `thiserror` bağımlı; derleme zamanında XML'i `roxmltree` ile okur |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath odaklı; `rust_decimal`, CLI, WASM; yaklaşık bir düzine bağımlılık |
-| **`ucum`** | 0.4.1 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; sıfır bağımlılık; değiştirilmemiş resmî tabloyu gömer; tüm işlevsel test paketini geçer |
+| **`ucum`** | 0.4.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; sıfır bağımlılık; değiştirilmemiş resmî tabloyu gömer; tüm işlevsel test paketini geçer |
 
 ## Geliştirme
 
