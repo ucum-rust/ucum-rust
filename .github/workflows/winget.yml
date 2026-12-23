@@ -1,5 +1,6 @@
 # Installs a published release with winget, from the manifest bin/make-winget
-# writes, and runs it. Every release runs this; to run it again, use
+# writes, and runs it; for Arm, runs the file that winget would install, as the
+# Arm runner has no winget. Every release runs this; to run it again, use
 # `gh workflow run winget.yml -f tag=v1.2.3`.
 name: winget
 
@@ -22,13 +23,8 @@ permissions:
 
 jobs:
   install:
-    name: validate, install, and run (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        # winget installs the x64 program on one and the Arm program on the other.
-        os: [windows-latest, windows-11-arm]
-    runs-on: ${{ matrix.os }}
+    name: validate, install, and run
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -40,16 +36,6 @@ jobs:
         run: |
           gh release download "$TAG" --pattern '*-windows-msvc.zip.sha256' --dir target/release-sums
           bin/make-winget target/release-sums
-
-      # The Arm runner has no winget; this is Microsoft's way to install it.
-      - name: Install winget where it is missing
-        run: |
-          if (Get-Command winget -ErrorAction SilentlyContinue) { exit 0 }
-          $ErrorActionPreference = 'Stop'
-          $ProgressPreference = 'SilentlyContinue'
-          Install-Module Microsoft.WinGet.Client -RequiredVersion 1.30.320 -Repository PSGallery -Force
-          Repair-WinGetPackageManager -AllUsers
-          "$env:LOCALAPPDATA\Microsoft\WindowsApps" >> $env:GITHUB_PATH
 
       - name: Validate the manifest
         run: |
@@ -75,9 +61,37 @@ jobs:
           if ((ucum convert 1 '[in_i]' cm) -ne '2.54') { exit 1 }
 
       # Submit these to microsoft/winget-pkgs.
-      - if: matrix.os == 'windows-latest'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: winget-manifest
           path: target/winget/
           if-no-files-found: error
+
+  arm:
+    name: check and run the Arm program
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the release and write the manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$TAG" --pattern '*-windows-msvc.zip.sha256' --dir target/release-sums
+          gh release download "$TAG" --pattern '*-aarch64-pc-windows-msvc.zip' --dir target/release
+          bin/make-winget target/release-sums
+
+      - name: Check the archive against the manifest, and run the command
+        run: |
+          zip=$(echo target/release/ucum-*.zip)
+          sum=$(sha256sum "$zip" | cut -d' ' -f1 | tr 'a-f' 'A-F')
+          grep -A5 'Architecture: arm64' target/winget/manifests/u/ucum-rust/ucum/*/*.installer.yaml |
+            grep "InstallerSha256: $sum"
+          mkdir target/out
+          "$SYSTEMROOT/System32/tar.exe" -xf "$zip" -C target/out
+          target/out/*/ucum.exe --version
+          test "$(target/out/*/ucum.exe convert 1 '[in_i]' cm | tr -d '\r')" = 2.54

@@ -10,8 +10,8 @@ that a minor bump may break the API.
 ### Added
 - Install directions for Homebrew and winget (coming soon).
 - `SECURITY.md`, which says how to report a vulnerability privately.
-- CI runs the tests on Linux and Windows for Arm, and installs the winget
-  package on Arm.
+- CI runs the tests on Linux and Windows for Arm, and each release's Windows
+  program for Arm is run.
 
 ### Fixed
 - Website: the language and theme menus no longer open beyond the edge of a
