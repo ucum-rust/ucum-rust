@@ -41,6 +41,16 @@ jobs:
           gh release download "$TAG" --pattern '*-windows-msvc.zip.sha256' --dir target/release-sums
           bin/make-winget target/release-sums
 
+      # The Arm runner has no winget; this is Microsoft's way to install it.
+      - name: Install winget where it is missing
+        run: |
+          if (Get-Command winget -ErrorAction SilentlyContinue) { exit 0 }
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          Install-Module Microsoft.WinGet.Client -RequiredVersion 1.30.320 -Repository PSGallery -Force
+          Repair-WinGetPackageManager -AllUsers
+          "$env:LOCALAPPDATA\Microsoft\WindowsApps" >> $env:GITHUB_PATH
+
       - name: Validate the manifest
         run: |
           winget --version
