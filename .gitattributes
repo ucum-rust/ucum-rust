@@ -1,0 +1,4 @@
+# Check out the exact bytes on every platform. On Windows, Git could otherwise
+# change line endings in the embedded UCUM table, which must stay unmodified
+# (spec/07 rule 1), and in shell scripts.
+* -text

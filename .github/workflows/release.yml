@@ -1,6 +1,6 @@
-# Pushing a version tag (v1.2.3) builds the ucum command for macOS and Linux
-# and attaches the archives, Debian packages, and Homebrew formula to a GitHub
-# release.
+# Pushing a version tag (v1.2.3) builds the ucum command for macOS, Linux, and
+# Windows, attaches the archives, Debian packages, and Homebrew formula to a
+# GitHub release, and tests the winget manifest of that release.
 name: Release
 
 on:
@@ -23,7 +23,12 @@ jobs:
             targets: x86_64-unknown-linux-musl aarch64-unknown-linux-musl
           - os: macos-latest
             targets: aarch64-apple-darwin x86_64-apple-darwin
+          - os: windows-latest
+            targets: x86_64-pc-windows-msvc aarch64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -77,3 +82,37 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" target/dist/* --verify-tag --generate-notes
+
+  winget:
+    name: test the winget manifest
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Write the manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --pattern '*-windows-msvc.zip.sha256' --dir target/release-sums
+          bin/make-winget target/release-sums
+
+      - name: Validate, install, and run
+        run: |
+          $manifest = (Get-ChildItem target/winget/manifests/u/ucum-rust/ucum -Directory).FullName
+          winget validate --manifest $manifest --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          winget settings --enable LocalManifestFiles
+          winget install --manifest $manifest --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $ucum = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter ucum.exe | Select-Object -First 1).FullName
+          & $ucum --version
+          if ((& $ucum convert 1 '[in_i]' cm) -ne '2.54') { exit 1 }
+
+      # Submit these to microsoft/winget-pkgs.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: winget-manifest
+          path: target/winget/
+          if-no-files-found: error

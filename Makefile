@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew deb apt-repo dist formula github-pages site-table
+.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew deb apt-repo dist formula winget github-pages site-table
 
 # Everything CI runs for the crate.
 check:
@@ -82,6 +82,15 @@ formula:
 	gh release download "v$$(sed -n '/^\[workspace\.package\]/,/^$$/s/^version = "\(.*\)"/\1/p' Cargo.toml)" \
 		--pattern '*.sha256' --dir target/release-sums
 	bin/make-formula target/release-sums > $(TAP_PREFIX)/Formula/ucum.rb
+
+# Write the winget manifest of a published release, in target/winget/, to submit
+# to microsoft/winget-pkgs.
+winget:
+	rm -rf target/release-sums && mkdir -p target/release-sums
+	tag="v$$(sed -n '/^\[workspace\.package\]/,/^$$/s/^version = "\(.*\)"/\1/p' Cargo.toml)" && \
+		gh release download "$$tag" --pattern '*-windows-msvc.zip.sha256' --dir target/release-sums && \
+		RELEASE_DATE="$$(gh release view "$$tag" --json publishedAt --jq '.publishedAt[:10]')" \
+		bin/make-winget target/release-sums
 
 # Publish the Homebrew tap, a git subtree like the website. Commit first, and
 # release the ucum-cli version the formula names before publishing it.

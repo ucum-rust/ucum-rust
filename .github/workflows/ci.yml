@@ -49,6 +49,46 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
+  windows:
+    name: test + package (windows-latest)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The crates' license files are symbolic links.
+      - name: Check out symbolic links as links
+        run: git config --global core.symlinks true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+          components: clippy
+
+      - name: Clippy (warnings are errors)
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Test
+        run: cargo test --all-features
+
+      # As release.yml does, so that a release does not find a problem first.
+      - name: Build the release archives
+        run: |
+          rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+          bin/make-dist x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+          bin/make-winget
+
+      - name: Run the packaged command
+        run: |
+          cd target/dist
+          7z x -oout ucum-*-x86_64-pc-windows-msvc.zip
+          out/*/ucum.exe --version
+          test "$(out/*/ucum.exe convert 1 '[in_i]' cm | tr -d '\r')" = 2.54
+          ls -R out
+
   msrv:
     name: Rust N-2 (MSRV) and N-1
     runs-on: ubuntu-latest

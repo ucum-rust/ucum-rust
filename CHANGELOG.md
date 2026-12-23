@@ -7,6 +7,15 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Added
+- Windows archives of the `ucum` command, for x64 and Arm, in each release,
+  and a winget manifest for them (`make winget`). The programs need no Visual
+  C++ redistributable. CI also runs on Windows.
+
+### Fixed
+- A checkout on Windows keeps the exact bytes of the UCUM table and the shell
+  scripts (`.gitattributes`).
+
 ## [0.4.0] — 2026-12-23
 
 ### Added

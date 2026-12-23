@@ -29,20 +29,26 @@ EOF
         ;;
 esac
 
+cargo_home=${CARGO_HOME:-$HOME/.cargo}
+if command -v cygpath >/dev/null 2>&1; then
+    cargo_home=$(cygpath -u "$cargo_home")
+fi
+
 crates=$(cargo tree --locked -p ucum-cli -e normal,no-proc-macro \
     --target "$triple" --prefix none --format '{p}' | sort -u)
 printf '%s\n' "$crates" | while read -r name version rest; do
     # The workspace's own crates have a path here.
-    case $rest in "("/*) continue ;; esac
+    case $rest in "("/* | "("[A-Za-z]:*) continue ;; esac
     dir=
-    for candidate in "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/"$name-${version#v}"; do
+    for candidate in "$cargo_home"/registry/src/*/"$name-${version#v}"; do
         [ -d "$candidate" ] && dir=$candidate
     done
     [ -n "$dir" ] || { echo "error: no source for $name $version" >&2; exit 1; }
 
     printf '\n## %s %s\n' "$name" "$version"
     found=0
-    for text in "$dir"/COPYRIGHT* "$dir"/LICENSE-MIT* "$dir"/LICENSE "$dir"/LICENSE.*; do
+    for text in "$dir"/COPYRIGHT* "$dir"/LICENSE-MIT* "$dir"/license-mit* \
+        "$dir"/LICENSE "$dir"/LICENSE.*; do
         [ -f "$text" ] || continue
         case $text in *COPYRIGHT*) ;; *) found=1 ;; esac
         printf '\n```text\n'

@@ -73,9 +73,14 @@ specifies a narrower scope.
    `gh workflow run deploy.yml --repo ucum-rust/ucum-rust.github.io --ref main`.
    Verify the deployment and the crate version on the live homepage.
 6. Push the tag `v<version>`. `.github/workflows/release.yml` builds the
-   macOS and Linux archives and Debian packages and creates the GitHub release.
+   macOS, Linux, and Windows archives and Debian packages, creates the GitHub
+   release, and test-installs the winget package.
 7. Run `make formula` to point `homebrew-tap/Formula/ucum.rb` at them, commit,
    push `origin`, then run `make publish-homebrew`.
+8. Run `make winget`, and open a pull request that adds
+   `target/winget/manifests/u/ucum-rust/ucum/<version>/` to
+   [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs): one
+   version per pull request. Microsoft reviews and merges it.
 
 ## Gotchas
 
