@@ -98,7 +98,7 @@ Maelezo ya kanuni rasmi yako katika [`spec/`](../../spec/README.md).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; inategemea `thiserror`; inasoma XML kwa `roxmltree` wakati wa ujenzi |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; imelenga FHIRPath; `rust_decimal`, CLI, WASM; takriban tegemezi kumi na mbili |
-| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bila tegemezi; hupachika jedwali rasmi lisilobadilishwa; hupita seti kamili ya majaribio ya kiutendaji |
+| **`ucum`** | 0.4.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; bila tegemezi; hupachika jedwali rasmi lisilobadilishwa; hupita seti kamili ya majaribio ya kiutendaji |
 
 ## Uundaji
 

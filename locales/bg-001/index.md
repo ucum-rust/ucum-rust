@@ -98,7 +98,7 @@ canonical:     0.0254 m
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; зависи от `thiserror`; чете XML с `roxmltree` по време на компилация |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; насочен към FHIRPath; `rust_decimal`, CLI, WASM; около дузина зависимости |
-| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; нула зависимости; вгражда непроменената официална таблица; преминава пълния функционален тестов пакет |
+| **`ucum`** | 0.4.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; нула зависимости; вгражда непроменената официална таблица; преминава пълния функционален тестов пакет |
 
 ## Разработка
 

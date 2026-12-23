@@ -98,7 +98,7 @@ Mae'r manylion normadol yn [`spec/`](../../spec/README.md) (yn Saesneg).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; yn dibynnu ar `thiserror`; yn darllen yr XML gyda `roxmltree` wrth adeiladu |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; wedi'i anelu at FHIRPath; `rust_decimal`, CLI, WASM; tua dwsin o ddibyniaethau |
-| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; dim dibyniaethau; yn ymgorffori'r tabl swyddogol heb ei newid; yn pasio'r gyfres profion swyddogaethol gyfan |
+| **`ucum`** | 0.4.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; dim dibyniaethau; yn ymgorffori'r tabl swyddogol heb ei newid; yn pasio'r gyfres profion swyddogaethol gyfan |
 
 ## Datblygu
 

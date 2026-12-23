@@ -7,6 +7,8 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-23
+
 ### Added
 - `ucum info` describes both the atom and the prefix when a code is both, such
   as `m` (meter, milli).

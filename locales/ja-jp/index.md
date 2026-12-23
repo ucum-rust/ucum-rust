@@ -98,7 +98,7 @@ canonical:     0.0254 m
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0、2026 年 | MIT。`thiserror` に依存。ビルド時に `roxmltree` で XML を読み込む |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9、2026 年 | Apache-2.0。FHIRPath 指向。`rust_decimal`、CLI、WASM。依存クレートは十数個 |
-| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`。依存ゼロ。公式の表を無修正で埋め込み。機能テストスイートに全件合格 |
+| **`ucum`** | 0.4.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`。依存ゼロ。公式の表を無修正で埋め込み。機能テストスイートに全件合格 |
 
 ## 開発
 

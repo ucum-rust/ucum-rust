@@ -79,7 +79,7 @@ and install it. `make deb` writes amd64 and arm64 packages to
 
 ```sh
 make deb
-sudo apt install ./target/debian/ucum_0.3.0-1_amd64.deb
+sudo apt install ./target/debian/ucum_0.4.0-1_amd64.deb
 ```
 
 ## Quick start
@@ -195,7 +195,7 @@ The normative details are in [`spec/`](spec/README.md).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; depends on `thiserror`, reads the XML with `roxmltree` at build time |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; FHIRPath-oriented, `rust_decimal`, CLI, WASM; about a dozen dependencies |
-| **`ucum`** | 0.3.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the functional test suite |
+| **`ucum`** | 0.4.0 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; zero dependencies; embeds the unmodified official table; passes the functional test suite |
 
 ## Development
 
