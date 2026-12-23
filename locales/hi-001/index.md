@@ -17,6 +17,8 @@ Rust में माप की इकाइयों को पार्स क
 ```sh
 cargo add ucum            # लाइब्रेरी
 cargo install ucum-cli         # ucum कमांड-लाइन टूल
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## त्वरित शुरुआत

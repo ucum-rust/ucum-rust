@@ -21,6 +21,8 @@ wraps `ucum-core` (the logic), `ucum-fake` (fake data for tests), and
 ```sh
 cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 ```
 

@@ -17,6 +17,8 @@ Rust에서 측정 단위를 파싱, 검증, 정규화, 변환합니다. 공식 U
 ```sh
 cargo add ucum            # 라이브러리
 cargo install ucum-cli         # ucum 명령줄 도구
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## 빠른 시작

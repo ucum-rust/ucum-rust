@@ -17,6 +17,8 @@ Website: <https://ucum-rust.github.io/sw-tz/> · [Tafsiri](../../README.md#trans
 ```sh
 cargo add ucum            # maktaba
 cargo install ucum-cli         # zana ya mstari wa amri ya ucum
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## Kuanza haraka

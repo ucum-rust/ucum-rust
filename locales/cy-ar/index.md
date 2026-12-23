@@ -17,6 +17,8 @@ Gwefan: <https://ucum-rust.github.io/cy-ar/> · [Cyfieithiadau](../../README.md#
 ```sh
 cargo add ucum            # y llyfrgell
 cargo install ucum-cli         # yr offeryn llinell orchymyn ucum
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## Dechrau cyflym

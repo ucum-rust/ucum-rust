@@ -17,6 +17,8 @@ Website: <https://ucum-rust.github.io/ja-001/> · [翻訳](../../README.md#trans
 ```sh
 cargo add ucum            # ライブラリ
 cargo install ucum-cli         # ucum コマンドラインツール
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## クイックスタート

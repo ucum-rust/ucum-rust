@@ -17,6 +17,8 @@ Rust-এ পরিমাপ একক পার্স, যাচাই, ক্�
 ```sh
 cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## দ্রুত শুরু

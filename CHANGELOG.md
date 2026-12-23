@@ -7,6 +7,9 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Added
+- Install directions for Homebrew and winget (coming soon).
+
 ## [0.4.1] — 2026-12-23
 
 The libraries are unchanged; this release adds Windows downloads.

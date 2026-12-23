@@ -17,6 +17,8 @@ Website: <https://ucum-rust.github.io/nl-001/> · [Vertalingen](../../README.md#
 ```sh
 cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## Snel aan de slag

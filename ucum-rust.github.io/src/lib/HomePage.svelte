@@ -41,7 +41,9 @@
 	const toInspect = $derived(evaluator.inspect(convTo, convCi));
 
 	const install = $derived(`cargo add ucum          # ${t.installLibrary}
-cargo install ucum-cli       # ${t.installCli}`);
+cargo install ucum-cli       # ${t.installCli}
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)`);
 
 	const quickStart = `use ucum::{ucum, Quantity};
 

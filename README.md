@@ -61,6 +61,17 @@ cargo install ucum-cli         # the ucum command-line tool
 cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 ```
 
+To install the `ucum` command without Rust, use [Homebrew](https://brew.sh) or
+[winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```sh
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
+```
+
+Both install a prebuilt program, for Arm or Intel. You can also download it,
+including for Windows, from the [GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).
+
 | Crate | What it holds |
 |---|---|
 | [`ucum`](https://crates.io/crates/ucum) | A thin wrapper over the crates below. Features: `fake`, `cli`, `full` (all off by default) |

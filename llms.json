@@ -18,6 +18,9 @@
   "install": {
     "library": "cargo add ucum",
     "cli": "cargo install ucum-cli",
+    "cli_homebrew": "brew install ucum-rust/tap/ucum",
+    "cli_winget": "winget install ucum (coming soon)",
+    "cli_downloads": "https://github.com/ucum-rust/ucum-rust/releases",
     "fake": "cargo add --dev ucum-fake"
   },
   "api": {

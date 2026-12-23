@@ -5,11 +5,11 @@ Measure, the
 [`ucum-cli`](https://crates.io/crates/ucum-cli) crate:
 
 ```sh
-brew tap ucum-rust/tap
-brew install ucum
+brew install ucum-rust/tap/ucum
 ```
 
-Or in one step: `brew install ucum-rust/tap/ucum`.
+Use the full name: Homebrew then trusts this one formula. By the short name,
+`brew install ucum` needs `brew tap` and `brew trust` first.
 
 It installs a prebuilt binary, for macOS or Linux on Arm or Intel, from the
 [GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).

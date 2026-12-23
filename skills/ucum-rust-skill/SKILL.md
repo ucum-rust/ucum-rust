@@ -14,6 +14,8 @@ CLI binary: `ucum`, from the `ucum-cli` crate. Fake data: the `ucum-fake` crate.
 ```sh
 cargo add ucum        # library
 cargo install ucum-cli     # CLI
+brew install ucum-rust/tap/ucum  # CLI without Rust, on macOS or Linux
+winget install ucum              # CLI without Rust, on Windows (coming soon)
 cargo add --dev ucum-fake  # fake data for tests
 ```
 

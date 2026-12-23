@@ -17,6 +17,8 @@
 ```sh
 cargo add ucum            # библиотека
 cargo install ucum-cli         # утилита командной строки ucum
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## Быстрый старт

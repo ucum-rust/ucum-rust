@@ -17,6 +17,8 @@
 ```sh
 cargo add ucum            # 库
 cargo install ucum-cli         # ucum 命令行工具
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## 快速上手

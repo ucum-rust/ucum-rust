@@ -11,8 +11,13 @@ the unit table, and generate random fake UCUM data. Built on
 ## Install
 
 ```sh
-cargo install ucum-cli
+cargo install ucum-cli               # with Rust
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
+
+Homebrew and winget install a prebuilt program, for Arm or Intel, from the
+[GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).
 
 ## Usage
 

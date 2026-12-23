@@ -17,6 +17,8 @@ Trang web: <https://ucum-rust.github.io/vi-001/> · [Bản dịch](../../README.
 ```sh
 cargo add ucum            # thư viện
 cargo install ucum-cli         # công cụ dòng lệnh ucum
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## Bắt đầu nhanh

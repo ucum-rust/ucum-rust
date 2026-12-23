@@ -17,6 +17,8 @@ Situs web: <https://ucum-rust.github.io/id-my/> · [Terjemahan](../../README.md#
 ```sh
 cargo add ucum            # pustaka
 cargo install ucum-cli         # alat baris perintah ucum
+brew install ucum-rust/tap/ucum   # macOS, Linux
+winget install ucum               # Windows (coming soon)
 ```
 
 ## Mulai cepat

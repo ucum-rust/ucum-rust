@@ -1,6 +1,7 @@
 # 09 — Command-line tool
 
-The `ucum` binary is the `ucum-cli` crate (`cargo install ucum-cli`). It
+The `ucum` binary is the `ucum-cli` crate (`cargo install ucum-cli`,
+`brew install ucum-rust/tap/ucum`, or, coming soon, `winget install ucum`). It
 is a thin layer over `ucum-core` and `ucum-fake`; its logic is in the
 `ucum_cli` library so it can be tested and embedded.
 
