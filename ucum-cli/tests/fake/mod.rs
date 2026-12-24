@@ -65,6 +65,30 @@ fn runs_without_a_seed_differ() {
 }
 
 #[test]
+fn a_run_without_a_seed_says_how_to_repeat_it() {
+    // spec/09 rule 5
+    let options = ["fake", "quantity", "-n", "20", "--special", "0.3"];
+    let first = ucum(&options);
+    let err = String::from_utf8(first.stderr.clone()).unwrap();
+    let seed = err
+        .strip_prefix("seed: ")
+        .and_then(|s| s.strip_suffix('\n'))
+        .unwrap();
+    let again = ucum(&[&options[..], &["--seed", seed]].concat());
+    assert_eq!(lines(&first), lines(&again));
+    assert!(again.stderr.is_empty(), "{again:?}");
+    // Nor is there a seed line when there is no data.
+    for args in [
+        &["fake", "--special", "2"][..],
+        &["fake", "--help"],
+        &["version"],
+    ] {
+        let err = String::from_utf8(ucum(args).stderr).unwrap();
+        assert!(!err.contains("seed:"), "{args:?}: {err}");
+    }
+}
+
+#[test]
 fn every_kind_is_what_it_claims() {
     let ucum_lib = ucum_core::ucum().unwrap();
     for line in lines(&ucum(&["fake", "atom", "-n", "50", "-s", "1"])) {

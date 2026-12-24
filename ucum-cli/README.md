@@ -81,6 +81,10 @@ $ ucum fake conversion --special 0.5          # VALUE FROM RESULT TO, half with 
 $ ucum fake invalid -n 100 --json             # bad input for testing a validator
 ```
 
+Without `--seed`, each run is different, and prints the seed it used to stderr,
+as `seed: 1234567890`. Run it again with that `--seed` and the same options to get
+the same data.
+
 Kinds: `atom`, `prefix`, `unit`, `expression` (default), `quantity`,
 `pair`, `conversion`, `invalid`. Options: `--count`, `--seed`, `--json`
 (one object per line), `--common`, `--special P`, `--no-arbitrary`,

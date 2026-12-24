@@ -9,7 +9,7 @@ Key facts:
 - `canonical` returns `Error::NonFinite` for magnitudes outside the positive finite `f64` range. Use `convert` directly so large decimal scales can cancel.
 - To convert many values between the same units, make a converter once: `let c = ucum.converter("[degF]", "Cel")?;` then `c.convert(98.6)?`. It gives exactly the results of `convert` without reading the units again.
 - `Ucum::from_xml` resolves custom table definitions and reports circular references as `EssenceError::Cycle`.
-- The CLI (`ucum-cli`, built with clap) requires UTF-8 arguments and returns exit status 2 for usage errors. `ucum fake [atom|prefix|unit|expression|quantity|pair|conversion|invalid] [--count N] [--seed S] [--json] [--common] [--special P]` prints fake data.
+- The CLI (`ucum-cli`, built with clap) requires UTF-8 arguments and returns exit status 2 for usage errors. `ucum fake [atom|prefix|unit|expression|quantity|pair|conversion|invalid] [--count N] [--seed S] [--json] [--common] [--special P]` prints fake data. Without `--seed`, it prints the random seed it used to stderr as `seed: N`.
 - `ucum_fake::Generator::seeded(seed)?` (or `Generator::new(&ucum, Rng::new(seed))?`) has `atom`, `prefix`, `unit`, `expression`, `expressions`, `value`, `quantity`, `commensurable_pair`, `conversion`, `invalid_expression`; every result is checked against `ucum-core`, and the same seed gives the same data. `Config::default().with_common(true)` limits it to everyday units.
 - Special units cannot be used in algebra: `Cel/s` validates but `canonical`/`convert` return `Error::SpecialUnit`.
 - A leading `/` inverts only the next component: `/s.m` is `m/s`.

@@ -172,7 +172,7 @@ where
     I: IntoIterator<Item = T>,
     T: Into<OsString> + Clone,
 {
-    let cli = match Cli::try_parse_from(args) {
+    let mut cli = match Cli::try_parse_from(args) {
         Ok(cli) => cli,
         Err(error) => {
             // --help and the like are "errors" that print to stdout and exit 0.
@@ -183,13 +183,22 @@ where
             return ExitCode::from(u8::try_from(error.exit_code()).unwrap_or(2));
         }
     };
+    let seed = if cli.version {
+        None
+    } else {
+        choose_seed(&mut cli)
+    };
     // Flush whatever was written, also before reporting a failure.
     let ran = run(&cli, out);
     let flushed = out.flush();
     match ran.and_then(|code| flushed.map(|()| code).map_err(Failure::Io)) {
-        Ok(code) => code,
+        Ok(code) => {
+            report_seed(seed, err);
+            code
+        }
         // The reader went away, as in `ucum table | head -1` (spec/09 rule 2).
         Err(Failure::Io(error)) if error.kind() == std::io::ErrorKind::BrokenPipe => {
+            report_seed(seed, err);
             ExitCode::SUCCESS
         }
         Err(failure) => {
@@ -199,6 +208,26 @@ where
             }
             failure.exit_code()
         }
+    }
+}
+
+/// Gives `ucum fake` without `--seed` a random one, and returns it.
+fn choose_seed(cli: &mut Cli) -> Option<u64> {
+    let Some(Command::Fake(args)) = &mut cli.command else {
+        return None;
+    };
+    if args.seed.is_some() {
+        return None;
+    }
+    args.seed = Some(ucum_fake::Rng::from_entropy().next_u64());
+    args.seed
+}
+
+/// Says which seed was chosen, so that the run can be repeated (spec/09 rule 5).
+fn report_seed(seed: Option<u64>, err: &mut dyn Write) {
+    if let Some(seed) = seed {
+        // The results are already written; a failure here must not hide them.
+        let _ = writeln!(err, "seed: {seed}");
     }
 }
 

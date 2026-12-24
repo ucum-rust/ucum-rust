@@ -192,7 +192,8 @@ pub struct FakeArgs {
     #[arg(short = 'n', long, default_value_t = 1, value_name = "N")]
     pub count: usize,
 
-    /// Seed for a reproducible sequence; omit for a different one each run.
+    /// Seed for a reproducible sequence; omit for a random one, which is printed
+    /// on stderr so that you can repeat the run.
     #[arg(short, long, value_name = "SEED")]
     pub seed: Option<u64>,
 

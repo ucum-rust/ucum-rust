@@ -39,6 +39,8 @@ usage error.
 `expression` (the default), `quantity`, `pair`, `conversion`, or
 `invalid`. Fields are tab-separated; `--json` prints one JSON object per
 line instead. `--seed` makes the output reproducible (spec/10 rule 2).
+Without it, each run uses a random seed, and after a successful run prints
+`seed: N` to stderr, so that `--seed N` with the same options repeats the run.
 Probability options outside 0 to 1, and a `--max-components` or
 `--max-exponent` below 1, are usage errors.
 
