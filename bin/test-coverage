@@ -21,8 +21,9 @@ fi
 
 not_source='/(tests|benches|examples)/'
 
-# Objects of earlier builds would be counted too.
-cargo llvm-cov clean --workspace
+# Objects of earlier builds would be counted too. With --workspace, this would
+# keep those of a crate that has since been renamed or removed.
+cargo llvm-cov clean
 # The root package only re-exports: --workspace covers the crates it wraps, and
 # the report needs it too, or it is empty.
 cargo llvm-cov --workspace --all-targets --all-features --html \
