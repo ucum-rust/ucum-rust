@@ -5,32 +5,32 @@ class Ucum < Formula
   license any_of: ["MIT", "Apache-2.0", "BSD-3-Clause", "GPL-2.0-only", "GPL-3.0-only"]
 
   bottle do
-    root_url "https://github.com/ucum-rust/homebrew-tap/releases/download/ucum-0.4.2"
-    sha256 cellar: :any_skip_relocation, arm64_big_sur: "3bd93ccca09bbcee4c01c14bfe1ee821cac4399e883a39f75a2da5e46e730b04"
-    sha256 cellar: :any_skip_relocation, big_sur:       "9ab0149168fb1ad65e9e07c9594ca4a682d96fe8e4b1c50088bfa7ea913e8b3e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4fb8afd2e35c6fd2792cac613c72de10500861c19a76a0640e5adc96ed159207"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4a480d93e906c01879ebccde0d54328e7c4cfe6ae491129b7adf9630226995a1"
+    root_url "https://github.com/ucum-rust/homebrew-tap/releases/download/ucum-0.4.3"
+    sha256 cellar: :any_skip_relocation, arm64_big_sur: "2a22ffe3956dd1fa2a168dda3595d6776251d3239859e677dd5666b87e89b451"
+    sha256 cellar: :any_skip_relocation, big_sur:       "979b28f8491b1f2207091ac8eb21a3b8995652268391f1b7ceb3a169663134e3"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "8893254a1ab720b1563919f1f4e91f50010e09318205da5b0cbc59f43dc29ea1"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "84c7d552023362f0c82101a3bfacff1bab7bed4f58a9218d21cd597cec44a4b7"
   end
 
   on_macos do
     on_arm do
-      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.2/ucum-0.4.2-aarch64-apple-darwin.tar.gz"
-      sha256 "809ac0d4461789b2f623db6410fe5b3124607881977eb1673b78a71440a29f77"
+      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.3/ucum-0.4.3-aarch64-apple-darwin.tar.gz"
+      sha256 "f698a526dee2fcf3ef4714de64e981f5bdfdefc2cfb3eb5e06eac0cc58a62fdd"
     end
     on_intel do
-      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.2/ucum-0.4.2-x86_64-apple-darwin.tar.gz"
-      sha256 "f002743f305f800569bc7a982dc4c58b544344ef858180cdb5cf5d13b7ae9fc1"
+      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.3/ucum-0.4.3-x86_64-apple-darwin.tar.gz"
+      sha256 "0a5047193009344685f6f3dff3f4bf234a5019ddc769f7fa18dcf314b1f69f83"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.2/ucum-0.4.2-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "3e08460848da29e6e8d82ecd128aee0dea6f1fb2e318a6e1ec7502acc5082a66"
+      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.3/ucum-0.4.3-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "c603abb953f9ace44bb4fa939e96f9e2e206db838c165f93cbaee4b0cf85c4ed"
     end
     on_intel do
-      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.2/ucum-0.4.2-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "30fadcab141ca3d3e9fe25d823ab447ccd4b66d814668a0d17b1c76b1635af65"
+      url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.3/ucum-0.4.3-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "d77377410215ef413319945065765c4c47f5a514563e84de41676c9cbca1b91b"
     end
   end
 
