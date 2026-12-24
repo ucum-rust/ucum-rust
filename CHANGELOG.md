@@ -7,6 +7,9 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Changed
+- Updated the locked dependencies of the command and the website.
+
 ## [0.4.3] — 2026-12-24
 
 ### Added
