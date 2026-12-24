@@ -31,6 +31,12 @@
 //! assert_eq!(ucum.convert(1.0, "[ft_i]", "[in_i]")?, 12.0);
 //! assert!((ucum.convert(100.0, "Cel", "K")? - 373.15).abs() < 1e-9);
 //!
+//! // Convert many values, reading the units once.
+//! let to_kelvin = ucum.converter("Cel", "K")?;
+//! for celsius in [0.0, 25.0, 100.0] {
+//!     assert_eq!(to_kelvin.convert(celsius)?, celsius + 273.15);
+//! }
+//!
 //! // Canonical form and commensurability.
 //! assert_eq!(ucum.canonical("J")?.unit(), "g.m2.s-2");
 //! assert!(ucum.is_commensurable("mmol/L", "umol/mL")?);
@@ -59,6 +65,7 @@
 #![forbid(unsafe_code)]
 
 pub mod ast;
+mod converter;
 mod display;
 mod error;
 mod essence;
@@ -69,6 +76,7 @@ mod semantics;
 mod special;
 mod xml;
 
+pub use converter::Converter;
 pub use error::{Error, EssenceError, ParseError, SpecialUnitMisuse, XmlError};
 pub use essence::{
     Atom, Definition, ESSENCE_XML, FunctionDefinition, Prefix, UCUM_COPYRIGHT_NOTICE,

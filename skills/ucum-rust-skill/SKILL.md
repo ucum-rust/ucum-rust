@@ -27,6 +27,7 @@ use ucum::{ucum, Case, Quantity};
 let u = ucum()?;                                   // shared, loaded once
 u.validate("mg/dL")?;                              // Err for "mg/12h"
 let k = u.convert(98.6, "[degF]", "Cel")?;         // 37.0
+let many = u.converter("[degF]", "Cel")?;          // for many values: many.convert(98.6)?
 let c = u.canonical("J")?;                         // 1000 g.m2.s-2
 assert!(u.is_commensurable("mmol/L", "umol/mL")?);
 let q = u.convert_quantity(&u.parse_quantity("36 km/h")?, "m/s")?;

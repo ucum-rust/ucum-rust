@@ -4,9 +4,10 @@
 
 Key facts:
 
-- Entry point: `ucum::ucum()` returns a shared `&'static Ucum`; methods: `validate`, `parse`, `parse_with(expr, Case::Insensitive)`, `canonical`, `is_commensurable`, `convert`, `display_name`, `parse_quantity`, `convert_quantity`, `multiply`, `divide`, `compare`, `atom`, `prefix`, `search`. `ast::Expression` and `Quantity` implement `FromStr`, and top-level free functions mirror `validate`, `parse`, `parse_with`, `parse_quantity`, `convert`, `canonical`, `is_commensurable`, and `display_name`.
+- Entry point: `ucum::ucum()` returns a shared `&'static Ucum`; methods: `validate`, `parse`, `parse_with(expr, Case::Insensitive)`, `canonical`, `is_commensurable`, `convert`, `converter`, `display_name`, `parse_quantity`, `convert_quantity`, `multiply`, `divide`, `compare`, `atom`, `prefix`, `search`. `ast::Expression` and `Quantity` implement `FromStr`, and top-level free functions mirror `validate`, `parse`, `parse_with`, `parse_quantity`, `convert`, `canonical`, `is_commensurable`, and `display_name`.
 - `ucum::Error` is typed and `#[non_exhaustive]`. Parse errors carry byte positions. An all-zero factor gives `ParseError::ZeroFactor`. Zero exponents and zero quantity values are valid.
 - `canonical` returns `Error::NonFinite` for magnitudes outside the positive finite `f64` range. Use `convert` directly so large decimal scales can cancel.
+- To convert many values between the same units, make a converter once: `let c = ucum.converter("[degF]", "Cel")?;` then `c.convert(98.6)?`. It gives exactly the results of `convert` without reading the units again.
 - `Ucum::from_xml` resolves custom table definitions and reports circular references as `EssenceError::Cycle`.
 - The CLI (`ucum-cli`, built with clap) requires UTF-8 arguments and returns exit status 2 for usage errors. `ucum fake [atom|prefix|unit|expression|quantity|pair|conversion|invalid] [--count N] [--seed S] [--json] [--common] [--special P]` prints fake data.
 - `ucum_fake::Generator::seeded(seed)?` (or `Generator::new(&ucum, Rng::new(seed))?`) has `atom`, `prefix`, `unit`, `expression`, `expressions`, `value`, `quantity`, `commensurable_pair`, `conversion`, `invalid_expression`; every result is checked against `ucum-core`, and the same seed gives the same data. `Config::default().with_common(true)` limits it to everyday units.

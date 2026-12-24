@@ -65,3 +65,9 @@ quantity's unit. It applies no tolerance.
 
 **Rule 10.** A quantity's text form is a decimal number, whitespace, and a
 unit expression; a bare number has the unit `1`. The number must be finite. `Quantity` implements `FromStr` using the shared registry.
+
+**Rule 11.** A `Converter` is a pair of units, read once, that converts any
+number of values. It gives exactly the results of `convert`: the same `f64`, or
+`Error::NonFinite` for the same values. Every problem with the units themselves
+is reported when the converter is made, not when it converts. It does not
+borrow the registry it came from.

@@ -43,6 +43,7 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 - `ucum-core/src/parser.rs` + `ucum-core/src/ast.rs` — grammar and syntax tree (spec/02, spec/03).
 - `ucum-core/src/semantics.rs` — `Magnitude`, evaluation, `Canonical` (spec/04).
 - `ucum-core/src/special.rs` — special-unit functions (spec/05).
+- `ucum-core/src/converter.rs` — `Converter`: one pair of units, many values (spec/04 rule 11).
 - `ucum-core/src/registry.rs` — `Ucum`: table loading, atom resolution, the public API.
 - `ucum-core/src/display.rs` — display names (spec/08). `ucum-core/src/quantity.rs` — `Quantity`.
 - `ucum-cli/` — the `ucum` binary (spec/09): `src/args.rs` (clap

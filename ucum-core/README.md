@@ -14,6 +14,15 @@ assert_eq!(ucum_core::convert(1.0, "[ft_i]", "[in_i]")?, 12.0);
 # Ok::<(), ucum_core::Error>(())
 ```
 
+To convert many values between the same units, make a converter. It reads the
+units once and gives the same results:
+
+```rust
+let to_meters = ucum_core::ucum()?.converter("[ft_i]", "m")?;
+assert_eq!(to_meters.convert(10.0)?, 3.048);
+# Ok::<(), ucum_core::Error>(())
+```
+
 ## License
 
 The code is `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`.

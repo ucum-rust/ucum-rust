@@ -6,6 +6,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 use crate::ast::{Component, Expression, Operator, Term};
+use crate::converter::{self, Converter, Route};
 use crate::error::{Error, EssenceError, ParseError, SpecialUnitMisuse};
 use crate::essence::{self, Atom, Definition, Prefix};
 use crate::parser::{self, Case};
@@ -104,6 +105,12 @@ impl Tables {
             }
         }
     }
+}
+
+fn route(source: &Value, target: &Value, from: &str, to: &str) -> Result<Route, Error> {
+    Route::new(source, target).map_err(|_| Error::ExponentOverflow {
+        expression: format!("{from} -> {to}"),
+    })
 }
 
 fn own_dimension(atom: &Atom) -> AtomValue {
@@ -456,13 +463,67 @@ impl Ucum {
     /// # Ok::<(), ucum_core::Error>(())
     /// ```
     ///
+    /// To convert many values between the same units, use [`Ucum::converter`].
+    ///
     /// # Errors
     ///
     /// [`Error::NotCommensurable`] when the units measure different things;
     /// [`Error::NonFinite`] when the result is infinite or NaN; and the
     /// errors of [`Ucum::canonical`] other than `NoRatioScale`.
     pub fn convert(&self, value: f64, from: &str, to: &str) -> Result<f64, Error> {
+        let conversion = || format!("{value} {from} -> {to}");
+        let (source, target) = self.commensurable(from, to, conversion)?;
+        if !value.is_finite() {
+            return Err(Error::NonFinite {
+                expression: conversion(),
+            });
+        }
+        converter::finite(route(&source, &target, from, to)?, value, from, to)
+    }
+
+    /// Read a pair of units once, to convert many values (spec/04 rule 11).
+    ///
+    /// ```
+    /// let to_meters = ucum_core::ucum()?.converter("[ft_i]", "m")?;
+    /// assert_eq!(to_meters.convert(1.0)?, 0.3048);
+    /// assert_eq!(to_meters.convert(10.0)?, 3.048);
+    /// # Ok::<(), ucum_core::Error>(())
+    /// ```
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`Ucum::convert`] that come from the units, whatever the
+    /// value. That includes [`Error::NonFinite`] for a target whose scale is
+    /// zero.
+    pub fn converter(&self, from: &str, to: &str) -> Result<Converter, Error> {
+        let (source, target) = self.commensurable(from, to, || format!("{from} -> {to}"))?;
+        Ok(Converter {
+            route: route(&source, &target, from, to)?,
+            from: from.to_string(),
+            to: to.to_string(),
+        })
+    }
+
+    /// Evaluate both units of a conversion, which must be commensurable.
+    /// `conversion` describes it, for a target whose scale is zero.
+    fn commensurable(
+        &self,
+        from: &str,
+        to: &str,
+        conversion: impl Fn() -> String,
+    ) -> Result<(Value, Value), Error> {
         let source = self.evaluate(from)?;
+        let check = |target: &Value| {
+            if source.dims == target.dims {
+                return Ok(());
+            }
+            Err(Error::NotCommensurable {
+                from: from.to_string(),
+                to: to.to_string(),
+                from_dimension: semantics::dims_to_string(&source.dims),
+                to_dimension: semantics::dims_to_string(&target.dims),
+            })
+        };
         // Preserve the division-by-zero diagnostic only for an otherwise valid,
         // commensurable target whose overall scale evaluates to zero.
         let target = match self.evaluate(to) {
@@ -479,67 +540,18 @@ impl Ucum {
                         error,
                     })?;
                 let candidate = self.evaluate_tree(to, &tree)?;
-                if source.dims != candidate.dims {
-                    return Err(Error::NotCommensurable {
-                        from: from.to_string(),
-                        to: to.to_string(),
-                        from_dimension: semantics::dims_to_string(&source.dims),
-                        to_dimension: semantics::dims_to_string(&candidate.dims),
-                    });
-                }
+                check(&candidate)?;
                 if candidate.magnitude.is_zero() {
                     return Err(Error::NonFinite {
-                        expression: format!("{value} {from} -> {to}"),
+                        expression: conversion(),
                     });
                 }
                 return Err(zero_err);
             }
             Err(other) => return Err(other),
         };
-        if source.dims != target.dims {
-            return Err(Error::NotCommensurable {
-                from: from.to_string(),
-                to: to.to_string(),
-                from_dimension: semantics::dims_to_string(&source.dims),
-                to_dimension: semantics::dims_to_string(&target.dims),
-            });
-        }
-        if !value.is_finite() {
-            return Err(Error::NonFinite {
-                expression: format!("{value} {from} -> {to}"),
-            });
-        }
-        let overflow = |_| Error::ExponentOverflow {
-            expression: format!("{from} -> {to}"),
-        };
-        let inv_target = || Magnitude::ONE.div(target.magnitude).map_err(overflow);
-        let result = match (source.special, target.special) {
-            // Both proper: one ratio, one rounding (spec/04 rule 8).
-            (None, None) => source
-                .magnitude
-                .div(target.magnitude)
-                .map_err(overflow)?
-                .scale(value),
-            (Some((function, u)), None) => {
-                let canonical = function.to_canonical(source.magnitude.scale(value), u.to_f64());
-                inv_target()?.scale(canonical)
-            }
-            (None, Some((function, u))) => {
-                let canonical = source.magnitude.scale(value);
-                inv_target()?.scale(function.from_canonical(canonical, u.to_f64()))
-            }
-            (Some((f, fu)), Some((g, gu))) => {
-                let canonical = f.to_canonical(source.magnitude.scale(value), fu.to_f64());
-                inv_target()?.scale(g.from_canonical(canonical, gu.to_f64()))
-            }
-        };
-        if result.is_finite() {
-            Ok(result)
-        } else {
-            Err(Error::NonFinite {
-                expression: format!("{value} {from} -> {to}"),
-            })
-        }
+        check(&target)?;
+        Ok((source, target))
     }
 
     /// A human-readable name for an expression, in the format of the UCUM

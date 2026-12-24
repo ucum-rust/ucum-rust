@@ -502,6 +502,97 @@ fn exponent_overflow_and_non_finite_results() {
 }
 
 #[test]
+fn a_converter_gives_the_results_of_convert() {
+    // spec/04 rule 11
+    let ucum = ucum().unwrap();
+    let values = [
+        0.0,
+        -0.0,
+        1.0,
+        -1.0,
+        0.1,
+        37.0,
+        -40.0,
+        98.6,
+        1e-300,
+        1e300,
+        f64::MIN_POSITIVE,
+        f64::MAX,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::NAN,
+    ];
+    let pairs = [
+        ("[ft_i]", "m"),
+        ("km", "mm"),
+        ("10*300.m", "10*290.km"),
+        ("[iU]/L", "k[IU]/mL"),
+        ("[degF]", "Cel"),
+        ("mCel", "K"),
+        ("K", "[degRe]"),
+        ("mol/L", "[pH]"),
+        ("[pH]", "nmol/L"),
+        ("dB[SPL]", "Pa"),
+        ("B[W]", "dB[kW]"),
+        ("deg", "%[slope]"),
+        ("[m/s2/Hz^(1/2)]", "m2/s4/Hz"),
+    ];
+    let (mut converted, mut refused) = (0, 0);
+    for (from, to) in pairs {
+        let converter = ucum.converter(from, to).unwrap();
+        assert_eq!((converter.from_unit(), converter.to_unit()), (from, to));
+        for value in values {
+            match (converter.convert(value), ucum.convert(value, from, to)) {
+                (Ok(a), Ok(b)) => {
+                    assert_eq!(a.to_bits(), b.to_bits(), "{value} {from} -> {to}");
+                    converted += 1;
+                }
+                (Err(a), Err(b)) => {
+                    assert!(matches!(a, Error::NonFinite { .. }), "{a}");
+                    assert_eq!(a.to_string(), b.to_string());
+                    refused += 1;
+                }
+                (a, b) => panic!("{value} {from} -> {to}: {a:?}, {b:?}"),
+            }
+        }
+    }
+    assert!(converted > 100 && refused > 40, "{converted} {refused}");
+}
+
+#[test]
+fn a_converter_reports_unit_problems_when_it_is_made() {
+    // spec/04 rule 11
+    let ucum = ucum().unwrap();
+    for (from, to) in [
+        ("m", "s"),
+        ("m", "nope"),
+        ("nope", "m"),
+        ("Cel/s", "K/s"),
+        ("[iU]", "[CFU]"),
+        ("m", "0.s"),
+        ("m", "m/0"),
+        ("10*2000000000", "10*-2000000000"),
+    ] {
+        let made = ucum.converter(from, to).unwrap_err().to_string();
+        assert_eq!(made, ucum.convert(1.0, from, to).unwrap_err().to_string());
+    }
+    let Err(Error::NonFinite { expression }) = ucum.converter("m", "0.m") else {
+        panic!("a target of zero scale");
+    };
+    assert_eq!(expression, "m -> 0.m");
+}
+
+#[test]
+fn a_converter_outlives_its_registry_and_crosses_threads() {
+    // spec/04 rule 11
+    let converter = Ucum::new().unwrap().converter("[in_i]", "cm").unwrap();
+    let copy = converter.clone();
+    let thread = std::thread::spawn(move || copy.convert(1.0).unwrap());
+    assert_eq!(thread.join().unwrap(), 2.54);
+    assert_eq!(converter.convert(2.0).unwrap(), 5.08);
+}
+
+#[test]
 fn extreme_exponents_cancel_before_the_final_range_check() {
     let u = ucum().unwrap();
     // Subtracting i32::MIN can succeed even though negating it cannot.

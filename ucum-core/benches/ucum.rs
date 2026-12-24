@@ -47,6 +47,14 @@ fn main() -> Result<(), Error> {
     measure(&mut c, "convert [degF] to Cel", || {
         u.convert(black_box(98.6), black_box("[degF]"), black_box("Cel"))
     })?;
+    let inches = u.converter("[in_i]", "cm")?;
+    measure(&mut c, "converter [in_i] to cm", || {
+        inches.convert(black_box(1.0))
+    })?;
+    let fahrenheit = u.converter("[degF]", "Cel")?;
+    measure(&mut c, "converter [degF] to Cel", || {
+        fahrenheit.convert(black_box(98.6))
+    })?;
     measure(&mut c, "is_commensurable", || {
         u.is_commensurable(black_box("mmol/L"), black_box("umol/mL"))
     })?;

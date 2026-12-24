@@ -7,6 +7,11 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Added
+- `Ucum::converter` reads a pair of units once and gives a `Converter`, which
+  converts any number of values with exactly the results of `Ucum::convert`
+  (spec/04 rule 11).
+
 ## [0.4.2] — 2026-12-23
 
 The libraries and the command work as in 0.4.1; this release updates their
