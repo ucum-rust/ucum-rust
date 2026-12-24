@@ -100,7 +100,7 @@ canonical:     0.0254 m
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0，2026 年 | MIT；相依 `thiserror`；建置時用 `roxmltree` 讀取 XML |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9，2026 年 | Apache-2.0；面向 FHIRPath；`rust_decimal`、命令列、WASM；約十幾個相依套件 |
-| **`ucum`** | 0.4.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零相依套件；嵌入未經修改的官方表；通過完整的功能測試套件 |
+| **`ucum`** | 0.4.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`；零相依套件；嵌入未經修改的官方表；通過完整的功能測試套件 |
 
 ## 開發
 

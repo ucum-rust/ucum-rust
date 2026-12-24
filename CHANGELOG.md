@@ -7,10 +7,14 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.4.3] — 2026-12-24
+
 ### Added
 - `Ucum::converter` reads a pair of units once and gives a `Converter`, which
   converts any number of values with exactly the results of `Ucum::convert`
   (spec/04 rule 11).
+- `ucum fake` without `--seed` prints the random seed it used to stderr, as
+  `seed: N`, so that you can repeat the run.
 - CI installs the Homebrew formula and runs its test.
 
 ### Fixed

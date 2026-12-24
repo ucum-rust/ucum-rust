@@ -1,6 +1,6 @@
 {
   "name": "ucum-rust",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Zero-dependency Rust implementation of UCUM, the Unified Code for Units of Measure: parse, validate, canonicalize, test commensurability, and convert unit expressions, including special and arbitrary units.",
   "license": "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only",
   "language": "Rust",

@@ -100,7 +100,7 @@ Tá na sonraí normatacha i [`spec/`](../../spec/README.md).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; spleách ar `thiserror`; léann XML le `roxmltree` ag am tiomsaithe |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; dírithe ar FHIRPath; `rust_decimal`, CLI, WASM; thart ar dhosaen spleáchas |
-| **`ucum`** | 0.4.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; gan spleáchais; leabaíonn sé an tábla oifigiúil neamhathraithe; éiríonn leis an tsraith tástálacha feidhmiúla iomlán |
+| **`ucum`** | 0.4.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; gan spleáchais; leabaíonn sé an tábla oifigiúil neamhathraithe; éiríonn leis an tsraith tástálacha feidhmiúla iomlán |
 
 ## Forbairt
 

@@ -100,7 +100,7 @@ Cikakkun bayanai na ƙa'ida suna cikin [`spec/`](../../spec/README.md).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; ya dogara da `thiserror`; yana karanta XML da `roxmltree` a lokacin gini |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; na FHIRPath; `rust_decimal`, CLI, WASM; kusan dogara goma sha biyu |
-| **`ucum`** | 0.4.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; babu dogara ta waje; ya ƙunshi cikakken teburin hukuma ba tare da sauyi ba; yana cin nasarar dukkan gwaje-gwajen aiki |
+| **`ucum`** | 0.4.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; babu dogara ta waje; ya ƙunshi cikakken teburin hukuma ba tare da sauyi ba; yana cin nasarar dukkan gwaje-gwajen aiki |
 
 ## Haɓakawa
 

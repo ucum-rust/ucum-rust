@@ -100,7 +100,7 @@ Normativne podrobnosti so v [`spec/`](../../spec/README.md).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; odvisen od `thiserror`; med prevajanjem bere XML z `roxmltree` |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; usmerjen v FHIRPath; `rust_decimal`, CLI, WASM; približno ducat odvisnosti |
-| **`ucum`** | 0.4.2 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; brez odvisnosti; vključuje nespremenjeno uradno tabelo; prestane celoten nabor funkcionalnih testov |
+| **`ucum`** | 0.4.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; brez odvisnosti; vključuje nespremenjeno uradno tabelo; prestane celoten nabor funkcionalnih testov |
 
 ## Razvoj
 
