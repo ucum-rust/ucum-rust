@@ -28,7 +28,7 @@ class Ucum < Formula
 
   def install
     bin.install "ucum"
-    pkgshare.install "UCUM-LICENSE.md"
+    pkgshare.install "UCUM-LICENSE.md", "THIRD-PARTY-NOTICES.md", "LICENSES"
   end
 
   test do

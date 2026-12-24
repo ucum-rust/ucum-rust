@@ -11,6 +11,11 @@ that a minor bump may break the API.
 - `Ucum::converter` reads a pair of units once and gives a `Converter`, which
   converts any number of values with exactly the results of `Ucum::convert`
   (spec/04 rule 11).
+- CI installs the Homebrew formula and runs its test.
+
+### Fixed
+- The Homebrew package includes the notices of the crates built in, and the full
+  license texts.
 
 ## [0.4.2] — 2026-12-23
 

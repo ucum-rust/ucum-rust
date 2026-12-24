@@ -76,7 +76,9 @@ specifies a narrower scope.
    macOS, Linux, and Windows archives and Debian packages, creates the GitHub
    release, and test-installs the winget package.
 7. Run `make formula` to point `homebrew-tap/Formula/ucum.rb` at them, commit,
-   push `origin`, then run `make publish-homebrew`.
+   push `origin`, and wait for the Homebrew workflow, which installs the
+   formula. Then run `make publish-homebrew`, and test the published tap with
+   `gh workflow run homebrew.yml`.
 8. Run `make winget`, and open a pull request that adds
    `target/winget/manifests/u/ucum-rust/ucum/<version>/` to
    [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs): one

@@ -58,6 +58,13 @@ fn a_seed_reproduces_the_output() {
 }
 
 #[test]
+fn runs_without_a_seed_differ() {
+    // spec/10 rule 2
+    let run = || lines(&ucum(&["fake", "expression", "-n", "20"]));
+    assert_ne!(run(), run());
+}
+
+#[test]
 fn every_kind_is_what_it_claims() {
     let ucum_lib = ucum_core::ucum().unwrap();
     for line in lines(&ucum(&["fake", "atom", "-n", "50", "-s", "1"])) {
