@@ -4,6 +4,14 @@ class Ucum < Formula
   homepage "https://ucum-rust.github.io"
   license any_of: ["MIT", "Apache-2.0", "BSD-3-Clause", "GPL-2.0-only", "GPL-3.0-only"]
 
+  bottle do
+    root_url "https://github.com/ucum-rust/homebrew-tap/releases/download/ucum-0.4.2"
+    sha256 cellar: :any_skip_relocation, arm64_big_sur: "3bd93ccca09bbcee4c01c14bfe1ee821cac4399e883a39f75a2da5e46e730b04"
+    sha256 cellar: :any_skip_relocation, big_sur:       "9ab0149168fb1ad65e9e07c9594ca4a682d96fe8e4b1c50088bfa7ea913e8b3e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "4fb8afd2e35c6fd2792cac613c72de10500861c19a76a0640e5adc96ed159207"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4a480d93e906c01879ebccde0d54328e7c4cfe6ae491129b7adf9630226995a1"
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.2/ucum-0.4.2-aarch64-apple-darwin.tar.gz"

@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew deb apt-repo dist formula winget github-pages site-table
+.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew publish-bottles deb apt-repo dist formula winget github-pages site-table
 
 # Everything CI runs for the crate.
 check:
@@ -76,12 +76,19 @@ apt-repo: deb
 dist:
 	bin/make-dist
 
-# Point the Homebrew formula at a published release's prebuilt binaries.
+# Point the Homebrew formula at a published release's prebuilt binaries, and
+# make its bottles, in target/bottles/.
 formula:
 	rm -rf target/release-sums && mkdir -p target/release-sums
 	gh release download "v$$(sed -n '/^\[workspace\.package\]/,/^$$/s/^version = "\(.*\)"/\1/p' Cargo.toml)" \
-		--pattern '*.sha256' --dir target/release-sums
-	bin/make-formula target/release-sums > $(TAP_PREFIX)/Formula/ucum.rb
+		--pattern '*.tar.gz' --pattern '*.tar.gz.sha256' --dir target/release-sums
+	rm -rf target/bottles && bin/make-bottles target/release-sums target/bottles
+	bin/make-formula target/release-sums target/bottles > $(TAP_PREFIX)/Formula/ucum.rb
+
+# Attach the bottles that `make formula` made to a release of the tap. Do this
+# before pushing the formula, which names them.
+publish-bottles:
+	bin/publish-bottles
 
 # Write the winget manifest of a published release, in target/winget/, to submit
 # to microsoft/winget-pkgs.
@@ -102,6 +109,7 @@ publish-homebrew:
 		|| { echo "error: uncommitted changes in $(TAP_PREFIX); commit them first"; exit 1; }
 	@! grep -q '"0\{64\}"' $(TAP_PREFIX)/Formula/ucum.rb \
 		|| { echo "error: the formula has no checksums; run 'make formula' after the release"; exit 1; }
+	bin/publish-bottles --check
 	git push $(TAP_REPO) \
 		"$$(git subtree split -q --prefix=$(TAP_PREFIX))":refs/heads/main
 

@@ -26,6 +26,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash # with pipefail
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -41,7 +44,11 @@ jobs:
           cp homebrew-tap/Formula/ucum.rb "$(brew --repository ucum-rust/tap)/Formula/"
 
       - name: Install as the README says
-        run: brew install ucum-rust/tap/ucum
+        run: brew install ucum-rust/tap/ucum 2>&1 | tee install.log
+
+      # From source, it does not install where Apple's tools are out of date.
+      - name: Check that it installed a bottle
+        run: grep Pouring install.log
 
       - name: Run the formula's test
         run: brew test ucum-rust/tap/ucum

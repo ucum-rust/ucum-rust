@@ -1,0 +1,61 @@
+#!/bin/sh
+# Write Homebrew bottles of the ucum command, with a checksum for each, from the
+# release archives in a directory. They hold the same programs. Without bottles,
+# Homebrew treats the formula as a build from source, and refuses to install it
+# on a Mac whose Command Line Tools are out of date.
+#
+# Usage: bin/make-bottles <archives directory> <new directory for the bottles>
+
+set -eu
+
+[ "$#" -eq 2 ] || { echo "usage: bin/make-bottles ARCHIVES BOTTLES" >&2; exit 2; }
+[ ! -e "$2" ] || { echo "error: $2 already exists" >&2; exit 2; }
+mkdir -p "$2"
+archives=$(cd "$1" && pwd)
+bottles=$(cd "$2" && pwd)
+
+cd "$(dirname "$0")/.."
+version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# The keg records its formula, which cannot name the bottle it is in.
+bin/make-formula "$archives" > "$tmp/ucum.rb"
+
+# Leave the name of the user who runs this out of the archives.
+if tar --version | grep -q bsdtar; then
+    owner="--uid 0 --gid 0 --uname root --gname root"
+else
+    owner="--owner=root:0 --group=root:0"
+fi
+
+# A bottle is unpacked as it is: the formula's install step does not run, so
+# lay the files out as that step and Homebrew itself would.
+bottle() {
+    name=ucum-$version-$2
+    sum=$(shasum -a 256 "$archives/$name.tar.gz" | cut -d' ' -f1)
+    [ "$sum" = "$(cat "$archives/$name.tar.gz.sha256")" ] \
+        || { echo "error: wrong checksum for $name.tar.gz" >&2; exit 1; }
+    mkdir "$tmp/$1"
+    tar -C "$tmp/$1" -xzf "$archives/$name.tar.gz"
+    from=$tmp/$1/$name
+    keg=$tmp/$1/ucum/$version
+    mkdir -p "$keg/bin" "$keg/share/ucum" "$keg/.brew"
+    cp "$tmp/ucum.rb" "$keg/.brew/"
+    mv "$from/ucum" "$keg/bin/"
+    mv "$from/UCUM-LICENSE.md" "$from/THIRD-PARTY-NOTICES.md" "$from/LICENSES" \
+        "$keg/share/ucum/"
+    mv "$from"/* "$keg/"
+    file=ucum-$version.$1.bottle.tar.gz
+    # shellcheck disable=SC2086 # several options
+    COPYFILE_DISABLE=1 tar -C "$tmp/$1" $owner -czf "$bottles/$file" ucum
+    shasum -a 256 "$bottles/$file" | cut -d' ' -f1 > "$bottles/$file.sha256"
+    echo "wrote $2 as $file"
+}
+
+# Newer versions of macOS use the bottles of Big Sur, the oldest that Homebrew
+# names and that the Arm program supports.
+bottle arm64_big_sur aarch64-apple-darwin
+bottle big_sur x86_64-apple-darwin
+bottle arm64_linux aarch64-unknown-linux-musl
+bottle x86_64_linux x86_64-unknown-linux-musl

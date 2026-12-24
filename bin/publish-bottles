@@ -1,0 +1,30 @@
+#!/bin/sh
+# Attach the bottles in target/bottles/ to a release of the tap repository,
+# unless it exists, and check that every bottle the formula names is there with
+# the right checksum. The formula must not be published before this succeeds.
+#
+# Usage: bin/publish-bottles [--check]   (--check uploads nothing)
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+repo=ucum-rust/homebrew-tap
+formula=homebrew-tap/Formula/ucum.rb
+
+if [ "${1:-}" != --check ] && ! gh release view "ucum-$version" -R "$repo" >/dev/null 2>&1; then
+    gh release create "ucum-$version" target/bottles/*.bottle.tar.gz -R "$repo" \
+        --title "ucum $version bottles" \
+        --notes "The programs of https://github.com/ucum-rust/ucum-rust/releases/tag/v$version, packaged for Homebrew."
+fi
+
+url=$(sed -n 's/^ *root_url "\(.*\)"/\1/p' "$formula")
+[ -n "$url" ] || { echo "error: $formula has no bottles; run 'make formula'" >&2; exit 1; }
+for tag in arm64_big_sur big_sur arm64_linux x86_64_linux; do
+    file=${url##*/}.$tag.bottle.tar.gz
+    want=$(sed -n "s/^ *sha256 .* $tag: *\"\(.*\)\"/\1/p" "$formula")
+    have=$(curl -fsSL "$url/$file" | shasum -a 256 | cut -d' ' -f1)
+    [ "$want" = "$have" ] || { echo "error: $url/$file is missing or does not match the formula" >&2; exit 1; }
+    echo "ok $file"
+done

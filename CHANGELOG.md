@@ -14,6 +14,8 @@ that a minor bump may break the API.
 - CI installs the Homebrew formula and runs its test.
 
 ### Fixed
+- The Homebrew formula has bottles, so it also installs on a Mac whose Command
+  Line Tools are out of date.
 - The Homebrew package includes the notices of the crates built in, and the full
   license texts.
 

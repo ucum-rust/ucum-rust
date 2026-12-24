@@ -75,7 +75,8 @@ specifies a narrower scope.
 6. Push the tag `v<version>`. `.github/workflows/release.yml` builds the
    macOS, Linux, and Windows archives and Debian packages, creates the GitHub
    release, and test-installs the winget package.
-7. Run `make formula` to point `homebrew-tap/Formula/ucum.rb` at them, commit,
+7. Run `make formula` to point `homebrew-tap/Formula/ucum.rb` at them and make
+   its bottles, then `make publish-bottles` to upload those. Commit,
    push `origin`, and wait for the Homebrew workflow, which installs the
    formula. Then run `make publish-homebrew`, and test the published tap with
    `gh workflow run homebrew.yml`.
