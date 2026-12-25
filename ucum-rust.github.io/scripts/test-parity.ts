@@ -4,6 +4,7 @@
 //   node scripts/test-parity.ts [path-to-ucum-rust]   (default: .. or .monorepo)
 
 import assert from 'node:assert/strict';
+import { buildUcum } from './ucum-binary.js';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,11 +25,12 @@ const table = JSON.parse(
 	readFileSync(join(siteRoot, 'src/lib/generated/units.json'), 'utf8')
 ) as Table;
 const ucum = createEvaluator(table);
+const executable = buildUcum(root);
 
 function fake<T>(...args: string[]): T[] {
-	const command = ['run', '--quiet', '--bin', 'ucum', '--', 'fake', ...args];
+	const command = ['fake', ...args];
 	const options = ['--json', '-n', String(COUNT), '--seed', String(SEED)];
-	const result = spawnSync('cargo', [...command, ...options], {
+	const result = spawnSync(executable, [...command, ...options], {
 		cwd: root,
 		encoding: 'utf8',
 		maxBuffer: 64 * 1024 * 1024
@@ -42,6 +44,29 @@ function fake<T>(...args: string[]): T[] {
 	assert.equal(items.length, COUNT);
 	return items;
 }
+
+// Extreme but representable values need relative checks even close to zero.
+for (const [x, from, to, expected] of [
+	[1, '10*-330.999999999999.999999999999', '1', 9.99999999998e-307],
+	[1, '10*330/[pi]60', '1', 1.48254415983718e300],
+	[1e-15, 'Cel', 'Cel', 1e-15],
+	[1e-15, 'Cel', 'fCel', 1],
+	[330, '[pH]', '10*-330.mol/l', 1],
+	[1, '10*-330.mol/l', '[pH]', 330],
+	[310, 'B[W]', 'B[kW]', 307],
+	[400, 'B', 'B', 400],
+	[400, 'B', 'Np', 400 * Math.LN10]
+] as const) {
+	const rust = spawnSync(executable, ['convert', String(x), from, to], { encoding: 'utf8' });
+	assert.equal(rust.status, 0, rust.stderr);
+	const site = ucum.convert(x, from, to);
+	assert.ok(site.ok, site.error);
+	for (const result of [Number(rust.stdout), site.value!]) {
+		assert.ok(Math.abs(result / expected - 1) < 1e-12, `${x} ${from} -> ${to}: ${result}`);
+	}
+}
+const sqrt = '[m/s2/Hz^(1/2)]';
+assert.equal(ucum.convert(-1, sqrt, sqrt).ok, false);
 
 // The two round differently in the last digits, so compare with a tolerance.
 // Offsets such as 273.15 K can cancel, so near zero it is absolute.

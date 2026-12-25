@@ -28,8 +28,8 @@ computes.
 **Rule 4.** The command line is declared with `clap`'s derive API, so
 `--help` on the tool and on each subcommand is generated from the same
 declarations that parse it, and follows `clap`'s conventions: usage
-errors print a short usage line and exit 2, and `-h`/`--help` wins over
-any other argument and exits 0. `clap` is a dependency of `ucum-cli`
+errors print a short usage line and exit 2. Before the `--` delimiter,
+`-h` or `--help` wins over any other argument and exits 0. `clap` is a dependency of `ucum-cli`
 only, never of the library (spec/01 rule 2). A value that is well-formed
 but not a number (`ucum convert x m m`) is an invalid input, exit 1, not a
 usage error.

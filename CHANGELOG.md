@@ -7,7 +7,25 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.4.4] — 2026-12-25
+
+### Fixed
+- Generated pairs and conversions honor `--special` across retries.
+  `--max-exponent` also bounds powers of ten. Seeded output can change
+  from 0.4.3 (spec/10 rule 5 and spec/10 rule 9).
+- Rust and the website preserve tiny Celsius values and large logarithmic
+  conversions when intermediate scales cancel (spec/05 rule 2). The website
+  also combines decimal exponents correctly at extreme scales.
+- `compare` checks both source domains and uses the finite conversion
+  direction when the other overflows (spec/04 rule 9).
+- CLI help before `--` takes precedence over earlier usage errors (spec/09 rule 4).
+- Custom tables reject malformed XML declarations and DOCTYPEs (spec/07 rule 3).
+- Coverage runs without compiler caches that can count CLI files twice.
+
 ### Changed
+- The line coverage floor is now 99%.
+- The generator reuses filtered atom lists, comparisons parse each unit once,
+  and website data generation builds the CLI once per run.
 - Updated the locked dependencies of the command and the website.
 
 ## [0.4.3] — 2026-12-24

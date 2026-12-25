@@ -28,6 +28,7 @@ import {
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildUcum } from './ucum-binary.js';
 import { spawnSync } from 'node:child_process';
 
 const siteRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,13 +42,15 @@ if (!existsSync(join(root, 'Cargo.toml'))) {
 	throw new Error(`no Cargo.toml in ${root}; pass the path to the ucum-rust crate`);
 }
 
+const executable = buildUcum(root);
+
 /**
  * Run the crate's `ucum` binary. `out` is stdout on success; on failure it
  * is stderr without the "error: " prefix, or stdout when stderr is empty
  * (`ucum validate` reports invalid expressions on stdout).
  */
 function ucum(...args) {
-	const result = spawnSync('cargo', ['run', '--quiet', '--bin', 'ucum', '--', ...args], {
+	const result = spawnSync(executable, args, {
 		cwd: root,
 		encoding: 'utf8'
 	});

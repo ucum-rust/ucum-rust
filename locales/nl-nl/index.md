@@ -100,7 +100,7 @@ De normatieve details staan in [`spec/`](../../spec/README.md) (in het Engels).
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0, 2026 | MIT; hangt af van `thiserror`; leest de XML met `roxmltree` tijdens het bouwen |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9, 2026 | Apache-2.0; gericht op FHIRPath; `rust_decimal`, CLI, WASM; ongeveer een dozijn afhankelijkheden |
-| **`ucum`** | 0.4.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; geen afhankelijkheden; bevat de ongewijzigde officiële tabel; slaagt voor de volledige functionele testsuite |
+| **`ucum`** | 0.4.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`; geen afhankelijkheden; bevat de ongewijzigde officiële tabel; slaagt voor de volledige functionele testsuite |
 
 ## Ontwikkeling
 

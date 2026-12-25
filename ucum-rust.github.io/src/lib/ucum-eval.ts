@@ -169,8 +169,9 @@ function magnitudeToF64(m: Magnitude): number {
 	if (exponent >= -EXACT_POWER && exponent < 0) {
 		return mantissa / 10 ** -exponent;
 	}
-	const parsed = Number(`${mantissa}e${exponent}`);
-	return Number.isNaN(parsed) ? mantissa * 10 ** exponent : parsed;
+	// A large or small mantissa already prints with an exponent.
+	const [digits, power] = mantissa.toExponential().split('e');
+	return Number(`${digits}e${Number(power) + exponent}`);
 }
 
 function mulMagnitude(a: Magnitude, b: Magnitude): Magnitude {
@@ -264,6 +265,28 @@ function scaleMagnitude(m: Magnitude, value: number): number {
 	return scaleParts(sv[0] * sm[0], m.exponent + sv[1] + sm[1]);
 }
 
+function logFactor(name: string): number | undefined {
+	switch (name) {
+		case 'hpX':
+		case 'pH': return -1;
+		case 'hpC': return -2;
+		case 'hpM': return -3;
+		case 'hpQ': return -Math.log10(50000);
+		case 'ln': return Math.LOG10E;
+		case 'lg': return 1;
+		case 'lgTimes2': return 0.5;
+		case 'ld': return Math.LOG10E * Math.LN2;
+	}
+}
+
+function logMagnitude(m: Magnitude): number {
+	return Math.log10(m.mantissa) + m.exponent;
+}
+
+function isNormal(x: number): boolean {
+	return Number.isFinite(x) && Math.abs(x) >= 2 ** -1022;
+}
+
 function specialToCanonical(name: string, x: number, u: number): number {
 	if (!Number.isFinite(x) || !Number.isFinite(u) || u <= 0) return NaN;
 	switch (name) {
@@ -345,6 +368,40 @@ interface EvalValue {
 	magnitude: Magnitude;
 	dims: Dims;
 	special: { name: string; properMagnitude: Magnitude } | null;
+}
+
+// Follow ucum-core's Route (spec/05 rule 2). Avoid a canonical intermediate
+// when the functions cancel or its magnitude would exceed the number range.
+function convertScales(value: number, source: EvalValue, target: EvalValue): number {
+	const a = source.special;
+	const b = target.special;
+	if (
+		(!a && !b) ||
+		(a && b && a.name === b.name &&
+			a.properMagnitude.mantissa === b.properMagnitude.mantissa &&
+			a.properMagnitude.exponent === b.properMagnitude.exponent)
+	) {
+		if (a?.name === 'sqrt' && value < 0) return NaN;
+		return scaleMagnitude(divMagnitude(source.magnitude, target.magnitude), value);
+	}
+	const inverse = divMagnitude(MAG_ONE, target.magnitude);
+	const scaled = scaleMagnitude(source.magnitude, value);
+	const k = a && logFactor(a.name);
+	const j = b && logFactor(b.name);
+	if (a && b && k && j) {
+		const offset = logMagnitude(a.properMagnitude) - logMagnitude(b.properMagnitude);
+		return scaleMagnitude(inverse, (scaled * k + offset) / j);
+	}
+	const c = a ? specialToCanonical(a.name, scaled, magnitudeToF64(a.properMagnitude)) : scaled;
+	if (a && k && !b && Number.isFinite(scaled) && (!isNormal(c) || !isNormal(c / magnitudeToF64(a.properMagnitude)))) {
+		return 10 ** (scaled * k + (logMagnitude(a.properMagnitude) + logMagnitude(inverse)));
+	}
+	if (b && j && !a && value > 0 && (!isNormal(c) || !isNormal(c / magnitudeToF64(b.properMagnitude)))) {
+		return scaleMagnitude(inverse,
+			(Math.log10(value) + (logMagnitude(source.magnitude) - logMagnitude(b.properMagnitude))) / j);
+	}
+	return scaleMagnitude(inverse,
+		b ? specialFromCanonical(b.name, c, magnitudeToF64(b.properMagnitude)) : c);
 }
 
 function dimsEqual(a: Dims, b: Dims): boolean {
@@ -988,42 +1045,7 @@ export function createEvaluator(table: Table) {
 				};
 			}
 
-			const invTarget = (): Magnitude => divMagnitude(MAG_ONE, target.magnitude);
-			let result: number;
-			if (!source.special && !target.special) {
-				result = scaleMagnitude(divMagnitude(source.magnitude, target.magnitude), value);
-			} else if (source.special && !target.special) {
-				const c = specialToCanonical(
-					source.special.name,
-					scaleMagnitude(source.magnitude, value),
-					magnitudeToF64(source.special.properMagnitude)
-				);
-				result = scaleMagnitude(invTarget(), c);
-			} else if (!source.special && target.special) {
-				const c = scaleMagnitude(source.magnitude, value);
-				result = scaleMagnitude(
-					invTarget(),
-					specialFromCanonical(
-						target.special.name,
-						c,
-						magnitudeToF64(target.special.properMagnitude)
-					)
-				);
-			} else {
-				const c = specialToCanonical(
-					source.special!.name,
-					scaleMagnitude(source.magnitude, value),
-					magnitudeToF64(source.special!.properMagnitude)
-				);
-				result = scaleMagnitude(
-					invTarget(),
-					specialFromCanonical(
-						target.special!.name,
-						c,
-						magnitudeToF64(target.special!.properMagnitude)
-					)
-				);
-			}
+			const result = convertScales(value, source, target);
 
 			if (!Number.isFinite(result)) {
 				return {

@@ -100,7 +100,7 @@ canonical:     0.0254 m
 |---|---|---|
 | [`ucum-units`](https://crates.io/crates/ucum-units) | 0.1.0، 2026 | MIT؛ `thiserror` پر منحصر؛ بلڈ کے وقت `roxmltree` سے XML پڑھتا ہے |
 | [`octofhir-ucum`](https://crates.io/crates/octofhir-ucum) | 0.9، 2026 | Apache-2.0؛ FHIRPath پر مرکوز؛ `rust_decimal`، CLI، WASM؛ تقریباً درجن بھر انحصاریاں |
-| **`ucum`** | 0.4.3 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ صفر انحصاریاں؛ غیر ترمیم شدہ سرکاری جدول شامل کرتا ہے؛ مکمل فنکشنل ٹیسٹ سویٹ پاس کرتا ہے |
+| **`ucum`** | 0.4.4 | `MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only`؛ صفر انحصاریاں؛ غیر ترمیم شدہ سرکاری جدول شامل کرتا ہے؛ مکمل فنکشنل ٹیسٹ سویٹ پاس کرتا ہے |
 
 ## ڈیولپمنٹ
 

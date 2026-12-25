@@ -1229,3 +1229,54 @@ fn loading_other_tables() {
         assert!(std::error::Error::source(&err).is_none());
     }
 }
+
+#[test]
+fn special_conversions_keep_representable_results() {
+    let u = ucum().unwrap();
+    for (x, from, to, expected) in [
+        (1e-15, "Cel", "Cel", 1e-15),
+        (1e-15, "Cel", "fCel", 1.0),
+        (330.0, "[pH]", "10*-330.mol/l", 1.0),
+        (1.0, "10*-330.mol/l", "[pH]", 330.0),
+        (310.0, "B[W]", "B[kW]", 307.0),
+        (400.0, "B", "B", 400.0),
+        (400.0, "B", "Np", 400.0 * std::f64::consts::LN_10),
+        (
+            1.0,
+            "10*-330.999999999999.999999999999",
+            "1",
+            9.99999999998e-307,
+        ),
+        (1.0, "10*330/[pi]60", "1", 1.48254415983718e300),
+    ] {
+        let direct = u.convert(x, from, to).unwrap();
+        assert!(
+            (direct / expected - 1.0).abs() < 1e-12,
+            "{x} {from} -> {to}: {direct}"
+        );
+        assert_eq!(u.converter(from, to).unwrap().convert(x).unwrap(), direct);
+    }
+    let sqrt = "[m/s2/Hz^(1/2)]";
+    assert!(u.convert(-1.0, sqrt, sqrt).is_err());
+    assert_eq!(u.convert(2.0, sqrt, sqrt).unwrap(), 2.0);
+}
+
+#[test]
+fn comparison_checks_both_domains_and_uses_the_finite_direction() {
+    let u = ucum().unwrap();
+    let hot = Quantity::new(1e308, "1000.Cel");
+    let hotter = Quantity::new(1e308, "1000.[degF]");
+    assert!(matches!(
+        u.compare(&hot, &hotter),
+        Err(Error::NonFinite { .. })
+    ));
+    let a = Quantity::new(1e308, "km");
+    let b = Quantity::new(1.0, "m");
+    assert_eq!(u.compare(&a, &b).unwrap(), Some(Ordering::Greater));
+    assert_eq!(u.compare(&b, &a).unwrap(), Some(Ordering::Less));
+    let a = Quantity::new(-1.0, "[m/s2/Hz^(1/2)]");
+    let b = Quantity::new(1.0, "m2/s3");
+    for (x, y) in [(&a, &b), (&b, &a)] {
+        assert!(matches!(u.compare(x, y), Err(Error::NonFinite { .. })));
+    }
+}

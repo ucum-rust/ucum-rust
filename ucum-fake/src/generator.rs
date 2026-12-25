@@ -116,6 +116,7 @@ pub struct Generator<'u> {
     ucum: &'u Ucum,
     rng: Rng,
     config: Config,
+    filtered_atoms: Vec<&'u Atom>,
     /// Components still allowed in the expression being built.
     budget: usize,
     /// Ratio-scale, non-arbitrary atoms that canonicalize.
@@ -129,9 +130,9 @@ pub struct Generator<'u> {
     /// Groups of two or more proper atoms with the same canonical unit, in
     /// a deterministic order (spec/01 rule 6).
     groups: Vec<Vec<&'u Atom>>,
-    /// Groups of mutually convertible codes that contain a special unit,
+    /// Groups of mutually convertible atoms, special atoms first,
     /// e.g. `Cel`, `[degF]`, `K`.
-    special_groups: Vec<Vec<String>>,
+    special_groups: Vec<Vec<&'u Atom>>,
     /// The subsets of `proper`, `arbitrary`, and `special` in
     /// `COMMON_ATOMS`, and the table's prefixes in `COMMON_PREFIXES`.
     common_proper: Vec<&'u Atom>,
@@ -140,7 +141,7 @@ pub struct Generator<'u> {
     common_prefixes: Vec<&'u Prefix>,
     /// `groups` and `special_groups` cut down to everyday units.
     common_groups: Vec<Vec<&'u Atom>>,
-    common_special_groups: Vec<Vec<String>>,
+    common_special_groups: Vec<Vec<&'u Atom>>,
     /// Used when every attempt is rejected; always canonicalizes.
     fallback: &'u Atom,
 }
@@ -194,7 +195,7 @@ impl<'u> Generator<'u> {
 
         // A special unit converts to its function's proper unit and to other
         // special units on the same dimension (spec/05).
-        let mut special_by_unit: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        let mut special_by_unit: BTreeMap<String, Vec<&Atom>> = BTreeMap::new();
         for atom in &special {
             let Some(function) = atom.definition.as_ref().and_then(|d| d.function.as_ref()) else {
                 continue;
@@ -203,18 +204,18 @@ impl<'u> Generator<'u> {
                 special_by_unit
                     .entry(canonical.unit())
                     .or_default()
-                    .push(atom.code.clone());
+                    .push(atom);
             }
         }
-        let special_groups: Vec<Vec<String>> = special_by_unit
+        let special_groups: Vec<Vec<&'u Atom>> = special_by_unit
             .into_iter()
-            .map(|(unit, mut codes)| {
+            .map(|(unit, mut atoms)| {
                 if let Some(partners) = by_unit.get(&unit) {
-                    codes.extend(partners.iter().map(|a| a.code.clone()));
+                    atoms.extend(partners);
                 }
-                codes
+                atoms
             })
-            .filter(|codes| codes.len() >= 2)
+            .filter(|atoms| atoms.len() >= 2)
             .collect();
         let is_common = |code: &str| COMMON_ATOMS.contains(&code);
         let dimensioned: Vec<Vec<&Atom>> = by_unit
@@ -237,13 +238,13 @@ impl<'u> Generator<'u> {
             .collect();
         let common_special_groups = special_groups
             .iter()
-            .map(|g: &Vec<String>| {
+            .map(|g| {
                 g.iter()
-                    .filter(|c| is_common(c))
-                    .cloned()
+                    .filter(|a| is_common(&a.code))
+                    .copied()
                     .collect::<Vec<_>>()
             })
-            .filter(|g| g.len() >= 2)
+            .filter(|g| g.len() >= 2 && g.iter().any(|a| a.is_special))
             .collect();
         let common = |atoms: &[&'u Atom]| -> Vec<&'u Atom> {
             atoms
@@ -265,6 +266,7 @@ impl<'u> Generator<'u> {
             ucum,
             rng,
             config: Config::default(),
+            filtered_atoms: Vec::new(),
             budget: COMPONENT_BUDGET,
             proper,
             arbitrary,
@@ -285,6 +287,24 @@ impl<'u> Generator<'u> {
     /// The same generator with `config`.
     #[must_use]
     pub fn with_config(mut self, config: Config) -> Self {
+        self.filtered_atoms.clear();
+        if config.common || !config.arbitrary {
+            let allowed = self
+                .ucum
+                .atoms()
+                .iter()
+                .filter(|a| config.arbitrary || !a.is_arbitrary);
+            if config.common {
+                self.filtered_atoms.extend(
+                    allowed
+                        .clone()
+                        .filter(|a| COMMON_ATOMS.contains(&a.code.as_str())),
+                );
+            }
+            if self.filtered_atoms.is_empty() {
+                self.filtered_atoms.extend(allowed);
+            }
+        }
         self.config = config;
         self
     }
@@ -317,29 +337,14 @@ impl<'u> Generator<'u> {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn atom(&mut self) -> &'u Atom {
-        let atoms = self.ucum.atoms();
-        let Config {
-            common, arbitrary, ..
-        } = self.config;
-        if !common && arbitrary {
-            return self.rng.choose(atoms).unwrap_or(self.fallback);
-        }
-        let allowed: Vec<&'u Atom> = atoms
-            .iter()
-            .filter(|a| arbitrary || !a.is_arbitrary)
-            .collect();
-        let everyday: Vec<&'u Atom> = allowed
-            .iter()
-            .copied()
-            .filter(|a| common && COMMON_ATOMS.contains(&a.code.as_str()))
-            .collect();
-        // A custom table may have no everyday atoms.
-        let pool = if everyday.is_empty() {
-            &allowed
+        if self.filtered_atoms.is_empty() {
+            self.rng.choose(self.ucum.atoms()).unwrap_or(self.fallback)
         } else {
-            &everyday
-        };
-        self.rng.choose(pool).copied().unwrap_or(self.fallback)
+            self.rng
+                .choose(&self.filtered_atoms)
+                .copied()
+                .unwrap_or(self.fallback)
+        }
     }
 
     /// Any prefix from the table (`k`, `m`, `Ki`, …), or an everyday one
@@ -454,8 +459,13 @@ impl<'u> Generator<'u> {
     /// quantity, e.g. `([ft_i], cm)` or `(Cel, [degF])` (spec/10 rule 6).
     /// The two are the same only for a custom table too small to offer two.
     pub fn commensurable_pair(&mut self) -> (String, String) {
+        let special = self.rng.chance(self.config.special_probability);
+        self.pair(special)
+    }
+
+    fn pair(&mut self, special: bool) -> (String, String) {
         for _ in 0..ATTEMPTS {
-            let (a, b) = self.pair_candidate();
+            let (a, b) = self.pair_candidate(special);
             if a != b && self.ucum.is_commensurable(&a, &b).unwrap_or(false) {
                 return (a, b);
             }
@@ -467,8 +477,9 @@ impl<'u> Generator<'u> {
     /// A random value converted between a [`Generator::commensurable_pair`],
     /// with the result computed by `ucum_core` (spec/10 rule 6).
     pub fn conversion(&mut self) -> Conversion {
+        let special = self.rng.chance(self.config.special_probability);
         for _ in 0..ATTEMPTS {
-            let (from, to) = self.commensurable_pair();
+            let (from, to) = self.pair(special);
             let value = self.value();
             if let Ok(result) = self.ucum.convert(value, &from, &to)
                 && result.is_finite()
@@ -481,11 +492,13 @@ impl<'u> Generator<'u> {
                 };
             }
         }
+        // A custom table can have partners but no finite result in the
+        // sampled range. Grouping the fallback gives a distinct expression.
         let unit = self.fallback.code.clone();
         Conversion {
             value: 1.0,
-            from: unit.clone(),
-            to: unit,
+            to: format!("({unit})"),
+            from: unit,
             result: 1.0,
         }
     }
@@ -594,7 +607,8 @@ impl<'u> Generator<'u> {
     fn factor(&mut self) -> String {
         if self.rng.chance(0.5) {
             // A power of ten, written with the `10*` atom (§8).
-            format!("10*{}", self.rng.range_i32(-6, 6))
+            let max = self.config.max_exponent.clamp(1, 6);
+            format!("10*{}", self.rng.range_i32(-max, max))
         } else {
             let choices = [2, 4, 8, 10, 12, 24, 60, 100, 1000];
             self.rng.choose(&choices).copied().unwrap_or(10).to_string()
@@ -637,21 +651,22 @@ impl<'u> Generator<'u> {
         out
     }
 
-    fn pair_candidate(&mut self) -> (String, String) {
+    fn pair_candidate(&mut self, special: bool) -> (String, String) {
         let common = self.config.common && !self.common_groups.is_empty();
-        let special_groups = if common && !self.common_special_groups.is_empty() {
+        let special_groups = if self.config.common && !self.common_special_groups.is_empty() {
             &self.common_special_groups
         } else {
             &self.special_groups
         };
-        if !special_groups.is_empty() && self.rng.chance(self.config.special_probability) {
-            let i = self.rng.index(special_groups.len());
-            if let Some(group) = special_groups.get(i) {
-                let a = self.rng.index(group.len());
-                let b = self.rng.index(group.len());
-                if let (Some(a), Some(b)) = (group.get(a), group.get(b)) {
-                    return (a.clone(), b.clone());
-                }
+        if special && let Some(group) = self.rng.choose(special_groups) {
+            // Special atoms precede ordinary partners in both indexes.
+            let count = group.partition_point(|a| a.is_special);
+            let first = self.rng.index(count);
+            let other = self.rng.index(group.len() - 1);
+            let second = if other >= first { other + 1 } else { other };
+            if let (Some(a), Some(b)) = (group.get(first), group.get(second)) {
+                let (a, b) = if self.rng.chance(0.5) { (a, b) } else { (b, a) };
+                return (a.code.clone(), b.code.clone());
             }
         }
         let groups = if common {
@@ -666,9 +681,8 @@ impl<'u> Generator<'u> {
             let canonical = self.ucum.canonical(&unit).map(|c| c.unit());
             return (unit, canonical.unwrap_or_default());
         };
-        let group = group.clone();
-        let a = self.rng.choose(&group).copied().unwrap_or(self.fallback);
-        let b = self.rng.choose(&group).copied().unwrap_or(self.fallback);
+        let a = self.rng.choose(group).copied().unwrap_or(self.fallback);
+        let b = self.rng.choose(group).copied().unwrap_or(self.fallback);
         (self.maybe_prefix(a), self.maybe_prefix(b))
     }
 

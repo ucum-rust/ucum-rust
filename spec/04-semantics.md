@@ -61,7 +61,9 @@ against the second converted to the first's unit, but calls the two equal when
 they are equal converted either way, or when the two ways disagree only by
 rounding. Swapping the two then reverses the answer, unless exactly one of
 them is on a decreasing scale such as `[pH]`: the order is that of the first
-quantity's unit. It applies no tolerance.
+quantity's unit. It applies no tolerance. Reject an out-of-domain source value in either
+position. When only one conversion direction gives a finite result, use
+that direction and express the ordering in the first unit's scale.
 
 **Rule 10.** A quantity's text form is a decimal number, whitespace, and a
 unit expression; a bare number has the unit `1`. The number must be finite. `Quantity` implements `FromStr` using the shared registry.

@@ -37,7 +37,10 @@ conversions). A table naming any other function fails to load
 **Rule 2.** A special unit may be scaled by a prefix, by numbers, and by
 dimensionless proper units; together these form the scale α (§22). A value
 `x` converts to canonical as `f⁻¹(α·x)` and back as `f(c) / α`. So
-`1 kCel` is 1273.15 K and `10 dB` is `1 B`.
+`1 kCel` is 1273.15 K and `10 dB` is `1 B`. For matching functions and
+references, check the input domain and apply the ratio of the two scales
+directly. Combine logarithmic powers before converting to a number if the
+intermediate would overflow or underflow.
 
 **Rule 3.** Anything else is `Error::SpecialUnit` with a
 `SpecialUnitMisuse`: an exponent other than 1 (`Exponent`); a special unit

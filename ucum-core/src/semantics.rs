@@ -125,6 +125,10 @@ impl Magnitude {
         exact.unwrap_or_else(|| Magnitude::from_f64(text.parse::<f64>().unwrap_or(f64::NAN)))
     }
 
+    pub(crate) fn log10(self) -> f64 {
+        self.mantissa.log10() + f64::from(self.exponent)
+    }
+
     pub(crate) fn to_f64(self) -> f64 {
         let Magnitude { mantissa, exponent } = self;
         if exponent == 0 || !mantissa.is_finite() || is_zero(mantissa) {
@@ -706,6 +710,11 @@ mod tests {
         assert!(zero.is_zero());
         assert!(Magnitude::ONE.div(zero).unwrap().to_f64().is_nan());
         assert!(zero.powi(-2).unwrap().to_f64().is_nan());
+        // A small exponent can still require normalized multiplication.
+        assert_eq!(
+            Magnitude::from_f64(1e80).powi(4).unwrap().scale(1e-300),
+            1e20
+        );
         let mid_hi = Magnitude::from_f64(1e80);
         let mid_lo = Magnitude::from_f64(1e-80);
         assert_eq!(mid_hi.mul(mid_hi).unwrap().to_f64(), 1e160);

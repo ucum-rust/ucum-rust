@@ -672,6 +672,9 @@ impl Ucum {
     /// compared with a unit on an increasing scale, the order is that of
     /// `a`'s unit.
     ///
+    /// Both source values must be in their domains. If conversion overflows
+    /// in one direction, the finite direction determines the order.
+    ///
     /// Values are `f64`s: `0.1 [ft_i]` is greater than `1.2 [in_i]`, because
     /// twelve times the `f64` nearest 0.1 is greater than the `f64` nearest
     /// 1.2. To allow a tolerance, use [`Ucum::convert`] and compare the
@@ -693,46 +696,40 @@ impl Ucum {
     ///
     /// As [`Ucum::convert`], including when the units are not commensurable.
     pub fn compare(&self, a: &Quantity, b: &Quantity) -> Result<Option<Ordering>, Error> {
+        let (right, left) =
+            self.commensurable(&b.unit, &a.unit, || format!("{} -> {}", b.unit, a.unit))?;
         if a.value.is_nan() || b.value.is_nan() {
-            let target = self.evaluate(&a.unit)?;
-            let source = self.evaluate(&b.unit)?;
-            if source.dims != target.dims {
-                return Err(Error::NotCommensurable {
-                    from: b.unit.clone(),
-                    to: a.unit.clone(),
-                    from_dimension: semantics::dims_to_string(&source.dims),
-                    to_dimension: semantics::dims_to_string(&target.dims),
-                });
-            }
             return Ok(None);
         }
-        let b_in_a = self.convert(b.value, &b.unit, &a.unit)?;
-        if !a.value.is_finite() {
-            return Err(Error::NonFinite {
-                expression: format!("{} {} -> {}", a.value, a.unit, b.unit),
-            });
-        }
-        let forward = a.value.partial_cmp(&b_in_a);
-        // The other way can overflow where this one does not; then this one
-        // decides.
-        let backward = self
-            .convert(a.value, &a.unit, &b.unit)
-            .ok()
-            .and_then(|a_in_b| a_in_b.partial_cmp(&b.value));
-        let decreasing = |unit: &str| -> Result<bool, Error> {
-            let special = self.evaluate(unit)?.special;
-            Ok(special.is_some_and(|(function, _)| function.is_decreasing()))
-        };
-        Ok(match backward {
-            Some(Ordering::Equal) => Some(Ordering::Equal),
-            // Two scales that run the same way disagree only by rounding.
-            Some(other)
-                if forward != Some(other) && decreasing(&a.unit)? == decreasing(&b.unit)? =>
+        for (q, unit) in [(a, &left), (b, &right)] {
+            if !q.value.is_finite()
+                || (q.value < 0.0 && matches!(unit.special, Some((SpecialFunction::Sqrt, _))))
             {
-                Some(Ordering::Equal)
+                return Err(Error::NonFinite {
+                    expression: q.to_string(),
+                });
             }
-            _ => forward,
-        })
+        }
+        let decreasing = |v: &Value| v.special.is_some_and(|(f, _)| f.is_decreasing());
+        let opposite = decreasing(&left) != decreasing(&right);
+        let convert = |q: &Quantity, src: &Value, dst: &Value, to: &str| {
+            converter::finite(route(src, dst, &q.unit, to)?, q.value, &q.unit, to)
+        };
+        let forward = convert(b, &right, &left, &a.unit).map(|v| a.value.partial_cmp(&v));
+        let backward = convert(a, &left, &right, &b.unit).map(|v| {
+            if opposite {
+                b.value.partial_cmp(&v)
+            } else {
+                v.partial_cmp(&b.value)
+            }
+        });
+        // Both comparisons now use the first scale's direction. A single
+        // representable direction suffices, even if the other overflows.
+        match (forward, backward) {
+            (Ok(x), Ok(y)) if x != y => Ok(Some(Ordering::Equal)),
+            (Ok(order), _) | (_, Ok(order)) => Ok(order),
+            (Err(error), Err(_)) => Err(error),
+        }
     }
 }
 
@@ -749,4 +746,24 @@ pub fn ucum() -> Result<&'static Ucum, Error> {
         .get_or_init(Ucum::new)
         .as_ref()
         .map_err(|e| Error::Essence(e.clone()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unresolved_tree_reports_the_missing_atom() {
+        // A definition may have parsed before its dependencies were resolved.
+        let u = ucum().unwrap();
+        let tree = u.parse("m").unwrap();
+        let empty = Ucum::from_xml("<root/>").unwrap();
+        let mut dependencies = Vec::new();
+        empty.tables.dependencies(&tree.term, &mut dependencies);
+        assert!(dependencies.is_empty());
+        assert_eq!(crate::display::display_name(&empty.tables, &tree), "(m)");
+        assert!(matches!(empty.evaluate_tree("m",&tree),
+            Err(Error::Essence(EssenceError::InvalidDefinition { code, reason }))
+                if code == "m" && reason == "unresolved atom"));
+    }
 }

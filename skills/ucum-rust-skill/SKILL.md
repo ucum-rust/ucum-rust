@@ -60,7 +60,12 @@ The CLI exits with 0 on success, 1 on an invalid expression, failed
 conversion, unsuccessful search or incompatible dimensions, and 2 on
 usage errors including arguments that cannot be decoded as UTF-8.
 
+Help flags before `--` take precedence over usage errors.
+
 ## Fake data (ucum-fake)
+
+Use `ucum fake conversion --special 1` for a special unit in every conversion.
+`--max-exponent` also bounds powers of ten.
 
 ```rust,ignore
 use ucum_fake::{Config, Generator};
@@ -76,7 +81,8 @@ let mut lab = Generator::seeded(1)?.with_config(Config::default().with_common(tr
 
 The `Rng` is SplitMix64: reproducible, not cryptographic.
 
-`Ucum::compare` applies no tolerance, and a conversion can be off by a few units
+`Ucum::compare` checks both source domains and uses the first unit's
+ordering even when only the reverse conversion is finite. It applies no tolerance, and a conversion can be off by a few units
 in the last place. To compare measurements, `convert` one and allow a tolerance.
 
 ## Pitfalls

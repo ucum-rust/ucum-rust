@@ -31,7 +31,10 @@ returns a plain atom from the table.
 **Rule 5.** A special unit (spec/05) appears only alone, optionally with a
 prefix, never multiplied, divided, or raised to a power (spec/05 rule 3).
 Special units appear only when `Config::special_probability` is above 0;
-it is 0 by default.
+it is 0 by default. For expressions, pairs and conversions the probability
+selects whether the result includes a special unit. Choose once per result
+and keep that choice across retries. A custom table without a suitable
+partner or finite result may fall back to proper units (rule 8).
 
 **Rule 6.** A commensurable pair is two different expressions for which
 `is_commensurable` is true. A conversion is such a pair with a positive
@@ -56,5 +59,5 @@ components.
 **Rule 9.** `Config::common` and `Config::arbitrary` apply to `atom` and
 `prefix` as well as to units and expressions: `common` limits both to everyday
 codes, and `arbitrary` set to false leaves arbitrary atoms out. Exponents
-never exceed `Config::max_exponent` in magnitude; a maximum of 1 allows only
--1, since an exponent of 1 is not written.
+never exceed `Config::max_exponent` in magnitude, including exponents on powers of ten. For ordinary units
+a maximum of 1 allows only -1, since an exponent of 1 is not written.

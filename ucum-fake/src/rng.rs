@@ -148,6 +148,9 @@ mod tests {
         let mut rng = Rng::new(5);
         for _ in 0..10_000 {
             assert!(rng.below(7) < 7);
+            // Almost half the initial draws must be rejected at this bound.
+            let bound = (1_u64 << 63) + 1;
+            assert!(rng.below(bound) < bound);
             assert!((-3..=3).contains(&rng.range_i32(-3, 3)));
             let x = rng.unit_f64();
             assert!((0.0..1.0).contains(&x));

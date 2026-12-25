@@ -10,7 +10,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-floor="${COVERAGE_FLOOR:-98}"
+floor="${COVERAGE_FLOOR:-99}"
 
 # llvm-tools come with rustup's toolchain; don't pick up another cargo or rustc
 # that is earlier on PATH.
@@ -18,6 +18,9 @@ if command -v rustup >/dev/null 2>&1; then
     PATH="$(dirname "$(rustup which rustc)"):$PATH"
     export PATH
 fi
+
+# Remapped cache paths can count a file twice and distort the coverage floor.
+. ./bin/ci-rust-env.sh
 
 not_source='/(tests|benches|examples)/'
 

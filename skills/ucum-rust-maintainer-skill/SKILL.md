@@ -34,7 +34,7 @@ short version.
 | Fast local CI gates | `make smoke`, `make test-changed`, `make ci-fast` |
 | Install pre-push hook | `make install-hooks` |
 | Rust N-2 (MSRV) and N-1 | `make ci-minimum-supported-rust-version` |
-| Coverage | `make test-coverage` (cargo-llvm-cov; fails below 98% of source lines) |
+| Coverage | `make test-coverage` (cargo-llvm-cov; fails below 99% of source lines) |
 | Benchmarks | `make test-benchmarks` (criterion) |
 | Check benchmark inputs without timing | `cargo test --bench ucum` |
 | One test suite | `cargo test -p ucum-core --test main functional` |

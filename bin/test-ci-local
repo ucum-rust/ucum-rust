@@ -38,6 +38,16 @@ assert_contains() {
     esac
 }
 
+# Coverage must not split files between a cache's remapped paths and the checkout.
+(
+    export RUSTC_WRAPPER=kache CARGO_TARGET_TEST_RUNNER="kache test-runner"
+    export CARGO_TARGET_OTHER_RUNNER="other"
+    . "$root/bin/ci-rust-env.sh"
+    assert_eq "${RUSTC_WRAPPER:-}" "" "compiler cache"
+    assert_eq "${CARGO_TARGET_TEST_RUNNER:-}" "" "cache runner"
+    assert_eq "$CARGO_TARGET_OTHER_RUNNER" other "unrelated runner"
+)
+
 # 1. bin/ci-changes classification (--stdin, --format=env, --format=human)
 eval "$(printf 'README.md\nspec/01-overview.md\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$docs" "true" "docs-only docs"
@@ -106,6 +116,7 @@ doc_repo="$tmp/doc-repo"
 fake_bin="$tmp/fake-bin"
 mkdir -p "$doc_repo/bin" "$doc_repo/spec" "$fake_bin"
 cp "$root/bin/ci-local" "$doc_repo/bin/ci-local"
+cp "$root/bin/ci-rust-env.sh" "$doc_repo/bin/ci-rust-env.sh"
 cp "$root/bin/ci-changes" "$doc_repo/bin/ci-changes"
 chmod +x "$doc_repo/bin/ci-local" "$doc_repo/bin/ci-changes"
 
@@ -125,7 +136,7 @@ printf '{"name":"temp"}\n' >"$doc_repo/llms.json"
     git init -q -b main
     git config user.name "Test"
     git config user.email "test@example.com"
-    git add README.md spec/note.md llms.json bin/ci-local bin/ci-changes
+    git add README.md spec/note.md llms.json bin/ci-local bin/ci-changes bin/ci-rust-env.sh
     git commit -q -m "init"
 
     # Untracked docs change

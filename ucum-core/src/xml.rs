@@ -176,6 +176,78 @@ impl Reader<'_> {
         }
     }
 
+    fn require_space(&mut self) -> Result<(), XmlError> {
+        let before = self.pos;
+        self.skip_whitespace();
+        if self.pos == before {
+            return Err(self.error("expected whitespace"));
+        }
+        Ok(())
+    }
+
+    fn quoted(&mut self) -> Result<&str, XmlError> {
+        let Some(quote @ ('"' | '\'')) = self.peek() else {
+            return Err(self.error("expected a quoted value"));
+        };
+        self.advance(1);
+        let Some(len) = self.rest().find(quote) else {
+            return Err(self.error("unterminated quoted value"));
+        };
+        let start = self.pos;
+        self.advance(len.saturating_add(1));
+        Ok(self
+            .input
+            .get(start..start.saturating_add(len))
+            .unwrap_or(""))
+    }
+
+    fn declaration(&mut self) -> Result<(), XmlError> {
+        let mut version = false;
+        let mut encoding = false;
+        let mut standalone = false;
+        loop {
+            let before = self.pos;
+            self.skip_whitespace();
+            if version && self.starts_with("?>") {
+                self.advance(2);
+                return Ok(());
+            }
+            if self.pos == before {
+                return Err(self.error("expected whitespace in XML declaration"));
+            }
+            let key = self.name()?;
+            self.skip_whitespace();
+            self.expect('=', "expected '=' in XML declaration")?;
+            self.skip_whitespace();
+            let text = self.quoted()?;
+            match key.as_str() {
+                "version"
+                    if !version
+                        && text.strip_prefix("1.").is_some_and(|digits| {
+                            !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+                        }) =>
+                {
+                    version = true
+                }
+                "encoding"
+                    if version
+                        && !encoding
+                        && !standalone
+                        && text.starts_with(|c: char| c.is_ascii_alphabetic())
+                        && text
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) =>
+                {
+                    encoding = true
+                }
+                "standalone" if version && !standalone && matches!(text, "yes" | "no") => {
+                    standalone = true
+                }
+                _ => return Err(self.error("invalid XML declaration")),
+            }
+        }
+    }
+
     /// Whitespace, the XML declaration, processing instructions, comments,
     /// and at most one DOCTYPE without an internal subset.
     fn skip_prolog(&mut self) -> Result<(), XmlError> {
@@ -187,7 +259,7 @@ impl Reader<'_> {
                 .is_some_and(|c| c.is_ascii_whitespace())
         {
             self.advance(5);
-            self.skip_past("?>", "unterminated XML declaration")?;
+            self.declaration()?;
         }
         let mut seen_doctype = false;
         loop {
@@ -207,14 +279,25 @@ impl Reader<'_> {
                 }
                 self.skip_whitespace();
                 let _ = self.name()?;
-                let Some(end) = self.rest().find('>') else {
-                    return Err(self.error("unterminated DOCTYPE"));
-                };
-                let body = self.rest().get(..end).unwrap_or("");
-                if body.contains('[') || body.contains('<') {
-                    return Err(self.error("DOCTYPE internal subset is not supported"));
+                self.skip_whitespace();
+                if self.starts_with("SYSTEM") || self.starts_with("PUBLIC") {
+                    let public = self.starts_with("PUBLIC");
+                    self.advance(6);
+                    self.require_space()?;
+                    if public {
+                        let id = self.quoted()?;
+                        if !id.chars().all(|c| {
+                            c.is_ascii_alphanumeric() || " \r\n-'()+,./:=?;!*#@$_%".contains(c)
+                        }) {
+                            return Err(self.error("invalid public identifier"));
+                        }
+                        self.require_space()?;
+                    }
+                    // The external identifier is syntax only. Never load it.
+                    self.quoted()?;
+                    self.skip_whitespace();
                 }
-                self.advance(end.saturating_add(1));
+                self.expect('>', "expected '>' to end DOCTYPE")?;
             } else {
                 return Ok(());
             }
@@ -324,16 +407,8 @@ impl Reader<'_> {
             self.skip_whitespace();
             self.expect('=', "expected '=' after attribute name")?;
             self.skip_whitespace();
-            let quote = match self.peek() {
-                Some(q @ ('"' | '\'')) => q,
-                _ => return Err(self.error("expected a quoted attribute value")),
-            };
-            self.advance(1);
-            let start = self.pos;
-            let Some(len) = self.rest().find(quote) else {
-                return Err(self.error("unterminated attribute value"));
-            };
-            let raw = self.rest().get(..len).unwrap_or("");
+            let start = self.pos.saturating_add(1);
+            let raw = self.quoted()?;
             if let Some(at) = raw.find('<') {
                 return Err(XmlError {
                     offset: start.saturating_add(at),
@@ -341,7 +416,6 @@ impl Reader<'_> {
                 });
             }
             let value = decode(raw, start)?;
-            self.advance(len.saturating_add(1));
             if attributes.iter().any(|(k, _)| *k == key) {
                 return Err(self.error("duplicate attribute"));
             }
@@ -520,6 +594,18 @@ mod tests {
             "<?pi open<a/>",
             "<a/><!DOCTYPE x>",
             "<!DOCTYPE x><!DOCTYPE y><a/>",
+            "<!DOCTYPE root garbage><root/>",
+            "<!DOCTYPE x SYSTEM><x/>",
+            "<!DOCTYPE x PUBLIC 'a^' 'b'><x/>",
+            "<!DOCTYPE x SYSTEM 'abc' extra><x/>",
+            "<?xml garbage?><root/>",
+            "<?xml version='2.0'?><x/>",
+            "<?xml version='1.0'encoding='ascii'?><x/>",
+            "<?xml version='1.0' encoding='2'?><x/>",
+            "<?xml version='1.0' standalone='true'?><x/>",
+            "<?xml version='1.0' standalone='yes' encoding='ascii'?><x/>",
+            "<?xml encoding='ascii'?><x/>",
+            "<?xml version='1.0' version='1.0'?><x/>",
             "<!DOCTYPE x []><a/>",
             "<!DOCTYPE x [<!ENTITY a 'b'>]><a/>",
             "<!DOCTYPE x <a/>",
@@ -537,6 +623,18 @@ mod tests {
         ] {
             let err = parse(bad).unwrap_err();
             assert!(err.to_string().contains("XML error"), "{bad:?}: {err}");
+        }
+    }
+
+    #[test]
+    fn valid_prologs() {
+        for doc in [
+            "<?xml version='1.0' encoding='UTF-8' standalone='yes'?><x/>",
+            "<?xml version = '1.0' standalone='no' ?><x/>",
+            "<!DOCTYPE x SYSTEM 'file.dtd'><x/>",
+            "<!DOCTYPE x PUBLIC '-//Example//EN' 'a>b'><x/>",
+        ] {
+            assert!(parse(doc).is_ok(), "{doc}");
         }
     }
 

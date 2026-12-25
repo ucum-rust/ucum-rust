@@ -8,13 +8,15 @@ use crate::special::SpecialFunction;
 /// rule 2).
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Route {
-    /// Both proper: one ratio, one rounding (spec/04 rule 8).
+    /// Proper units or matching special functions and references.
     Ratio(Magnitude),
+    /// A square-root scale still requires a nonnegative input.
+    NonNegativeRatio(Magnitude),
     /// At least one special: through the canonical value.
     Special {
         source: Magnitude,
-        decode: Option<(SpecialFunction, f64)>,
-        encode: Option<(SpecialFunction, f64)>,
+        decode: Option<(SpecialFunction, Magnitude)>,
+        encode: Option<(SpecialFunction, Magnitude)>,
         /// One over the target's magnitude.
         inverse: Magnitude,
     },
@@ -23,14 +25,17 @@ pub(crate) enum Route {
 impl Route {
     /// The units must be commensurable; this does not check.
     pub(crate) fn new(source: &Value, target: &Value) -> Result<Route, Failure> {
-        if source.special.is_none() && target.special.is_none() {
-            return Ok(Route::Ratio(source.magnitude.div(target.magnitude)?));
+        if source.special == target.special {
+            let ratio = source.magnitude.div(target.magnitude)?;
+            return match source.special {
+                Some((SpecialFunction::Sqrt, _)) => Ok(Route::NonNegativeRatio(ratio)),
+                _ => Ok(Route::Ratio(ratio)),
+            };
         }
-        let function = |value: &Value| value.special.map(|(f, unit)| (f, unit.to_f64()));
         Ok(Route::Special {
             source: source.magnitude,
-            decode: function(source),
-            encode: function(target),
+            decode: source.special,
+            encode: target.special,
             inverse: Magnitude::ONE.div(target.magnitude)?,
         })
     }
@@ -38,7 +43,8 @@ impl Route {
     /// Infinite or NaN when the value is outside the units' range.
     pub(crate) fn apply(self, value: f64) -> f64 {
         match self {
-            Route::Ratio(ratio) => ratio.scale(value),
+            Route::NonNegativeRatio(_) if value < 0.0 => f64::NAN,
+            Route::Ratio(ratio) | Route::NonNegativeRatio(ratio) => ratio.scale(value),
             Route::Special {
                 source,
                 decode,
@@ -46,9 +52,35 @@ impl Route {
                 inverse,
             } => {
                 let scaled = source.scale(value);
-                let canonical = decode.map_or(scaled, |(f, unit)| f.to_canonical(scaled, unit));
-                inverse
-                    .scale(encode.map_or(canonical, |(f, unit)| f.from_canonical(canonical, unit)))
+                // Keep the reference powers in log space when the canonical
+                // intermediate would overflow or underflow (spec/05 rule 2).
+                let logarithmic =
+                    |(f, unit): (SpecialFunction, Magnitude)| Some((f.log_factor()?, unit));
+                let from_log = decode.and_then(logarithmic);
+                let to_log = encode.and_then(logarithmic);
+                if let (Some((k, u)), Some((j, v))) = (from_log, to_log) {
+                    let offset = u.log10() - v.log10();
+                    return inverse.scale((scaled * k + offset) / j);
+                }
+                let canonical =
+                    decode.map_or(scaled, |(f, unit)| f.to_canonical(scaled, unit.to_f64()));
+                if let Some((k, unit)) = from_log
+                    && encode.is_none()
+                    && scaled.is_finite()
+                    && (!canonical.is_normal() || !(canonical / unit.to_f64()).is_normal())
+                {
+                    return 10f64.powf(scaled * k + (unit.log10() + inverse.log10()));
+                }
+                if let Some((k, unit)) = to_log
+                    && decode.is_none()
+                    && value > 0.0
+                    && (!scaled.is_normal() || !(scaled / unit.to_f64()).is_normal())
+                {
+                    return inverse.scale((value.log10() + (source.log10() - unit.log10())) / k);
+                }
+                inverse.scale(encode.map_or(canonical, |(f, unit)| {
+                    f.from_canonical(canonical, unit.to_f64())
+                }))
             }
         }
     }

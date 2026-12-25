@@ -65,6 +65,22 @@ impl SpecialFunction {
         })
     }
 
+    /// For logarithmic scales, log10(r) = x times this coefficient.
+    pub(crate) fn log_factor(self) -> Option<f64> {
+        use std::f64::consts::{LOG10_2, LOG10_E};
+        match self {
+            Self::HomeopathicX | Self::PH => Some(-1.0),
+            Self::HomeopathicC => Some(-2.0),
+            Self::HomeopathicM => Some(-3.0),
+            Self::HomeopathicQ => Some(-50_000f64.log10()),
+            Self::Ln => Some(LOG10_E),
+            Self::Lg => Some(1.0),
+            Self::LgTimes2 => Some(0.5),
+            Self::Ld => Some(LOG10_2),
+            _ => None,
+        }
+    }
+
     /// Whether a larger value in the special unit is a smaller quantity, as
     /// for pH.
     pub(crate) fn is_decreasing(self) -> bool {

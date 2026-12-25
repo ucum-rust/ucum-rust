@@ -172,6 +172,24 @@ where
     I: IntoIterator<Item = T>,
     T: Into<OsString> + Clone,
 {
+    // spec/09 rule 4: clap can stop at a bad argument before seeing
+    // help. Give it only the command path and help flag in that case.
+    let mut args: Vec<OsString> = args.into_iter().map(Into::into).collect();
+    let options = args.iter().skip(1).take_while(|arg| *arg != "--");
+    if let Some(help) = options.clone().find(|arg| *arg == "-h" || *arg == "--help") {
+        let root = Cli::command();
+        let subcommand = options.take_while(|arg| *arg != help).find(|arg| {
+            arg.to_str()
+                .is_some_and(|s| root.find_subcommand(s).is_some())
+        });
+        args = args
+            .first()
+            .into_iter()
+            .chain(subcommand)
+            .chain([help])
+            .cloned()
+            .collect();
+    }
     let mut cli = match Cli::try_parse_from(args) {
         Ok(cli) => cli,
         Err(error) => {
@@ -289,6 +307,17 @@ mod tests {
         let (code, _, err) = run_args(&["fake", "--special", "2"]);
         assert_eq!(code, ExitCode::from(2));
         assert!(err.contains("between 0 and 1"));
+    }
+
+    #[test]
+    fn help_wins_until_the_option_delimiter() {
+        for flag in ["-h", "--help"] {
+            let normal = run_args(&["fake", flag]);
+            assert_eq!(run_args(&["fake", "--bad", flag]), normal);
+            assert_eq!(run_args(&["fake", flag, "--bad"]), normal);
+            assert_eq!(run_args(&["--bad", flag]), run_args(&[flag]));
+            assert_eq!(run_args(&["validate", "--", flag]).0, ExitCode::from(1));
+        }
     }
 
     #[test]

@@ -492,3 +492,70 @@ fn a_unit_the_library_always_rejects_falls_back() {
     assert_eq!(fake.unit(), "x");
     assert_eq!(fake.expression(), "x");
 }
+
+#[test]
+fn special_probability_controls_both_pairs_and_conversions() {
+    let table = ucum_core::ucum().unwrap();
+    for common in [false, true] {
+        for special in [false, true] {
+            let config = Config::default()
+                .with_common(common)
+                .with_special_probability(if special { 1.0 } else { 0.0 });
+            let mut g = Generator::seeded(1).unwrap().with_config(config);
+            for _ in 0..500 {
+                let c = g.conversion();
+                for (a, b) in [g.commensurable_pair(), (c.from, c.to)] {
+                    assert_ne!(a, b);
+                    assert_eq!(
+                        [&a, &b]
+                            .iter()
+                            .any(|s| table.atom(s).is_some_and(|a| a.is_special)),
+                        special,
+                        "{a} {b}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn powers_of_ten_respect_the_exponent_bound() {
+    for probability in [0.05, 1.0] {
+        let config = Config::default()
+            .with_max_components(1)
+            .with_max_depth(0)
+            .with_max_exponent(1)
+            .with_factor_probability(probability);
+        let mut g = Generator::seeded(1).unwrap().with_config(config);
+        let mut seen = false;
+        for e in g.expressions().take(1000) {
+            if let Some(n) = e.trim_start_matches('/').strip_prefix("10*") {
+                seen = true;
+                assert!(n.parse::<i32>().unwrap().unsigned_abs() <= 1, "{e}");
+            }
+        }
+        assert!(seen);
+    }
+}
+
+#[test]
+fn rejected_conversions_still_produce_a_valid_pair() {
+    // This special reference overflows in both directions. The base
+    // unit remains usable when the bounded retries run out.
+    let table = Ucum::from_xml(
+        r#"<root>
+        <base-unit Code="x" CODE="X" dim="L"/>
+        <unit Code="y" CODE="Y" isSpecial="yes">
+          <value Unit="x"><function name="Cel" Unit="100.x" value="1e308"/></value>
+        </unit>
+    </root>"#,
+    )
+    .unwrap();
+    let mut g = Generator::new(&table, Rng::new(1))
+        .unwrap()
+        .with_config(Config::default().with_special_probability(1.0));
+    let c = g.conversion();
+    assert_ne!(c.from, c.to);
+    assert_eq!(table.convert(c.value, &c.from, &c.to).unwrap(), c.result);
+}
