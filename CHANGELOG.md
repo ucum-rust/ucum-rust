@@ -41,6 +41,12 @@ that a minor bump may break the API.
   - Offline and vendored-crate support in `bin/make-third-party-notices`.
   - Static container checks wired into `bin/ci-local` (`docs-links`) and path
     classification in `bin/ci-changes` and `bin/test-ci-local`.
+  - Host-Rust-free fallback in `bin/make-container-sbom` (POSIX `awk`
+    `Cargo.lock` resolver matching `cargo tree`) and `bin/make-container
+    --prepare-cache` (vendoring inside the pinned builder container when host
+    `cargo` is unavailable), empty cache build-context fallback, and rootless
+    cgroup v2 controller delegation handling in `bin/verify-container`,
+    `bin/publish-container`, and container CI workflows.
 
 ## [0.4.4] — 2026-12-25
 

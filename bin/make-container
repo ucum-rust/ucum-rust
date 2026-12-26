@@ -134,7 +134,9 @@ git_commit=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
 # Enforce independence from Docker Hub and Google registries and drop any
 # ambient registry credentials so public builds never need authentication.
 empty_auth=$(mktemp "${TMPDIR:-/tmp}/ucum-empty-auth.XXXXXX")
-trap 'rm -f "$empty_auth"' EXIT HUP INT TERM
+empty_cache=$(mktemp -d "${TMPDIR:-/tmp}/ucum-empty-cache.XXXXXX")
+: > "$empty_cache/.keep"
+trap 'rm -rf "$empty_auth" "$empty_cache"' EXIT HUP INT TERM
 printf '{"auths":{}}\n' > "$empty_auth"
 export CONTAINERS_REGISTRIES_CONF="$root/container/registries.conf"
 export REGISTRY_AUTH_FILE="$empty_auth"
@@ -196,17 +198,6 @@ if [ "$prepare_cache" -eq 1 ]; then
         esac
     done
 
-    vendor_stamp="$cache_dir/vendor/.stamp"
-    if [ -f "$vendor_stamp" ] && [ "$(cat "$vendor_stamp")" = "$cargo_lock_sha" ]; then
-        echo "cache: verified vendored Cargo dependencies (Cargo.lock unchanged)"
-    else
-        echo "cache: vendoring locked Cargo dependencies"
-        rm -rf "$cache_dir/vendor"
-        mkdir -p "$cache_dir/vendor"
-        cargo vendor --quiet --locked --versioned-dirs "$cache_dir/vendor" >/dev/null
-        printf '%s\n' "$cargo_lock_sha" > "$vendor_stamp"
-    fi
-
     base_cache_dir="$cache_dir/base"
     base_archive="$base_cache_dir/fedora-builder-${host_arch}.oci.tar"
     base_stamp="$base_cache_dir/fedora-builder-${host_arch}.stamp"
@@ -224,6 +215,39 @@ if [ "$prepare_cache" -eq 1 ]; then
         fi
     else
         echo "cache: host-arch builder base image already present ($BUILDER_IMAGE)"
+    fi
+
+    vendor_stamp="$cache_dir/vendor/.stamp"
+    if [ -f "$vendor_stamp" ] && [ "$(cat "$vendor_stamp")" = "$cargo_lock_sha" ]; then
+        echo "cache: verified vendored Cargo dependencies (Cargo.lock unchanged)"
+    else
+        echo "cache: vendoring locked Cargo dependencies"
+        rm -rf "$cache_dir/vendor"
+        mkdir -p "$cache_dir/vendor"
+        if command -v cargo >/dev/null 2>&1 && \
+            RUSTUP_AUTO_INSTALL=0 cargo vendor --quiet --locked --versioned-dirs "$cache_dir/vendor" >/dev/null 2>&1; then
+            :
+        else
+            echo "cache: vendoring locked Cargo dependencies via pinned builder container"
+            rm -rf "$cache_dir/vendor"
+            mkdir -p "$cache_dir/vendor"
+            tmp_ws=$(mktemp -d "${TMPDIR:-/tmp}/ucum-vendor-ws.XXXXXX")
+            cp -R "$root/Cargo.toml" "$root/Cargo.lock" "$root/src" "$root/ucum-core" "$root/ucum-fake" "$root/ucum-cli" "$tmp_ws/"
+            podman run --rm --platform "linux/$host_arch" \
+                -v "$tmp_ws:/work:ro,Z" \
+                -v "$cache_dir/rust:/rust:ro,Z" \
+                -v "$cache_dir/vendor:/vendor:Z" \
+                "$BUILDER_IMAGE" \
+                sh -eu -c "
+                    mkdir -p /tmp/rust &&
+                    tar -xf '/rust/rustc-${RUST_VERSION}-${host_triple}.tar.xz' -C /tmp/rust &&
+                    tar -xf '/rust/cargo-${RUST_VERSION}-${host_triple}.tar.xz' -C /tmp/rust &&
+                    export PATH=\"/tmp/rust/cargo-${RUST_VERSION}-${host_triple}/cargo/bin:/tmp/rust/rustc-${RUST_VERSION}-${host_triple}/rustc/bin:\$PATH\" &&
+                    cargo vendor --quiet --locked --manifest-path /work/Cargo.toml --versioned-dirs /vendor >/dev/null
+                "
+            rm -rf "$tmp_ws"
+        fi
+        printf '%s\n' "$cargo_lock_sha" > "$vendor_stamp"
     fi
 
     rpm_stamp="$cache_dir/rpms/.stamp"
@@ -321,6 +345,8 @@ for arch in $archs; do
         set -- "$@" --no-cache --network=none --build-context "cache=$cache_dir"
     elif [ -d "$cache_dir/rust" ] && [ -d "$cache_dir/vendor" ] && [ -d "$cache_dir/rpms" ]; then
         set -- "$@" --build-context "cache=$cache_dir"
+    else
+        set -- "$@" --build-context "cache=$empty_cache"
     fi
 
     "$@" "$root"

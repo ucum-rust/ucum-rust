@@ -241,19 +241,25 @@ assert should_block({"VulnerabilityID": "CVE-9999-1", "PkgName": "foo", "Severit
 print("ok: vulnerability policy rejects incomplete/expired exceptions, fixable HIGH/CRITICAL, and KEV findings")
 PY
 
-    # Validate CycloneDX 1.5 SBOM generator output and dependency graph.
-    CARGO_NET_OFFLINE=true sh "$root/bin/make-container-sbom" x86_64-unknown-linux-musl | python3 -c '
+    # Validate CycloneDX 1.5 SBOM generator output and dependency graph (lockfile-only
+    # so static checks run without host Cargo or ~/.cargo/registry).
+    for _triple in x86_64-unknown-linux-musl aarch64-unknown-linux-musl; do
+        MAKE_CONTAINER_SBOM_LOCKFILE_ONLY=1 CARGO_NET_OFFLINE=true sh "$root/bin/make-container-sbom" "$_triple" | python3 -c '
 import json, sys
+triple = sys.argv[1]
 sbom = json.load(sys.stdin)
 assert sbom["bomFormat"] == "CycloneDX", sbom["bomFormat"]
 assert sbom["specVersion"] == "1.5", sbom["specVersion"]
 names = {c["name"] for c in sbom["components"]}
 for req in ("clap", "ucum-core", "ucum-fake", "rustc", "musl", "ucum-essence.xml"):
-    assert req in names, f"missing {req} in SBOM components"
+    assert req in names, f"missing {req} in SBOM components for {triple}"
+for forbidden in ("criterion", "windows-sys"):
+    assert forbidden not in names, f"unexpected {forbidden} in SBOM components for {triple}"
 deps = sbom.get("dependencies") or []
-assert deps and any(d.startswith("pkg:cargo/clap@") for d in deps[0].get("dependsOn", [])), "missing clap in CycloneDX dependencies"
-print("ok: SBOM generator emitted valid CycloneDX 1.5 (%d components, %d dependency edges)" % (len(sbom["components"]), len(deps[0]["dependsOn"])))
-'
+assert deps and any(d.startswith("pkg:cargo/clap@") for d in deps[0].get("dependsOn", [])), f"missing clap in CycloneDX dependencies for {triple}"
+print("ok: SBOM generator emitted valid CycloneDX 1.5 for %s (%d components, %d dependency edges)" % (triple, len(sbom["components"]), len(deps[0]["dependsOn"])))
+' "$_triple"
+    done
 }
 
 if [ "$mode" = "static" ]; then
@@ -335,9 +341,13 @@ elif CONTAINERS_REGISTRIES_CONF="$root/container/registries.conf" REGISTRY_AUTH_
     podman pull docker.io/ucum-rust-blocked-probe/nonexistent:0.0.0 >/dev/null 2>&1; then
     echo "error: docker.io probe was unexpectedly not blocked by container/registries.conf" >&2
     exit 1
+elif CONTAINERS_REGISTRIES_CONF="$root/container/registries.conf" REGISTRY_AUTH_FILE="$empty_auth" \
+    podman pull gcr.io/ucum-rust-blocked-probe/nonexistent:0.0.0 >/dev/null 2>&1; then
+    echo "error: gcr.io probe was unexpectedly not blocked by container/registries.conf" >&2
+    exit 1
 else
-    record "pass" "step1_registries_conf_block" "docker.io sentinel pull rejected by container/registries.conf"
-    echo "ok: docker.io sentinel pull rejected"
+    record "pass" "step1_registries_conf_block" "docker.io and gcr.io sentinel pulls rejected by container/registries.conf"
+    echo "ok: docker.io and gcr.io sentinel pulls rejected"
 fi
 
 first_arch=$(printf '%s' "$archs" | awk '{print $1}')

@@ -91,7 +91,12 @@ registry credentials (empty temporary `REGISTRY_AUTH_FILE`).
   `target/container-cache/` with SHA-256-verified Rust tarballs, vendored Cargo
   crates, downloaded RPMs, and the host-arch pinned builder base image archive
   (`target/container-cache/base/`). Re-runs skip unchanged vendored crates and
-  RPMs using `.stamp` files to avoid contention on shared Cargo caches.
+  RPMs using `.stamp` files to avoid contention on shared Cargo caches. On
+  Podman-only hosts and clean CI runners without a matching host Rust toolchain,
+  `cargo vendor` runs automatically inside the pinned builder container using
+  the verified Rust tarballs. `bin/make-container-sbom` likewise resolves the
+  compiled crate graph directly from `Cargo.lock` when host `cargo` or its
+  registry cache is unavailable.
 - **Rebuild strictly offline:**
   `bin/make-container --offline amd64 arm64` passes
   `--no-cache --network=none --layers=false --rm --force-rm --build-context cache=target/container-cache`

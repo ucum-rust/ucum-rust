@@ -9,6 +9,7 @@ ARG BUILDPLATFORM
 # Uses COPY --from=cache instead of bind mounts so SELinux-enforcing hosts
 # (including Fedora Podman Machine) read cached artifacts cleanly.
 FROM scratch AS cache
+WORKDIR /
 
 # Builder base: Fedora 45 (multi-arch OCI index, linux/amd64 and linux/arm64).
 FROM --platform=$BUILDPLATFORM registry.fedoraproject.org/fedora:45@sha256:e8f557c53f9cf21c1d1ee7a48630a1ab719ce43e3d3685b3c09ece33954eae8e AS builder

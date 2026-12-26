@@ -152,20 +152,37 @@ with open(sys.argv[2], "w", encoding="utf-8") as f:
     json.dump(cfg, f, indent=2)
     f.write("\n")
 PY
+    chmod 0644 "$zot_cfg"
 
     echo "==> Starting disposable rootless zot registry ($ZOT_IMAGE) on 127.0.0.1"
-    zot_cid=$(podman run -d --rm \
+    cg_ver=$(podman info --format '{{.Host.CgroupVersion}}' 2>/dev/null || echo "")
+    cg_ctrls=$(podman info --format '{{.Host.CgroupControllers}}' 2>/dev/null || echo "")
+    set -- podman run -d --rm \
         --name "$zot_name" \
         --read-only \
         --cap-drop=ALL \
         --security-opt=no-new-privileges \
-        --pids-limit=64 \
-        --memory=256m \
         --tmpfs /tmp:rw,noexec,nosuid,size=16m \
         -v "$zot_dir:/var/lib/registry:Z" \
         -v "$zot_cfg:/etc/zot/config.json:ro,Z" \
-        -p 127.0.0.1::5000 \
-        "$ZOT_IMAGE")
+        -p 127.0.0.1::5000
+    for _spec in "pids:--pids-limit=64" "memory:--memory=256m"; do
+        _ctrl=${_spec%%:*}
+        _flag=${_spec#*:}
+        if [ "$cg_ver" = "v2" ]; then
+            case " $cg_ctrls " in
+                *" $_ctrl "* | *"[$_ctrl "* | *" $_ctrl]"* | *"[$_ctrl]"*)
+                    set -- "$@" "$_flag"
+                    ;;
+                *)
+                    echo "note: cgroup v2 controller '$_ctrl' not delegated; omitting $_flag" >&2
+                    ;;
+            esac
+        else
+            set -- "$@" "$_flag"
+        fi
+    done
+    zot_cid=$("$@" "$ZOT_IMAGE")
 
     port=$(podman port "$zot_cid" 5000/tcp | head -n 1 | sed 's/.*://')
     [ -n "$port" ] || { echo "error: could not determine mapped loopback port for zot" >&2; exit 1; }

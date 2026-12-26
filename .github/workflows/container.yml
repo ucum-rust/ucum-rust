@@ -55,8 +55,25 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends podman uidmap slirp4netns fuse-overlayfs
           fi
+          if ! grep -q "^${USER}:" /etc/subuid 2>/dev/null; then
+            sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$USER"
+          fi
+          sudo mkdir -p /etc/systemd/system/user@.service.d
+          sudo tee /etc/systemd/system/user@.service.d/delegate.conf >/dev/null <<'EOF'
+          [Service]
+          Delegate=cpu cpuset io memory pids
+          EOF
+          sudo systemctl daemon-reload 2>/dev/null || true
+          sudo loginctl enable-linger "$USER" 2>/dev/null || true
+          sudo systemctl start "user@$(id -u).service" 2>/dev/null || true
+          if [ -S "/run/user/$(id -u)/bus" ]; then
+            echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+            echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+            export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+            export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+          fi
           podman --version
-          podman info --format 'rootless={{.Host.Security.Rootless}}'
+          podman info --format 'rootless={{.Host.Security.Rootless}} cgroupVersion={{.Host.CgroupVersion}} cgroupControllers={{.Host.CgroupControllers}}'
 
       - name: Install Trivy from pinned SHA-256 release tarball
         run: bin/install-trivy

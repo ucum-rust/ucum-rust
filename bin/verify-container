@@ -115,17 +115,32 @@ if ports:
 print(f"ok: image config verified (user={user}, entrypoint={ep}, exposedPorts=none)")
 PY
 
+    cg_ver=$(podman info --format '{{.Host.CgroupVersion}}' 2>/dev/null || echo "")
+    cg_ctrls=$(podman info --format '{{.Host.CgroupControllers}}' 2>/dev/null || echo "")
     set -- podman run --rm \
         --platform "linux/$arch" \
         --read-only \
         --cap-drop=ALL \
         --security-opt=no-new-privileges \
         --network=none \
-        --pids-limit=32 \
-        --memory=64m \
-        --cpus=1 \
-        --user="${RUNTIME_UID}:${RUNTIME_GID}" \
-        "$image"
+        --user="${RUNTIME_UID}:${RUNTIME_GID}"
+    for _spec in "pids:--pids-limit=32" "memory:--memory=64m" "cpu:--cpus=1"; do
+        _ctrl=${_spec%%:*}
+        _flag=${_spec#*:}
+        if [ "$cg_ver" = "v2" ]; then
+            case " $cg_ctrls " in
+                *" $_ctrl "* | *"[$_ctrl "* | *" $_ctrl]"* | *"[$_ctrl]"*)
+                    set -- "$@" "$_flag"
+                    ;;
+                *)
+                    echo "note: cgroup v2 controller '$_ctrl' not delegated; omitting $_flag" >&2
+                    ;;
+            esac
+        else
+            set -- "$@" "$_flag"
+        fi
+    done
+    set -- "$@" "$image"
 
     ver_out=$("$@" --version)
     case "$ver_out" in
