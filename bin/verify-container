@@ -115,8 +115,15 @@ if ports:
 print(f"ok: image config verified (user={user}, entrypoint={ep}, exposedPorts=none)")
 PY
 
-    cg_ver=$(podman info --format '{{.Host.CgroupVersion}}' 2>/dev/null || echo "")
-    cg_ctrls=$(podman info --format '{{.Host.CgroupControllers}}' 2>/dev/null || echo "")
+    cg_info=$(podman info --format json 2>/dev/null | python3 -c '
+import json, sys
+h = json.load(sys.stdin).get("host") or {}
+ver = h.get("cgroupVersion") or ""
+ctrls = " ".join(h.get("cgroupControllers") or [])
+print(f"{ver}|{ctrls}")
+' 2>/dev/null || echo "|")
+    cg_ver=${cg_info%%|*}
+    cg_ctrls=${cg_info#*|}
     set -- podman run --rm \
         --platform "linux/$arch" \
         --read-only \
@@ -129,7 +136,7 @@ PY
         _flag=${_spec#*:}
         if [ "$cg_ver" = "v2" ]; then
             case " $cg_ctrls " in
-                *" $_ctrl "* | *"[$_ctrl "* | *" $_ctrl]"* | *"[$_ctrl]"*)
+                *" $_ctrl "*)
                     set -- "$@" "$_flag"
                     ;;
                 *)
