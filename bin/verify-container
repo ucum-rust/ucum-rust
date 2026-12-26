@@ -1,0 +1,345 @@
+#!/bin/sh
+# Verify a portable UCUM OCI archive, its CycloneDX SBOM, its SLSA v1.0 /
+# in-toto build provenance, and optional Ed25519 signature against a separately
+# trusted allowed_signers file — without pulling from any registry
+# (spec/containerization-with-podman).
+#
+# Usage:
+#   bin/verify-container [options] <oci-tar-or-provenance>...
+#
+# Options:
+#   --trusted-signers FILE  ssh-keygen allowed_signers file (or $CONTAINER_ALLOWED_SIGNERS).
+#   --signer-id ID          Expected signer identity (default: release@ucum-rust.github.io).
+#   --require-signature     Fail if provenance or checksum signatures are missing.
+#   --load-and-test         Load the verified OCI archive and run restricted smoke tests.
+#   -h, --help              Show this help and exit.
+
+set -eu
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=container/pins.env
+. "$root/container/pins.env"
+
+usage() {
+    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+trusted_signers="${CONTAINER_ALLOWED_SIGNERS:-}"
+signer_id="${CONTAINER_SIGNER_ID:-release@ucum-rust.github.io}"
+require_sig=0
+load_and_test=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --trusted-signers)
+            [ $# -ge 2 ] || { echo "error: --trusted-signers requires a value" >&2; exit 2; }
+            shift; trusted_signers="$1"
+            ;;
+        --signer-id)
+            [ $# -ge 2 ] || { echo "error: --signer-id requires a value" >&2; exit 2; }
+            shift; signer_id="$1"
+            ;;
+        --require-signature) require_sig=1 ;;
+        --load-and-test) load_and_test=1 ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        -*)
+            echo "error: unknown option: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+        *)
+            break
+            ;;
+    esac
+    shift
+done
+
+[ "$#" -gt 0 ] || { echo "error: specify at least one .oci.tar or .provenance.intoto.json file" >&2; usage >&2; exit 2; }
+
+verify_file_sig() {
+    target="$1"
+    sig="${target}.sig"
+    if [ ! -f "$sig" ]; then
+        if [ "$require_sig" -eq 1 ]; then
+            echo "error: missing signature file: $sig" >&2
+            exit 1
+        fi
+        echo "warn: unsigned (no $sig); pass --require-signature to enforce" >&2
+        return 0
+    fi
+    if [ -z "$trusted_signers" ] || [ ! -f "$trusted_signers" ]; then
+        echo "error: signature present for $target; provide a separately trusted --trusted-signers file" >&2
+        exit 1
+    fi
+    # Refuse to trust a key file located inside the release bundle directory.
+    target_dir=$(cd "$(dirname "$target")" && pwd)
+    signers_dir=$(cd "$(dirname "$trusted_signers")" && pwd)
+    if [ "$target_dir" = "$signers_dir" ]; then
+        echo "error: --trusted-signers must live separately from the artifact directory ($target_dir)" >&2
+        exit 1
+    fi
+    ssh-keygen -q -Y verify \
+        -f "$trusted_signers" \
+        -I "$signer_id" \
+        -n "$SIGNING_NAMESPACE" \
+        -s "$sig" < "$target"
+    echo "ok: verified Ed25519 signature on $(basename "$target") (signer: $signer_id)"
+}
+
+run_restricted_smoke() {
+    image="$1"
+    arch="$2"
+
+    inspect_json=$(podman image inspect "$image")
+    python3 - "$inspect_json" "$RUNTIME_UID:$RUNTIME_GID" <<'PY'
+import json
+import sys
+
+info = json.loads(sys.argv[1])
+expected_user = sys.argv[2]
+if not info:
+    raise SystemExit("error: podman image inspect returned empty list")
+cfg = info[0].get("Config", {})
+user = cfg.get("User", "")
+if user != expected_user:
+    raise SystemExit(f"error: expected User {expected_user}, got {user!r}")
+ep = cfg.get("Entrypoint", [])
+if ep != ["/usr/bin/ucum"]:
+    raise SystemExit(f"error: expected Entrypoint ['/usr/bin/ucum'], got {ep!r}")
+ports = cfg.get("ExposedPorts") or {}
+if ports:
+    raise SystemExit(f"error: expected no ExposedPorts, got {ports!r}")
+print(f"ok: image config verified (user={user}, entrypoint={ep}, exposedPorts=none)")
+PY
+
+    set -- podman run --rm \
+        --platform "linux/$arch" \
+        --read-only \
+        --cap-drop=ALL \
+        --security-opt=no-new-privileges \
+        --network=none \
+        --pids-limit=32 \
+        --memory=64m \
+        --cpus=1 \
+        --user="${RUNTIME_UID}:${RUNTIME_GID}" \
+        "$image"
+
+    ver_out=$("$@" --version)
+    case "$ver_out" in
+        "ucum "*" (UCUM "*) echo "ok: startup ($ver_out)" ;;
+        *) echo "error: unexpected --version output: $ver_out" >&2; exit 1 ;;
+    esac
+
+    test "$("$@" convert 1 '[in_i]' cm)" = "2.54"
+    test "$("$@" convert 98.6 '[degF]' Cel)" = "37"
+    test "$("$@" canonical J)" = "1000 g.m2.s-2"
+    if "$@" validate 'mg/12h' >/dev/null 2>&1; then
+        echo "error: expected invalid expression mg/12h to exit non-zero" >&2
+        exit 1
+    fi
+    test "$("$@" validate 'mg/dL')" = "$(printf 'valid\tmg/dL')"
+    test "$("$@" fake conversion --count 1 --seed 21 --common --special 0.3)" = "$(printf '0.0084\t[degF]\t255.376888888889\tK')"
+    "$@" fake unit --count 1 >/dev/null
+    "$@" license | grep -q "Regenstrief"
+
+    # Verify graceful shutdown on broken pipe (exit 0 or SIGPIPE 141 when consumer closes early).
+    rc_file=$(mktemp "${TMPDIR:-/tmp}/ucum-pipe-rc.XXXXXX")
+    first_line=$({ rc=0; "$@" table || rc=$?; printf '%s\n' "$rc" > "$rc_file"; } | head -n 1)
+    pipe_rc=$(cat "$rc_file")
+    rm -f "$rc_file"
+    case "$first_line" in
+        "# UCUM "*) ;;
+        *) echo "error: unexpected table header: $first_line" >&2; exit 1 ;;
+    esac
+    if [ -z "$pipe_rc" ]; then
+        echo "error: failed to capture pipe exit code" >&2
+        exit 1
+    fi
+    if [ "$pipe_rc" -ne 0 ] && [ "$pipe_rc" -ne 141 ]; then
+        echo "error: unexpected pipe exit code: $pipe_rc" >&2
+        exit 1
+    fi
+
+    # Verify no shell exists in the runtime image.
+    if podman run --rm --platform "linux/$arch" --read-only --cap-drop=ALL \
+        --security-opt=no-new-privileges --network=none --entrypoint /bin/sh "$image" -c 'exit 0' >/dev/null 2>&1; then
+        echo "error: runtime image unexpectedly contains /bin/sh" >&2
+        exit 1
+    fi
+
+    echo "ok: restricted runtime smoke tests passed (linux/$arch)"
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        *.oci.tar)
+            base="${arg%.oci.tar}"
+            ;;
+        *.provenance.intoto.json)
+            base="${arg%.provenance.intoto.json}"
+            ;;
+        *)
+            echo "error: expected .oci.tar or .provenance.intoto.json path, got: $arg" >&2
+            exit 2
+            ;;
+    esac
+
+    oci_tar="${base}.oci.tar"
+    sbom_file="${base}.sbom.cdx.json"
+    prov_file="${base}.provenance.intoto.json"
+    sha_file="${base}.sha256"
+
+    for f in "$oci_tar" "$sbom_file" "$prov_file"; do
+        [ -f "$f" ] || { echo "error: missing artifact: $f" >&2; exit 1; }
+    done
+
+    echo "==> Verifying $(basename "$oci_tar")"
+    verify_file_sig "$prov_file"
+    if [ -f "$sha_file" ]; then
+        verify_file_sig "$sha_file"
+    elif [ "$require_sig" -eq 1 ]; then
+        echo "error: missing checksum file: $sha_file" >&2
+        exit 1
+    fi
+
+    arch=$(python3 - "$oci_tar" "$sbom_file" "$prov_file" "$sha_file" <<'PY'
+import hashlib
+import json
+import os
+import sys
+import tarfile
+
+oci_tar, sbom_file, prov_file, sha_file = sys.argv[1:]
+
+def sha256_path(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+with open(prov_file, "r", encoding="utf-8") as f:
+    prov = json.load(f)
+
+if prov.get("_type") != "https://in-toto.io/Statement/v1":
+    raise SystemExit(f"error: unexpected statement _type: {prov.get('_type')}")
+if prov.get("predicateType") != "https://slsa.dev/provenance/v1":
+    raise SystemExit(f"error: unexpected predicateType: {prov.get('predicateType')}")
+
+# Reject forbidden Docker or Google dependencies inside provenance.
+forbidden = ("docker.io", "gcr.io", "pkg.dev", "googleapis.com", "googleusercontent.com")
+deps = prov.get("predicate", {}).get("buildDefinition", {}).get("resolvedDependencies", [])
+if not deps:
+    raise SystemExit("error: provenance resolvedDependencies is empty")
+for dep in deps:
+    uri = dep.get("uri", "")
+    for bad in forbidden:
+        if bad in uri:
+            raise SystemExit(f"error: forbidden dependency in provenance: {uri}")
+
+subjects = {s["name"]: s.get("digest", {}).get("sha256") for s in prov.get("subject", [])}
+oci_name = os.path.basename(oci_tar)
+sbom_name = os.path.basename(sbom_file)
+
+actual_oci = sha256_path(oci_tar)
+actual_sbom = sha256_path(sbom_file)
+
+if subjects.get(oci_name) != actual_oci:
+    raise SystemExit(f"error: OCI archive digest mismatch (expected {subjects.get(oci_name)}, got {actual_oci})")
+if subjects.get(sbom_name) != actual_sbom:
+    raise SystemExit(f"error: SBOM digest mismatch (expected {subjects.get(sbom_name)}, got {actual_sbom})")
+
+# Validate checksums file if present.
+if os.path.isfile(sha_file):
+    base_dir = os.path.dirname(sha_file) or "."
+    with open(sha_file, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            expected, name = line.split(None, 1)
+            actual = sha256_path(os.path.join(base_dir, name))
+            if actual != expected:
+                raise SystemExit(f"error: checksum mismatch for {name} (expected {expected}, got {actual})")
+
+# Inspect the OCI archive manifest blob hash directly before calling podman load.
+with tarfile.open(oci_tar, "r:") as tf:
+    index = json.load(tf.extractfile("index.json"))
+    manifests = index.get("manifests", [])
+    if not manifests:
+        raise SystemExit("error: OCI archive index.json has no manifests")
+    digest = manifests[0]["digest"]
+    if not digest.startswith("sha256:"):
+        raise SystemExit(f"error: unsupported manifest digest: {digest}")
+    manifest_hex = digest.split(":", 1)[1]
+    manifest_bytes = tf.extractfile(f"blobs/sha256/{manifest_hex}").read()
+    actual_manifest_hex = hashlib.sha256(manifest_bytes).hexdigest()
+    if actual_manifest_hex != manifest_hex:
+        raise SystemExit(f"error: OCI manifest blob corrupted (expected {manifest_hex}, got {actual_manifest_hex})")
+
+    # Verify full OCI Merkle tree: config blob and every layer blob hash.
+    manifest = json.loads(manifest_bytes.decode("utf-8"))
+    referenced = []
+    cfg_desc = manifest.get("config") or {}
+    if not cfg_desc.get("digest", "").startswith("sha256:"):
+        raise SystemExit(f"error: OCI manifest missing sha256 config digest: {cfg_desc}")
+    referenced.append(("config", cfg_desc["digest"]))
+    layers = manifest.get("layers") or []
+    if not layers:
+        raise SystemExit("error: OCI manifest has no layers")
+    for idx, layer in enumerate(layers):
+        ldigest = layer.get("digest", "")
+        if not ldigest.startswith("sha256:"):
+            raise SystemExit(f"error: OCI manifest layer {idx} has unsupported digest: {ldigest}")
+        referenced.append((f"layer[{idx}]", ldigest))
+
+    for role, full_digest in referenced:
+        blob_hex = full_digest.split(":", 1)[1]
+        member_path = f"blobs/sha256/{blob_hex}"
+        try:
+            blob_f = tf.extractfile(member_path)
+        except KeyError:
+            raise SystemExit(f"error: OCI archive missing {role} blob {member_path}")
+        if blob_f is None:
+            raise SystemExit(f"error: OCI archive {role} blob {member_path} is not a regular file")
+        h = hashlib.sha256()
+        for chunk in iter(lambda: blob_f.read(65536), b""):
+            h.update(chunk)
+        actual_blob_hex = h.hexdigest()
+        if actual_blob_hex != blob_hex:
+            raise SystemExit(f"error: OCI {role} blob corrupted (expected {blob_hex}, got {actual_blob_hex})")
+
+image_digests = [d for n, d in subjects.items() if n not in (oci_name, sbom_name)]
+if manifest_hex not in image_digests:
+    raise SystemExit(f"error: OCI manifest sha256:{manifest_hex} does not match provenance subject {image_digests}")
+
+# Confirm SBOM parses as CycloneDX 1.5.
+with open(sbom_file, "r", encoding="utf-8") as f:
+    sbom = json.load(f)
+if sbom.get("bomFormat") != "CycloneDX" or not sbom.get("components"):
+    raise SystemExit("error: SBOM is not valid CycloneDX with components")
+
+arch = prov.get("predicate", {}).get("buildDefinition", {}).get("externalParameters", {}).get("architecture", "")
+if arch not in ("amd64", "arm64"):
+    raise SystemExit(f"error: invalid architecture in provenance: {arch!r}")
+
+print(f"ok: provenance, SBOM, and OCI manifest sha256:{manifest_hex} verified", file=sys.stderr)
+print(arch)
+PY
+    )
+
+    if [ "$load_and_test" -eq 1 ]; then
+        if ! command -v podman >/dev/null 2>&1; then
+            echo "error: podman is required for --load-and-test" >&2
+            exit 1
+        fi
+        load_out=$(podman load -i "$oci_tar")
+        echo "$load_out"
+        loaded_ref=$(printf '%s\n' "$load_out" | sed -n 's/^Loaded image[^:]*: //p' | head -n 1)
+        [ -n "$loaded_ref" ] || { echo "error: could not parse loaded image from podman load output" >&2; exit 1; }
+        run_restricted_smoke "$loaded_ref" "$arch"
+    fi
+done

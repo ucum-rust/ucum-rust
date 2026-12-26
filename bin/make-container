@@ -1,0 +1,569 @@
+#!/bin/sh
+# Build portable OCI container images, CycloneDX 1.5 SBOMs, SLSA v1.0 / in-toto
+# provenance, and optional Ed25519 signatures for the `ucum` CLI using rootless
+# Podman (spec/containerization-with-podman).
+#
+# Usage:
+#   bin/make-container [options] [amd64|arm64]...
+#
+# Options:
+#   --all                Build both amd64 and arm64 and a multi-arch manifest.
+#   --prepare-cache      Populate target/container-cache with pinned inputs.
+#   --cache-only         Prepare the offline cache and exit without building.
+#   --offline            Build strictly offline (--no-cache --network=none).
+#   --cache-dir DIR      Cache directory (default: target/container-cache).
+#   --out-dir DIR        Output directory (default: target/container).
+#   --tag-prefix PREFIX  Image repository prefix (default: $CONTAINER_TAG_PREFIX
+#                        or localhost/ucum).
+#   --sign-key FILE      Ed25519 private key for ssh-keygen -Y signing
+#                        (defaults to $CONTAINER_SIGNING_KEY if set).
+#   --signer-id ID       Signer identity recorded in output/help
+#                        (default: release@ucum-rust.github.io).
+#   -h, --help           Show this help and exit.
+
+set -eu
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+umask 022
+
+# shellcheck source=container/pins.env
+. "$root/container/pins.env"
+
+usage() {
+    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+sha256_file() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1"
+    else
+        shasum -a 256 "$1"
+    fi | cut -d' ' -f1
+}
+
+host_arch_name() {
+    case "$(uname -m)" in
+        arm64 | aarch64) echo arm64 ;;
+        x86_64 | amd64) echo amd64 ;;
+        *) echo "error: unsupported host architecture: $(uname -m)" >&2; exit 1 ;;
+    esac
+}
+
+triple_for_arch() {
+    case "$1" in
+        arm64) echo aarch64-unknown-linux-musl ;;
+        amd64) echo x86_64-unknown-linux-musl ;;
+        *) echo "error: unknown architecture: $1 (expected amd64 or arm64)" >&2; exit 2 ;;
+    esac
+}
+
+build_all=0
+prepare_cache=0
+cache_only=0
+offline=0
+cache_dir="$root/target/container-cache"
+out_dir="$root/target/container"
+tag_prefix="${CONTAINER_TAG_PREFIX:-localhost/ucum}"
+sign_key="${CONTAINER_SIGNING_KEY:-}"
+signer_id="${CONTAINER_SIGNER_ID:-release@ucum-rust.github.io}"
+archs=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --all) build_all=1 ;;
+        --prepare-cache) prepare_cache=1 ;;
+        --cache-only) prepare_cache=1; cache_only=1 ;;
+        --offline) offline=1 ;;
+        --cache-dir)
+            [ $# -ge 2 ] || { echo "error: --cache-dir requires a value" >&2; exit 2; }
+            shift; cache_dir="$1"
+            ;;
+        --out-dir)
+            [ $# -ge 2 ] || { echo "error: --out-dir requires a value" >&2; exit 2; }
+            shift; out_dir="$1"
+            ;;
+        --tag-prefix)
+            [ $# -ge 2 ] || { echo "error: --tag-prefix requires a value" >&2; exit 2; }
+            shift; tag_prefix="$1"
+            ;;
+        --sign-key)
+            [ $# -ge 2 ] || { echo "error: --sign-key requires a value" >&2; exit 2; }
+            shift; sign_key="$1"
+            ;;
+        --signer-id)
+            [ $# -ge 2 ] || { echo "error: --signer-id requires a value" >&2; exit 2; }
+            shift; signer_id="$1"
+            ;;
+        amd64 | arm64)
+            archs="$archs $1"
+            ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "error: unknown argument: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+host_arch=$(host_arch_name)
+if [ "$build_all" -eq 1 ]; then
+    archs="amd64 arm64"
+fi
+archs="${archs# }"
+if [ -z "$archs" ]; then
+    archs="$host_arch"
+fi
+
+if ! command -v podman >/dev/null 2>&1; then
+    echo "error: podman is required (do not use docker)" >&2
+    exit 1
+fi
+
+version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+containerfile_sha=$(sha256_file "$root/Containerfile")
+cargo_lock_sha=$(sha256_file "$root/Cargo.lock")
+essence_sha=$(sha256_file "$root/ucum-core/data/ucum-essence.xml")
+git_commit=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
+
+# Enforce independence from Docker Hub and Google registries and drop any
+# ambient registry credentials so public builds never need authentication.
+empty_auth=$(mktemp "${TMPDIR:-/tmp}/ucum-empty-auth.XXXXXX")
+trap 'rm -f "$empty_auth"' EXIT HUP INT TERM
+printf '{"auths":{}}\n' > "$empty_auth"
+export CONTAINERS_REGISTRIES_CONF="$root/container/registries.conf"
+export REGISTRY_AUTH_FILE="$empty_auth"
+
+podman_ver=$(podman --version)
+podman_rootless=$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null || echo "unknown")
+
+download_rust_component() {
+    file="$1"
+    expected_sha="$2"
+    dest="$cache_dir/rust/$file"
+    if [ -f "$dest" ]; then
+        actual_sha=$(sha256_file "$dest")
+        if [ "$actual_sha" = "$expected_sha" ]; then
+            echo "cache: verified $file"
+            return 0
+        fi
+        echo "cache: checksum mismatch for $file, re-downloading" >&2
+        rm -f "$dest"
+    fi
+    echo "cache: downloading $file"
+    curl -fsSL "$RUST_DIST_URL/$file" -o "$dest.part"
+    actual_sha=$(sha256_file "$dest.part")
+    if [ "$actual_sha" != "$expected_sha" ]; then
+        rm -f "$dest.part"
+        echo "error: SHA-256 mismatch for $file (expected $expected_sha, got $actual_sha)" >&2
+        exit 1
+    fi
+    mv "$dest.part" "$dest"
+}
+
+if [ "$prepare_cache" -eq 1 ]; then
+    mkdir -p "$cache_dir/rust" "$cache_dir/rpms" "$cache_dir/vendor"
+    echo "==> Preparing offline cache in $cache_dir"
+
+    case "$host_arch" in
+        arm64)
+            host_triple="aarch64-unknown-linux-gnu"
+            download_rust_component "rustc-${RUST_VERSION}-${host_triple}.tar.xz" "$RUSTC_AARCH64_GNU_SHA256"
+            download_rust_component "cargo-${RUST_VERSION}-${host_triple}.tar.xz" "$CARGO_AARCH64_GNU_SHA256"
+            download_rust_component "rust-std-${RUST_VERSION}-${host_triple}.tar.xz" "$RUST_STD_AARCH64_GNU_SHA256"
+            ;;
+        amd64)
+            host_triple="x86_64-unknown-linux-gnu"
+            download_rust_component "rustc-${RUST_VERSION}-${host_triple}.tar.xz" "$RUSTC_X86_64_GNU_SHA256"
+            download_rust_component "cargo-${RUST_VERSION}-${host_triple}.tar.xz" "$CARGO_X86_64_GNU_SHA256"
+            download_rust_component "rust-std-${RUST_VERSION}-${host_triple}.tar.xz" "$RUST_STD_X86_64_GNU_SHA256"
+            ;;
+    esac
+
+    for arch in $archs; do
+        case "$arch" in
+            arm64)
+                download_rust_component "rust-std-${RUST_VERSION}-aarch64-unknown-linux-musl.tar.xz" "$RUST_STD_AARCH64_MUSL_SHA256"
+                ;;
+            amd64)
+                download_rust_component "rust-std-${RUST_VERSION}-x86_64-unknown-linux-musl.tar.xz" "$RUST_STD_X86_64_MUSL_SHA256"
+                ;;
+        esac
+    done
+
+    vendor_stamp="$cache_dir/vendor/.stamp"
+    if [ -f "$vendor_stamp" ] && [ "$(cat "$vendor_stamp")" = "$cargo_lock_sha" ]; then
+        echo "cache: verified vendored Cargo dependencies (Cargo.lock unchanged)"
+    else
+        echo "cache: vendoring locked Cargo dependencies"
+        rm -rf "$cache_dir/vendor"
+        mkdir -p "$cache_dir/vendor"
+        cargo vendor --quiet --locked --versioned-dirs "$cache_dir/vendor" >/dev/null
+        printf '%s\n' "$cargo_lock_sha" > "$vendor_stamp"
+    fi
+
+    base_cache_dir="$cache_dir/base"
+    base_archive="$base_cache_dir/fedora-builder-${host_arch}.oci.tar"
+    base_stamp="$base_cache_dir/fedora-builder-${host_arch}.stamp"
+    rpm_key="${BUILDER_IMAGE_DIGEST}-${host_arch}"
+
+    mkdir -p "$base_cache_dir"
+    local_builder_arch=$(podman image inspect --format '{{.Architecture}}' "$BUILDER_IMAGE" 2>/dev/null || true)
+    if [ "$local_builder_arch" != "$host_arch" ]; then
+        if [ -f "$base_stamp" ] && [ "$(cat "$base_stamp")" = "$rpm_key" ] && [ -f "$base_archive" ]; then
+            echo "cache: restoring host-arch builder base image from $base_archive"
+            podman load -i "$base_archive" >/dev/null
+        else
+            echo "cache: pulling host-arch builder base image ($BUILDER_IMAGE)"
+            podman pull --platform "linux/$host_arch" "$BUILDER_IMAGE" >/dev/null
+        fi
+    else
+        echo "cache: host-arch builder base image already present ($BUILDER_IMAGE)"
+    fi
+
+    rpm_stamp="$cache_dir/rpms/.stamp"
+    if [ -f "$rpm_stamp" ] && [ "$(cat "$rpm_stamp")" = "$rpm_key" ] && ls "$cache_dir/rpms/"*.rpm >/dev/null 2>&1; then
+        echo "cache: verified builder RPMs (gcc, binutils)"
+    else
+        echo "cache: downloading builder RPMs (gcc, binutils)"
+        rm -f "$cache_dir/rpms/"*.rpm "$rpm_stamp"
+        podman run --rm --platform "linux/$host_arch" \
+            -v "$cache_dir/rpms:/rpms:Z" \
+            "$BUILDER_IMAGE" \
+            sh -eu -c 'dnf -y --setopt=install_weak_deps=False download --resolve --together --destdir=/rpms gcc binutils && dnf clean all'
+        printf '%s\n' "$rpm_key" > "$rpm_stamp"
+    fi
+
+    if [ ! -f "$base_stamp" ] || [ "$(cat "$base_stamp")" != "$rpm_key" ] || [ ! -f "$base_archive" ]; then
+        echo "cache: saving host-arch builder base image to $base_archive"
+        rm -f "$base_archive" "$base_archive.part"
+        podman save --format oci-archive -o "$base_archive.part" "$BUILDER_IMAGE"
+        mv "$base_archive.part" "$base_archive"
+        printf '%s\n' "$rpm_key" > "$base_stamp"
+    fi
+    echo "==> Offline cache ready in $cache_dir"
+fi
+
+if [ "$cache_only" -eq 1 ]; then
+    exit 0
+fi
+
+if [ "$offline" -eq 1 ]; then
+    if [ ! -d "$cache_dir/rust" ] || [ ! -d "$cache_dir/vendor" ] || [ ! -d "$cache_dir/rpms" ]; then
+        echo "error: offline build requires populated cache at $cache_dir (run with --prepare-cache first)" >&2
+        exit 1
+    fi
+    # Guard against concurrent sessions overwriting the shared builder digest
+    # with another architecture in local Podman storage.
+    local_builder_arch=$(podman image inspect --format '{{.Architecture}}' "$BUILDER_IMAGE" 2>/dev/null || true)
+    base_archive="$cache_dir/base/fedora-builder-${host_arch}.oci.tar"
+    if [ "$local_builder_arch" != "$host_arch" ] && [ -f "$base_archive" ]; then
+        echo "==> Restoring cached host-arch builder image from $base_archive"
+        podman load -i "$base_archive" >/dev/null
+    fi
+fi
+
+if [ -n "$sign_key" ] && [ ! -f "$sign_key" ]; then
+    echo "error: signing key not found: $sign_key" >&2
+    exit 1
+fi
+
+mkdir -p "$out_dir"
+
+built_tags=""
+arch_count=0
+
+for arch in $archs; do
+    triple=$(triple_for_arch "$arch")
+    tag="${tag_prefix}:${version}-linux-${arch}"
+    base="ucum-${version}-linux-${arch}"
+    oci_tar="$out_dir/${base}.oci.tar"
+    sbom_file="$out_dir/${base}.sbom.cdx.json"
+    prov_file="$out_dir/${base}.provenance.intoto.json"
+    sha_file="$out_dir/${base}.sha256"
+    if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+        case "$SOURCE_DATE_EPOCH" in
+            *[!0-9]*)
+                echo "error: SOURCE_DATE_EPOCH must be a non-negative integer (got '$SOURCE_DATE_EPOCH')" >&2
+                exit 2
+                ;;
+        esac
+        started_on=$(SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" python3 -c 'import datetime,os; print(datetime.datetime.fromtimestamp(int(os.environ["SOURCE_DATE_EPOCH"]), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))')
+    else
+        started_on=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    fi
+
+    echo "==> Building ${tag} (host=linux/${host_arch}, target=linux/${arch}, offline=${offline})"
+    set -- podman build \
+        --layers=false \
+        --rm \
+        --force-rm \
+        --platform "linux/$arch" \
+        --build-arg "BUILDPLATFORM=linux/$host_arch" \
+        --build-arg "BUILDARCH=$host_arch" \
+        --build-arg "TARGETARCH=$arch" \
+        --label "org.opencontainers.image.version=$version" \
+        --label "org.opencontainers.image.revision=$git_commit" \
+        --label "org.opencontainers.image.created=$started_on" \
+        --tag "$tag" \
+        -f "$root/Containerfile"
+
+    if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+        set -- "$@" --timestamp "$SOURCE_DATE_EPOCH"
+    fi
+
+    if [ "$offline" -eq 1 ]; then
+        set -- "$@" --no-cache --network=none --build-context "cache=$cache_dir"
+    elif [ -d "$cache_dir/rust" ] && [ -d "$cache_dir/vendor" ] && [ -d "$cache_dir/rpms" ]; then
+        set -- "$@" --build-context "cache=$cache_dir"
+    fi
+
+    "$@" "$root"
+
+    if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+        finished_on="$started_on"
+    else
+        finished_on=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    fi
+
+    rm -f "$oci_tar" "$sbom_file" "$prov_file" "$sha_file" "${prov_file}.sig" "${sha_file}.sig"
+    podman save --format oci-archive -o "$oci_tar" "$tag"
+
+    # Extract true OCI manifest digest and embedded SBOM directly from the
+    # portable OCI archive so provenance binds the exact archive bytes.
+    manifest_digest=$(python3 - "$oci_tar" "$sbom_file" <<'PY'
+import hashlib
+import json
+import sys
+import tarfile
+
+oci_tar, sbom_out = sys.argv[1], sys.argv[2]
+with tarfile.open(oci_tar, "r:") as tf:
+    idx_member = tf.getmember("index.json")
+    index = json.load(tf.extractfile(idx_member))
+    manifests = index.get("manifests", [])
+    if not manifests:
+        raise SystemExit("error: OCI archive index.json has no manifests")
+    digest = manifests[0]["digest"]
+    if not digest.startswith("sha256:"):
+        raise SystemExit(f"error: unsupported manifest digest: {digest}")
+    hex_digest = digest.split(":", 1)[1]
+    manifest_bytes = tf.extractfile(f"blobs/sha256/{hex_digest}").read()
+    actual = hashlib.sha256(manifest_bytes).hexdigest()
+    if actual != hex_digest:
+        raise SystemExit(f"error: manifest blob hash mismatch: expected {hex_digest}, got {actual}")
+    manifest = json.loads(manifest_bytes.decode("utf-8"))
+    found_sbom = False
+    for layer in manifest.get("layers", []):
+        ldigest = layer["digest"].split(":", 1)[1]
+        layer_f = tf.extractfile(f"blobs/sha256/{ldigest}")
+        try:
+            with tarfile.open(fileobj=layer_f, mode="r:*") as ltf:
+                for member in ltf.getmembers():
+                    clean = member.name.lstrip("./")
+                    if clean == "usr/share/doc/ucum/sbom.cdx.json":
+                        data = ltf.extractfile(member).read()
+                        with open(sbom_out, "wb") as out:
+                            out.write(data)
+                        found_sbom = True
+                        break
+        except tarfile.TarError:
+            pass
+        if found_sbom:
+            break
+    if not found_sbom:
+        raise SystemExit("error: usr/share/doc/ucum/sbom.cdx.json not found in OCI archive layers")
+    print(hex_digest)
+PY
+    )
+
+    oci_sha=$(sha256_file "$oci_tar")
+    sbom_sha=$(sha256_file "$sbom_file")
+
+    # Select the Rust component checksums used for this build.
+    case "$host_arch" in
+        arm64)
+            host_triple="aarch64-unknown-linux-gnu"
+            host_rustc_sha="$RUSTC_AARCH64_GNU_SHA256"
+            host_cargo_sha="$CARGO_AARCH64_GNU_SHA256"
+            host_std_sha="$RUST_STD_AARCH64_GNU_SHA256"
+            ;;
+        amd64)
+            host_triple="x86_64-unknown-linux-gnu"
+            host_rustc_sha="$RUSTC_X86_64_GNU_SHA256"
+            host_cargo_sha="$CARGO_X86_64_GNU_SHA256"
+            host_std_sha="$RUST_STD_X86_64_GNU_SHA256"
+            ;;
+    esac
+    case "$arch" in
+        arm64) target_std_sha="$RUST_STD_AARCH64_MUSL_SHA256" ;;
+        amd64) target_std_sha="$RUST_STD_X86_64_MUSL_SHA256" ;;
+    esac
+
+    python3 - \
+        "$prov_file" \
+        "$tag" \
+        "$manifest_digest" \
+        "${base}.oci.tar" \
+        "$oci_sha" \
+        "${base}.sbom.cdx.json" \
+        "$sbom_sha" \
+        "$version" \
+        "$arch" \
+        "$triple" \
+        "$offline" \
+        "$git_commit" \
+        "$BUILDER_IMAGE" \
+        "$BUILDER_IMAGE_DIGEST" \
+        "$containerfile_sha" \
+        "$cargo_lock_sha" \
+        "$essence_sha" \
+        "$RUST_VERSION" \
+        "$RUST_DIST_URL" \
+        "$host_triple" \
+        "$host_rustc_sha" \
+        "$host_cargo_sha" \
+        "$host_std_sha" \
+        "$target_std_sha" \
+        "$podman_ver" \
+        "$podman_rootless" \
+        "$started_on" \
+        "$finished_on" \
+        "$signer_id" <<'PY'
+import json
+import sys
+
+(
+    prov_file, tag, manifest_digest, oci_name, oci_sha, sbom_name, sbom_sha,
+    version, arch, triple, offline, git_commit, builder_image, builder_digest,
+    containerfile_sha, cargo_lock_sha, essence_sha, rust_version, rust_dist_url,
+    host_triple, host_rustc_sha, host_cargo_sha, host_std_sha, target_std_sha,
+    podman_ver, podman_rootless, started_on, finished_on, signer_id
+) = sys.argv[1:]
+
+deps = [
+    {
+        "uri": f"oci://{builder_image.split('@', 1)[0]}",
+        "digest": {"sha256": builder_digest.split(":", 1)[1]},
+    },
+    {
+        "uri": "file://Containerfile",
+        "digest": {"sha256": containerfile_sha},
+    },
+    {
+        "uri": "file://Cargo.lock",
+        "digest": {"sha256": cargo_lock_sha},
+    },
+    {
+        "uri": "file://ucum-core/data/ucum-essence.xml",
+        "digest": {"sha256": essence_sha},
+    },
+    {
+        "uri": f"{rust_dist_url}/rustc-{rust_version}-{host_triple}.tar.xz",
+        "digest": {"sha256": host_rustc_sha},
+    },
+    {
+        "uri": f"{rust_dist_url}/cargo-{rust_version}-{host_triple}.tar.xz",
+        "digest": {"sha256": host_cargo_sha},
+    },
+    {
+        "uri": f"{rust_dist_url}/rust-std-{rust_version}-{host_triple}.tar.xz",
+        "digest": {"sha256": host_std_sha},
+    },
+    {
+        "uri": f"{rust_dist_url}/rust-std-{rust_version}-{triple}.tar.xz",
+        "digest": {"sha256": target_std_sha},
+    },
+]
+if git_commit != "unknown":
+    deps.insert(0, {"uri": "git+https://github.com/ucum-rust/ucum-rust", "digest": {"gitCommit": git_commit}})
+
+statement = {
+    "_type": "https://in-toto.io/Statement/v1",
+    "subject": [
+        {
+            "name": tag,
+            "digest": {"sha256": manifest_digest},
+        },
+        {
+            "name": oci_name,
+            "digest": {"sha256": oci_sha},
+        },
+        {
+            "name": sbom_name,
+            "digest": {"sha256": sbom_sha},
+        },
+    ],
+    "predicateType": "https://slsa.dev/provenance/v1",
+    "predicate": {
+        "buildDefinition": {
+            "buildType": "https://ucum-rust.github.io/container-build/v1",
+            "externalParameters": {
+                "version": version,
+                "architecture": arch,
+                "targetTriple": triple,
+                "offline": offline == "1",
+                "containerfile": "Containerfile",
+                "signerId": signer_id,
+            },
+            "internalParameters": {
+                "rootless": podman_rootless == "true",
+                "runtimeUser": "65532:65532",
+            },
+            "resolvedDependencies": deps,
+        },
+        "runDetails": {
+            "builder": {
+                "id": "https://ucum-rust.github.io/builder/podman",
+                "version": {"podman": podman_ver},
+            },
+            "metadata": {
+                "startedOn": started_on,
+                "finishedOn": finished_on,
+                "invocationId": f"{base_id}" if (base_id := f"ucum-{version}-{arch}-{started_on}") else "",
+            },
+        },
+    },
+}
+
+with open(prov_file, "w", encoding="utf-8") as f:
+    json.dump(statement, f, indent=2)
+    f.write("\n")
+PY
+
+    prov_sha=$(sha256_file "$prov_file")
+    {
+        printf '%s  %s\n' "$oci_sha" "${base}.oci.tar"
+        printf '%s  %s\n' "$sbom_sha" "${base}.sbom.cdx.json"
+        printf '%s  %s\n' "$prov_sha" "${base}.provenance.intoto.json"
+    } > "$sha_file"
+
+    if [ -n "$sign_key" ]; then
+        echo "==> Signing ${base} with ssh-keygen -Y (namespace: $SIGNING_NAMESPACE)"
+        ssh-keygen -q -Y sign -f "$sign_key" -n "$SIGNING_NAMESPACE" "$prov_file"
+        ssh-keygen -q -Y sign -f "$sign_key" -n "$SIGNING_NAMESPACE" "$sha_file"
+    fi
+
+    echo "wrote $oci_tar (manifest sha256:$manifest_digest)"
+    echo "wrote $sbom_file"
+    echo "wrote $prov_file"
+    echo "wrote $sha_file"
+
+    built_tags="$built_tags $tag"
+    arch_count=$((arch_count + 1))
+done
+
+if [ "$arch_count" -gt 1 ]; then
+    manifest_tag="${tag_prefix}:${version}"
+    podman manifest rm "$manifest_tag" >/dev/null 2>&1 || true
+    podman manifest create "$manifest_tag" >/dev/null
+    for tag in $built_tags; do
+        podman manifest add "$manifest_tag" "containers-storage:$tag" >/dev/null
+    done
+    echo "created multi-arch manifest $manifest_tag"
+fi

@@ -1,0 +1,98 @@
+#!/bin/sh
+# Install the SHA-256-pinned Trivy release binary from GitHub Releases
+# (container/pins.env), without trusting an unpinned remote checksum file or
+# any Google/Docker service (spec/containerization-with-podman).
+#
+# Usage:
+#   bin/install-trivy [--force] [--dest DIR]
+#
+# Options:
+#   --force     Reinstall even if `trivy` is already on PATH.
+#   --dest DIR  Target directory (default: /usr/local/bin).
+#   -h, --help  Show this help and exit.
+
+set -eu
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=container/pins.env
+. "$root/container/pins.env"
+
+force=0
+dest="/usr/local/bin"
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --force) force=1 ;;
+        --dest)
+            [ $# -ge 2 ] || { echo "error: --dest requires a value" >&2; exit 2; }
+            shift; dest="$1"
+            ;;
+        -h | --help)
+            sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0
+            ;;
+        *)
+            echo "error: unknown argument: $1" >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+if [ "$force" -eq 0 ] && command -v trivy >/dev/null 2>&1; then
+    trivy --version
+    exit 0
+fi
+
+os=$(uname -s)
+if [ "$os" != "Linux" ]; then
+    echo "error: bin/install-trivy supports Linux only (detected $os); install trivy via your package manager" >&2
+    exit 1
+fi
+
+case "$(uname -m)" in
+    x86_64 | amd64)
+        trivy_arch="64bit"
+        expected_sha="$TRIVY_LINUX_AMD64_SHA256"
+        ;;
+    aarch64 | arm64)
+        trivy_arch="ARM64"
+        expected_sha="$TRIVY_LINUX_ARM64_SHA256"
+        ;;
+    *)
+        echo "error: unsupported architecture: $(uname -m)" >&2
+        exit 1
+        ;;
+esac
+
+tarball="trivy_${TRIVY_VERSION}_Linux-${trivy_arch}.tar.gz"
+url="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${tarball}"
+
+tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/ucum-trivy.XXXXXX")
+trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
+
+echo "==> Downloading Trivy v${TRIVY_VERSION} (${trivy_arch})"
+curl -fsSL "$url" -o "$tmp_dir/$tarball"
+
+if command -v sha256sum >/dev/null 2>&1; then
+    actual_sha=$(sha256sum "$tmp_dir/$tarball" | cut -d' ' -f1)
+else
+    actual_sha=$(shasum -a 256 "$tmp_dir/$tarball" | cut -d' ' -f1)
+fi
+
+if [ "$actual_sha" != "$expected_sha" ]; then
+    echo "error: SHA-256 mismatch for $tarball (expected $expected_sha, got $actual_sha)" >&2
+    exit 1
+fi
+echo "ok: verified SHA-256 for $tarball"
+
+tar -xzf "$tmp_dir/$tarball" -C "$tmp_dir" trivy
+mkdir -p "$dest" 2>/dev/null || true
+
+if [ -w "$dest" ]; then
+    install -m 0755 "$tmp_dir/trivy" "$dest/trivy"
+else
+    sudo install -m 0755 "$tmp_dir/trivy" "$dest/trivy"
+fi
+
+"$dest/trivy" --version

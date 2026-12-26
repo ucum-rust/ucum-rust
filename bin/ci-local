@@ -227,7 +227,12 @@ run_docs_links() {
         esac
     done
 
-    # 2. JSON, relative markdown links, and locale link checks (if python3 is available).
+    # 2. Container static checks (if present).
+    if [ -f "$root/Containerfile" ] && [ -x "$root/bin/test-container" ]; then
+        sh "$root/bin/test-container" --static
+    fi
+
+    # 3. JSON, relative markdown links, and locale link checks (if python3 is available).
     if command -v python3 >/dev/null 2>&1; then
         python3 - "$root" <<'PY'
 import json

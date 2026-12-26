@@ -87,6 +87,11 @@ eval "$(printf '.github/workflows/ci.yml\n' | sh "$root/bin/ci-changes" --stdin 
 assert_eq "$ci" "true" ".github/ ci"
 assert_eq "$rust" "false" ".github/ rust"
 
+eval "$(printf 'Containerfile\n.containerignore\ncontainer/pins.env\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
+assert_eq "$ci" "true" "container ci"
+assert_eq "$scripts" "true" "container scripts"
+assert_eq "$rust" "false" "container rust"
+
 human_out="$(printf 'README.md\nbin/ci-local\n' | sh "$root/bin/ci-changes" --stdin --format=human)"
 assert_contains "$human_out" "changed files: 2" "human file count"
 assert_contains "$human_out" "docs" "human docs area"

@@ -14,7 +14,7 @@ categories = ["science", "parser-implementations", "encoding"]
 authors.workspace = true
 # The other workspace crates are published on their own. The website has its
 # own toolchain, and the integration tests are for a checkout.
-exclude = ["/tests/", "/.config/", "/.githooks/", "/.gitignore", "/.gitattributes", "/rust-toolchain.toml", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/AGENTS.md", "/CLAUDE.md", "/SECURITY.md", "/ucum-core/", "/ucum-cli/", "/ucum-fake/", "/homebrew-tap/", "/docs/"]
+exclude = ["/tests/", "/.config/", "/.githooks/", "/.gitignore", "/.gitattributes", "/rust-toolchain.toml", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/AGENTS.md", "/CLAUDE.md", "/SECURITY.md", "/ucum-core/", "/ucum-cli/", "/ucum-fake/", "/homebrew-tap/", "/docs/", "/Containerfile", "/.containerignore", "/container/"]
 
 [lib]
 name = "ucum"
@@ -61,7 +61,7 @@ ucum-fake = { path = "ucum-fake", version = "0.4.4" }
 ucum-cli = { path = "ucum-cli", version = "0.4.4" }
 # Argument parsing for ucum-cli only; never a dependency of the library
 # (spec/01 rule 2, spec/09 rule 4).
-clap = { version = "4.5", features = ["derive", "wrap_help"] }
+clap = { version = "4.6", features = ["derive", "wrap_help"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

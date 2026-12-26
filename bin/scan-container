@@ -1,0 +1,328 @@
+#!/bin/sh
+# Scan UCUM container images, embedded CycloneDX SBOMs, and Cargo.lock with
+# Trivy using non-Google DB repositories, asserting package coverage before
+# accepting zero findings (spec/containerization-with-podman).
+#
+# Usage:
+#   bin/scan-container [--offline] [--include-builder] [--lock-only] [target/container/ucum-*.oci.tar]...
+#
+# Options:
+#   --offline          Use local cached Trivy DB/checks without network access.
+#   --include-builder  Also scan the pinned Fedora builder base image.
+#   --lock-only        Scan Cargo.lock only (no OCI archives required).
+#   -h, --help         Show this help and exit.
+
+set -eu
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+# shellcheck source=container/pins.env
+. "$root/container/pins.env"
+
+usage() {
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+offline=0
+include_builder=0
+lock_only=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --offline) offline=1 ;;
+        --include-builder) include_builder=1 ;;
+        --lock-only) lock_only=1 ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        -*)
+            echo "error: unknown option: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+        *)
+            break
+            ;;
+    esac
+    shift
+done
+
+if ! command -v trivy >/dev/null 2>&1; then
+    echo "error: trivy is required for container vulnerability scanning" >&2
+    exit 1
+fi
+
+exceptions_file="$root/container/vulnerability-exceptions.json"
+if [ ! -f "$exceptions_file" ]; then
+    echo "error: missing exceptions file: $exceptions_file" >&2
+    exit 1
+fi
+
+# Validate exceptions schema and expiry dates up front.
+python3 - "$exceptions_file" <<'PY'
+import datetime
+import json
+import sys
+
+path = sys.argv[1]
+with open(path, "r", encoding="utf-8") as f:
+    data = json.load(f)
+
+if data.get("schemaVersion") != 1 or not isinstance(data.get("exceptions"), list):
+    raise SystemExit(f"error: invalid schema in {path}")
+
+today = datetime.datetime.now(datetime.timezone.utc).date()
+required = ("id", "package", "reason", "owner", "mitigation", "expires")
+for idx, exc in enumerate(data["exceptions"]):
+    if not isinstance(exc, dict):
+        raise SystemExit(f"error: exception #{idx} in {path} is not an object")
+    for field in required:
+        val = exc.get(field)
+        if not isinstance(val, str) or not val.strip():
+            raise SystemExit(f"error: exception #{idx} missing required field '{field}'")
+    try:
+        expires = datetime.date.fromisoformat(exc["expires"])
+    except ValueError as e:
+        raise SystemExit(f"error: exception {exc['id']} has invalid expiry '{exc['expires']}': {e}")
+    if expires < today:
+        raise SystemExit(f"error: exception {exc['id']} ({exc['package']}) expired on {exc['expires']} (owner: {exc['owner']})")
+    print(f"exception active: {exc['id']} ({exc['package']}) owner={exc['owner']} expires={exc['expires']}")
+print(f"ok: validated {len(data['exceptions'])} vulnerability exception(s)")
+PY
+
+if [ "$lock_only" -eq 0 ] && [ "$#" -eq 0 ]; then
+    found=0
+    for f in "$root"/target/container/ucum-*.oci.tar; do
+        [ -f "$f" ] || continue
+        found=1
+        set -- "$@" "$f"
+    done
+    if [ "$found" -eq 0 ]; then
+        echo "error: no OCI archives found in target/container/ (run bin/make-container first)" >&2
+        exit 1
+    fi
+fi
+
+tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/ucum-scan.XXXXXX")
+trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
+
+# Always override Trivy's default mirror.gcr.io repositories.
+evaluate_report() {
+    report_json="$1"
+    label="$2"
+    require_cargo_coverage="$3"
+    min_cargo_pkgs="$4"
+    expected_os_mode="${5:-any}"
+
+    python3 - "$report_json" "$exceptions_file" "$label" "$require_cargo_coverage" "$min_cargo_pkgs" "$expected_os_mode" <<'PY'
+import json
+import sys
+
+report_path, exc_path, label, require_cov, min_pkgs_s, expected_os_mode = sys.argv[1:]
+min_pkgs = int(min_pkgs_s)
+
+with open(exc_path, "r", encoding="utf-8") as f:
+    exceptions = json.load(f)["exceptions"]
+
+with open(report_path, "r", encoding="utf-8") as f:
+    report = json.load(f)
+
+def is_known_exploited(vuln):
+    for key in ("CisaKnownExploited", "KnownExploited"):
+        if vuln.get(key):
+            return True
+    for ref in vuln.get("References") or []:
+        if isinstance(ref, str) and "cisa.gov/known-exploited" in ref.lower():
+            return True
+    ds = vuln.get("DataSource") or {}
+    if isinstance(ds, dict) and "cisa.gov/known-exploited" in str(ds.get("URL", "")).lower():
+        return True
+    return False
+
+results = report.get("Results") or []
+cargo_pkgs = set()
+os_pkgs = 0
+total_pkgs = 0
+findings = []
+secrets = []
+
+for res in results:
+    rtype = res.get("Type", "")
+    rclass = res.get("Class", "")
+    pkgs = res.get("Packages") or []
+    total_pkgs += len(pkgs)
+    if rclass == "os-pkgs":
+        os_pkgs += len(pkgs)
+    if rtype == "cargo":
+        for p in pkgs:
+            name = p.get("Name", "")
+            if name:
+                cargo_pkgs.add(name)
+    for sec in res.get("Secrets") or []:
+        secrets.append((res.get("Target", ""), sec.get("RuleID", ""), sec.get("Title", "")))
+    for vuln in res.get("Vulnerabilities") or []:
+        vid = vuln.get("VulnerabilityID", "")
+        pkg = vuln.get("PkgName", "")
+        sev = vuln.get("Severity", "")
+        fixed = (vuln.get("FixedVersion") or "").strip()
+        kev = is_known_exploited(vuln)
+        if kev:
+            # spec/containerization-with-podman: known exploited vulnerabilities always block.
+            findings.append((vid, sev or "UNKNOWN", pkg, vuln.get("InstalledVersion", ""), fixed, "KEV"))
+        elif sev in ("HIGH", "CRITICAL"):
+            if fixed:
+                # spec/containerization-with-podman: fixable HIGH/CRITICAL always block.
+                findings.append((vid, sev, pkg, vuln.get("InstalledVersion", ""), fixed, "fixable"))
+            else:
+                matched = [e for e in exceptions if e["id"] == vid and e["package"] in (pkg, "*")]
+                if not matched:
+                    findings.append((vid, sev, pkg, vuln.get("InstalledVersion", ""), fixed, "unfixed"))
+                else:
+                    e = matched[0]
+                    print(f"allowed exception in {label}: {vid} {sev} {pkg} (unfixed; owner={e['owner']}, expires={e['expires']})")
+
+if require_cov == "1":
+    if len(cargo_pkgs) < min_pkgs or "clap" not in cargo_pkgs:
+        raise SystemExit(
+            f"error: insufficient scanner coverage for {label}: "
+            f"found {len(cargo_pkgs)} cargo package(s) ({sorted(cargo_pkgs)}), "
+            f"expected >= {min_pkgs} including 'clap'"
+        )
+
+if expected_os_mode == "zero" and os_pkgs != 0:
+    raise SystemExit(f"error: expected 0 OS packages in FROM scratch image {label}, found {os_pkgs}")
+if expected_os_mode == "builder" and os_pkgs < 50:
+    raise SystemExit(f"error: insufficient OS package coverage for builder {label}: found {os_pkgs}, expected >= 50")
+
+if secrets:
+    for tgt, rid, title in secrets:
+        print(f"FAIL secret in {label} ({tgt}): {rid} {title}", file=sys.stderr)
+    raise SystemExit(1)
+
+if findings:
+    for vid, sev, pkg, inst, fixed, reason in findings:
+        fix_note = f"fixed={fixed}" if fixed else "unfixed"
+        print(f"FAIL {label}: {vid} {sev} {pkg}@{inst} ({fix_note}, policy={reason})", file=sys.stderr)
+    raise SystemExit(1)
+
+print(
+    f"ok: {label} clean (total_pkgs={total_pkgs}, os_pkgs={os_pkgs}, cargo_pkgs={len(cargo_pkgs)}, "
+    f"high_or_critical=0, kev=0, secrets=0)"
+)
+PY
+}
+
+# Scan Cargo.lock directly for Rust dependency coverage.
+lock_report="$tmp_dir/cargo-lock.json"
+echo "==> Scanning Cargo.lock (DB: $TRIVY_DB_REPOSITORIES)"
+if [ "$offline" -eq 1 ]; then
+    trivy fs --quiet \
+        --db-repository "$TRIVY_DB_REPOSITORIES" \
+        --skip-db-update --skip-check-update --offline-scan \
+        --scanners vuln,secret \
+        --list-all-pkgs \
+        --format json \
+        --output "$lock_report" \
+        "$root/Cargo.lock"
+else
+    trivy fs --quiet \
+        --db-repository "$TRIVY_DB_REPOSITORIES" \
+        --skip-java-db-update \
+        --scanners vuln,secret \
+        --list-all-pkgs \
+        --format json \
+        --output "$lock_report" \
+        "$root/Cargo.lock"
+fi
+evaluate_report "$lock_report" "Cargo.lock" 1 10 any
+
+if [ "$lock_only" -eq 1 ]; then
+    exit 0
+fi
+
+for oci_tar in "$@"; do
+    base="${oci_tar%.oci.tar}"
+    sbom_file="${base}.sbom.cdx.json"
+    name=$(basename "$oci_tar")
+
+    # Trivy's --input expects an OCI layout directory (not an oci-archive tarball).
+    oci_dir="$tmp_dir/${name}.oci"
+    mkdir -p "$oci_dir"
+    tar -xf "$oci_tar" -C "$oci_dir"
+
+    img_report="$tmp_dir/${name}.image.json"
+    echo "==> Scanning OCI image archive $name"
+    if [ "$offline" -eq 1 ]; then
+        trivy image --quiet \
+            --db-repository "$TRIVY_DB_REPOSITORIES" \
+            --skip-db-update --skip-check-update --offline-scan \
+            --skip-java-db-update \
+            --input "$oci_dir" \
+            --scanners vuln,secret \
+            --format json \
+            --output "$img_report"
+    else
+        trivy image --quiet \
+            --db-repository "$TRIVY_DB_REPOSITORIES" \
+            --skip-java-db-update \
+            --input "$oci_dir" \
+            --scanners vuln,secret \
+            --format json \
+            --output "$img_report"
+    fi
+    # FROM scratch stripped static binary exposes 0 OS packages; Cargo coverage
+    # is verified via the CycloneDX SBOM and Cargo.lock scans below.
+    evaluate_report "$img_report" "$name (image)" 0 0 zero
+
+    if [ ! -f "$sbom_file" ]; then
+        echo "error: missing SBOM for coverage-verified static binary scan: $sbom_file" >&2
+        exit 1
+    fi
+    sbom_report="$tmp_dir/${name}.sbom.json"
+    echo "==> Scanning CycloneDX SBOM $(basename "$sbom_file")"
+    if [ "$offline" -eq 1 ]; then
+        trivy sbom --quiet \
+            --db-repository "$TRIVY_DB_REPOSITORIES" \
+            --skip-db-update --offline-scan \
+            --skip-java-db-update \
+            --list-all-pkgs \
+            --format json \
+            --output "$sbom_report" \
+            "$sbom_file"
+    else
+        trivy sbom --quiet \
+            --db-repository "$TRIVY_DB_REPOSITORIES" \
+            --skip-java-db-update \
+            --list-all-pkgs \
+            --format json \
+            --output "$sbom_report" \
+            "$sbom_file"
+    fi
+    evaluate_report "$sbom_report" "$(basename "$sbom_file")" 1 10
+done
+
+if [ "$include_builder" -eq 1 ]; then
+    builder_report="$tmp_dir/builder.json"
+    echo "==> Scanning builder base image $BUILDER_IMAGE"
+    if [ "$offline" -eq 1 ]; then
+        trivy image --quiet \
+            --db-repository "$TRIVY_DB_REPOSITORIES" \
+            --skip-db-update --skip-check-update --offline-scan \
+            --skip-java-db-update \
+            --scanners vuln \
+            --format json \
+            --output "$builder_report" \
+            "$BUILDER_IMAGE"
+    else
+        trivy image --quiet \
+            --db-repository "$TRIVY_DB_REPOSITORIES" \
+            --skip-java-db-update \
+            --scanners vuln \
+            --format json \
+            --output "$builder_report" \
+            "$BUILDER_IMAGE"
+    fi
+    evaluate_report "$builder_report" "$BUILDER_IMAGE (builder)" 0 0 builder
+fi

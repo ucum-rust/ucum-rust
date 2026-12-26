@@ -12,7 +12,16 @@ cd "$(dirname "$0")/.."
 triple=$1
 
 # Every dependency's source must be present, whatever was built before.
-cargo fetch --quiet --locked --target "$triple"
+offline_flag=
+vendor_dir=
+if [ -n "${CARGO_VENDOR_DIR:-}" ] && [ -d "${CARGO_VENDOR_DIR}" ]; then
+    vendor_dir=$CARGO_VENDOR_DIR
+fi
+if [ "${CARGO_NET_OFFLINE:-false}" = "true" ] || [ -n "$vendor_dir" ]; then
+    offline_flag=--offline
+else
+    cargo fetch --quiet --locked --target "$triple"
+fi
 
 cat <<EOF
 # Third-party notices
@@ -34,15 +43,23 @@ if command -v cygpath >/dev/null 2>&1; then
     cargo_home=$(cygpath -u "$cargo_home")
 fi
 
-crates=$(cargo tree --locked -p ucum-cli -e normal,no-proc-macro \
+# shellcheck disable=SC2086
+crates=$(cargo tree $offline_flag --locked -p ucum-cli -e normal,no-proc-macro \
     --target "$triple" --prefix none --format '{p}' | sort -u)
 printf '%s\n' "$crates" | while read -r name version rest; do
     # The workspace's own crates have a path here.
     case $rest in "("/* | "("[A-Za-z]:*) continue ;; esac
     dir=
-    for candidate in "$cargo_home"/registry/src/*/"$name-${version#v}"; do
-        [ -d "$candidate" ] && dir=$candidate
-    done
+    if [ -n "$vendor_dir" ]; then
+        for candidate in "$vendor_dir/$name-${version#v}" "$vendor_dir/$name"; do
+            [ -d "$candidate" ] && dir=$candidate
+        done
+    fi
+    if [ -z "$dir" ]; then
+        for candidate in "$cargo_home"/registry/src/*/"$name-${version#v}"; do
+            [ -d "$candidate" ] && dir=$candidate
+        done
+    fi
     [ -n "$dir" ] || { echo "error: no source for $name $version" >&2; exit 1; }
 
     printf '\n## %s %s\n' "$name" "$version"

@@ -114,6 +114,10 @@ classify_path() {
         .config | .config/* | .github | .github/* | .gitignore)
             ci=true
             ;;
+        Containerfile | .containerignore | container | container/*)
+            ci=true
+            scripts=true
+            ;;
         bin | bin/* | .githooks | .githooks/* | Makefile)
             scripts=true
             ;;

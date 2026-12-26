@@ -26,6 +26,7 @@ Key facts:
 - [ucum-fake README](https://github.com/ucum-rust/ucum-rust/blob/main/ucum-fake/README.md) and [ucum-cli README](https://github.com/ucum-rust/ucum-rust/blob/main/ucum-cli/README.md)
 - [Specification](https://github.com/ucum-rust/ucum-rust/blob/main/spec/README.md): the crate's normative rules, cited as `spec/NN rule M`
 - [Testing & local CI](https://github.com/ucum-rust/ucum-rust/blob/main/spec/tests/optimizations/index.md): `bin/ci-local`, `bin/ci-changes`, `.config/nextest.toml`, and pre-push hook deduplication
+- [Containerization (Podman)](https://github.com/ucum-rust/ucum-rust/blob/main/docs/container.md): rootless Podman `FROM scratch` OCI image, CycloneDX SBOM, SLSA provenance, Ed25519 signing, non-Google Trivy scanning, and `zot` publishing
 - [Website](https://ucum-rust.github.io): overview and unit browser
 - [CHANGELOG](https://github.com/ucum-rust/ucum-rust/blob/main/CHANGELOG.md)
 

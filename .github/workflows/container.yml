@@ -1,0 +1,121 @@
+# Build, verify, scan, and test container images with rootless Podman and zero
+# Docker or Google dependencies (spec/containerization-with-podman/index.md).
+name: Container
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "Containerfile"
+      - ".containerignore"
+      - "container/**"
+      - "bin/*container*"
+      - "bin/make-third-party-notices"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "ucum-*/**"
+      - ".github/workflows/container.yml"
+  schedule:
+    # Weekly rescan of released images and upstream digest drift check.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independence:
+    name: Podman independence (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            arch: amd64
+          - os: ubuntu-26.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Block Docker and Google hosts and disable Docker daemon
+        run: |
+          sudo tee -a /etc/hosts >/dev/null <<'EOF'
+          127.0.0.1 docker.io registry-1.docker.io index.docker.io auth.docker.io production.cloudflare.docker.com
+          127.0.0.1 gcr.io mirror.gcr.io pkg.dev docker.pkg.dev storage.googleapis.com dl.google.com
+          EOF
+          sudo systemctl stop docker.service docker.socket 2>/dev/null || true
+          sudo systemctl mask docker.service docker.socket 2>/dev/null || true
+
+      - name: Ensure Podman and rootless prerequisites are installed
+        run: |
+          if ! command -v podman >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends podman uidmap slirp4netns fuse-overlayfs
+          fi
+          podman --version
+          podman info --format 'rootless={{.Host.Security.Rootless}}'
+
+      - name: Install Trivy from pinned SHA-256 release tarball
+        run: bin/install-trivy
+
+      - name: Populate Trivy DB from non-Google OCI repository
+        run: |
+          . container/pins.env
+          trivy image --download-db-only --db-repository "$TRIVY_DB_REPOSITORIES"
+
+      - name: Run 4-step Podman independence suite
+        run: bin/test-container --independence ${{ matrix.arch }}
+
+      - name: Test publishing to disposable self-hosted zot registry
+        run: bin/publish-container --local-zot-test
+
+      - name: Upload portable OCI archive, SBOM, provenance, and report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-${{ matrix.arch }}
+          path: target/container/
+          if-no-files-found: error
+
+  scheduled-maintenance:
+    name: Rescan latest release and check digest drift
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Trivy from pinned SHA-256 release tarball
+        run: bin/install-trivy
+
+      - name: Populate Trivy DB from non-Google OCI repository
+        run: |
+          . container/pins.env
+          trivy image --download-db-only --db-repository "$TRIVY_DB_REPOSITORIES"
+
+      - name: Rescan latest published release OCI archive (if present)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p target/container-latest
+          if gh release download --pattern 'ucum-*.oci.tar' --pattern 'ucum-*.sbom.cdx.json' --dir target/container-latest 2>/dev/null; then
+            bin/scan-container target/container-latest/ucum-*.oci.tar
+          else
+            echo "No OCI archives attached to the latest release yet; scanning Cargo.lock."
+            bin/scan-container --lock-only
+          fi
+
+      - name: Check upstream container digest pins
+        run: |
+          if bin/update-container-pins --check > pin-drift.txt 2>&1; then
+            cat pin-drift.txt
+          else
+            cat pin-drift.txt
+            {
+              echo "### Container digest updates available"
+              echo '```text'
+              cat pin-drift.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

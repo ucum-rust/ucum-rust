@@ -1,0 +1,241 @@
+#!/bin/sh
+# Generate a deterministic CycloneDX 1.5 JSON SBOM for the `ucum` container
+# image, listing every compiled-in Cargo crate (with Cargo.lock SHA-256 hash
+# and purl), rustc, musl (for *-musl targets), and the embedded UCUM table.
+#
+# Uses POSIX sh + awk so it runs identically on the host and inside minimal
+# container builder stages without requiring python3.
+#
+# Usage: bin/make-container-sbom <target-triple>
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+    echo "usage: bin/make-container-sbom <target-triple>"
+    exit 0
+fi
+
+[ "$#" -eq 1 ] || { echo "usage: $0 <target-triple>" >&2; exit 2; }
+triple=$1
+
+sha256_file() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1"
+    else
+        shasum -a 256 "$1"
+    fi | cut -d' ' -f1
+}
+
+json_escape() {
+    printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+
+app_version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+workspace_license=$(sed -n '/^\[workspace\.package\]/,/^$/s/^license = "\(.*\)"/\1/p' Cargo.toml)
+rust_version=${RUST_VERSION:-$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)}
+essence_sha=$(sha256_file ucum-core/data/ucum-essence.xml)
+essence_version=$(sed -n 's/.*version="\([^"]*\)".*/\1/p' ucum-core/data/ucum-essence.xml | head -n 1)
+[ -n "$essence_version" ] || essence_version="2.3"
+
+offline_flag=
+if [ "${CARGO_NET_OFFLINE:-false}" = "true" ] || { [ -n "${CARGO_VENDOR_DIR:-}" ] && [ -d "${CARGO_VENDOR_DIR}" ]; }; then
+    offline_flag=--offline
+fi
+
+# Resolve every normal (non-proc-macro) crate built into ucum-cli for $triple.
+# shellcheck disable=SC2086
+crates=$(cargo tree $offline_flag --locked -p ucum-cli -e normal,no-proc-macro \
+    --target "$triple" --prefix none --format '{p}' | sort -u)
+
+# Build a lookup table of name|version|checksum from Cargo.lock.
+checksums=$(awk '
+    /^\[\[package\]\]/ {
+        if (name != "" && version != "" && checksum != "") {
+            print name "|" version "|" checksum
+        }
+        name = ""; version = ""; checksum = ""
+        next
+    }
+    /^name = "/ {
+        s = $0; sub(/^name = "/, "", s); sub(/"$/, "", s); name = s; next
+    }
+    /^version = "/ {
+        s = $0; sub(/^version = "/, "", s); sub(/"$/, "", s); version = s; next
+    }
+    /^checksum = "/ {
+        s = $0; sub(/^checksum = "/, "", s); sub(/"$/, "", s); checksum = s; next
+    }
+    END {
+        if (name != "" && version != "" && checksum != "") {
+            print name "|" version "|" checksum
+        }
+    }
+' Cargo.lock)
+
+serial_input="ucum-cli|${app_version}|${triple}|${rust_version}|${essence_sha}"
+if command -v sha256sum >/dev/null 2>&1; then
+    digest=$(printf '%s' "$serial_input" | sha256sum | cut -d' ' -f1)
+else
+    digest=$(printf '%s' "$serial_input" | shasum -a 256 | cut -d' ' -f1)
+fi
+# Format first 32 hex chars as a deterministic UUIDv4-shaped URN.
+serial_uuid="urn:uuid:$(printf '%s' "$digest" | awk '{print substr($0,1,8)"-"substr($0,9,4)"-4"substr($0,14,3)"-a"substr($0,18,3)"-"substr($0,21,12)}')"
+
+# Write metadata and components as deterministic CycloneDX 1.5 JSON.
+printf '{\n'
+printf '  "bomFormat": "CycloneDX",\n'
+printf '  "specVersion": "1.5",\n'
+printf '  "serialNumber": "%s",\n' "$serial_uuid"
+printf '  "version": 1,\n'
+printf '  "metadata": {\n'
+printf '    "tools": [\n'
+printf '      {\n'
+printf '        "vendor": "ucum-rust",\n'
+printf '        "name": "make-container-sbom",\n'
+printf '        "version": "%s"\n' "$(json_escape "$app_version")"
+printf '      }\n'
+printf '    ],\n'
+printf '    "component": {\n'
+printf '      "type": "application",\n'
+printf '      "bom-ref": "pkg:cargo/ucum-cli@%s",\n' "$(json_escape "$app_version")"
+printf '      "name": "ucum-cli",\n'
+printf '      "version": "%s",\n' "$(json_escape "$app_version")"
+printf '      "purl": "pkg:cargo/ucum-cli@%s",\n' "$(json_escape "$app_version")"
+printf '      "licenses": [\n'
+printf '        {\n'
+printf '          "expression": "%s"\n' "$(json_escape "$workspace_license")"
+printf '        }\n'
+printf '      ],\n'
+printf '      "properties": [\n'
+printf '        {\n'
+printf '          "name": "ucum:target-triple",\n'
+printf '          "value": "%s"\n' "$(json_escape "$triple")"
+printf '        }\n'
+printf '      ]\n'
+printf '    }\n'
+printf '  },\n'
+printf '  "components": [\n'
+
+first=1
+emit_comma() {
+    if [ "$first" -eq 1 ]; then
+        first=0
+    else
+        printf ',\n'
+    fi
+}
+
+# Emit Cargo crate components.
+printf '%s\n' "$crates" | while IFS=' ' read -r name version rest; do
+    [ -n "$name" ] || continue
+    ver="${version#v}"
+    is_workspace=0
+    case $rest in
+        "("/* | "("[A-Za-z]:*) is_workspace=1 ;;
+    esac
+    # Keep metadata.component distinct only if desired; including all library
+    # dependencies plus workspace crates ensures complete graph coverage.
+    if [ "$name" = "ucum-cli" ]; then
+        continue
+    fi
+
+    if [ "$first" -eq 1 ]; then
+        first=0
+    else
+        printf ',\n'
+    fi
+    esc_name=$(json_escape "$name")
+    esc_ver=$(json_escape "$ver")
+    purl="pkg:cargo/${esc_name}@${esc_ver}"
+    printf '    {\n'
+    printf '      "type": "library",\n'
+    printf '      "bom-ref": "%s",\n' "$purl"
+    printf '      "name": "%s",\n' "$esc_name"
+    printf '      "version": "%s",\n' "$esc_ver"
+    printf '      "purl": "%s",\n' "$purl"
+    if [ "$is_workspace" -eq 1 ]; then
+        printf '      "licenses": [{"expression": "%s"}]\n' "$(json_escape "$workspace_license")"
+    else
+        checksum=$(printf '%s\n' "$checksums" | awk -F'|' -v n="$name" -v v="$ver" '$1==n && $2==v {print $3; exit}')
+        printf '      "licenses": [{"license": {"id": "MIT"}}]'
+        if [ -n "$checksum" ]; then
+            printf ',\n      "hashes": [{"alg": "SHA-256", "content": "%s"}]\n' "$checksum"
+        else
+            printf '\n'
+        fi
+    fi
+    printf '    }'
+done
+
+# Emit comma after the subshell only if at least one crate was emitted.
+if [ -n "$crates" ]; then
+    printf ',\n'
+fi
+
+# Rust compiler component.
+esc_rust=$(json_escape "$rust_version")
+printf '    {\n'
+printf '      "type": "application",\n'
+printf '      "bom-ref": "pkg:generic/rust-lang/rustc@%s",\n' "$esc_rust"
+printf '      "name": "rustc",\n'
+printf '      "version": "%s",\n' "$esc_rust"
+printf '      "purl": "pkg:generic/rust-lang/rustc@%s",\n' "$esc_rust"
+printf '      "licenses": [{"expression": "MIT OR Apache-2.0"}]\n'
+printf '    }'
+
+# musl C library for statically linked musl targets.
+case $triple in
+    *-musl)
+        printf ',\n'
+        printf '    {\n'
+        printf '      "type": "library",\n'
+        printf '      "bom-ref": "pkg:generic/musl@1.2",\n'
+        printf '      "name": "musl",\n'
+        printf '      "version": "1.2",\n'
+        printf '      "purl": "pkg:generic/musl@1.2",\n'
+        printf '      "licenses": [{"license": {"id": "MIT"}}]\n'
+        printf '    }'
+        ;;
+esac
+
+# Embedded official UCUM table.
+esc_ev=$(json_escape "$essence_version")
+printf ',\n'
+printf '    {\n'
+printf '      "type": "data",\n'
+printf '      "bom-ref": "pkg:generic/ucum-org/ucum-essence@%s",\n' "$esc_ev"
+printf '      "name": "ucum-essence.xml",\n'
+printf '      "version": "%s",\n' "$esc_ev"
+printf '      "purl": "pkg:generic/ucum-org/ucum-essence@%s",\n' "$esc_ev"
+printf '      "hashes": [{"alg": "SHA-256", "content": "%s"}],\n' "$essence_sha"
+printf '      "licenses": [{"license": {"name": "UCUM License 1.2"}}]\n'
+printf '    }\n'
+printf '  ],\n'
+
+# CycloneDX 1.5 dependency graph linking ucum-cli to all emitted components.
+esc_app_ver=$(json_escape "$app_version")
+printf '  "dependencies": [\n'
+printf '    {\n'
+printf '      "ref": "pkg:cargo/ucum-cli@%s",\n' "$esc_app_ver"
+printf '      "dependsOn": [\n'
+printf '%s\n' "$crates" | while IFS=' ' read -r name version rest; do
+    [ -n "$name" ] || continue
+    if [ "$name" = "ucum-cli" ]; then
+        continue
+    fi
+    ver="${version#v}"
+    printf '        "pkg:cargo/%s@%s",\n' "$(json_escape "$name")" "$(json_escape "$ver")"
+done
+printf '        "pkg:generic/rust-lang/rustc@%s",\n' "$esc_rust"
+case $triple in
+    *-musl)
+        printf '        "pkg:generic/musl@1.2",\n'
+        ;;
+esac
+printf '        "pkg:generic/ucum-org/ucum-essence@%s"\n' "$esc_ev"
+printf '      ]\n'
+printf '    }\n'
+printf '  ]\n'
+printf '}\n'

@@ -1,0 +1,231 @@
+#!/bin/sh
+# Verify and publish portable UCUM OCI archives to a replaceable OCI registry
+# (for example, a self-hosted project-zot registry) using Podman
+# (spec/containerization-with-podman).
+#
+# Usage:
+#   bin/publish-container [options]
+#
+# Options:
+#   --registry HOST/REPO    Target OCI registry repository (e.g. registry.example/ucum).
+#   --from-dir DIR          Directory holding .oci.tar + verification material (default: target/container).
+#   --trusted-signers FILE  Separately trusted ssh-keygen allowed_signers file.
+#   --signer-id ID          Expected signer identity (default: release@ucum-rust.github.io).
+#   --require-signature     Fail if signatures are missing.
+#   --local-zot-test        Start a disposable rootless loopback zot registry,
+#                           push verified OCI image(s), verify digest served by zot,
+#                           and shut zot down.
+#   -h, --help              Show this help and exit.
+
+set -eu
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+# shellcheck source=container/pins.env
+. "$root/container/pins.env"
+
+usage() {
+    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+registry=""
+from_dir="$root/target/container"
+trusted_signers="${CONTAINER_ALLOWED_SIGNERS:-}"
+signer_id="${CONTAINER_SIGNER_ID:-release@ucum-rust.github.io}"
+require_sig=0
+local_zot_test=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --registry)
+            [ $# -ge 2 ] || { echo "error: --registry requires a value" >&2; exit 2; }
+            shift; registry="$1"
+            ;;
+        --from-dir)
+            [ $# -ge 2 ] || { echo "error: --from-dir requires a value" >&2; exit 2; }
+            shift; from_dir="$1"
+            ;;
+        --trusted-signers)
+            [ $# -ge 2 ] || { echo "error: --trusted-signers requires a value" >&2; exit 2; }
+            shift; trusted_signers="$1"
+            ;;
+        --signer-id)
+            [ $# -ge 2 ] || { echo "error: --signer-id requires a value" >&2; exit 2; }
+            shift; signer_id="$1"
+            ;;
+        --require-signature) require_sig=1 ;;
+        --local-zot-test) local_zot_test=1 ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "error: unknown argument: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+if [ -z "$registry" ] && [ "$local_zot_test" -eq 0 ]; then
+    echo "error: pass --registry HOST/REPO or --local-zot-test" >&2
+    usage >&2
+    exit 2
+fi
+
+if ! command -v podman >/dev/null 2>&1; then
+    echo "error: podman is required" >&2
+    exit 1
+fi
+
+version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+
+archives=""
+arch_count=0
+for f in "$from_dir"/ucum-"$version"-linux-*.oci.tar; do
+    [ -f "$f" ] || continue
+    archives="$archives $f"
+    arch_count=$((arch_count + 1))
+done
+archives="${archives# }"
+
+if [ "$arch_count" -eq 0 ]; then
+    echo "error: no OCI archives for version $version in $from_dir" >&2
+    exit 1
+fi
+
+# Always verify provenance, SBOM, manifest digest, and signatures before publishing.
+set -- sh "$root/bin/verify-container"
+if [ -n "$trusted_signers" ]; then
+    set -- "$@" --trusted-signers "$trusted_signers"
+fi
+set -- "$@" --signer-id "$signer_id"
+if [ "$require_sig" -eq 1 ]; then
+    set -- "$@" --require-signature
+fi
+# shellcheck disable=SC2086
+"$@" $archives
+
+export CONTAINERS_REGISTRIES_CONF="$root/container/registries.conf"
+
+# Load each verified archive and collect tags.
+loaded_tags=""
+for archive in $archives; do
+    load_out=$(podman load -i "$archive")
+    echo "$load_out"
+    tag=$(printf '%s\n' "$load_out" | sed -n 's/^Loaded image[^:]*: //p' | head -n 1)
+    [ -n "$tag" ] || { echo "error: could not parse loaded image from $archive" >&2; exit 1; }
+    loaded_tags="$loaded_tags $tag"
+done
+loaded_tags="${loaded_tags# }"
+
+zot_cid=""
+zot_dir=""
+local_manifest="localhost/ucum-publish-$$:${version}"
+cleanup() {
+    podman manifest rm "$local_manifest" >/dev/null 2>&1 || true
+    if [ -n "$zot_cid" ]; then
+        podman rm -f "$zot_cid" >/dev/null 2>&1 || true
+    fi
+    if [ -n "$zot_dir" ]; then
+        rm -rf "$zot_dir" "${zot_dir}-config.json"
+    fi
+}
+trap cleanup EXIT HUP INT TERM
+
+push_opts=""
+if [ "$local_zot_test" -eq 1 ]; then
+    zot_dir=$(mktemp -d "${TMPDIR:-/tmp}/ucum-zot.XXXXXX")
+    chmod 0777 "$zot_dir"
+    zot_name="ucum-zot-test-$$"
+
+    # Container listens on its isolated namespace interface while Podman's
+    # -p 127.0.0.1::5000 enforces strict host loopback binding.
+    zot_cfg="$zot_dir-config.json"
+    python3 - "$root/container/zot-config.json" "$zot_cfg" <<'PY'
+import json, sys
+cfg = json.load(open(sys.argv[1], "r", encoding="utf-8"))
+cfg["http"]["address"] = "0.0.0.0"
+with open(sys.argv[2], "w", encoding="utf-8") as f:
+    json.dump(cfg, f, indent=2)
+    f.write("\n")
+PY
+
+    echo "==> Starting disposable rootless zot registry ($ZOT_IMAGE) on 127.0.0.1"
+    zot_cid=$(podman run -d --rm \
+        --name "$zot_name" \
+        --read-only \
+        --cap-drop=ALL \
+        --security-opt=no-new-privileges \
+        --pids-limit=64 \
+        --memory=256m \
+        --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+        -v "$zot_dir:/var/lib/registry:Z" \
+        -v "$zot_cfg:/etc/zot/config.json:ro,Z" \
+        -p 127.0.0.1::5000 \
+        "$ZOT_IMAGE")
+
+    port=$(podman port "$zot_cid" 5000/tcp | head -n 1 | sed 's/.*://')
+    [ -n "$port" ] || { echo "error: could not determine mapped loopback port for zot" >&2; exit 1; }
+    registry="127.0.0.1:${port}/ucum"
+    push_opts="--tls-verify=false"
+
+    # Wait for zot readiness on loopback.
+    ready=0
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+        if curl -fsS "http://127.0.0.1:${port}/v2/" >/dev/null 2>&1; then
+            ready=1
+            break
+        fi
+        sleep 0.5
+    done
+    if [ "$ready" -ne 1 ]; then
+        echo "error: zot registry did not become ready on 127.0.0.1:${port}" >&2
+        podman logs "$zot_cid" >&2 || true
+        exit 1
+    fi
+    echo "ok: zot ready at http://127.0.0.1:${port}/v2/"
+fi
+
+dest="${registry}:${version}"
+if [ "$arch_count" -gt 1 ]; then
+    podman manifest rm "$local_manifest" >/dev/null 2>&1 || true
+    podman manifest create "$local_manifest" >/dev/null
+    for tag in $loaded_tags; do
+        podman manifest add "$local_manifest" "containers-storage:$tag" >/dev/null
+    done
+    echo "==> Pushing multi-arch OCI manifest list to $dest"
+    # shellcheck disable=SC2086
+    podman manifest push --all --format oci $push_opts "$local_manifest" "docker://$dest"
+    podman manifest rm "$local_manifest" >/dev/null 2>&1 || true
+else
+    single_tag="$loaded_tags"
+    echo "==> Pushing OCI image $single_tag to $dest"
+    # shellcheck disable=SC2086
+    podman push --format oci $push_opts "$single_tag" "docker://$dest"
+fi
+
+if [ "$local_zot_test" -eq 1 ]; then
+    served_digest=$(curl -fsSI \
+        -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json' \
+        "http://127.0.0.1:${port}/v2/ucum/manifests/${version}" | \
+        awk 'tolower($1)=="docker-content-digest:" {gsub("\r","",$2); print $2}')
+    [ -n "$served_digest" ] || { echo "error: zot returned no Docker-Content-Digest" >&2; exit 1; }
+    echo "ok: zot served ${dest} with digest ${served_digest}"
+    if [ "$arch_count" -eq 1 ]; then
+        expected_hex=$(python3 - "$archives" <<'PY'
+import json, sys, tarfile
+with tarfile.open(sys.argv[1], "r:") as tf:
+    idx = json.load(tf.extractfile("index.json"))
+    print(idx["manifests"][0]["digest"])
+PY
+        )
+        if [ "$served_digest" != "$expected_hex" ]; then
+            echo "error: zot digest mismatch (expected $expected_hex, got $served_digest)" >&2
+            exit 1
+        fi
+        echo "ok: zot digest matches signed OCI archive manifest"
+    fi
+fi

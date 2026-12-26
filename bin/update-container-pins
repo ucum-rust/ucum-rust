@@ -1,0 +1,138 @@
+#!/bin/sh
+# Check (or apply) upstream SHA-256 digest updates for container/pins.env and
+# Containerfile: Fedora base image, project-zot registry image, and the Rust
+# toolchain components matching rust-toolchain.toml
+# (spec/containerization-with-podman).
+#
+# Usage:
+#   bin/update-container-pins [--check | --apply]
+
+set -eu
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+mode="check"
+case "${1:-}" in
+    "" | --check) mode="check" ;;
+    --apply) mode="apply" ;;
+    -h | --help)
+        echo "usage: bin/update-container-pins [--check | --apply]"
+        exit 0
+        ;;
+    *)
+        echo "error: unknown option: $1" >&2
+        exit 2
+        ;;
+esac
+
+# shellcheck source=container/pins.env
+. "$root/container/pins.env"
+
+rust_channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' "$root/rust-toolchain.toml")
+
+# Query OCI index digest from registry.fedoraproject.org.
+new_builder_digest=$(curl -fsSI \
+    -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+    "https://registry.fedoraproject.org/v2/fedora/manifests/${BUILDER_IMAGE_TAG}" | \
+    awk 'tolower($1)=="docker-content-digest:" {gsub("\r","",$2); print $2}')
+
+# Query OCI index digest from ghcr.io for project-zot.
+ghcr_token=$(curl -fsSL "https://ghcr.io/token?service=ghcr.io&scope=repository:project-zot/zot:pull" | \
+    sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+new_zot_digest=$(curl -fsSI \
+    -H "Authorization: Bearer $ghcr_token" \
+    -H 'Accept: application/vnd.oci.image.index.v1+json' \
+    "https://ghcr.io/v2/project-zot/zot/manifests/${ZOT_IMAGE_TAG}" | \
+    awk 'tolower($1)=="docker-content-digest:" {gsub("\r","",$2); print $2}')
+
+fetch_rust_sha() {
+    curl -fsSL "${RUST_DIST_URL}/$1.sha256" | awk '{print $1}'
+}
+
+new_rustc_arm=$(fetch_rust_sha "rustc-${rust_channel}-aarch64-unknown-linux-gnu.tar.xz")
+new_rustc_x64=$(fetch_rust_sha "rustc-${rust_channel}-x86_64-unknown-linux-gnu.tar.xz")
+new_cargo_arm=$(fetch_rust_sha "cargo-${rust_channel}-aarch64-unknown-linux-gnu.tar.xz")
+new_cargo_x64=$(fetch_rust_sha "cargo-${rust_channel}-x86_64-unknown-linux-gnu.tar.xz")
+new_std_arm_gnu=$(fetch_rust_sha "rust-std-${rust_channel}-aarch64-unknown-linux-gnu.tar.xz")
+new_std_x64_gnu=$(fetch_rust_sha "rust-std-${rust_channel}-x86_64-unknown-linux-gnu.tar.xz")
+new_std_arm_musl=$(fetch_rust_sha "rust-std-${rust_channel}-aarch64-unknown-linux-musl.tar.xz")
+new_std_x64_musl=$(fetch_rust_sha "rust-std-${rust_channel}-x86_64-unknown-linux-musl.tar.xz")
+
+# Verify Trivy release tarball SHA-256 pins against the official release checksums.
+trivy_checksums=$(curl -fsSL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_checksums.txt")
+new_trivy_amd64=$(printf '%s\n' "$trivy_checksums" | awk -v f="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" '$2==f {print $1; exit}')
+new_trivy_arm64=$(printf '%s\n' "$trivy_checksums" | awk -v f="trivy_${TRIVY_VERSION}_Linux-ARM64.tar.gz" '$2==f {print $1; exit}')
+[ -n "$new_trivy_amd64" ] || { echo "error: could not resolve Trivy amd64 SHA-256 for v${TRIVY_VERSION}" >&2; exit 1; }
+[ -n "$new_trivy_arm64" ] || { echo "error: could not resolve Trivy arm64 SHA-256 for v${TRIVY_VERSION}" >&2; exit 1; }
+
+drift=0
+check_pin() {
+    name="$1"
+    cur="$2"
+    nxt="$3"
+    if [ "$cur" != "$nxt" ]; then
+        drift=1
+        echo "update: $name: $cur -> $nxt"
+    else
+        echo "ok: $name: $cur"
+    fi
+}
+
+check_pin "BUILDER_IMAGE_DIGEST" "$BUILDER_IMAGE_DIGEST" "$new_builder_digest"
+check_pin "ZOT_IMAGE_DIGEST" "$ZOT_IMAGE_DIGEST" "$new_zot_digest"
+check_pin "RUST_VERSION" "$RUST_VERSION" "$rust_channel"
+check_pin "RUSTC_AARCH64_GNU_SHA256" "$RUSTC_AARCH64_GNU_SHA256" "$new_rustc_arm"
+check_pin "RUSTC_X86_64_GNU_SHA256" "$RUSTC_X86_64_GNU_SHA256" "$new_rustc_x64"
+check_pin "CARGO_AARCH64_GNU_SHA256" "$CARGO_AARCH64_GNU_SHA256" "$new_cargo_arm"
+check_pin "CARGO_X86_64_GNU_SHA256" "$CARGO_X86_64_GNU_SHA256" "$new_cargo_x64"
+check_pin "RUST_STD_AARCH64_GNU_SHA256" "$RUST_STD_AARCH64_GNU_SHA256" "$new_std_arm_gnu"
+check_pin "RUST_STD_X86_64_GNU_SHA256" "$RUST_STD_X86_64_GNU_SHA256" "$new_std_x64_gnu"
+check_pin "RUST_STD_AARCH64_MUSL_SHA256" "$RUST_STD_AARCH64_MUSL_SHA256" "$new_std_arm_musl"
+check_pin "RUST_STD_X86_64_MUSL_SHA256" "$RUST_STD_X86_64_MUSL_SHA256" "$new_std_x64_musl"
+check_pin "TRIVY_LINUX_AMD64_SHA256" "$TRIVY_LINUX_AMD64_SHA256" "$new_trivy_amd64"
+check_pin "TRIVY_LINUX_ARM64_SHA256" "$TRIVY_LINUX_ARM64_SHA256" "$new_trivy_arm64"
+
+if [ "$drift" -eq 0 ]; then
+    echo "all container pins are up to date"
+    exit 0
+fi
+
+if [ "$mode" = "check" ]; then
+    echo "pin updates available; run 'bin/update-container-pins --apply' to update"
+    exit 1
+fi
+
+python3 - \
+    "$root/container/pins.env" \
+    "$root/Containerfile" \
+    "$BUILDER_IMAGE_DIGEST" "$new_builder_digest" \
+    "$ZOT_IMAGE_DIGEST" "$new_zot_digest" \
+    "$RUST_VERSION" "$rust_channel" \
+    "$RUSTC_AARCH64_GNU_SHA256" "$new_rustc_arm" \
+    "$RUSTC_X86_64_GNU_SHA256" "$new_rustc_x64" \
+    "$CARGO_AARCH64_GNU_SHA256" "$new_cargo_arm" \
+    "$CARGO_X86_64_GNU_SHA256" "$new_cargo_x64" \
+    "$RUST_STD_AARCH64_GNU_SHA256" "$new_std_arm_gnu" \
+    "$RUST_STD_X86_64_GNU_SHA256" "$new_std_x64_gnu" \
+    "$RUST_STD_AARCH64_MUSL_SHA256" "$new_std_arm_musl" \
+    "$RUST_STD_X86_64_MUSL_SHA256" "$new_std_x64_musl" \
+    "$TRIVY_LINUX_AMD64_SHA256" "$new_trivy_amd64" \
+    "$TRIVY_LINUX_ARM64_SHA256" "$new_trivy_arm64" <<'PY'
+import sys
+
+pins_path = sys.argv[1]
+cf_path = sys.argv[2]
+pairs = [(sys.argv[i], sys.argv[i + 1]) for i in range(3, len(sys.argv), 2)]
+
+for path in (pins_path, cf_path):
+    with open(path, "r", encoding="utf-8") as f:
+        text = f.read()
+    for old, new in pairs:
+        if old != new:
+            text = text.replace(old, new)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+PY
+
+echo "updated container/pins.env and Containerfile"

@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew publish-bottles deb apt-repo dist formula winget github-pages site-table
+.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew publish-bottles deb apt-repo dist formula winget github-pages site-table container scan-container verify-container test-container test-container-independence publish-container update-container-pins
 
 # Everything CI runs for the crate.
 check:
@@ -117,3 +117,26 @@ publish-homebrew:
 # see bin/make-github-pages. Prefer `publish`.
 github-pages:
 	bin/make-github-pages
+
+# OCI container builds, scanning, verification, and independence tests with
+# rootless Podman (spec/containerization-with-podman/index.md).
+container:
+	bin/make-container
+
+scan-container:
+	bin/scan-container
+
+verify-container:
+	bin/verify-container target/container/ucum-*.oci.tar
+
+test-container:
+	bin/test-container
+
+test-container-independence:
+	bin/test-container --independence
+
+publish-container:
+	bin/publish-container
+
+update-container-pins:
+	bin/update-container-pins

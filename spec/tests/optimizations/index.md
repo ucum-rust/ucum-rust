@@ -32,8 +32,8 @@ POSIX `sh` script (`--stdin`, `--base REF`, or working tree + untracked; `--form
 | `data` | `data/`, `ucum-core/tests/data/` | Yes |
 | `docs` | `*.md`, `spec/`, `locales/`, `skills/`, `LICENSES/`, `LICENSE*`, `llms.txt`, `llms.json` | No |
 | `site` | `ucum-rust.github.io/` | No |
-| `scripts` | `bin/`, `.githooks/`, `Makefile` | No |
-| `ci` | `.github/`, `.config/` (except `.config/nextest.toml`), `.gitignore` | No |
+| `scripts` | `bin/`, `.githooks/`, `Makefile`, `Containerfile`, `.containerignore`, `container/` | No |
+| `ci` | `.github/`, `.config/` (except `.config/nextest.toml`), `.gitignore`, `Containerfile`, `.containerignore`, `container/` | No |
 
 ### `bin/ci-local`
 

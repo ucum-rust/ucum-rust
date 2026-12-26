@@ -1,0 +1,556 @@
+#!/bin/sh
+# Test UCUM containerization statically, end-to-end with rootless Podman, or
+# via the full 4-step independence suite (spec/containerization-with-podman).
+#
+# Usage:
+#   bin/test-container [--static | --independence] [amd64|arm64]...
+#
+# Modes:
+#   --static        Fast offline checks without Podman or network (run in smoke CI).
+#   (default)       Static checks + build + restricted smoke tests + verify + scan.
+#   --independence  All 4 "Test independence" steps: clean Docker/Google-blocked
+#                   build, cached offline rebuild (--no-cache --network=none),
+#                   air-gapped signature/provenance verification + negative tamper
+#                   tests + load/run without registry, and written report.
+
+set -eu
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+# shellcheck source=container/pins.env
+. "$root/container/pins.env"
+
+usage() {
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+mode="standard"
+archs=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --static) mode="static" ;;
+        --independence) mode="independence" ;;
+        amd64 | arm64) archs="$archs $1" ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "error: unknown argument: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+archs="${archs# }"
+
+host_arch() {
+    case "$(uname -m)" in
+        arm64 | aarch64) echo arm64 ;;
+        x86_64 | amd64) echo amd64 ;;
+        *) echo "error: unsupported arch: $(uname -m)" >&2; exit 1 ;;
+    esac
+}
+
+if [ -z "$archs" ]; then
+    archs=$(host_arch)
+fi
+
+run_static_checks() {
+    echo "==> Static container policy checks"
+    for s in \
+        bin/install-trivy \
+        bin/make-third-party-notices \
+        bin/make-container-sbom \
+        bin/make-container \
+        bin/verify-container \
+        bin/scan-container \
+        bin/publish-container \
+        bin/update-container-pins \
+        bin/test-container; do
+        [ -x "$root/$s" ] || { echo "error: script not executable: $s" >&2; exit 1; }
+        sh -n "$root/$s"
+    done
+    echo "ok: shell syntax and executable bits"
+
+    python3 - "$root" <<'PY'
+import json
+import os
+import re
+import sys
+
+root = sys.argv[1]
+
+def read(rel):
+    with open(os.path.join(root, rel), "r", encoding="utf-8") as f:
+        return f.read()
+
+# Parse pins.env key="value" entries.
+pins = {}
+for line in read("container/pins.env").splitlines():
+    s = line.strip()
+    if not s or s.startswith("#") or "=" not in s:
+        continue
+    k, v = s.split("=", 1)
+    v = v.strip().strip('"')
+    for pk, pv in pins.items():
+        v = v.replace(f"${{{pk}}}", pv)
+    pins[k] = v
+
+# Check Containerfile rules.
+cf = read("Containerfile")
+if re.search(r"^\s*#\s*syntax\s*=", cf, re.M):
+    raise SystemExit("error: Containerfile must not declare a # syntax= frontend directive")
+
+for bad in ("docker.io", "gcr.io", "pkg.dev", "googleapis.com", "googleusercontent.com", "mirror.gcr.io"):
+    if bad in cf:
+        raise SystemExit(f"error: forbidden provider reference '{bad}' in Containerfile")
+
+from_lines = [l.strip() for l in cf.splitlines() if l.strip().upper().startswith("FROM ")]
+if not from_lines:
+    raise SystemExit("error: Containerfile has no FROM instructions")
+
+digest_re = re.compile(r"@sha256:[0-9a-f]{64}(\s|$)")
+for line in from_lines:
+    parts = line.split()
+    # Skip optional --platform=...
+    idx = 1
+    if idx < len(parts) and parts[idx].startswith("--platform="):
+        idx += 1
+    ref = parts[idx]
+    if ref == "scratch":
+        continue
+    if ref == "builder":
+        continue
+    if "/" not in ref or ":" not in ref.split("@", 1)[0]:
+        raise SystemExit(f"error: unqualified or unversioned FROM image: {line}")
+    if not digest_re.search(ref):
+        raise SystemExit(f"error: FROM image must be pinned by @sha256:<64-hex>: {line}")
+    if pins["BUILDER_IMAGE"] not in ref:
+        raise SystemExit(f"error: FROM image does not match container/pins.env BUILDER_IMAGE: {ref}")
+
+if not from_lines[-1].upper().startswith("FROM SCRATCH"):
+    raise SystemExit(f"error: final stage must be FROM scratch, got: {from_lines[-1]}")
+
+expected_user = f"USER {pins['RUNTIME_UID']}:{pins['RUNTIME_GID']}"
+if expected_user not in cf:
+    raise SystemExit(f"error: Containerfile missing '{expected_user}'")
+
+if 'ENTRYPOINT ["/usr/bin/ucum"]' not in cf:
+    raise SystemExit('error: Containerfile must use exec-form ENTRYPOINT ["/usr/bin/ucum"]')
+
+if "readelf" not in cf or "INTERP" not in cf or "NEEDED" not in cf:
+    raise SystemExit("error: Containerfile must verify static linkage with readelf (INTERP/NEEDED)")
+
+# Check rust-toolchain.toml matches pinned RUST_VERSION.
+tc = read("rust-toolchain.toml")
+m = re.search(r'channel\s*=\s*"([^"]+)"', tc)
+if not m or m.group(1) != pins["RUST_VERSION"]:
+    raise SystemExit(f"error: container/pins.env RUST_VERSION ({pins['RUST_VERSION']}) != rust-toolchain.toml ({m.group(1) if m else None})")
+if f"RUST_VERSION={pins['RUST_VERSION']}" not in cf:
+    raise SystemExit("error: Containerfile RUST_VERSION does not match container/pins.env")
+
+# Check pins.env avoids Docker/Google registries.
+for bad in ("docker.io", "gcr.io", "pkg.dev", "googleapis.com", "googleusercontent.com"):
+    if bad in read("container/pins.env"):
+        raise SystemExit(f"error: forbidden provider reference '{bad}' in container/pins.env")
+
+# Check .containerignore excludes VCS, target, and secret patterns.
+ci_text = read(".containerignore")
+for req in (".git", "target", "**/.env*", "**/*.key", "**/*.pem"):
+    if req not in ci_text:
+        raise SystemExit(f"error: .containerignore missing required exclusion '{req}'")
+
+# Check registries.conf blocks Docker and Google.
+rc = read("container/registries.conf")
+for req in ("unqualified-search-registries = []", 'prefix = "docker.io"', 'prefix = "gcr.io"', "blocked = true"):
+    if req not in rc:
+        raise SystemExit(f"error: container/registries.conf missing '{req}'")
+
+# Check zot config binds strictly to loopback.
+zot = json.loads(read("container/zot-config.json"))
+if zot.get("http", {}).get("address") != "127.0.0.1":
+    raise SystemExit("error: container/zot-config.json must bind to loopback 127.0.0.1")
+
+# Check vulnerability-exceptions.json schema.
+exc = json.loads(read("container/vulnerability-exceptions.json"))
+if exc.get("schemaVersion") != 1 or not isinstance(exc.get("exceptions"), list):
+    raise SystemExit("error: invalid container/vulnerability-exceptions.json schema")
+
+print("ok: Containerfile, pins.env, .containerignore, registries.conf, zot-config.json, and exceptions validated")
+PY
+
+    # Negative and policy unit tests for exception validation, fixable HIGH/CRITICAL
+    # blocking, and KEV blocking (mirrors bin/scan-container policy).
+    python3 - <<'PY'
+import datetime, json
+
+def validate_exceptions(data):
+    if data.get("schemaVersion") != 1 or not isinstance(data.get("exceptions"), list):
+        raise ValueError("bad schema")
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    for exc in data["exceptions"]:
+        for field in ("id", "package", "reason", "owner", "mitigation", "expires"):
+            if not isinstance(exc.get(field), str) or not exc[field].strip():
+                raise ValueError(f"missing {field}")
+        if datetime.date.fromisoformat(exc["expires"]) < today:
+            raise ValueError("expired")
+
+def is_known_exploited(vuln):
+    for key in ("CisaKnownExploited", "KnownExploited"):
+        if vuln.get(key):
+            return True
+    for ref in vuln.get("References") or []:
+        if isinstance(ref, str) and "cisa.gov/known-exploited" in ref.lower():
+            return True
+    return False
+
+def should_block(vuln, exceptions):
+    vid = vuln.get("VulnerabilityID", "")
+    pkg = vuln.get("PkgName", "")
+    sev = vuln.get("Severity", "")
+    fixed = (vuln.get("FixedVersion") or "").strip()
+    if is_known_exploited(vuln):
+        return True
+    if sev in ("HIGH", "CRITICAL"):
+        if fixed:
+            return True
+        matched = [e for e in exceptions if e["id"] == vid and e["package"] in (pkg, "*")]
+        return not matched
+    return False
+
+for bad in (
+    {"schemaVersion": 1, "exceptions": [{"id": "CVE-1", "package": "x"}]},
+    {"schemaVersion": 1, "exceptions": [{"id": "CVE-1", "package": "x", "reason": "r", "owner": "o", "mitigation": "m", "expires": "2020-01-01"}]},
+):
+    try:
+        validate_exceptions(bad)
+    except ValueError:
+        continue
+    raise SystemExit("error: exception validator failed to reject invalid entry")
+
+future = (datetime.datetime.now(datetime.timezone.utc).date() + datetime.timedelta(days=30)).isoformat()
+exc_list = [{"id": "CVE-9999-1", "package": "foo", "reason": "upstream", "owner": "sec", "mitigation": "none", "expires": future}]
+validate_exceptions({"schemaVersion": 1, "exceptions": exc_list})
+
+assert not should_block({"VulnerabilityID": "CVE-9999-1", "PkgName": "foo", "Severity": "HIGH", "FixedVersion": ""}, exc_list)
+assert should_block({"VulnerabilityID": "CVE-9999-1", "PkgName": "foo", "Severity": "HIGH", "FixedVersion": "1.0.1"}, exc_list)
+assert should_block({"VulnerabilityID": "CVE-9999-1", "PkgName": "foo", "Severity": "MEDIUM", "FixedVersion": "", "CisaKnownExploited": True}, exc_list)
+print("ok: vulnerability policy rejects incomplete/expired exceptions, fixable HIGH/CRITICAL, and KEV findings")
+PY
+
+    # Validate CycloneDX 1.5 SBOM generator output and dependency graph.
+    CARGO_NET_OFFLINE=true sh "$root/bin/make-container-sbom" x86_64-unknown-linux-musl | python3 -c '
+import json, sys
+sbom = json.load(sys.stdin)
+assert sbom["bomFormat"] == "CycloneDX", sbom["bomFormat"]
+assert sbom["specVersion"] == "1.5", sbom["specVersion"]
+names = {c["name"] for c in sbom["components"]}
+for req in ("clap", "ucum-core", "ucum-fake", "rustc", "musl", "ucum-essence.xml"):
+    assert req in names, f"missing {req} in SBOM components"
+deps = sbom.get("dependencies") or []
+assert deps and any(d.startswith("pkg:cargo/clap@") for d in deps[0].get("dependsOn", [])), "missing clap in CycloneDX dependencies"
+print("ok: SBOM generator emitted valid CycloneDX 1.5 (%d components, %d dependency edges)" % (len(sbom["components"]), len(deps[0]["dependsOn"])))
+'
+}
+
+if [ "$mode" = "static" ]; then
+    run_static_checks
+    exit 0
+fi
+
+run_static_checks
+
+version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+out_dir="$root/target/container"
+mkdir -p "$out_dir"
+
+if [ "$mode" = "standard" ]; then
+    # shellcheck disable=SC2086
+    sh "$root/bin/make-container" --out-dir "$out_dir" $archs
+    for arch in $archs; do
+        sh "$root/bin/verify-container" --load-and-test "$out_dir/ucum-${version}-linux-${arch}.oci.tar"
+    done
+    if command -v trivy >/dev/null 2>&1; then
+        scan_args=""
+        for arch in $archs; do
+            scan_args="$scan_args $out_dir/ucum-${version}-linux-${arch}.oci.tar"
+        done
+        # shellcheck disable=SC2086
+        sh "$root/bin/scan-container" $scan_args
+    else
+        echo "skip: trivy not installed; skipping vulnerability scan"
+    fi
+    exit 0
+fi
+
+# --independence: all 4 steps of spec/containerization-with-podman "Test independence"
+tmp_ind=$(mktemp -d "${TMPDIR:-/tmp}/ucum-ind.XXXXXX")
+if [ "${CI:-false}" = "true" ]; then
+    ind_tag_prefix="localhost/ucum"
+else
+    ind_tag_prefix="localhost/ucum-ind-$$"
+fi
+stage_dir="$tmp_ind/stage"
+mkdir -p "$stage_dir"
+
+cleanup_ind() {
+    podman manifest rm "${ind_tag_prefix}:${version}" >/dev/null 2>&1 || true
+    for _arch in arm64 amd64; do
+        podman rmi -f "${ind_tag_prefix}:${version}-linux-${_arch}" >/dev/null 2>&1 || true
+    done
+    rm -rf "$tmp_ind"
+}
+trap cleanup_ind EXIT HUP INT TERM
+
+report_items="$tmp_ind/items.jsonl"
+: > "$report_items"
+record() {
+    status="$1"
+    step="$2"
+    detail="$3"
+    python3 - "$report_items" "$status" "$step" "$detail" <<'PY'
+import json, sys
+path, status, step, detail = sys.argv[1:]
+with open(path, "a", encoding="utf-8") as f:
+    f.write(json.dumps({"status": status, "step": step, "detail": detail}) + "\n")
+PY
+}
+
+rootless=$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null || echo "unknown")
+podman_ver=$(podman --version)
+record "pass" "static_checks" "Containerfile, pins, .containerignore, registries.conf, zot-config, exceptions, and SBOM generator validated"
+
+echo ""
+echo "=== Step 1: Build and test with Docker and Google blocked ==="
+empty_auth="$tmp_ind/empty-auth.json"
+printf '{"auths":{}}\n' > "$empty_auth"
+is_remote=$(podman info --format '{{.Host.ServiceIsRemote}}' 2>/dev/null || echo "unknown")
+if [ "$is_remote" = "true" ]; then
+    record "skip" "step1_registries_conf_block" "podman-remote daemon uses VM-level registries.conf; verified container/registries.conf syntax statically"
+    echo "note: podman-remote daemon uses VM-level registries.conf; skipping live pull probe (enforced on Linux CI via /etc/hosts + systemd mask)"
+elif CONTAINERS_REGISTRIES_CONF="$root/container/registries.conf" REGISTRY_AUTH_FILE="$empty_auth" \
+    podman pull docker.io/ucum-rust-blocked-probe/nonexistent:0.0.0 >/dev/null 2>&1; then
+    echo "error: docker.io probe was unexpectedly not blocked by container/registries.conf" >&2
+    exit 1
+else
+    record "pass" "step1_registries_conf_block" "docker.io sentinel pull rejected by container/registries.conf"
+    echo "ok: docker.io sentinel pull rejected"
+fi
+
+first_arch=$(printf '%s' "$archs" | awk '{print $1}')
+sh "$root/bin/make-container" --tag-prefix "$ind_tag_prefix" --out-dir "$stage_dir" "$first_arch"
+sh "$root/bin/verify-container" --load-and-test "$stage_dir/ucum-${version}-linux-${first_arch}.oci.tar"
+record "pass" "step1_clean_build" "built and smoke-tested linux/$first_arch without Docker/Google or registry credentials"
+
+echo ""
+echo "=== Step 2: Cache pinned inputs and rebuild with external network disabled ==="
+# shellcheck disable=SC2086
+sh "$root/bin/make-container" --prepare-cache --cache-only $archs
+# shellcheck disable=SC2086
+sh "$root/bin/make-container" --offline --tag-prefix "$ind_tag_prefix" --out-dir "$stage_dir" $archs
+record "pass" "step2_offline_rebuild" "rebuilt [$archs] with --no-cache --network=none --layers=false from SHA-256 verified cache"
+
+echo ""
+echo "=== Step 3: Air-gapped transfer, independent signature check, negative tamper tests, and load/run ==="
+sign_key="$tmp_ind/release_ed25519"
+trust_dir="$tmp_ind/trust"
+transfer_dir="$tmp_ind/transfer"
+mkdir -p "$trust_dir" "$transfer_dir"
+
+ssh-keygen -q -t ed25519 -N "" -C "ephemeral-independence-test" -f "$sign_key"
+pub_key=$(cat "${sign_key}.pub")
+signer_id="release-test@ucum-rust.github.io"
+printf '%s namespaces="%s" %s\n' "$signer_id" "$SIGNING_NAMESPACE" "$pub_key" > "$trust_dir/allowed_signers"
+
+# Generate a wrong key for negative verification test.
+wrong_key="$tmp_ind/wrong_ed25519"
+ssh-keygen -q -t ed25519 -N "" -C "wrong-key" -f "$wrong_key"
+printf '%s namespaces="%s" %s\n' "$signer_id" "$SIGNING_NAMESPACE" "$(cat "${wrong_key}.pub")" > "$trust_dir/wrong_signers"
+
+for arch in $archs; do
+    base="ucum-${version}-linux-${arch}"
+    prov="$stage_dir/${base}.provenance.intoto.json"
+    sha="$stage_dir/${base}.sha256"
+    # Transfer ONLY release artifacts and sign in the transfer dir so ephemeral
+    # test signatures are never left behind in target/container/.
+    cp "$stage_dir/${base}.oci.tar" \
+       "$stage_dir/${base}.sbom.cdx.json" \
+       "$prov" \
+       "$sha" \
+       "$transfer_dir/"
+    ssh-keygen -q -Y sign -f "$sign_key" -n "$SIGNING_NAMESPACE" "$transfer_dir/${base}.provenance.intoto.json"
+    ssh-keygen -q -Y sign -f "$sign_key" -n "$SIGNING_NAMESPACE" "$transfer_dir/${base}.sha256"
+
+    # Negative test 1: wrong trusted key must fail.
+    if sh "$root/bin/verify-container" \
+        --trusted-signers "$trust_dir/wrong_signers" \
+        --signer-id "$signer_id" \
+        --require-signature \
+        "$transfer_dir/${base}.oci.tar" >/dev/null 2>&1; then
+        echo "error: verify-container unexpectedly accepted a wrong public key" >&2
+        exit 1
+    fi
+
+    # Negative test 2: tampered provenance must fail.
+    tamper_dir="$tmp_ind/tamper-$arch"
+    mkdir -p "$tamper_dir"
+    cp "$transfer_dir/${base}."* "$tamper_dir/"
+    printf ' \n' >> "$tamper_dir/${base}.provenance.intoto.json"
+    if sh "$root/bin/verify-container" \
+        --trusted-signers "$trust_dir/allowed_signers" \
+        --signer-id "$signer_id" \
+        --require-signature \
+        "$tamper_dir/${base}.oci.tar" >/dev/null 2>&1; then
+        echo "error: verify-container unexpectedly accepted tampered provenance" >&2
+        exit 1
+    fi
+
+    # Negative test 3: corrupted inner layer blob inside OCI archive must fail
+    # even when outer tar checksum and provenance are otherwise unsigned/matching.
+    corrupt_dir="$tmp_ind/corrupt-$arch"
+    mkdir -p "$corrupt_dir"
+    cp "$stage_dir/${base}.sbom.cdx.json" "$corrupt_dir/"
+    python3 - "$stage_dir/${base}.oci.tar" "$stage_dir/${base}.provenance.intoto.json" "$corrupt_dir/${base}.oci.tar" "$corrupt_dir/${base}.provenance.intoto.json" <<'PY'
+import hashlib, io, json, sys, tarfile
+
+src_tar, src_prov, dst_tar, dst_prov = sys.argv[1:]
+with tarfile.open(src_tar, "r:") as rtf:
+    idx = json.load(rtf.extractfile("index.json"))
+    mhex = idx["manifests"][0]["digest"].split(":", 1)[1]
+    manifest = json.loads(rtf.extractfile(f"blobs/sha256/{mhex}").read().decode("utf-8"))
+    target_layer = f"blobs/sha256/{manifest['layers'][0]['digest'].split(':', 1)[1]}"
+    with tarfile.open(dst_tar, "w:") as wtf:
+        for member in rtf.getmembers():
+            data = rtf.extractfile(member).read() if member.isfile() else None
+            if member.name == target_layer and data:
+                data = bytes([data[0] ^ 0xFF]) + data[1:]
+            ti = member
+            if data is not None:
+                ti.size = len(data)
+                wtf.addfile(ti, io.BytesIO(data))
+            else:
+                wtf.addfile(ti)
+
+h = hashlib.sha256()
+with open(dst_tar, "rb") as f:
+    for chunk in iter(lambda: f.read(65536), b""):
+        h.update(chunk)
+new_oci_sha = h.hexdigest()
+
+prov = json.load(open(src_prov, "r", encoding="utf-8"))
+for subj in prov["subject"]:
+    if subj["name"].endswith(".oci.tar"):
+        subj["digest"]["sha256"] = new_oci_sha
+with open(dst_prov, "w", encoding="utf-8") as f:
+    json.dump(prov, f, indent=2)
+    f.write("\n")
+PY
+    if sh "$root/bin/verify-container" "$corrupt_dir/${base}.oci.tar" >/dev/null 2>&1; then
+        echo "error: verify-container unexpectedly accepted a corrupted OCI layer blob" >&2
+        exit 1
+    fi
+
+    # Remove our PID-isolated image tag so load-and-test proves registry-free restoration.
+    podman rmi -f "${ind_tag_prefix}:${version}-linux-${arch}" >/dev/null 2>&1 || true
+
+    # Positive test: verify signature + provenance + full OCI Merkle tree, then load & smoke-test.
+    sh "$root/bin/verify-container" \
+        --trusted-signers "$trust_dir/allowed_signers" \
+        --signer-id "$signer_id" \
+        --require-signature \
+        --load-and-test \
+        "$transfer_dir/${base}.oci.tar"
+done
+record "pass" "step3_transfer_verify_load" "verified Ed25519 signatures (wrong-key, tamper, and corrupt-layer rejection), loaded [$archs] from OCI archive without registry, passed restricted smoke tests"
+
+# Scan the offline-built archives and SBOMs with Trivy (offline, non-Google DB).
+if command -v trivy >/dev/null 2>&1; then
+    scan_targets=""
+    for arch in $archs; do
+        scan_targets="$scan_targets $transfer_dir/ucum-${version}-linux-${arch}.oci.tar"
+    done
+    # shellcheck disable=SC2086
+    if sh "$root/bin/scan-container" --offline $scan_targets; then
+        record "pass" "trivy_offline_scan" "coverage-verified offline Trivy scan passed (0 unexcepted HIGH/CRITICAL, 0 secrets)"
+    else
+        echo "error: offline Trivy scan failed" >&2
+        exit 1
+    fi
+else
+    record "skip" "trivy_offline_scan" "trivy not installed"
+fi
+
+# Atomically promote verified unsigned release artifacts from staging into target/container/.
+for arch in $archs; do
+    base="ucum-${version}-linux-${arch}"
+    for ext in oci.tar sbom.cdx.json provenance.intoto.json sha256; do
+        cp "$stage_dir/${base}.${ext}" "$out_dir/${base}.${ext}.tmp-$$"
+        mv "$out_dir/${base}.${ext}.tmp-$$" "$out_dir/${base}.${ext}"
+    done
+done
+
+echo ""
+echo "=== Step 4: Write independence report ==="
+python3 - "$report_items" "$out_dir/independence-report.json" "$out_dir/independence-report.md" "$version" "$archs" "$podman_ver" "$rootless" <<'PY'
+import datetime, json, sys
+
+items_path, json_out, md_out, version, archs, podman_ver, rootless = sys.argv[1:]
+items = [json.loads(line) for line in open(items_path, "r", encoding="utf-8") if line.strip()]
+now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+remaining_deps = [
+    {"dependency": "registry.fedoraproject.org/fedora:45", "role": "Builder stage base image (pinned by SHA-256)", "replacement": "Self-hosted mirror or mmdebstrap Debian rootfs"},
+    {"dependency": "static.rust-lang.org/dist", "role": "Pinned Rust toolchain tarballs (verified by SHA-256)", "replacement": "Local target/container-cache/rust/ or distro rustc/cargo"},
+    {"dependency": "crates.io (Cargo.lock)", "role": "clap transitive dependencies for ucum-cli", "replacement": "Vendored crates via cargo vendor (target/container-cache/vendor/)"},
+    {"dependency": "ghcr.io/aquasecurity/trivy-db:2", "role": "Vulnerability DB (overrides Trivy's Google mirror.gcr.io default)", "replacement": "public.ecr.aws/aquasecurity/trivy-db:2 or self-hosted OCI mirror + cargo-audit"},
+    {"dependency": "ghcr.io/project-zot/zot:v2.1.20", "role": "Optional self-hosted OCI registry test image", "replacement": "Any OCI Distribution Spec v1.1 registry"},
+]
+
+report = {
+    "version": version,
+    "timestamp": now,
+    "architectures": archs.split(),
+    "podmanVersion": podman_ver,
+    "rootless": rootless == "true",
+    "checks": items,
+    "remainingProviderDependencies": remaining_deps,
+}
+
+with open(json_out, "w", encoding="utf-8") as f:
+    json.dump(report, f, indent=2)
+    f.write("\n")
+
+lines = [
+    f"# Container Independence Report — ucum {version}",
+    "",
+    f"- Timestamp: `{now}`",
+    f"- Podman: `{podman_ver}` (rootless: `{rootless}`)",
+    f"- Architectures: `{archs}`",
+    "",
+    "## Checks",
+    "",
+    "| Status | Check | Detail |",
+    "| --- | --- | --- |",
+]
+for item in items:
+    lines.append(f"| `{item['status']}` | `{item['step']}` | {item['detail']} |")
+
+lines += [
+    "",
+    "## Remaining Provider Dependencies",
+    "",
+    "| Dependency | Role | Replacement |",
+    "| --- | --- | --- |",
+]
+for dep in remaining_deps:
+    lines.append(f"| `{dep['dependency']}` | {dep['role']} | {dep['replacement']} |")
+
+with open(md_out, "w", encoding="utf-8") as f:
+    f.write("\n".join(lines) + "\n")
+
+print(f"wrote {json_out}")
+print(f"wrote {md_out}")
+PY

@@ -1,0 +1,51 @@
+# Ignore version control, build artifacts, website, docs, tests, and secrets.
+.git
+.github
+.claude
+.config
+.githooks
+.vscode
+target
+ucum-rust.github.io
+locales
+homebrew-tap
+docs
+skills
+spec
+tests
+ucum-core/tests
+ucum-cli/tests
+ucum-fake/tests
+ucum-fake/examples
+ucum-cli/examples
+container
+Containerfile
+.containerignore
+Makefile
+llms.txt
+llms.json
+Cargo.lock.bak
+.DS_Store
+
+# Only keep the scripts invoked inside the builder stage.
+bin/*
+!bin/make-third-party-notices
+!bin/make-container-sbom
+
+# Only keep READMEs and license texts required by the build and image.
+*.md
+**/*.md
+!README.md
+!LICENSE.md
+!LICENSES/**/*.md
+!ucum-core/README.md
+!ucum-core/data/UCUM-LICENSE.md
+!ucum-fake/README.md
+!ucum-cli/README.md
+
+# Never let secrets or keys enter the build context.
+**/.env*
+**/*.pem
+**/*.key
+**/*.sig
+**/*secret*

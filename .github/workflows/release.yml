@@ -47,6 +47,35 @@ jobs:
           bin/make-deb
           cp target/debian/*.deb target/dist/
 
+      - name: Build the OCI container archives, SBOMs, and provenance
+        if: runner.os == 'Linux'
+        env:
+          CONTAINER_SIGNING_KEY_PEM: ${{ secrets.CONTAINER_SIGNING_KEY }}
+        run: |
+          if ! command -v podman >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends podman uidmap slirp4netns fuse-overlayfs
+          fi
+          sign_args=""
+          key_file=""
+          if [ -n "${CONTAINER_SIGNING_KEY_PEM:-}" ]; then
+            key_file="$(mktemp)"
+            trap 'rm -f "$key_file"' EXIT
+            printf '%s\n' "$CONTAINER_SIGNING_KEY_PEM" > "$key_file"
+            chmod 0600 "$key_file"
+            sign_args="--sign-key $key_file"
+          fi
+          # shellcheck disable=SC2086
+          bin/make-container $sign_args amd64 arm64
+          cp target/container/*.oci.tar \
+             target/container/*.sbom.cdx.json \
+             target/container/*.provenance.intoto.json \
+             target/container/*.sha256 \
+             target/dist/
+          for sig in target/container/*.sig; do
+            [ -f "$sig" ] && cp "$sig" target/dist/
+          done
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-${{ matrix.os }}

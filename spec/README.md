@@ -24,3 +24,4 @@ implementation's* behavior. They cite the UCUM specification by section
 | [09-cli.md](09-cli.md) | The `ucum` command-line tool (`ucum-cli`) |
 | [10-fake.md](10-fake.md) | Random fake data (`ucum-fake`) |
 | [tests/optimizations/index.md](tests/optimizations/index.md) | Testing and local CI workflow optimizations |
+| [containerization-with-podman/index.md](containerization-with-podman/index.md) | Containerization with rootless Podman and supply-chain independence |

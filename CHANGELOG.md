@@ -7,6 +7,41 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Added
+- Containerization with rootless Podman (`spec/containerization-with-podman/index.md`,
+  `docs/container.md`):
+  - Multi-stage `FROM scratch` OCI `Containerfile` producing statically linked
+    musl `ucum` binaries for `linux/amd64` and `linux/arm64` running as
+    non-root user `65532:65532` with exec-form `ENTRYPOINT ["/usr/bin/ucum"]`,
+    embedded licenses, third-party notices, and a CycloneDX 1.5 SBOM.
+  - Zero Docker / zero Google supply chain pinned by SHA-256 in
+    `container/pins.env` (`registry.fedoraproject.org/fedora:45`, Rust 1.100.1
+    tarballs, `ghcr.io/project-zot/zot:v2.1.20`), enforced by
+    `container/registries.conf` and `.containerignore`.
+  - Scripts and `Makefile` targets: `bin/make-container` (online, cache prep,
+    `--offline`, `--tag-prefix`, and `SOURCE_DATE_EPOCH` reproducible
+    timestamps), `bin/make-container-sbom` (CycloneDX 1.5 with `dependencies`
+    graph), `bin/install-trivy` (SHA-256-pinned Trivy release installer),
+    `bin/verify-container` (independent `ssh-keygen -Y` Ed25519 signature,
+    SLSA v1.0 / in-toto provenance, full OCI manifest/config/layer Merkle
+    verification, and restricted runtime smoke tests), `bin/scan-container`
+    (coverage-verified non-Google Trivy scanning, `--lock-only`, OS-package
+    coverage checks, unconditional blocking of fixable HIGH/CRITICAL and KEV
+    findings, and expiring exceptions for unfixed findings in
+    `container/vulnerability-exceptions.json`), `bin/publish-container`
+    (including `--local-zot-test` with loopback `container/zot-config.json`),
+    `bin/update-container-pins` (also checking Trivy tarball digests), and
+    `bin/test-container` (`--static` and 4-step `--independence` with
+    wrong-key, tampered-provenance, and corrupted-layer rejection).
+  - Cross-platform Rust policy tests in `tests/container/mod.rs`.
+  - `.github/workflows/container.yml` for native `amd64`/`arm64` independence
+    testing, disposable `zot` publishing checks, weekly rescans, and digest
+    drift checks, plus portable OCI archive attachments in
+    `.github/workflows/release.yml`.
+  - Offline and vendored-crate support in `bin/make-third-party-notices`.
+  - Static container checks wired into `bin/ci-local` (`docs-links`) and path
+    classification in `bin/ci-changes` and `bin/test-ci-local`.
+
 ## [0.4.4] — 2026-12-25
 
 ### Fixed
