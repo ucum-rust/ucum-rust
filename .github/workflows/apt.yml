@@ -1,0 +1,165 @@
+# Tests the signed Debian/Ubuntu apt repository and its packaging scripts.
+# On push/PR, serves the checkout's metadata and verified release .deb files
+# over loopback HTTP and installs with apt-get on amd64 and arm64 Ubuntu.
+# To test the live published repository at https://ucum-rust.github.io/apt, run:
+#   gh workflow run apt.yml
+name: APT
+
+on:
+  push:
+    branches: [main]
+    paths:
+      [
+        "ucum-rust.github.io/static/apt/**",
+        "ucum-rust.github.io/scripts/stage-apt.sh",
+        "bin/make-apt-repo",
+        "bin/make-deb",
+        ".github/workflows/apt.yml",
+      ]
+  pull_request:
+    paths:
+      [
+        "ucum-rust.github.io/static/apt/**",
+        "ucum-rust.github.io/scripts/stage-apt.sh",
+        "bin/make-apt-repo",
+        "bin/make-deb",
+        ".github/workflows/apt.yml",
+      ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: install and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Stage and serve this checkout's apt repository
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          rm -rf /tmp/apt-repo
+          cp -R ucum-rust.github.io/static/apt /tmp/apt-repo
+          sh ucum-rust.github.io/scripts/stage-apt.sh /tmp/apt-repo
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/apt-repo >/tmp/apt-http.log 2>&1 &
+          echo $! >/tmp/apt-http.pid
+          for _ in $(seq 1 30); do
+            if curl -fsSL http://127.0.0.1:8000/InRelease >/dev/null; then
+              exit 0
+            fi
+            sleep 0.5
+          done
+          cat /tmp/apt-http.log >&2
+          echo "error: local apt HTTP server did not start" >&2
+          exit 1
+
+      - name: Configure apt source (checkout)
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          sudo install -m 0755 -d /etc/apt/keyrings
+          sudo curl -fsSL http://127.0.0.1:8000/ucum-rust.gpg -o /etc/apt/keyrings/ucum-rust.gpg
+          sudo chmod a+r /etc/apt/keyrings/ucum-rust.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/ucum-rust.gpg] http://127.0.0.1:8000 ./" | sudo tee /etc/apt/sources.list.d/ucum-rust.list >/dev/null
+
+      - name: Configure apt source (live)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          sudo install -m 0755 -d /etc/apt/keyrings
+          sudo curl -fsSL https://ucum-rust.github.io/apt/ucum-rust.gpg -o /etc/apt/keyrings/ucum-rust.gpg
+          sudo chmod a+r /etc/apt/keyrings/ucum-rust.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/ucum-rust.gpg] https://ucum-rust.github.io/apt ./" | sudo tee /etc/apt/sources.list.d/ucum-rust.list >/dev/null
+
+      - name: Install ucum with apt-get
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ucum
+
+      - name: Verify the installed command and licenses
+        run: |
+          test "$(command -v ucum)" = /usr/bin/ucum
+          installed=$(dpkg-query -W -f='${Version}' ucum)
+          want="ucum ${installed%-*}"
+          got=$(ucum --version)
+          case "$got" in
+            "$want" | "$want "*) ;;
+            *) echo "unexpected version: $got (expected $want)" >&2; exit 1 ;;
+          esac
+          test "$(ucum convert 1 '[in_i]' cm)" = 2.54
+          for file in copyright THIRD-PARTY-NOTICES.md LICENSE-APACHE LICENSE-MIT LICENSES; do
+            test -e "/usr/share/doc/ucum/$file"
+          done
+          grep -q "UCUM License" /usr/share/doc/ucum/copyright
+
+      - name: Stop local apt HTTP server
+        if: always() && github.event_name != 'workflow_dispatch'
+        run: |
+          if [ -f /tmp/apt-http.pid ]; then
+            kill "$(cat /tmp/apt-http.pid)" 2>/dev/null || true
+          fi
+
+  scripts:
+    name: test packaging and verification scripts
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Add Rust musl targets
+        run: rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+
+      - name: Build Debian packages
+        run: bin/make-deb
+
+      - name: Test signing, verification, and tamper rejection
+        run: |
+          if ! command -v dpkg-scanpackages >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends dpkg-dev
+          fi
+          tmp_gpg=$(mktemp -d)
+          tmp_bad=$(mktemp -d)
+          trap 'rm -rf "$tmp_gpg" "$tmp_bad" /tmp/test-apt' EXIT
+          chmod 700 "$tmp_gpg"
+
+          GNUPGHOME="$tmp_gpg" gpg --batch --gen-key <<'EOF'
+          %no-protection
+          Key-Type: eddsa
+          Key-Curve: ed25519
+          Key-Usage: sign
+          Name-Real: ucum-apt-test
+          Expire-Date: 1d
+          %commit
+          EOF
+          test_fpr=$(GNUPGHOME="$tmp_gpg" gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+          test "${#test_fpr}" -eq 40
+
+          GNUPGHOME="$tmp_gpg" APT_SIGNING_KEY="$test_fpr" bin/make-apt-repo target/debian /tmp/test-apt
+          APT_EXPECTED_FPR="$test_fpr" sh ucum-rust.github.io/scripts/stage-apt.sh /tmp/test-apt --debs-dir target/debian
+
+          # Wrong expected fingerprint must fail.
+          if APT_EXPECTED_FPR=0000000000000000000000000000000000000000 \
+              sh ucum-rust.github.io/scripts/stage-apt.sh --verify-only /tmp/test-apt; then
+            echo "error: wrong fingerprint unexpectedly passed" >&2
+            exit 1
+          fi
+
+          # Tampered .deb must fail.
+          cp target/debian/*.deb "$tmp_bad/"
+          printf 'x' >> "$tmp_bad"/ucum_*_amd64.deb
+          if APT_EXPECTED_FPR="$test_fpr" \
+              sh ucum-rust.github.io/scripts/stage-apt.sh /tmp/test-apt --debs-dir "$tmp_bad"; then
+            echo "error: tampered deb unexpectedly passed" >&2
+            exit 1
+          fi

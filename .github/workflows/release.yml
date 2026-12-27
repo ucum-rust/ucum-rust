@@ -123,6 +123,11 @@ jobs:
       - name: Write the Homebrew formula
         run: bin/make-formula target/dist > target/dist/ucum.rb
 
+      - name: Build cargo-dist installers and archives
+        run: |
+          bin/install-cargo-dist "$RUNNER_TEMP/cargo-dist-bin"
+          PATH="$RUNNER_TEMP/cargo-dist-bin:$PATH" bin/make-cargo-dist target/dist target/dist
+
       # Verify a download with `gh attestation verify FILE --repo ucum-rust/ucum-rust`.
       - name: Attest where the files were built
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

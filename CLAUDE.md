@@ -30,6 +30,8 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 - Coverage: `make test-coverage` (cargo-llvm-cov)
 - Benchmarks: `make test-benchmarks` (criterion; `ucum-core/benches/ucum.rs`)
 - Run the CLI: `cargo run --bin ucum -- <subcommand> [args...]`
+- Debian packages and signed apt repository: `make deb`, `make apt-repo`
+- `cargo-dist` installers and archives: `dist plan`, `make cargo-dist`, `make publish-cargo-dist`
 - Container (Podman, `FROM scratch`): `make container`, `make test-container`, `make test-container-independence`, `make scan-container`, `make publish-container`, `make update-container-pins` (see `docs/container.md`)
 - Website: `cd ucum-rust.github.io && pnpm install && pnpm run dev`
 - Publish the website (spec/monorepo-github-pages/index.md): `make publish` (splits `ucum-rust.github.io/` and

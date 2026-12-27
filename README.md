@@ -61,16 +61,24 @@ cargo install ucum-cli         # the ucum command-line tool
 cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 ```
 
-To install the `ucum` command without Rust, use [Homebrew](https://brew.sh) or
+To install the `ucum` command without Rust, use [Homebrew](https://brew.sh),
+`apt` (Debian and Ubuntu), the
+[`cargo-dist`](https://opensource.axo.dev/cargo-dist/) prebuilt installers, or
 [winget](https://learn.microsoft.com/windows/package-manager/winget/):
 
 ```sh
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
+
+# Shell installer (macOS, Linux; cargo-dist)
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
+
+# PowerShell installer (Windows; cargo-dist)
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.ps1 | iex"
 ```
 
-Both install a prebuilt program, for Arm or Intel. You can also download it,
-including for Windows, from the [GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).
+All of them install a prebuilt program, for Arm or Intel. You can also download
+it from the [GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).
 
 | Crate | What it holds |
 |---|---|
@@ -84,14 +92,22 @@ cargo add ucum --features fake  # adds ucum::fake
 cargo add ucum --features cli   # adds ucum::cli (and ucum::fake)
 ```
 
-On Debian or Ubuntu, you can build a package of the command from a checkout
-and install it. `make deb` writes amd64 and arm64 packages to
-`target/debian/` (it needs `dpkg-deb` and the Rust musl targets):
+On Debian or Ubuntu (`amd64` and `arm64`), install from the signed apt
+repository at `https://ucum-rust.github.io/apt` (OpenPGP signing key
+`82BF111F447042D14B08AF68D2724C1A0E3153FD`):
 
 ```sh
-make deb
-sudo apt install ./target/debian/ucum_0.4.5-1_amd64.deb
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://ucum-rust.github.io/apt/ucum-rust.gpg -o /etc/apt/keyrings/ucum-rust.gpg
+sudo chmod a+r /etc/apt/keyrings/ucum-rust.gpg
+echo "deb [signed-by=/etc/apt/keyrings/ucum-rust.gpg] https://ucum-rust.github.io/apt ./" | sudo tee /etc/apt/sources.list.d/ucum-rust.list >/dev/null
+sudo apt-get update && sudo apt-get install ucum
 ```
+
+Standalone `.deb` packages for `amd64` and `arm64` are also attached to each
+[GitHub release](https://github.com/ucum-rust/ucum-rust/releases), and
+`make deb` builds them locally from a checkout (it needs `dpkg-deb` and the
+Rust musl targets).
 
 ## Quick start
 

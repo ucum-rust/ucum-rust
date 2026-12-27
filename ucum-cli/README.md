@@ -14,10 +14,27 @@ the unit table, and generate random fake UCUM data. Built on
 cargo install ucum-cli               # with Rust
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
+
+# Shell installer (macOS, Linux; cargo-dist)
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
+
+# PowerShell installer (Windows; cargo-dist)
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.ps1 | iex"
 ```
 
-Homebrew and winget install a prebuilt program, for Arm or Intel, from the
-[GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).
+On Debian or Ubuntu (`amd64` and `arm64`), install from the signed apt
+repository (OpenPGP key `82BF111F447042D14B08AF68D2724C1A0E3153FD`):
+
+```sh
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://ucum-rust.github.io/apt/ucum-rust.gpg -o /etc/apt/keyrings/ucum-rust.gpg
+sudo chmod a+r /etc/apt/keyrings/ucum-rust.gpg
+echo "deb [signed-by=/etc/apt/keyrings/ucum-rust.gpg] https://ucum-rust.github.io/apt ./" | sudo tee /etc/apt/sources.list.d/ucum-rust.list >/dev/null
+sudo apt-get update && sudo apt-get install ucum
+```
+
+Homebrew, `apt`, `cargo-dist`, and winget install a prebuilt program, for Arm
+or Intel, from the [GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).
 
 ## Usage
 

@@ -1,0 +1,19 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: ucum-rust
+Label: ucum-rust
+Architectures: amd64 arm64
+Date: Sun, 27 Dec 2026 19:41:28 UTC
+Description: ucum command-line tool for the Unified Code for Units of Measure
+SHA256:
+ 75aee2f2af5b5f7f36f2d0c18dfaeddee8db0f0c767ae69afa0228f99a3b1bfc 1312 Packages
+ 0a9dc860321031b102ec5d1af240dce34fa182a7095a574eea57cc85027d79fa 581 Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iJEEARYKADkWIQSCvxEfRHBC0UsIr2jSckwaDjFT/QUCazFp6BsUgAAAAAAEAA5t
+YW51MiwyLjUrMS4xMiwwLDMACgkQ0nJMGg4xU/3HRAD+I8CIQ6kzMbRbC0G8g5W7
+yI4NGq8aMYPcKrc8A9xgfWMBAIU7SXUvcPUTNuzVlAXZs+DbWvM+1BkS+VVm+ffS
+PCIB
+=DJl4
+-----END PGP SIGNATURE-----

@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew publish-bottles deb apt-repo dist formula winget github-pages site-table container scan-container verify-container test-container test-container-independence publish-container update-container-pins
+.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew publish-bottles deb apt-repo dist cargo-dist publish-cargo-dist formula winget github-pages site-table container scan-container verify-container test-container test-container-independence publish-container update-container-pins
 
 # Everything CI runs for the crate.
 check:
@@ -65,16 +65,35 @@ publish:
 		--force-with-lease
 
 # Debian packages of the ucum command (amd64 and arm64), and a signed apt
-# repository of them (needs APT_SIGNING_KEY).
+# repository of the published release's packages in ucum-rust.github.io/static/apt/.
+APT_SIGNING_KEY ?= 82BF111F447042D14B08AF68D2724C1A0E3153FD
+
 deb:
 	bin/make-deb
 
-apt-repo: deb
-	bin/make-apt-repo
+apt-repo:
+	rm -rf target/release-debs && mkdir -p target/release-debs
+	tag="v$$(bin/workspace-version)" && gh release download "$$tag" \
+		--repo ucum-rust/ucum-rust \
+		--pattern '*.deb' --dir target/release-debs
+	APT_SIGNING_KEY="$(APT_SIGNING_KEY)" bin/make-apt-repo target/release-debs $(PAGES_PREFIX)/static/apt
 
 # Release archives of the ucum command, as .github/workflows/release.yml builds.
 dist:
 	bin/make-dist
+
+# Build cargo-dist installers, manifest, and archives in target/cargo-dist/
+# from a published release's archives (or from target/dist/ after `make dist`).
+cargo-dist:
+	rm -rf target/release-archives && mkdir -p target/release-archives
+	tag="v$$(bin/workspace-version)" && gh release download "$$tag" \
+		--repo ucum-rust/ucum-rust \
+		--pattern 'ucum-[0-9]*.tar.gz' --pattern 'ucum-[0-9]*.zip' \
+		--dir target/release-archives
+	bin/make-cargo-dist target/release-archives target/cargo-dist
+
+publish-cargo-dist:
+	bin/publish-cargo-dist
 
 # Point the Homebrew formula at a published release's prebuilt binaries, and
 # make its bottles, in target/bottles/.

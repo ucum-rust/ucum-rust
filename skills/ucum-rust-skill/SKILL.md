@@ -17,6 +17,19 @@ cargo install ucum-cli     # CLI
 brew install ucum-rust/tap/ucum  # CLI without Rust, on macOS or Linux
 winget install ucum              # CLI without Rust, on Windows (coming soon)
 cargo add --dev ucum-fake  # fake data for tests
+
+# Shell installer (macOS, Linux; cargo-dist)
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
+
+# PowerShell installer (Windows; cargo-dist)
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.ps1 | iex"
+
+# Debian, Ubuntu (amd64, arm64)
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://ucum-rust.github.io/apt/ucum-rust.gpg -o /etc/apt/keyrings/ucum-rust.gpg
+sudo chmod a+r /etc/apt/keyrings/ucum-rust.gpg
+echo "deb [signed-by=/etc/apt/keyrings/ucum-rust.gpg] https://ucum-rust.github.io/apt ./" | sudo tee /etc/apt/sources.list.d/ucum-rust.list >/dev/null
+sudo apt-get update && sudo apt-get install ucum
 ```
 
 ## Library

@@ -7,6 +7,42 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Added
+- Signed Debian and Ubuntu `apt` repository served at
+  `https://ucum-rust.github.io/apt` (`amd64` and `arm64`, OpenPGP signing key
+  `82BF111F447042D14B08AF68D2724C1A0E3153FD`):
+  - Commits only the signed metadata and minimal binary public key under
+    `ucum-rust.github.io/static/apt/`; `ucum-rust.github.io/scripts/stage-apt.sh`
+    verifies key fingerprint, signatures (`InRelease`, `Release.gpg`), and
+    downloads + SHA-256-verifies the released `.deb` packages at GitHub Pages
+    build time.
+  - Updated `bin/make-apt-repo` (SHA-512 clearsign/detach-sign, minimal key
+    export, self-verification, no committed `.deb`s) and `Makefile`
+    (`make apt-repo`).
+  - Added `.github/workflows/apt.yml` (loopback `apt-get install` on `amd64`
+    and `arm64` Ubuntu, live `workflow_dispatch` test, and script tamper
+    rejection checks), `tests/apt/mod.rs`, and `bin/ci-local` verification.
+  - Documented `apt` installation in the READMEs, homepage, all 78 localized
+    READMEs, `spec/09-cli.md`, `llms.txt`, `llms.json`, and agent skills.
+- `cargo-dist` (`0.33.1`) packaging and prebuilt installers
+  (`ucum-cli-installer.sh`, `ucum-cli-installer.ps1`, `dist-manifest.json`,
+  `sha256.sum`, and `ucum-cli-<triple>` archives across all six release
+  targets):
+  - Added `dist-workspace.toml` (`allow-dirty = ["ci"]`, preserving the
+    existing Podman/Debian release workflow) and `[profile.dist]` in
+    `Cargo.toml` (also excluded `/dist-workspace.toml` from crate packaging).
+  - Added `bin/install-cargo-dist` (SHA-256-pinned `0.33.1` binary),
+    `bin/make-cargo-dist` (repackages Unix `.tar.gz` and flat Windows `.zip`
+    archives with `UCUM-LICENSE.md` and full license notices),
+    `bin/publish-cargo-dist`, and `Makefile` targets `cargo-dist` and
+    `publish-cargo-dist`.
+  - Wired `bin/make-cargo-dist` into `.github/workflows/release.yml` before
+    build provenance attestation, and added `.github/workflows/cargo-dist.yml`
+    and `tests/cargo_dist/mod.rs`.
+  - Documented the shell and PowerShell installers in the READMEs, homepage,
+    all 78 localized READMEs, `spec/09-cli.md`, `llms.txt`, `llms.json`, and
+    agent skills.
+
 ### Fixed
 - The SBOM checksum lookup consumes its full input to avoid intermittent
   broken-pipe diagnostics on macOS. The generated inventories are unchanged.

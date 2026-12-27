@@ -1,0 +1,194 @@
+# Tests cargo-dist configuration, archive repackaging, and both the shell and
+# PowerShell installers. On push/PR, builds cargo-dist artifacts from the latest
+# published release's archives and installs them from loopback HTTP without
+# modifying PATH. To test the live published GitHub release installers, run:
+#   gh workflow run cargo-dist.yml
+name: cargo-dist
+
+on:
+  push:
+    branches: [main]
+    paths:
+      [
+        "dist-workspace.toml",
+        "bin/install-cargo-dist",
+        "bin/make-cargo-dist",
+        "bin/publish-cargo-dist",
+        ".github/workflows/cargo-dist.yml",
+      ]
+  pull_request:
+    paths:
+      [
+        "dist-workspace.toml",
+        "bin/install-cargo-dist",
+        "bin/make-cargo-dist",
+        "bin/publish-cargo-dist",
+        ".github/workflows/cargo-dist.yml",
+      ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: plan and build cargo-dist artifacts
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned cargo-dist and verify plan
+        run: |
+          bin/install-cargo-dist "$RUNNER_TEMP/cargo-dist-bin"
+          CARGO_NET_OFFLINE=true "$RUNNER_TEMP/cargo-dist-bin/dist" plan
+
+      - name: Download release archives and build cargo-dist outputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(bin/workspace-version)
+          mkdir -p "$RUNNER_TEMP/release-archives"
+          gh release download "v$version" \
+            --repo ucum-rust/ucum-rust \
+            --pattern 'ucum-[0-9]*.tar.gz' \
+            --pattern 'ucum-[0-9]*.zip' \
+            --dir "$RUNNER_TEMP/release-archives"
+          PATH="$RUNNER_TEMP/cargo-dist-bin:$PATH" \
+            bin/make-cargo-dist "$RUNNER_TEMP/release-archives" target/cargo-dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cargo-dist-test
+          path: target/cargo-dist/
+          if-no-files-found: error
+
+  unix:
+    name: install shell script (${{ matrix.os }})
+    needs: [build]
+    if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || needs.build.result == 'success') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download staged cargo-dist artifact
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cargo-dist-test
+          path: target/cargo-dist
+
+      - name: Install from staged cargo-dist artifact
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory target/cargo-dist >/tmp/cdist-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            if curl -fsSL http://127.0.0.1:8000/sha256.sum >/dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          out="$RUNNER_TEMP/ucum-out"
+          home="$RUNNER_TEMP/ucum-home"
+          mkdir -p "$out" "$home"
+          HOME="$home" UCUM_CLI_UNMANAGED_INSTALL="$out" UCUM_CLI_NO_MODIFY_PATH=1 \
+            UCUM_CLI_DOWNLOAD_URL="http://127.0.0.1:8000" \
+            sh target/cargo-dist/ucum-cli-installer.sh
+          version=$(bin/workspace-version)
+          got=$("$out/ucum" --version)
+          case "$got" in
+            "ucum $version" | "ucum $version "*) ;;
+            *) echo "unexpected version: $got" >&2; exit 1 ;;
+          esac
+          test "$("$out/ucum" convert 1 '[in_i]' cm)" = 2.54
+
+      - name: Install from live GitHub release
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          out="$RUNNER_TEMP/ucum-out"
+          home="$RUNNER_TEMP/ucum-home"
+          mkdir -p "$out" "$home"
+          curl --proto '=https' --tlsv1.2 -LsSf \
+            https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh \
+            | HOME="$home" UCUM_CLI_UNMANAGED_INSTALL="$out" UCUM_CLI_NO_MODIFY_PATH=1 sh
+          version=$(bin/workspace-version)
+          got=$("$out/ucum" --version)
+          case "$got" in
+            "ucum $version" | "ucum $version "*) ;;
+            *) echo "unexpected version: $got" >&2; exit 1 ;;
+          esac
+          test "$("$out/ucum" convert 1 '[in_i]' cm)" = 2.54
+
+  windows:
+    name: install PowerShell script (windows-latest)
+    needs: [build]
+    if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || needs.build.result == 'success') }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download staged cargo-dist artifact
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cargo-dist-test
+          path: target/cargo-dist
+
+      - name: Install from staged cargo-dist artifact
+        if: github.event_name != 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $server = Start-Process -FilePath python3 -ArgumentList '-m', 'http.server', '8000', '--bind', '127.0.0.1', '--directory', 'target/cargo-dist' -PassThru -NoNewWindow
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 30; $i++) {
+              try {
+                Invoke-WebRequest -Uri 'http://127.0.0.1:8000/sha256.sum' -UseBasicParsing | Out-Null
+                $ready = $true
+                break
+              } catch {
+                Start-Sleep -Milliseconds 500
+              }
+            }
+            if (-not $ready) { throw "local HTTP server did not start" }
+            $out = Join-Path $env:RUNNER_TEMP 'ucum-out'
+            New-Item -ItemType Directory -Force -Path $out | Out-Null
+            $env:UCUM_CLI_UNMANAGED_INSTALL = $out
+            $env:UCUM_CLI_NO_MODIFY_PATH = '1'
+            $env:UCUM_CLI_DOWNLOAD_URL = 'http://127.0.0.1:8000'
+            & (Resolve-Path 'target/cargo-dist/ucum-cli-installer.ps1')
+            $ver = (sh bin/workspace-version).Trim()
+            $gotVer = (& (Join-Path $out 'ucum.exe') --version).Trim()
+            if ($gotVer -ne "ucum $ver" -and -not $gotVer.StartsWith("ucum $ver ")) { throw "unexpected version: $gotVer" }
+            $gotConv = (& (Join-Path $out 'ucum.exe') convert 1 '[in_i]' cm).Trim()
+            if ($gotConv -ne '2.54') { throw "unexpected conversion: $gotConv" }
+          } finally {
+            Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Install from live GitHub release
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'ucum-out'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $env:UCUM_CLI_UNMANAGED_INSTALL = $out
+          $env:UCUM_CLI_NO_MODIFY_PATH = '1'
+          irm https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.ps1 | iex
+          $ver = (sh bin/workspace-version).Trim()
+          $gotVer = (& (Join-Path $out 'ucum.exe') --version).Trim()
+          if ($gotVer -ne "ucum $ver" -and -not $gotVer.StartsWith("ucum $ver ")) { throw "unexpected version: $gotVer" }
+          $gotConv = (& (Join-Path $out 'ucum.exe') convert 1 '[in_i]' cm).Trim()
+          if ($gotConv -ne '2.54') { throw "unexpected conversion: $gotConv" }

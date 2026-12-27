@@ -1,0 +1,92 @@
+#!/bin/sh
+# Install the SHA-256-pinned cargo-dist binary (`dist`) into an explicit target
+# directory (never overwriting ~/.cargo/bin/dist unless asked).
+#
+# Usage: bin/install-cargo-dist [target-dir] [--force]
+#        Default target-dir: ${CARGO_DIST_BIN_DIR:-$HOME/.local/bin}
+
+set -eu
+
+CARGO_DIST_VERSION=0.33.1
+CARGO_DIST_LINUX_X86_64_SHA256=da68e159d5fed1ee61b00284da444e719927dbd0b7d0e2c34e57a04414453cf9
+
+dest=""
+force=0
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --force)
+            force=1
+            ;;
+        -h | --help)
+            sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0
+            ;;
+        -*)
+            echo "usage: bin/install-cargo-dist [target-dir] [--force]" >&2
+            exit 2
+            ;;
+        *)
+            [ -z "$dest" ] || { echo "usage: bin/install-cargo-dist [target-dir] [--force]" >&2; exit 2; }
+            dest=$1
+            ;;
+    esac
+    shift
+done
+
+dest=${dest:-${CARGO_DIST_BIN_DIR:-$HOME/.local/bin}}
+
+if [ "$force" -eq 0 ] && [ -x "$dest/dist" ]; then
+    current=$("$dest/dist" --version 2>/dev/null || true)
+    if [ "$current" = "cargo-dist $CARGO_DIST_VERSION" ]; then
+        echo "ok: $dest/dist is already $current"
+        exit 0
+    fi
+fi
+
+os=$(uname -s)
+arch=$(uname -m)
+case "$os:$arch" in
+    Linux:x86_64 | Linux:amd64)
+        archive="cargo-dist-x86_64-unknown-linux-gnu.tar.xz"
+        expected_sha="$CARGO_DIST_LINUX_X86_64_SHA256"
+        ;;
+    *)
+        echo "error: unsupported platform for pinned cargo-dist binary: $os/$arch" >&2
+        exit 1
+        ;;
+esac
+
+url="https://github.com/axodotdev/cargo-dist/releases/download/v$CARGO_DIST_VERSION/$archive"
+
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | awk '{print $1}'
+    else
+        shasum -a 256 "$1" | awk '{print $1}'
+    fi
+}
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/ucum-install-dist.XXXXXX")
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+
+curl -fsSL --retry 3 -o "$work/$archive" "$url"
+actual_sha=$(sha256_of "$work/$archive")
+[ "$actual_sha" = "$expected_sha" ] || {
+    echo "error: SHA-256 mismatch for $archive (got $actual_sha, expected $expected_sha)" >&2
+    exit 1
+}
+
+tar -xJf "$work/$archive" -C "$work"
+bin_src=$(find "$work" -type f -name dist | head -n 1)
+[ -n "$bin_src" ] || { echo "error: dist binary not found inside $archive" >&2; exit 1; }
+
+mkdir -p "$dest"
+cp "$bin_src" "$dest/dist"
+chmod 755 "$dest/dist"
+
+installed=$("$dest/dist" --version)
+[ "$installed" = "cargo-dist $CARGO_DIST_VERSION" ] || {
+    echo "error: unexpected dist version: $installed (expected cargo-dist $CARGO_DIST_VERSION)" >&2
+    exit 1
+}
+echo "installed $installed to $dest/dist"

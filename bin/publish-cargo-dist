@@ -1,0 +1,85 @@
+#!/bin/sh
+# Upload missing cargo-dist assets from target/cargo-dist/ to the current
+# workspace version's GitHub release, then verify every asset over HTTPS.
+#
+# Usage: bin/publish-cargo-dist [--check]   (--check uploads nothing)
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+check_only=0
+if [ "${1:-}" = "--check" ]; then
+    check_only=1
+elif [ "$#" -gt 0 ]; then
+    echo "usage: bin/publish-cargo-dist [--check]" >&2
+    exit 2
+fi
+
+version=$(bin/workspace-version)
+repo=ucum-rust/ucum-rust
+tag="v$version"
+dir=target/cargo-dist
+base_url="https://github.com/$repo/releases/download/$tag"
+
+archives="ucum-cli-aarch64-apple-darwin.tar.gz ucum-cli-x86_64-apple-darwin.tar.gz ucum-cli-aarch64-unknown-linux-musl.tar.gz ucum-cli-x86_64-unknown-linux-musl.tar.gz ucum-cli-aarch64-pc-windows-msvc.zip ucum-cli-x86_64-pc-windows-msvc.zip"
+meta="dist-manifest.json sha256.sum ucum-cli-installer.sh ucum-cli-installer.ps1"
+
+expected="$meta"
+for a in $archives; do
+    expected="$expected $a $a.sha256"
+done
+
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | awk '{print $1}'
+    else
+        shasum -a 256 "$1" | awk '{print $1}'
+    fi
+}
+
+sha256_stdin() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum | awk '{print $1}'
+    else
+        shasum -a 256 | awk '{print $1}'
+    fi
+}
+
+if [ "$check_only" -eq 0 ]; then
+    for name in $expected; do
+        [ -s "$dir/$name" ] || { echo "error: missing $dir/$name; run bin/make-cargo-dist first" >&2; exit 1; }
+    done
+
+    existing=$(gh release view "$tag" -R "$repo" --json assets --jq '.assets[].name')
+    to_upload=""
+    for name in $expected; do
+        if ! printf '%s\n' "$existing" | grep -qx "$name"; then
+            to_upload="$to_upload $dir/$name"
+        fi
+    done
+
+    if [ -n "$to_upload" ]; then
+        # shellcheck disable=SC2086
+        gh release upload "$tag" $to_upload -R "$repo"
+    else
+        echo "all cargo-dist assets are already uploaded on $tag"
+    fi
+fi
+
+for name in $meta $archives; do
+    if [ -s "$dir/$name" ]; then
+        want=$(sha256_of "$dir/$name")
+        have=$(curl -fsSL "$base_url/$name" | sha256_stdin)
+        [ "$want" = "$have" ] || {
+            echo "error: $base_url/$name does not match $dir/$name (want $want, have $have)" >&2
+            exit 1
+        }
+    else
+        curl -fsSI "$base_url/$name" >/dev/null || {
+            echo "error: $base_url/$name is missing" >&2
+            exit 1
+        }
+    fi
+    echo "ok $name"
+done
