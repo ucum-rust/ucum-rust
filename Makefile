@@ -80,7 +80,7 @@ dist:
 # make its bottles, in target/bottles/.
 formula:
 	rm -rf target/release-sums && mkdir -p target/release-sums
-	gh release download "v$$(sed -n '/^\[workspace\.package\]/,/^$$/s/^version = "\(.*\)"/\1/p' Cargo.toml)" \
+	tag="v$$(bin/workspace-version)" && gh release download "$$tag" \
 		--pattern '*.tar.gz' --pattern '*.tar.gz.sha256' --dir target/release-sums
 	rm -rf target/bottles && bin/make-bottles target/release-sums target/bottles
 	bin/make-formula target/release-sums target/bottles > $(TAP_PREFIX)/Formula/ucum.rb
@@ -94,7 +94,7 @@ publish-bottles:
 # to microsoft/winget-pkgs.
 winget:
 	rm -rf target/release-sums && mkdir -p target/release-sums
-	tag="v$$(sed -n '/^\[workspace\.package\]/,/^$$/s/^version = "\(.*\)"/\1/p' Cargo.toml)" && \
+	tag="v$$(bin/workspace-version)" && \
 		gh release download "$$tag" --pattern '*-windows-msvc.zip.sha256' --dir target/release-sums && \
 		RELEASE_DATE="$$(gh release view "$$tag" --json publishedAt --jq '.publishedAt[:10]')" \
 		bin/make-winget target/release-sums
@@ -136,7 +136,7 @@ test-container-independence:
 	bin/test-container --independence
 
 publish-container:
-	bin/publish-container
+	bin/publish-container --registry "$$CONTAINER_REGISTRY"
 
 update-container-pins:
 	bin/update-container-pins

@@ -11,7 +11,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 dir=${1:-target/dist}
-version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+version=$(bin/workspace-version)
 license=$(sed -n '/^\[workspace\.package\]/,/^$/s/^license = "\(.*\)"/\1/p' Cargo.toml)
 date=${RELEASE_DATE:-$(date -u +%Y-%m-%d)}
 repo=https://github.com/ucum-rust/ucum-rust

@@ -16,7 +16,7 @@ Normative requirements live in
 make container                      # build host-arch OCI archive, SBOM, and provenance
 make test-container                 # static policy checks + build + restricted smoke tests + scan
 make test-container-independence    # full 4-step Docker/Google-free & offline independence suite
-make publish-container              # verify artifacts and push to a replaceable OCI registry
+make publish-container CONTAINER_REGISTRY=registry.example.org/ucum
 make update-container-pins          # check upstream SHA-256 digest pins for drift
 ```
 
@@ -46,7 +46,10 @@ Linux capabilities, writable paths, or listening ports are required.
 All pinned digests and versions live in
 [`container/pins.env`](../container/pins.env) and
 [`Containerfile`](../Containerfile). Check for updates with
-`bin/update-container-pins --check` (or `--apply`).
+`bin/update-container-pins --check` (or `--apply`). The check returns 0 for
+current pins and 3 for validated changes. Other nonzero statuses indicate a
+failed check. All responses and digests are checked before either file is
+updated.
 
 | Component | Pinned source | Role | How to replace |
 | --- | --- | --- | --- |
@@ -199,6 +202,12 @@ round-tripping locally:
 bin/publish-container --local-zot-test
 ```
 
+The local test compares the served manifest with the verified archive.
+For a multi-architecture index it checks the complete set of member
+digests and fetches every member by digest. Signature verification is
+reported separately for each input. To require it, pass a trusted signers
+file and `--require-signature` to the script.
+
 Publish verified release artifacts to any OCI registry:
 
 ```sh
@@ -225,6 +234,14 @@ from the spec:
 `.github/workflows/container.yml` runs this suite natively on both `amd64` and
 `arm64` Linux runners with Docker/Google hosts blocked in `/etc/hosts` and the
 Docker daemon masked, tests publishing to disposable `zot`, and runs a weekly
-rescan and digest-drift check. `.github/workflows/release.yml` attaches the
-portable OCI archives, SBOMs, provenance files, checksums, and optional
-signatures to every tagged release.
+rescan and digest-drift check. Only a successful asset listing with no OCI
+archives selects a lockfile-only rescan. Listing and download failures fail
+the job. The live registry probe requires an explicit block for each host.
+A remote Podman VM reports a skip because it controls its own policy.
+
+For tagged releases, `.github/workflows/release.yml` verifies the staged
+amd64 and arm64 OCI bundles and scans the lockfile, both archives and their
+SBOMs with a freshly downloaded Trivy database. A failed check blocks
+artifact upload. If configured, the signing key signs the provenance and
+checksum files after the scans. The release job checks the downloaded files
+against both checksum manifests before attestation and publication.

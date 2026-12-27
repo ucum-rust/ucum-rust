@@ -1,0 +1,21 @@
+#!/bin/sh
+# Read the explicit workspace release version without requiring Cargo in the builder.
+set -eu
+cd "$(dirname "$0")/.."
+awk '
+    /^[[:space:]]*\[/ { workspace = ($0 ~ /^[[:space:]]*\[workspace\.package\][[:space:]]*(#.*)?$/); next }
+    workspace && /^[[:space:]]*version[[:space:]]*=/ {
+        count++
+        sub(/^[[:space:]]*version[[:space:]]*=[[:space:]]*/, "")
+        sub(/[[:space:]]*(#.*)?$/, "")
+        if ($0 ~ /^"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"$/)
+            version = substr($0, 2, length($0)-2)
+    }
+    END {
+        if (count != 1 || !version) {
+            print "error: expected one workspace.package version in X.Y.Z format" > "/dev/stderr"
+            exit 1
+        }
+        print version
+    }
+' Cargo.toml

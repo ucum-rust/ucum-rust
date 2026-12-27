@@ -94,8 +94,8 @@ $ ucum fake quantity --count 3 --seed 3 --common
 19.1 [foz_us]3
 50 A{beats}
 $ ucum fake conversion --count 2 --seed 21 --common --special 0.3
-690	K	416.85	Cel
-790	[gal_us]	2990.47530936	L
+0.0084	[degF]	255.376888888889	K
+0.575	[foz_us]	0.0044921875	[gal_us]
 ```
 
 See `ucum fake --help` for every option.

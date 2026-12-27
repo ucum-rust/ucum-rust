@@ -59,7 +59,10 @@ first, returns `None` if either value is NaN, and returns
 `Error::NonFinite` if either value is infinite. It orders the first value
 against the second converted to the first's unit, but calls the two equal when
 they are equal converted either way, or when the two ways disagree only by
-rounding. Swapping the two then reverses the answer, unless exactly one of
+rounding. If one direction gives equality and the other distinguishes zero
+from a nonzero value, use the latter ordering. For example, 1 m is greater
+than zero even if converting 1 m to `10*400.m` rounds to zero.
+Swapping the two then reverses the answer, unless exactly one of
 them is on a decreasing scale such as `[pH]`: the order is that of the first
 quantity's unit. It applies no tolerance. Reject an out-of-domain source value in either
 position. When only one conversion direction gives a finite result, use

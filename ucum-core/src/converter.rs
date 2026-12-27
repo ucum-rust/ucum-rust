@@ -12,6 +12,18 @@ pub(crate) enum Route {
     Ratio(Magnitude),
     /// A square-root scale still requires a nonnegative input.
     NonNegativeRatio(Magnitude),
+    /// Square or take the root of the input, with all unit scales combined.
+    Square(Magnitude),
+    Root(Magnitude),
+    /// Logarithmic levels with different references (spec/05 rule 2).
+    Logarithmic {
+        source: Magnitude,
+        factor: f64,
+        offset: f64,
+        divisor: f64,
+        inverse: Magnitude,
+        slope: Magnitude,
+    },
     /// At least one special: through the canonical value.
     Special {
         source: Magnitude,
@@ -32,6 +44,39 @@ impl Route {
                 _ => Ok(Route::Ratio(ratio)),
             };
         }
+        // Keep powers of ten separate until after the square or root. The
+        // canonical intermediate can be outside f64 even for ordinary results.
+        match (source.special, target.special) {
+            (Some((SpecialFunction::Sqrt, unit)), None) => {
+                let scale = source.magnitude.mul(unit)?.div(target.magnitude)?;
+                return Ok(Route::Square(scale.mul(source.magnitude)?));
+            }
+            (None, Some((SpecialFunction::Sqrt, unit))) => {
+                let scale = source.magnitude.div(unit)?.sqrt();
+                return Ok(Route::Root(scale.div(target.magnitude)?));
+            }
+            _ => {}
+        }
+        if let (Some((a, u)), Some((b, v))) = (source.special, target.special)
+            && let (Some(k), Some(j)) = (a.log_factor(), b.log_factor())
+        {
+            let slope = source
+                .magnitude
+                .div(target.magnitude)?
+                .mul(Magnitude::from_f64(k / j))?;
+            let offset = u.log10() - v.log10();
+            if offset == 0.0 {
+                return Ok(Route::Ratio(slope));
+            }
+            return Ok(Route::Logarithmic {
+                source: source.magnitude,
+                factor: k,
+                offset,
+                divisor: j,
+                inverse: Magnitude::ONE.div(target.magnitude)?,
+                slope,
+            });
+        }
         Ok(Route::Special {
             source: source.magnitude,
             decode: source.special,
@@ -43,8 +88,29 @@ impl Route {
     /// Infinite or NaN when the value is outside the units' range.
     pub(crate) fn apply(self, value: f64) -> f64 {
         match self {
-            Route::NonNegativeRatio(_) if value < 0.0 => f64::NAN,
+            Route::NonNegativeRatio(_) | Route::Square(_) | Route::Root(_) if value < 0.0 => {
+                f64::NAN
+            }
+            Route::Square(scale) => scale.combine_values(value, value, false),
+            Route::Root(scale) => scale.scale(value.sqrt()),
             Route::Ratio(ratio) | Route::NonNegativeRatio(ratio) => ratio.scale(value),
+            Route::Logarithmic {
+                source,
+                factor,
+                offset,
+                divisor,
+                inverse,
+                slope,
+            } => {
+                // Subtract reference levels before rescaling so exact cancellation
+                // survives. If the level overflows, the finite offset is negligible.
+                let level = (source.scale(value) * factor + offset) / divisor;
+                if level.is_finite() {
+                    inverse.scale(level)
+                } else {
+                    slope.scale(value)
+                }
+            }
             Route::Special {
                 source,
                 decode,
@@ -58,10 +124,6 @@ impl Route {
                     |(f, unit): (SpecialFunction, Magnitude)| Some((f.log_factor()?, unit));
                 let from_log = decode.and_then(logarithmic);
                 let to_log = encode.and_then(logarithmic);
-                if let (Some((k, u)), Some((j, v))) = (from_log, to_log) {
-                    let offset = u.log10() - v.log10();
-                    return inverse.scale((scaled * k + offset) / j);
-                }
                 let canonical =
                     decode.map_or(scaled, |(f, unit)| f.to_canonical(scaled, unit.to_f64()));
                 if let Some((k, unit)) = from_log

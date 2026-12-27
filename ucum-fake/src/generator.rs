@@ -287,6 +287,14 @@ impl<'u> Generator<'u> {
     /// The same generator with `config`.
     #[must_use]
     pub fn with_config(mut self, config: Config) -> Self {
+        if self.config.common != config.common {
+            let atoms = if config.common {
+                &self.common_proper
+            } else {
+                &self.proper
+            };
+            self.non_metric = atoms.iter().copied().filter(|a| !a.is_metric).collect();
+        }
         self.filtered_atoms.clear();
         if config.common || !config.arbitrary {
             let allowed = self
@@ -703,7 +711,7 @@ impl<'u> Generator<'u> {
             }
             5 => {
                 let atom = self.rng.choose(&self.non_metric).copied();
-                let prefix = self.rng.choose(self.ucum.prefixes());
+                let prefix = self.any_prefix();
                 match (prefix, atom) {
                     (Some(p), Some(a)) => format!("{}{}", p.code, a.code),
                     _ => format!("{u}.."),
@@ -719,6 +727,34 @@ impl<'u> Generator<'u> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn invalid_non_metric_mutations_use_everyday_codes() {
+        // spec/10 rule 9
+        let mut generator = Generator::seeded(1)
+            .unwrap()
+            .with_config(Config::default().with_common(true));
+        assert!(!generator.non_metric.is_empty());
+        assert!(
+            generator
+                .non_metric
+                .iter()
+                .all(|a| COMMON_ATOMS.contains(&a.code.as_str()))
+        );
+        let mut seen = 0;
+        for _ in 0..500 {
+            let candidate = generator.invalid_expression();
+            for atom in &generator.non_metric {
+                if let Some(prefix) = candidate.strip_suffix(&atom.code)
+                    && generator.ucum.prefix(prefix).is_some()
+                {
+                    assert!(COMMON_PREFIXES.contains(&prefix), "{candidate}");
+                    seen += 1;
+                }
+            }
+        }
+        assert!(seen > 0);
+    }
 
     #[test]
     fn everyday_codes_are_in_the_table() {

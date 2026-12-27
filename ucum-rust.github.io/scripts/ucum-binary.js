@@ -14,3 +14,16 @@ export function buildUcum(root) {
 	}
 	throw new Error('Cargo did not report a ucum executable');
 }
+
+// Invalid expressions are reported on stdout. Other command failures use stderr.
+export function commandOutput(result, args, expectedStatus = 0) {
+	if (result.error) throw result.error;
+	if (result.signal || result.status !== expectedStatus) {
+		const reason = result.signal ?? `exit ${result.status}`;
+		throw new Error(`ucum ${args.join(' ')} (${reason}): ${result.stderr}`);
+	}
+	const error = result.stderr.trim().replace(/^error: /, '');
+	const output = result.status === 0 || !error ? result.stdout.trim() : error;
+	if (!output) throw new Error(`ucum ${args.join(' ')} produced no output`);
+	return output;
+}

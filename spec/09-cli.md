@@ -32,7 +32,10 @@ errors print a short usage line and exit 2. Before the `--` delimiter,
 `-h` or `--help` wins over any other argument and exits 0. `clap` is a dependency of `ucum-cli`
 only, never of the library (spec/01 rule 2). A value that is well-formed
 but not a number (`ucum convert x m m`) is an invalid input, exit 1, not a
-usage error.
+usage error. `convert` accepts negative scientific notation such as
+`-1e-3` without a delimiter. Combining the top-level `-V` or `--version`
+with a subcommand is a usage error. Each command's long help includes an
+example.
 
 **Rule 5.** `ucum fake [KIND]` prints `--count` items (default 1) from
 `ucum-fake` (spec/10), one per line: `atom`, `prefix`, `unit`,

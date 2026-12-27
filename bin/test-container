@@ -61,6 +61,8 @@ fi
 run_static_checks() {
     echo "==> Static container policy checks"
     for s in \
+        bin/check-registry-block \
+        bin/workspace-version \
         bin/install-trivy \
         bin/make-third-party-notices \
         bin/make-container-sbom \
@@ -74,6 +76,8 @@ run_static_checks() {
         sh -n "$root/$s"
     done
     echo "ok: shell syntax and executable bits"
+    python3 tests/container/release.py
+    echo "ok: both release architectures require successful verification and scanning"
 
     python3 - "$root" <<'PY'
 import json
@@ -182,70 +186,15 @@ if exc.get("schemaVersion") != 1 or not isinstance(exc.get("exceptions"), list):
 print("ok: Containerfile, pins.env, .containerignore, registries.conf, zot-config.json, and exceptions validated")
 PY
 
-    # Negative and policy unit tests for exception validation, fixable HIGH/CRITICAL
-    # blocking, and KEV blocking (mirrors bin/scan-container policy).
-    python3 - <<'PY'
-import datetime, json
-
-def validate_exceptions(data):
-    if data.get("schemaVersion") != 1 or not isinstance(data.get("exceptions"), list):
-        raise ValueError("bad schema")
-    today = datetime.datetime.now(datetime.timezone.utc).date()
-    for exc in data["exceptions"]:
-        for field in ("id", "package", "reason", "owner", "mitigation", "expires"):
-            if not isinstance(exc.get(field), str) or not exc[field].strip():
-                raise ValueError(f"missing {field}")
-        if datetime.date.fromisoformat(exc["expires"]) < today:
-            raise ValueError("expired")
-
-def is_known_exploited(vuln):
-    for key in ("CisaKnownExploited", "KnownExploited"):
-        if vuln.get(key):
-            return True
-    for ref in vuln.get("References") or []:
-        if isinstance(ref, str) and "cisa.gov/known-exploited" in ref.lower():
-            return True
-    return False
-
-def should_block(vuln, exceptions):
-    vid = vuln.get("VulnerabilityID", "")
-    pkg = vuln.get("PkgName", "")
-    sev = vuln.get("Severity", "")
-    fixed = (vuln.get("FixedVersion") or "").strip()
-    if is_known_exploited(vuln):
-        return True
-    if sev in ("HIGH", "CRITICAL"):
-        if fixed:
-            return True
-        matched = [e for e in exceptions if e["id"] == vid and e["package"] in (pkg, "*")]
-        return not matched
-    return False
-
-for bad in (
-    {"schemaVersion": 1, "exceptions": [{"id": "CVE-1", "package": "x"}]},
-    {"schemaVersion": 1, "exceptions": [{"id": "CVE-1", "package": "x", "reason": "r", "owner": "o", "mitigation": "m", "expires": "2020-01-01"}]},
-):
-    try:
-        validate_exceptions(bad)
-    except ValueError:
-        continue
-    raise SystemExit("error: exception validator failed to reject invalid entry")
-
-future = (datetime.datetime.now(datetime.timezone.utc).date() + datetime.timedelta(days=30)).isoformat()
-exc_list = [{"id": "CVE-9999-1", "package": "foo", "reason": "upstream", "owner": "sec", "mitigation": "none", "expires": future}]
-validate_exceptions({"schemaVersion": 1, "exceptions": exc_list})
-
-assert not should_block({"VulnerabilityID": "CVE-9999-1", "PkgName": "foo", "Severity": "HIGH", "FixedVersion": ""}, exc_list)
-assert should_block({"VulnerabilityID": "CVE-9999-1", "PkgName": "foo", "Severity": "HIGH", "FixedVersion": "1.0.1"}, exc_list)
-assert should_block({"VulnerabilityID": "CVE-9999-1", "PkgName": "foo", "Severity": "MEDIUM", "FixedVersion": "", "CisaKnownExploited": True}, exc_list)
-print("ok: vulnerability policy rejects incomplete/expired exceptions, fixable HIGH/CRITICAL, and KEV findings")
-PY
+    python3 tests/container/policy.py
+    python3 tests/container/maintenance.py
 
     # Validate CycloneDX 1.5 SBOM generator output and dependency graph (lockfile-only
     # so static checks run without host Cargo or ~/.cargo/registry).
     for _triple in x86_64-unknown-linux-musl aarch64-unknown-linux-musl; do
         MAKE_CONTAINER_SBOM_LOCKFILE_ONLY=1 CARGO_NET_OFFLINE=true sh "$root/bin/make-container-sbom" "$_triple" | python3 -c '
 import json, sys
+from xml.etree import ElementTree
 triple = sys.argv[1]
 sbom = json.load(sys.stdin)
 assert sbom["bomFormat"] == "CycloneDX", sbom["bomFormat"]
@@ -255,7 +204,13 @@ for req in ("clap", "ucum-core", "ucum-fake", "rustc", "musl", "ucum-essence.xml
     assert req in names, f"missing {req} in SBOM components for {triple}"
 for forbidden in ("criterion", "windows-sys"):
     assert forbidden not in names, f"unexpected {forbidden} in SBOM components for {triple}"
+version = ElementTree.parse("ucum-core/data/ucum-essence.xml").getroot().attrib["version"]
+identifier = f"pkg:generic/ucum-org/ucum-essence@{version}"
+table, = [c for c in sbom["components"] if c["name"] == "ucum-essence.xml"]
+assert table["version"] == version and table["bom-ref"] == table["purl"] == identifier
 deps = sbom.get("dependencies") or []
+assert set(deps[0]["dependsOn"]) == {c["bom-ref"] for c in sbom["components"]}
+assert deps[0]["ref"] == sbom["metadata"]["component"]["bom-ref"]
 assert deps and any(d.startswith("pkg:cargo/clap@") for d in deps[0].get("dependsOn", [])), f"missing clap in CycloneDX dependencies for {triple}"
 print("ok: SBOM generator emitted valid CycloneDX 1.5 for %s (%d components, %d dependency edges)" % (triple, len(sbom["components"]), len(deps[0]["dependsOn"])))
 ' "$_triple"
@@ -269,7 +224,7 @@ fi
 
 run_static_checks
 
-version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+version=$(bin/workspace-version)
 out_dir="$root/target/container"
 mkdir -p "$out_dir"
 
@@ -337,15 +292,8 @@ is_remote=$(podman info --format '{{.Host.ServiceIsRemote}}' 2>/dev/null || echo
 if [ "$is_remote" = "true" ]; then
     record "skip" "step1_registries_conf_block" "podman-remote daemon uses VM-level registries.conf; verified container/registries.conf syntax statically"
     echo "note: podman-remote daemon uses VM-level registries.conf; skipping live pull probe (enforced on Linux CI via /etc/hosts + systemd mask)"
-elif CONTAINERS_REGISTRIES_CONF="$root/container/registries.conf" REGISTRY_AUTH_FILE="$empty_auth" \
-    podman pull docker.io/ucum-rust-blocked-probe/nonexistent:0.0.0 >/dev/null 2>&1; then
-    echo "error: docker.io probe was unexpectedly not blocked by container/registries.conf" >&2
-    exit 1
-elif CONTAINERS_REGISTRIES_CONF="$root/container/registries.conf" REGISTRY_AUTH_FILE="$empty_auth" \
-    podman pull gcr.io/ucum-rust-blocked-probe/nonexistent:0.0.0 >/dev/null 2>&1; then
-    echo "error: gcr.io probe was unexpectedly not blocked by container/registries.conf" >&2
-    exit 1
 else
+    bin/check-registry-block "$empty_auth"
     record "pass" "step1_registries_conf_block" "docker.io and gcr.io sentinel pulls rejected by container/registries.conf"
     echo "ok: docker.io and gcr.io sentinel pulls rejected"
 fi

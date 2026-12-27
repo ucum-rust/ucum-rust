@@ -47,7 +47,9 @@ method fails (rule 8).
 built by a known way of breaking an expression (a dangling or doubled
 operator, an unbalanced parenthesis, an unknown atom, a prefix on a
 non-metric atom, digits glued to a unit, a space, or an unclosed
-annotation) and checked before it is returned.
+annotation) and checked before it is returned. When constructing a
+non-metric prefix error, apply the same everyday prefix and atom filters
+as for valid units (rule 9).
 
 **Rule 8.** Building a generator fails, with `FakeError::EmptyTable`,
 only when the table has no ratio-scale atom that canonicalizes; after

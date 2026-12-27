@@ -15,7 +15,7 @@ archives=$(cd "$1" && pwd)
 bottles=$(cd "$2" && pwd)
 
 cd "$(dirname "$0")/.."
-version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+version=$(bin/workspace-version)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

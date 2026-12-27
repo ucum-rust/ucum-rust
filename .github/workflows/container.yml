@@ -12,11 +12,16 @@ on:
       - ".containerignore"
       - "container/**"
       - "bin/*container*"
+      - "bin/check-registry-block"
+      - "bin/check-zot-manifests.py"
+      - "bin/workspace-version"
       - "bin/make-third-party-notices"
       - "Cargo.toml"
       - "Cargo.lock"
       - "ucum-*/**"
       - ".github/workflows/container.yml"
+      - ".github/workflows/release.yml"
+      - "tests/container/**"
   schedule:
     # Weekly rescan of released images and upstream digest drift check.
     - cron: "0 6 * * 1"
@@ -115,12 +120,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p target/container-latest
-          if gh release download --pattern 'ucum-*.oci.tar' --pattern 'ucum-*.sbom.cdx.json' --dir target/container-latest 2>/dev/null; then
-            bin/scan-container target/container-latest/ucum-*.oci.tar
-          else
-            echo "No OCI archives attached to the latest release yet; scanning Cargo.lock."
+          release=$(gh release view --json tagName,assets)
+          tag=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["tagName"])' <<< "$release")
+          count=$(python3 -c 'import json,sys; print(sum(a["name"].endswith(".oci.tar") for a in json.load(sys.stdin)["assets"]))' <<< "$release")
+          if [ "$count" = 0 ]; then
+            echo "No OCI archives attached to $tag. Scanning Cargo.lock."
             bin/scan-container --lock-only
+          else
+            dest=$(mktemp -d)
+            gh release download "$tag" --pattern '*.oci.tar' --pattern '*.sbom.cdx.json' --dir "$dest"
+            shopt -s nullglob
+            archives=("$dest"/*.oci.tar)
+            test "${#archives[@]}" -eq "$count"
+            bin/scan-container "${archives[@]}"
           fi
 
       - name: Check upstream container digest pins
@@ -128,7 +140,9 @@ jobs:
           if bin/update-container-pins --check > pin-drift.txt 2>&1; then
             cat pin-drift.txt
           else
+            status=$?
             cat pin-drift.txt
+            if [ "$status" -ne 3 ]; then exit "$status"; fi
             {
               echo "### Container digest updates available"
               echo '```text'

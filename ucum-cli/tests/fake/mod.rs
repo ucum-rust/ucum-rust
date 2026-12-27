@@ -264,3 +264,32 @@ fn atom_and_prefix_honor_the_options() {
         assert!(ucum_lib.prefix(code).is_some());
     }
 }
+
+#[test]
+fn documented_seeded_output_matches_the_cli() {
+    // The two workspace READMEs are outside the standalone ucum-cli package.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    if !root.join("ucum-fake").is_dir() {
+        return;
+    }
+    for path in ["README.md", "ucum-fake/README.md"] {
+        let readme = std::fs::read_to_string(root.join(path)).unwrap();
+        let mut examples = 0;
+        for block in readme.split("$ ucum fake ").skip(1) {
+            let (args, output) = block.split_once('\n').unwrap();
+            if !args.contains("--seed ") {
+                continue;
+            }
+            let expected: Vec<_> = output
+                .lines()
+                .take_while(|line| !line.starts_with('$') && !line.starts_with("```"))
+                .collect();
+            let argv: Vec<_> = std::iter::once("fake")
+                .chain(args.split_whitespace())
+                .collect();
+            assert_eq!(lines(&ucum(&argv)), expected, "{args}");
+            examples += 1;
+        }
+        assert!(examples > 0);
+    }
+}

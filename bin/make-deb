@@ -20,7 +20,7 @@ fi
 
 [ "$#" -gt 0 ] || set -- amd64 arm64
 
-version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+version=$(bin/workspace-version)
 maintainer=$(sed -n 's/^authors = \["\([^"]*\)".*/\1/p' Cargo.toml)
 out=target/debian
 

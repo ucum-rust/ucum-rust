@@ -108,7 +108,7 @@ COPY src ./src
 COPY ucum-core ./ucum-core
 COPY ucum-fake ./ucum-fake
 COPY ucum-cli ./ucum-cli
-COPY bin/make-third-party-notices bin/make-container-sbom ./bin/
+COPY bin/make-third-party-notices bin/make-container-sbom bin/workspace-version ./bin/
 
 # Build static musl binary, verify ELF architecture and static linkage,
 # generate third-party notices and CycloneDX SBOM, and stage /out.
@@ -167,7 +167,7 @@ RUN set -eu; \
         cat ucum-core/data/UCUM-LICENSE.md; \
     } > /out/usr/share/doc/ucum/copyright; \
     cp ucum-core/data/UCUM-LICENSE.md /out/usr/share/doc/ucum/UCUM-LICENSE.md; \
-    chmod +x bin/make-third-party-notices bin/make-container-sbom; \
+    chmod +x bin/make-third-party-notices bin/make-container-sbom bin/workspace-version; \
     bin/make-third-party-notices "$target_triple" > /out/usr/share/doc/ucum/THIRD-PARTY-NOTICES.md; \
     RUST_VERSION="$RUST_VERSION" bin/make-container-sbom "$target_triple" > /out/usr/share/doc/ucum/sbom.cdx.json
 

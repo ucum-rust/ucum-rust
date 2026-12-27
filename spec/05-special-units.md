@@ -39,8 +39,10 @@ dimensionless proper units; together these form the scale α (§22). A value
 `x` converts to canonical as `f⁻¹(α·x)` and back as `f(c) / α`. So
 `1 kCel` is 1273.15 K and `10 dB` is `1 B`. For matching functions and
 references, check the input domain and apply the ratio of the two scales
-directly. Combine logarithmic powers before converting to a number if the
-intermediate would overflow or underflow.
+directly. Combine logarithmic powers and scale ratios before rounding if
+an intermediate would overflow or underflow. For square-root units, check
+the input sign before scaling and combine the scale factors so only the
+final square or root needs to fit in an `f64`.
 
 **Rule 3.** Anything else is `Error::SpecialUnit` with a
 `SpecialUnitMisuse`: an exponent other than 1 (`Exponent`); a special unit

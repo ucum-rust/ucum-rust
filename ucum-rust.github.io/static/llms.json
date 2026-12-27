@@ -30,7 +30,7 @@
       "Ucum::from_xml"
     ],
     "validation": "Integer factors must be positive. ParseError::ZeroFactor includes the byte position. Zero exponents are valid.",
-    "compare": "Checks both source domains and uses the first unit's ordering even when only the reverse conversion is finite.",
+    "compare": "Checks both source domains and uses the first unit's ordering even when only the reverse conversion is finite. A zero versus nonzero distinction takes precedence over equality in the other direction.",
     "canonical": "A canonical magnitude outside the positive finite f64 range yields Error::NonFinite. Convert directly to allow scales to cancel.",
     "methods": [
       "validate",
@@ -84,7 +84,7 @@
       "FunctionDefinition"
     ]
   },
-  "cli_help": "Help flags before -- take precedence over usage errors.",
+  "cli_help": "Help flags before -- take precedence over usage errors. Use -V or --version alone. Convert accepts -1e-3 without a delimiter. Fake invalid --common restricts nonmetric mutations to everyday codes.",
   "cli": [
     "validate [-i|--case-insensitive] <EXPRESSION>...",
     "convert <VALUE> <FROM> <TO>",

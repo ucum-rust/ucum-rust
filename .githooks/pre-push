@@ -41,7 +41,6 @@ saw_push=0
 everything=0
 other_commit=""
 changed_files=""
-base_ref=""
 
 while IFS=' ' read -r _local_ref local_sha _remote_ref remote_sha || [ -n "${_local_ref:-}" ]; do
     [ -n "${_local_ref:-}" ] || continue
@@ -62,7 +61,6 @@ while IFS=' ' read -r _local_ref local_sha _remote_ref remote_sha || [ -n "${_lo
     fi
 
     if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
-        [ -n "$base_ref" ] || base_ref="$base"
         diff_out="$(git diff --name-only "$base" "$local_sha")"
         if [ -n "$diff_out" ]; then
             changed_files="$changed_files
@@ -101,13 +99,8 @@ if [ "$mode" = "changed" ]; then
             fi
             exit 0
         fi
-        eval "$(printf '%s\n' "$changed_files" | "$root/bin/ci-changes" --stdin --format=env)"
-        areas="$rust,$benches,$docs,$site,$scripts,$ci,$data"
-        if [ -n "$base_ref" ]; then
-            ci_args="--changed $base_ref"
-        else
-            ci_args="--changed"
-        fi
+        areas="$(printf '%s\n' "$changed_files" | "$root/bin/ci-changes" --stdin --format=env)"
+        ci_args="--changed -"
     fi
 fi
 
@@ -149,15 +142,17 @@ if [ "$cache_hit" = "yes" ]; then
     exit 0
 fi
 
-# Run ci-local without relying on word splitting when base_ref is empty.
-if [ "$mode" = "changed" ] && [ "$everything" -eq 0 ] && [ -n "$base_ref" ]; then
-    "$root/bin/ci-local" --changed "$base_ref"
-elif [ "$mode" = "changed" ] && [ "$everything" -eq 1 ]; then
-    "$root/bin/ci-local" --smoke
+# Invalidate an old success even when a forced rerun fails.
+rm -f "$stamp"
+tmp_stamp="${stamp}.tmp.$$"
+trap 'rm -f "$tmp_stamp"' EXIT HUP INT TERM
+export CI_LOCAL_SKIP_MARKER="$tmp_stamp"
+if [ "$ci_args" = "--changed -" ]; then
+    printf '%s\n' "$changed_files" | "$root/bin/ci-local" --changed -
 else
-    "$root/bin/ci-local" "--$mode"
+    "$root/bin/ci-local" "$ci_args"
 fi
 
-tmp_stamp="${stamp}.tmp.$$"
+[ ! -f "$tmp_stamp" ] || exit 0
 printf '%s\n' "$fp" >"$tmp_stamp"
 mv "$tmp_stamp" "$stamp"

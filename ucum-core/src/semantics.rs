@@ -129,6 +129,15 @@ impl Magnitude {
         self.mantissa.log10() + f64::from(self.exponent)
     }
 
+    /// Make the exponent even before halving it, including for negative powers.
+    pub(crate) fn sqrt(self) -> Magnitude {
+        let factor = if self.exponent % 2 == 0 { 1.0 } else { 10.0 };
+        Magnitude {
+            mantissa: (self.mantissa * factor).sqrt(),
+            exponent: self.exponent.div_euclid(2),
+        }
+    }
+
     pub(crate) fn to_f64(self) -> f64 {
         let Magnitude { mantissa, exponent } = self;
         if exponent == 0 || !mantissa.is_finite() || is_zero(mantissa) {

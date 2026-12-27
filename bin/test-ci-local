@@ -7,6 +7,7 @@ set -eu
 GIT_CONFIG_GLOBAL=/dev/null
 GIT_CONFIG_SYSTEM=/dev/null
 export GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
+unset CI_LOCAL_SKIP_MARKER
 
 if git_env_vars=$(git rev-parse --local-env-vars 2>/dev/null); then
     for _v in $git_env_vars; do
@@ -49,6 +50,8 @@ assert_contains() {
 )
 
 # 1. bin/ci-changes classification (--stdin, --format=env, --format=human)
+# The classifier sets these through its generated assignments.
+docs="" rust="" site="" data="" benches="" scripts="" ci=""
 eval "$(printf 'README.md\nspec/01-overview.md\n' | sh "$root/bin/ci-changes" --stdin --format=env)"
 assert_eq "$docs" "true" "docs-only docs"
 assert_eq "$rust" "false" "docs-only rust"
@@ -164,6 +167,29 @@ printf '{"name":"temp"}\n' >"$doc_repo/llms.json"
     [ ! -f "$tmp/cargo.log" ] || fail "cargo was invoked during docs-only --changed HEAD~1"
 )
 
+# Failure propagation even when the caller uses --keep-going.
+(
+    cd "$doc_repo"
+    export PATH="$fake_bin:$PATH" CARGO_NEXTEST=0
+    check_docs() { printf 'README.md\n' | bin/ci-local --changed - --keep-going; }
+    printf '#!/bin/sh\nif\n' >bin/broken
+    if check_docs >"$tmp/docs.log" 2>&1; then fail "syntax failure ignored"; fi
+    printf '#!/bin/sh\nexit 19\n' >bin/test-container
+    chmod +x bin/test-container
+    : >bin/broken
+    : >Containerfile
+    if check_docs >"$tmp/docs.log" 2>&1; then fail "container failure ignored"; fi
+    printf '#!/bin/sh\nexit 0\n' >bin/test-container
+    printf '#!/bin/sh\necho "$2" >>"$SITE_LOG"\n[ "$2" != check ]\n' >"$fake_bin/pnpm"
+    chmod +x "$fake_bin/pnpm"
+    export SITE_LOG="$tmp/site.log"
+    check_site() { printf 'ucum-rust.github.io/page\n' | bin/ci-local --full --changed -; }
+    assert_contains "$(check_site)" "1 passed, 0 failed, 1 skipped" "absent site dependencies"
+    mkdir -p ucum-rust.github.io/node_modules
+    if check_site >"$tmp/check.log" 2>&1; then fail "site failure ignored"; fi
+    assert_eq "$(cat "$SITE_LOG")" "check" "build must not run after check fails"
+)
+
 # 4. Isolated temp-repo 4-mirror .githooks/pre-push stamp deduplication
 hook_repo="$tmp/hook-repo"
 mkdir -p "$hook_repo/bin" "$hook_repo/.githooks"
@@ -240,6 +266,24 @@ done
     git add README.md
     git commit -q -m "second"
     assert_contains "$(hook refs/heads/other "$head_sha")" "refs/heads/other is not HEAD" "warns about another commit"
+
+    # First range is docs-only. Only the second branch changes Rust.
+    docs_sha=$(git rev-parse HEAD)
+    mkdir src
+    echo "// Rust change" >src/lib.rs
+    git add src/lib.rs
+    git commit -qm rust
+    rust_sha=$(git rev-parse HEAD)
+    git switch -q --detach "$docs_sha"
+    cp "$root/bin/ci-local" "$root/bin/ci-rust-env.sh" bin/
+    export FAKE_CARGO_LOG="$tmp/multi.log" CI_PRE_PUSH_MODE=changed CARGO_NEXTEST=0
+    export PATH="$fake_bin:$PATH"
+    if printf 'refs/heads/docs %s refs/heads/docs %s\nrefs/heads/rust %s refs/heads/rust %s\n' \
+        "$docs_sha" "$head_sha" "$rust_sha" "$docs_sha" | sh .githooks/pre-push >"$tmp/multi.out" 2>&1; then
+        fail "Rust failure from second range ignored"
+    fi
+    [ -s "$FAKE_CARGO_LOG" ] || fail "second range never ran Cargo"
+    [ ! -s "$stamp_file" ] || fail "failed run left a cached success"
 )
 
 echo "test-ci-local: all assertions passed"

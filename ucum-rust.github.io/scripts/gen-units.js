@@ -28,7 +28,7 @@ import {
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildUcum } from './ucum-binary.js';
+import { buildUcum, commandOutput } from './ucum-binary.js';
 import { spawnSync } from 'node:child_process';
 
 const siteRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,28 +44,13 @@ if (!existsSync(join(root, 'Cargo.toml'))) {
 
 const executable = buildUcum(root);
 
-/**
- * Run the crate's `ucum` binary. `out` is stdout on success; on failure it
- * is stderr without the "error: " prefix, or stdout when stderr is empty
- * (`ucum validate` reports invalid expressions on stdout).
- */
-function ucum(...args) {
-	const result = spawnSync(executable, args, {
-		cwd: root,
-		encoding: 'utf8'
-	});
-	if (result.error) throw result.error;
-	if (result.status === 2) throw new Error(`ucum ${args.join(' ')}: ${result.stderr}`);
-	const stderr = result.stderr.trim().replace(/^error: /, '');
-	return {
-		ok: result.status === 0,
-		out: result.status === 0 || stderr === '' ? result.stdout.trim() : stderr
-	};
+// Only the deliberate error examples may exit with status 1.
+function ucum(args, expectedStatus = 0) {
+	const result = spawnSync(executable, args, { cwd: root, encoding: 'utf8' });
+	return commandOutput(result, args, expectedStatus);
 }
 
-const table = ucum('table', '--json');
-if (!table.ok) throw new Error(`ucum table --json failed: ${table.out}`);
-const units = JSON.parse(table.out);
+const units = JSON.parse(ucum(['table', '--json']));
 
 // Expressions people meet in practice, with what UCUM makes of them.
 const expressions = [
@@ -82,12 +67,13 @@ const expressions = [
 	'[iU]/L',
 	'mg/(24.h)'
 ].map((expression) => {
-	const canonical = ucum('canonical', expression);
+	const special = expression === 'Cel';
+	const canonical = ucum(['canonical', expression], special ? 1 : 0);
 	return {
 		expression,
-		display: ucum('display', expression).out,
-		canonical: canonical.ok ? canonical.out : null,
-		note: canonical.ok ? null : canonical.out
+		display: ucum(['display', expression]),
+		canonical: special ? null : canonical,
+		note: special ? canonical : null
 	};
 });
 
@@ -100,15 +86,15 @@ const conversions = [
 	['7.4', '[pH]', 'nmol/L'],
 	['60', 'dB[SPL]', 'Pa'],
 	['5', '[IU]/mL', '[iU]/L'],
-	['5.5', 'mmol/L', 'mg/dL']
-].map(([value, from, to]) => {
-	const result = ucum('convert', value, from, to);
-	return { value, from, to, ok: result.ok, result: result.out };
+	['5.5', 'mmol/L', 'mg/dL', false]
+].map(([value, from, to, ok = true]) => {
+	const result = ucum(['convert', value, from, to], ok ? 0 : 1);
+	return { value, from, to, ok, result };
 });
 
 const invalid = ['mg/12h', 'k[in_i]', 'mg//dL', '{a}{b}', 'mL/min/1.73m2', 'mcg'].map((expression) => {
-	const { ok, out } = ucum('validate', expression);
-	if (ok) throw new Error(`expected ${expression} to be invalid`);
+	const out = ucum(['validate', expression], 1);
+	if (!out.startsWith(`invalid\t${expression}\t`)) throw new Error(`unexpected validation output: ${out}`);
 	// "invalid <TAB> expression <TAB> invalid unit "...": reason" -> reason
 	const message = out.split('\t').slice(2).join('\t');
 	return { expression, error: message.replace(/^invalid unit "[^"]*": /, '') };

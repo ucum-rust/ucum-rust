@@ -171,9 +171,9 @@ A seed makes it reproducible.
 
 ```console
 $ ucum fake conversion --count 3 --seed 21 --common --special 0.3
-690	K	416.85	Cel
-790	[gal_us]	2990.47530936	L
-0.05191	cJ	0.5191	mJ
+0.0084	[degF]	255.376888888889	K
+0.575	[foz_us]	0.0044921875	[gal_us]
+2	cal	20	dcal
 $ ucum fake invalid --count 3 --seed 1
 [min_br]{spermatozoa
 [hukpln]

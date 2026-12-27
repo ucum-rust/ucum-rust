@@ -1280,3 +1280,65 @@ fn comparison_checks_both_domains_and_uses_the_finite_direction() {
         assert!(matches!(u.compare(x, y), Err(Error::NonFinite { .. })));
     }
 }
+
+#[test]
+fn extreme_special_scales_preserve_range_and_domain() {
+    // spec/05 rules 1-2, spec/04 rule 11
+    let u = ucum().unwrap();
+    let sqrt = "[m/s2/Hz^(1/2)]";
+    for (value, from, to, expected) in [
+        (1.0, "10*-400.B", "10*-400.Np", std::f64::consts::LN_10),
+        (1.0, "10*400.B", "10*400.Np", std::f64::consts::LN_10),
+        (1.0, "10*400.B[W]", "10*400.B[kW]", 1.0),
+        (1e-200, sqrt, "10*-300.m2/s3", 1e-100),
+        (1e200, sqrt, "10*300.m2/s3", 1e100),
+        (1e-100, "10*-300.m2/s3", sqrt, 1e-200),
+        (1e100, "10*300.m2/s3", sqrt, 1e200),
+        (4e-101, "10*-301.m2/s3", sqrt, 2e-201),
+        (2.0, "10*-200.[m/s2/Hz^(1/2)]", "10*-400.m2/s3", 4.0),
+    ] {
+        let result = u.convert(value, from, to).unwrap();
+        assert!(
+            (result / expected - 1.0).abs() < 1e-12,
+            "{from} -> {to}: {result}"
+        );
+        assert_eq!(
+            u.converter(from, to).unwrap().convert(value).unwrap(),
+            result
+        );
+    }
+    for (from, to) in [
+        ("10*-300.m2/s3", sqrt),
+        ("10*-300.[m/s2/Hz^(1/2)]", "m2/s3"),
+    ] {
+        assert!(matches!(
+            u.convert(-1e-100, from, to),
+            Err(Error::NonFinite { .. })
+        ));
+        let converter = u.converter(from, to).unwrap();
+        assert!(matches!(
+            converter.convert(-1e-100),
+            Err(Error::NonFinite { .. })
+        ));
+        assert_eq!(converter.convert(0.0).unwrap(), 0.0);
+    }
+}
+
+#[test]
+fn comparison_does_not_equate_lost_values_to_zero() {
+    // spec/04 rule 9
+    let u = ucum().unwrap();
+    for (x, a, y, b) in [
+        (1.0, "m", 0.0, "10*400.m"),
+        (2.0, "m", 0.0, "10*400.m"),
+        (1e-310, "m", 0.0, "Ym"),
+        (1e-15, "Cel", 273.15, "K"),
+    ] {
+        for (sign, order) in [(1.0, Ordering::Greater), (-1.0, Ordering::Less)] {
+            let left = Quantity::new(x * sign, a);
+            let right = Quantity::new(y, b);
+            assert_eq!(u.compare(&left, &right).unwrap(), Some(order));
+            assert_eq!(u.compare(&right, &left).unwrap(), Some(order.reverse()));
+        }
+    }
+}

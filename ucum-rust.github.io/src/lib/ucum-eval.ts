@@ -384,13 +384,34 @@ function convertScales(value: number, source: EvalValue, target: EvalValue): num
 		if (a?.name === 'sqrt' && value < 0) return NaN;
 		return scaleMagnitude(divMagnitude(source.magnitude, target.magnitude), value);
 	}
+	// Keep the scale outside the square or root until the final rounding.
+	if (a?.name === 'sqrt' && !b) {
+		if (value < 0) return NaN;
+		const scale = divMagnitude(mulMagnitude(source.magnitude, a.properMagnitude), target.magnitude);
+		const x = magnitudeFromNumber(value);
+		return magnitudeToF64(mulMagnitude(mulMagnitude(scale, source.magnitude), mulMagnitude(x, x)));
+	}
+	if (!a && b?.name === 'sqrt') {
+		if (value < 0) return NaN;
+		const m = divMagnitude(source.magnitude, b.properMagnitude);
+		const root = {
+			mantissa: Math.sqrt(m.mantissa * (m.exponent % 2 === 0 ? 1 : 10)),
+			exponent: Math.floor(m.exponent / 2)
+		};
+		return scaleMagnitude(divMagnitude(root, target.magnitude), Math.sqrt(value));
+	}
 	const inverse = divMagnitude(MAG_ONE, target.magnitude);
 	const scaled = scaleMagnitude(source.magnitude, value);
 	const k = a && logFactor(a.name);
 	const j = b && logFactor(b.name);
 	if (a && b && k && j) {
 		const offset = logMagnitude(a.properMagnitude) - logMagnitude(b.properMagnitude);
-		return scaleMagnitude(inverse, (scaled * k + offset) / j);
+		const level = (scaled * k + offset) / j;
+		if (offset === 0 || !Number.isFinite(level)) {
+			const slope = mulMagnitude(divMagnitude(source.magnitude, target.magnitude), magnitudeFromNumber(k / j));
+			return scaleMagnitude(slope, value);
+		}
+		return scaleMagnitude(inverse, level);
 	}
 	const c = a ? specialToCanonical(a.name, scaled, magnitudeToF64(a.properMagnitude)) : scaled;
 	if (a && k && !b && Number.isFinite(scaled) && (!isNormal(c) || !isNormal(c / magnitudeToF64(a.properMagnitude)))) {

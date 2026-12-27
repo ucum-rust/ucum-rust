@@ -48,6 +48,30 @@ that a minor bump may break the API.
     cgroup v2 controller delegation handling in `bin/verify-container`,
     `bin/publish-container`, and container CI workflows.
 
+### Fixed
+- Rust and the website preserve representable results when extreme scales
+  cancel in logarithmic and square-root conversions. Both reject negative
+  square-root inputs before scaling can round them to zero (spec/05 rule 2).
+- `compare` preserves a zero versus nonzero distinction when the other
+  conversion rounds to equality (spec/04 rule 9).
+- Tagged releases verify and scan both staged Linux OCI bundles before
+  upload and recheck their checksums before publication. Signing remains
+  optional and a signing failure stops the release.
+- `convert` accepts negative scientific notation. Combining a version flag
+  with a subcommand now exits with status 2. Long help includes examples
+  (spec/09 rule 4).
+- `fake invalid --common` uses everyday codes for nonmetric prefix errors
+  (spec/10 rule 7). Refreshed and tested the seeded README examples.
+- Website parity checks preserve small nonzero results. Example generation
+  rejects unexpected exits, signals and failed display commands.
+- Local CI reports skips and propagates failures. The pre-push hook checks
+  all pushed ranges and caches only complete successes.
+- Container inventories use the UCUM root version. Packaging scripts share
+  a validated workspace version and the Make target forwards the registry.
+- Container maintenance distinguishes failures from missing assets or pin
+  updates. Tests exercise production scanner policy, explicit registry
+  denials and all served OCI manifest digests independently of signing.
+
 ## [0.4.4] — 2026-12-25
 
 ### Fixed

@@ -9,6 +9,7 @@
 #                   bin/test-ci-local, cargo fmt, clippy, and unit tests.
 #   --changed [BASE]
 #                   Filter gates to areas touched by working tree (or BASE..working tree).
+#                   Use --changed - to read paths from stdin.
 #                   Docs-only or site-only changes run 0 Cargo invocations in smoke mode.
 #   --fast          Adds integration tests, doctests, benchmark workload check, and rustdoc.
 #   --full          Adds website check and build (ucum-rust.github.io) when installed.
@@ -52,6 +53,7 @@ while [ $# -gt 0 ]; do
             changed=1
             if [ $# -ge 2 ]; then
                 case "$2" in
+                    -) shift; changed_base="-" ;;
                     -*) ;;
                     *) shift; changed_base="$1" ;;
                 esac
@@ -107,16 +109,22 @@ ci=true
 data=true
 
 if [ "$changed" -eq 1 ]; then
-    if [ -n "$changed_base" ]; then
-        eval "$("$root/bin/ci-changes" --format=env --base "$changed_base")"
+    if [ "$changed_base" = "-" ]; then
+        areas=$("$root/bin/ci-changes" --stdin --format=env)
+        eval "$areas"
+    elif [ -n "$changed_base" ]; then
+        areas=$("$root/bin/ci-changes" --format=env --base "$changed_base")
+        eval "$areas"
     else
-        eval "$("$root/bin/ci-changes" --format=env)"
+        areas=$("$root/bin/ci-changes" --format=env)
+        eval "$areas"
         if [ "$rust" = false ] && [ "$benches" = false ] && [ "$docs" = false ] && [ "$site" = false ] && [ "$scripts" = false ] && [ "$ci" = false ] && [ "$data" = false ]; then
             if git rev-parse --verify origin/main >/dev/null 2>&1; then
                 head_sha=$(git rev-parse HEAD 2>/dev/null || true)
                 origin_sha=$(git rev-parse origin/main 2>/dev/null || true)
                 if [ -n "$head_sha" ] && [ "$head_sha" != "$origin_sha" ]; then
-                    eval "$("$root/bin/ci-changes" --format=env --base origin/main)"
+                    areas=$("$root/bin/ci-changes" --format=env --base origin/main)
+                    eval "$areas"
                 fi
             fi
         fi
@@ -222,18 +230,21 @@ run_docs_links() {
         IFS= read -r first_line <"$f" || true
         case "$first_line" in
             '#!/bin/sh'* | '#!/usr/bin/env sh'*)
-                sh -n "$f"
+                sh -n "$f" || return $?
                 ;;
         esac
     done
 
     # 2. Container static checks (if present).
-    if [ -f "$root/Containerfile" ] && [ -x "$root/bin/test-container" ]; then
-        sh "$root/bin/test-container" --static
+    if [ -f "$root/Containerfile" ]; then
+        sh "$root/bin/test-container" --static || return $?
     fi
 
     # 3. JSON, relative markdown links, and locale link checks (if python3 is available).
-    if command -v python3 >/dev/null 2>&1; then
+    if ! command -v python3 >/dev/null 2>&1; then
+        echo "docs-links: skipped JSON and Markdown checks (python3 not found)"
+        gate_skipped=1
+    else
         python3 - "$root" <<'PY'
 import json
 import re
@@ -339,15 +350,17 @@ run_gate() {
         site-check)
             if ! command -v pnpm >/dev/null 2>&1; then
                 echo "site-check: skipped (pnpm not found)"
+                gate_skipped=1
                 return 0
             fi
             if [ ! -d "$root/ucum-rust.github.io/node_modules" ]; then
                 echo "site-check: skipped (ucum-rust.github.io/node_modules not installed)"
+                gate_skipped=1
                 return 0
             fi
             (
-                cd "$root/ucum-rust.github.io"
-                pnpm run check
+                cd "$root/ucum-rust.github.io" &&
+                pnpm run check &&
                 pnpm run build
             )
             ;;
@@ -360,11 +373,17 @@ run_gate() {
 
 failures=0
 passed=0
+skipped=0
 
 for g in $gates; do
     echo "==> $g ($(gate_command_desc "$g"))"
+    gate_skipped=0
     if run_gate "$g"; then
-        passed=$((passed + 1))
+        if [ "$gate_skipped" -eq 1 ]; then
+            skipped=$((skipped + 1))
+        else
+            passed=$((passed + 1))
+        fi
     else
         rc=$?
         failures=$((failures + 1))
@@ -375,5 +394,9 @@ for g in $gates; do
     fi
 done
 
-echo "ci-local ($mode): $passed passed, $failures failed"
-[ "$failures" -eq 0 ]
+echo "ci-local ($mode): $passed passed, $failures failed, $skipped skipped"
+[ "$failures" -eq 0 ] || exit 1
+# Only the hook requests this status. A partial run must not create a stamp.
+if [ "$skipped" -gt 0 ] && [ -n "${CI_LOCAL_SKIP_MARKER:-}" ]; then
+    : > "$CI_LOCAL_SKIP_MARKER"
+fi

@@ -9,7 +9,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+version=$(bin/workspace-version)
 repo=ucum-rust/homebrew-tap
 formula=homebrew-tap/Formula/ucum.rb
 

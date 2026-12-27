@@ -178,3 +178,47 @@ fn the_phot_is_ten_thousand_lux() {
     // UCUM 2.2 had 1e-4 here; 2.3 corrected it.
     assert_eq!(stdout(&ucum(&["convert", "1", "ph", "lx"])), "10000\n");
 }
+
+#[test]
+fn numeric_arguments_version_conflicts_and_examples() {
+    // spec/09 rule 4
+    for value in ["-1e-3", "-1E-3", "-0.001"] {
+        assert_eq!(stdout(&ucum(&["convert", value, "m", "m"])), "-0.001\n");
+    }
+    assert_eq!(
+        stdout(&ucum(&["convert", "--", "-1e-3", "m", "m"])),
+        "-0.001\n"
+    );
+    assert_eq!(
+        ucum(&["convert", "--bogus", "m", "m"]).status.code(),
+        Some(2)
+    );
+    for flag in ["--version", "-V"] {
+        let result = ucum(&[flag, "validate", "bogus"]);
+        assert_eq!(result.status.code(), Some(2));
+        assert!(result.stdout.is_empty());
+        assert!(ucum(&[flag, "validate", "--help"]).status.success());
+    }
+    for name in [
+        "validate",
+        "convert",
+        "canonical",
+        "commensurable",
+        "display",
+        "info",
+        "search",
+        "table",
+        "fake",
+        "license",
+        "version",
+    ] {
+        let help = ucum(&[name, "--help"]);
+        assert!(help.status.success());
+        assert!(
+            stdout(&help)
+                .lines()
+                .any(|line| line.trim().starts_with(&format!("ucum {name}"))),
+            "{name}"
+        );
+    }
+}

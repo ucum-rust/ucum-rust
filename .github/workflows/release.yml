@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check that the tag matches the crate version
-        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+        run: version=$(bin/workspace-version) && test "$GITHUB_REF_NAME" = "v$version"
 
       - name: Add Rust targets
         run: rustup target add ${{ matrix.targets }}
@@ -49,8 +49,6 @@ jobs:
 
       - name: Build the OCI container archives, SBOMs, and provenance
         if: runner.os == 'Linux'
-        env:
-          CONTAINER_SIGNING_KEY_PEM: ${{ secrets.CONTAINER_SIGNING_KEY }}
         run: |
           if ! command -v podman >/dev/null 2>&1; then
             sudo apt-get update
@@ -64,25 +62,35 @@ jobs:
               export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
             fi
           fi
-          sign_args=""
-          key_file=""
-          if [ -n "${CONTAINER_SIGNING_KEY_PEM:-}" ]; then
+          bin/make-container --out-dir target/dist amd64 arm64
+
+      - name: Install pinned Trivy and refresh its database
+        if: runner.os == 'Linux'
+        run: |
+          bin/install-trivy --force
+          . container/pins.env
+          trivy image --download-db-only --db-repository "$TRIVY_DB_REPOSITORIES"
+
+      - name: Verify and scan release containers
+        if: runner.os == 'Linux'
+        run: |
+          archives=(target/dist/ucum-"${GITHUB_REF_NAME#v}"-linux-{amd64,arm64}.oci.tar)
+          bin/verify-container "${archives[@]}"
+          bin/scan-container --offline "${archives[@]}"
+
+      - name: Sign the scanned release bundles when a key is configured
+        if: runner.os == 'Linux'
+        env:
+          CONTAINER_SIGNING_KEY_PEM: ${{ secrets.CONTAINER_SIGNING_KEY }}
+        run: |
+          if [ -n "$CONTAINER_SIGNING_KEY_PEM" ]; then
+            . container/pins.env
             key_file="$(mktemp)"
             trap 'rm -f "$key_file"' EXIT
             printf '%s\n' "$CONTAINER_SIGNING_KEY_PEM" > "$key_file"
-            chmod 0600 "$key_file"
-            sign_args="--sign-key $key_file"
+            ssh-keygen -q -Y sign -f "$key_file" -n "$SIGNING_NAMESPACE" \
+              target/dist/ucum-"${GITHUB_REF_NAME#v}"-linux-{amd64,arm64}.{provenance.intoto.json,sha256}
           fi
-          # shellcheck disable=SC2086
-          bin/make-container $sign_args amd64 arm64
-          cp target/container/*.oci.tar \
-             target/container/*.sbom.cdx.json \
-             target/container/*.provenance.intoto.json \
-             target/container/*.sha256 \
-             target/dist/
-          for sig in target/container/*.sig; do
-            [ -f "$sig" ] && cp "$sig" target/dist/
-          done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -105,6 +113,12 @@ jobs:
         with:
           path: target/dist
           merge-multiple: true
+
+      - name: Check scanned container files
+        shell: bash
+        run: |
+          cd target/dist
+          shasum -a 256 -c ucum-"${GITHUB_REF_NAME#v}"-linux-{amd64,arm64}.sha256
 
       - name: Write the Homebrew formula
         run: bin/make-formula target/dist > target/dist/ucum.rb

@@ -60,7 +60,7 @@ The CLI exits with 0 on success, 1 on an invalid expression, failed
 conversion, unsuccessful search or incompatible dimensions, and 2 on
 usage errors including arguments that cannot be decoded as UTF-8.
 
-Help flags before `--` take precedence over usage errors.
+Help flags before `--` take precedence over usage errors. Use `-V` or `--version` alone. `ucum convert -1e-3 m m` accepts a signed exponent. `fake invalid --common` uses everyday codes for nonmetric prefix errors.
 
 ## Fake data (ucum-fake)
 
@@ -82,7 +82,9 @@ let mut lab = Generator::seeded(1)?.with_config(Config::default().with_common(tr
 The `Rng` is SplitMix64: reproducible, not cryptographic.
 
 `Ucum::compare` checks both source domains and uses the first unit's
-ordering even when only the reverse conversion is finite. It applies no tolerance, and a conversion can be off by a few units
+ordering even when only the reverse conversion is finite. If one conversion
+rounds to equality and the other distinguishes zero from a nonzero value,
+the latter determines the order. It applies no tolerance, and a conversion can be off by a few units
 in the last place. To compare measurements, `convert` one and allow a tolerance.
 
 ## Pitfalls

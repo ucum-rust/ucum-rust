@@ -1,0 +1,17 @@
+#!/bin/sh
+# Only an explicit containers/image policy refusal proves a registry is blocked.
+set -eu
+cd "$(dirname "$0")/.."
+export CONTAINERS_REGISTRIES_CONF="$PWD/container/registries.conf"
+export REGISTRY_AUTH_FILE="$1"
+for host in docker.io gcr.io; do
+    if reason=$(LC_ALL=C podman pull "$host/ucum-rust-blocked-probe/nonexistent:0.0.0" 2>&1); then
+        echo "error: $host pull succeeded despite registry policy" >&2
+        exit 1
+    fi
+    case "$reason" in
+        *"registry $host is blocked in "* | *"registry \"$host\" is blocked in "*) ;;
+        *) echo "error: no explicit policy denial for $host: $reason" >&2; exit 1 ;;
+    esac
+    printf '%s\n' "$reason"
+done

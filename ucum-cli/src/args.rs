@@ -35,6 +35,7 @@ Exit status:
     about = "Unified Code for Units of Measure (UCUM): validate, convert, and explore unit expressions",
     after_help = AFTER_HELP,
     disable_version_flag = true,
+    args_conflicts_with_subcommands = true,
     max_term_width = 100
 )]
 #[non_exhaustive]
@@ -46,6 +47,16 @@ pub struct Cli {
     /// The subcommand; with none, `ucum` prints its help.
     #[command(subcommand)]
     pub command: Option<Command>,
+}
+
+// clap's negative-number recognizer misses signed exponents such as
+// -1e-3. Keep option-like tokens as usage errors and let dispatch handle
+// ordinary invalid numbers (spec/09 rule 4).
+fn conversion_value(value: &str) -> Result<String, String> {
+    if value.starts_with('-') && value.parse::<f64>().is_err() {
+        return Err(format!("unexpected argument '{value}'"));
+    }
+    Ok(value.to_owned())
 }
 
 /// One `ucum` subcommand (spec/09 rule 1).
@@ -77,7 +88,7 @@ pub enum Command {
     )]
     Convert {
         /// The number to convert, e.g. 98.6 or -40 or 1e3.
-        #[arg(allow_negative_numbers = true)]
+        #[arg(allow_hyphen_values = true, value_parser = conversion_value)]
         value: String,
         /// The unit the value is in.
         from: String,
@@ -93,6 +104,7 @@ pub enum Command {
     },
 
     /// Say whether two units measure the same kind of quantity (exit 1 if not).
+    #[command(after_help = "Example:\n  ucum commensurable m km")]
     Commensurable {
         /// The first unit.
         a: String,
@@ -108,6 +120,7 @@ pub enum Command {
     },
 
     /// Describe a unit atom, a prefix, or a whole expression.
+    #[command(after_help = "Example:\n  ucum info mg/dL")]
     Info {
         /// An atom code, a prefix, or an expression.
         #[arg(help = "An atom code like [in_i], a prefix like k, or an expression like mg/dL")]
@@ -115,12 +128,14 @@ pub enum Command {
     },
 
     /// Find units whose code, name, or property contains TEXT (exit 1 if none).
+    #[command(after_help = "Example:\n  ucum search inch")]
     Search {
         /// Text to look for, e.g. inch or pressure.
         text: String,
     },
 
     /// Print every prefix and unit in the table.
+    #[command(after_help = "Example:\n  ucum table --json")]
     Table {
         // spec/09 rule 3
         /// Print JSON, with canonical forms, as the website uses.
@@ -133,9 +148,11 @@ pub enum Command {
     Fake(FakeArgs),
 
     /// Print the UCUM table's copyright and license notice.
+    #[command(after_help = "Example:\n  ucum license")]
     License,
 
     /// Print the crate version and the UCUM table version and revision.
+    #[command(after_help = "Example:\n  ucum version")]
     Version,
 }
 

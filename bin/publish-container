@@ -80,7 +80,7 @@ if ! command -v podman >/dev/null 2>&1; then
     exit 1
 fi
 
-version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+version=$(bin/workspace-version)
 
 archives=""
 arch_count=0
@@ -232,24 +232,8 @@ else
 fi
 
 if [ "$local_zot_test" -eq 1 ]; then
-    served_digest=$(curl -fsSI \
-        -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json' \
-        "http://127.0.0.1:${port}/v2/ucum/manifests/${version}" | \
-        awk 'tolower($1)=="docker-content-digest:" {gsub("\r","",$2); print $2}')
-    [ -n "$served_digest" ] || { echo "error: zot returned no Docker-Content-Digest" >&2; exit 1; }
-    echo "ok: zot served ${dest} with digest ${served_digest}"
-    if [ "$arch_count" -eq 1 ]; then
-        expected_hex=$(python3 - "$archives" <<'PY'
-import json, sys, tarfile
-with tarfile.open(sys.argv[1], "r:") as tf:
-    idx = json.load(tf.extractfile("index.json"))
-    print(idx["manifests"][0]["digest"])
-PY
-        )
-        if [ "$served_digest" != "$expected_hex" ]; then
-            echo "error: zot digest mismatch (expected $expected_hex, got $served_digest)" >&2
-            exit 1
-        fi
-        echo "ok: zot digest matches signed OCI archive manifest"
-    fi
+    # Digest equality and signature checks are separate. verify-container
+    # reports the signature status of each input before the push.
+    python3 bin/check-zot-manifests.py "http://127.0.0.1:$port/v2/ucum/manifests" \
+        "$version" "$from_dir"/ucum-"$version"-linux-*.oci.tar
 fi

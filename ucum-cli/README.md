@@ -68,7 +68,10 @@ $ ucum search inch
 | `fake [KIND]` | random fake data (below) |
 | `license`, `version`, `help` | the UCUM notice, versions, help |
 
-Every subcommand has its own `--help` with examples.
+Use `ucum help convert` or `ucum convert --help` for examples. The
+conversion value can use negative scientific notation, as in
+`ucum convert -1e-3 m m`. Use `--version` or `-V` on its own.
+Combining either flag with a subcommand exits with status 2.
 
 ## Random fake data
 

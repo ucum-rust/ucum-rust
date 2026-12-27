@@ -666,8 +666,9 @@ impl Ucum {
     /// NaN.
     ///
     /// The answer is `a`'s order against `b` converted to `a`'s unit, except
-    /// that the two are equal when they are equal converted either way, so
-    /// rounding cannot make the answer depend on which comes first. On a
+    /// that an exact match in either direction normally counts as equality.
+    /// If the other direction distinguishes zero from a nonzero value, that
+    /// distinction takes precedence (spec/04 rule 9). On a
     /// decreasing scale such as `[pH]`, a greater value is a smaller quantity;
     /// compared with a unit on an increasing scale, the order is that of
     /// `a`'s unit.
@@ -715,19 +716,26 @@ impl Ucum {
         let convert = |q: &Quantity, src: &Value, dst: &Value, to: &str| {
             converter::finite(route(src, dst, &q.unit, to)?, q.value, &q.unit, to)
         };
-        let forward = convert(b, &right, &left, &a.unit).map(|v| a.value.partial_cmp(&v));
-        let backward = convert(a, &left, &right, &b.unit).map(|v| {
+        let forward = convert(b, &right, &left, &a.unit);
+        let backward = convert(a, &left, &right, &b.unit);
+        // Underflow or addition of an offset can erase a small difference
+        // in one direction. Prefer the scale that still distinguishes zero.
+        let order = |x: f64, y: f64| (x.partial_cmp(&y), x == 0.0 || y == 0.0);
+        let forward = forward.map(|v| order(a.value, v));
+        let backward = backward.map(|v| {
             if opposite {
-                b.value.partial_cmp(&v)
+                order(b.value, v)
             } else {
-                v.partial_cmp(&b.value)
+                order(v, b.value)
             }
         });
         // Both comparisons now use the first scale's direction. A single
         // representable direction suffices, even if the other overflows.
         match (forward, backward) {
-            (Ok(x), Ok(y)) if x != y => Ok(Some(Ordering::Equal)),
-            (Ok(order), _) | (_, Ok(order)) => Ok(order),
+            (Ok((x, true)), Ok((Some(Ordering::Equal), _)))
+            | (Ok((Some(Ordering::Equal), _)), Ok((x, true))) => Ok(x),
+            (Ok((x, _)), Ok((y, _))) if x != y => Ok(Some(Ordering::Equal)),
+            (Ok((order, _)), _) | (_, Ok((order, _))) => Ok(order),
             (Err(error), Err(_)) => Err(error),
         }
     }

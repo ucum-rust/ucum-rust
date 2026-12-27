@@ -66,6 +66,10 @@ The suite ignores the global and system Git configuration, so commit signing and
 - `CI_PRE_PUSH_NO_CACHE=1` to bypass the stamp file.
 - `CI_PRE_PUSH_DRY_RUN=1` to print the planned command and cache status without running `bin/ci-local` or writing the stamp.
 
+In changed mode the hook passes the union of changed paths from all pushed
+refs to `bin/ci-local --changed -` on standard input. The runner counts
+skipped gates separately. Only a complete, successful run earns a cache stamp.
+
 The checks run on the working tree. The hook warns when a pushed commit is not `HEAD`, or when uncommitted changes are present, because then the checks do not cover exactly what is pushed.
 
 ### `Makefile` Targets

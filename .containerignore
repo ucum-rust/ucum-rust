@@ -31,6 +31,7 @@ Cargo.lock.bak
 bin/*
 !bin/make-third-party-notices
 !bin/make-container-sbom
+!bin/workspace-version
 
 # Only keep READMEs and license texts required by the build and image.
 *.md

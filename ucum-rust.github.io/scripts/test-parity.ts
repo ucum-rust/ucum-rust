@@ -4,13 +4,19 @@
 //   node scripts/test-parity.ts [path-to-ucum-rust]   (default: .. or .monorepo)
 
 import assert from 'node:assert/strict';
-import { buildUcum } from './ucum-binary.js';
+import { buildUcum, commandOutput } from './ucum-binary.js';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createEvaluator } from '../src/lib/ucum-eval.ts';
 import type { Table } from '../src/lib/units.ts';
+
+const failed = { status: 1, stdout: '', stderr: 'error: invalid' };
+assert.throws(() => commandOutput(failed, ['display', 'm']), /exit 1/);
+assert.throws(() => commandOutput({ ...failed, status: 2 }, ['validate'], 1), /exit 2/);
+assert.throws(() => commandOutput({ ...failed, status: null, signal: 'SIGTERM' }, ['validate'], 1), /SIGTERM/);
+assert.equal(commandOutput(failed, ['canonical', 'Cel'], 1), 'invalid');
 
 const COUNT = 2000;
 const SEED = 1;
@@ -45,6 +51,7 @@ function fake<T>(...args: string[]): T[] {
 	return items;
 }
 
+const sqrt = '[m/s2/Hz^(1/2)]';
 // Extreme but representable values need relative checks even close to zero.
 for (const [x, from, to, expected] of [
 	[1, '10*-330.999999999999.999999999999', '1', 9.99999999998e-307],
@@ -55,7 +62,16 @@ for (const [x, from, to, expected] of [
 	[1, '10*-330.mol/l', '[pH]', 330],
 	[310, 'B[W]', 'B[kW]', 307],
 	[400, 'B', 'B', 400],
-	[400, 'B', 'Np', 400 * Math.LN10]
+	[400, 'B', 'Np', 400 * Math.LN10],
+	[1, '10*-400.B', '10*-400.Np', Math.LN10],
+	[1, '10*400.B', '10*400.Np', Math.LN10],
+	[1, '10*400.B[W]', '10*400.B[kW]', 1],
+	[1e-200, sqrt, '10*-300.m2/s3', 1e-100],
+	[1e200, sqrt, '10*300.m2/s3', 1e100],
+	[1e-100, '10*-300.m2/s3', sqrt, 1e-200],
+	[1e100, '10*300.m2/s3', sqrt, 1e200],
+	[4e-101, '10*-301.m2/s3', sqrt, 2e-201],
+	[2, '10*-200.[m/s2/Hz^(1/2)]', '10*-400.m2/s3', 4]
 ] as const) {
 	const rust = spawnSync(executable, ['convert', String(x), from, to], { encoding: 'utf8' });
 	assert.equal(rust.status, 0, rust.stderr);
@@ -65,11 +81,20 @@ for (const [x, from, to, expected] of [
 		assert.ok(Math.abs(result / expected - 1) < 1e-12, `${x} ${from} -> ${to}: ${result}`);
 	}
 }
-const sqrt = '[m/s2/Hz^(1/2)]';
+assert.equal(ucum.convert(-1e-100, '10*-300.m2/s3', sqrt).ok, false);
+assert.equal(ucum.convert(-1e-100, '10*-300.[m/s2/Hz^(1/2)]', 'm2/s3').ok, false);
 assert.equal(ucum.convert(-1, sqrt, sqrt).ok, false);
 
 // The two round differently in the last digits, so compare with a tolerance.
-// Offsets such as 273.15 K can cancel, so near zero it is absolute.
+// Keep the comparison relative even for tiny results. Allow an absolute
+// tolerance only for exact cancellation at a temperature offset.
+function agrees(actual: number, expected: number, from: string, to: string) {
+	const offset = expected === 0 && [from, to].some((u) => ['Cel', '[degF]', '[degRe]'].includes(u));
+	const tolerance = offset ? 1e-13 : 1e-11 * Math.abs(expected);
+	return Math.abs(actual - expected) <= tolerance;
+}
+assert.equal(agrees(0, 6e-27, '[e]', 'Y[e]'), false);
+assert.equal(agrees(1e-14, 0, 'K', 'Cel'), true);
 for (const c of fake<{ value: number; from: string; to: string; result: number }>(
 	'conversion',
 	'--special',
@@ -78,9 +103,8 @@ for (const c of fake<{ value: number; from: string; to: string; result: number }
 	const res = ucum.convert(c.value, c.from, c.to);
 	const label = `${c.value} ${c.from} -> ${c.to}`;
 	assert.equal(res.ok, true, `${label}: ${res.error ?? ''}`);
-	const tolerance = 1e-11 * Math.max(Math.abs(c.result), 1e-2);
 	assert.ok(
-		Math.abs(res.value! - c.result) <= tolerance,
+		agrees(res.value!, c.result, c.from, c.to),
 		`${label}: site ${res.value}, crate ${c.result}`
 	);
 }

@@ -24,7 +24,7 @@ fi
 [ "$#" -gt 0 ] || set -- aarch64-apple-darwin x86_64-apple-darwin \
     aarch64-unknown-linux-musl x86_64-unknown-linux-musl
 
-version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+version=$(bin/workspace-version)
 out=target/dist
 mkdir -p "$out"
 

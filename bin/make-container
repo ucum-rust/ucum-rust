@@ -125,7 +125,7 @@ if ! command -v podman >/dev/null 2>&1; then
     exit 1
 fi
 
-version=$(sed -n '/^\[workspace\.package\]/,/^$/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+version=$(bin/workspace-version)
 containerfile_sha=$(sha256_file "$root/Containerfile")
 cargo_lock_sha=$(sha256_file "$root/Cargo.lock")
 essence_sha=$(sha256_file "$root/ucum-core/data/ucum-essence.xml")
