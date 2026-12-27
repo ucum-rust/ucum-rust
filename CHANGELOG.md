@@ -7,6 +7,8 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.4.5] — 2026-12-27
+
 ### Added
 - Containerization with rootless Podman (`spec/containerization-with-podman/index.md`,
   `docs/container.md`):
