@@ -59,9 +59,9 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/ucum-cargo-dist.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 mkdir -p "$work/out" "$work/unpack" "$work/cargo-target"
 
-# Generate installers and manifest offline.
-CARGO_NET_OFFLINE=true dist build --artifacts=global --tag="$tag"
-CARGO_NET_OFFLINE=true dist manifest --artifacts=all --tag="$tag" --output-format=json --no-local-paths \
+# Generate installers and manifest (set CARGO_NET_OFFLINE=true when offline).
+dist build --artifacts=global --tag="$tag"
+dist manifest --artifacts=all --tag="$tag" --output-format=json --no-local-paths \
     > "$work/out/dist-manifest.json"
 
 for installer in ucum-cli-installer.sh ucum-cli-installer.ps1; do

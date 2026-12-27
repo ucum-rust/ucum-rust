@@ -44,7 +44,7 @@ jobs:
       - name: Install pinned cargo-dist and verify plan
         run: |
           bin/install-cargo-dist "$RUNNER_TEMP/cargo-dist-bin"
-          CARGO_NET_OFFLINE=true "$RUNNER_TEMP/cargo-dist-bin/dist" plan
+          "$RUNNER_TEMP/cargo-dist-bin/dist" plan
 
       - name: Download release archives and build cargo-dist outputs
         env:
