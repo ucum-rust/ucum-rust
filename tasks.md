@@ -30,3 +30,8 @@ The letters match the [26 December audit](docs/audits/2026-12-26.md). The histor
 - [x] Add the missing subcommand help examples or narrow the CLI README claim.
 - [x] Use the union of changed paths from all pushed refs when selecting local checks.
 - [x] Fail site example generation on unexpected statuses, signals and failed display commands.
+
+## WinGet 0.4.5
+
+- [ ] Resolve GitHub's `CreatePullRequest` permission error and [submit the prepared branch](https://github.com/microsoft/winget-pkgs/compare/master...joelparkerhenderson:ucum-rust.ucum-0.4.5?expand=1) to Microsoft. No pull request was created for 0.4.5. Commit `6021eb5` contains only the three manifests from the [passing Windows release checks](https://github.com/ucum-rust/ucum-rust/actions/runs/52037194689). Both ZIP checksums matched.
+- [ ] After Microsoft accepts the submission and updates the catalog, run `winget install --exact --id ucum-rust.ucum --version 0.4.5 --source winget` on a clean Windows machine and check `ucum --version`.
