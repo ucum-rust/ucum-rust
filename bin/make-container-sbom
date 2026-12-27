@@ -270,7 +270,7 @@ printf '%s\n' "$crates" | while IFS=' ' read -r name version rest; do
     if [ "$is_workspace" -eq 1 ]; then
         printf '      "licenses": [{"expression": "%s"}]\n' "$(json_escape "$workspace_license")"
     else
-        checksum=$(printf '%s\n' "$checksums" | awk -F'|' -v n="$name" -v v="$ver" '$1==n && $2==v {print $3; exit}')
+        checksum=$(printf '%s\n' "$checksums" | awk -F'|' -v n="$name" -v v="$ver" '!found && $1==n && $2==v {print $3; found=1}')
         printf '      "licenses": [{"license": {"id": "MIT"}}]'
         if [ -n "$checksum" ]; then
             printf ',\n      "hashes": [{"alg": "SHA-256", "content": "%s"}]\n' "$checksum"

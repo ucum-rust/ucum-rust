@@ -7,6 +7,10 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Fixed
+- The SBOM checksum lookup consumes its full input to avoid intermittent
+  broken-pipe diagnostics on macOS. The generated inventories are unchanged.
+
 ## [0.4.5] — 2026-12-27
 
 ### Added
