@@ -55,12 +55,12 @@ updated.
 | --- | --- | --- | --- |
 | Builder base image | `registry.fedoraproject.org/fedora:45@sha256:e8f557c53f9cf21c1d1ee7a48630a1ab719ce43e3d3685b3c09ece33954eae8e` | Multi-arch build stage (`linux/amd64`, `linux/arm64`) | Point `BUILDER_IMAGE*` to a self-hosted mirror or a signed `mmdebstrap` Debian rootfs (see below) |
 | Builder RPMs | `gcc`, `binutils` from Fedora signed repos | Host proc-macro linking (`clap_derive`) and `readelf` static-linkage verification | Cached in `target/container-cache/rpms/` via `bin/make-container --prepare-cache`; replaceable with any Fedora mirror |
-| Rust toolchain (`1.100.1`) | `https://static.rust-lang.org/dist/*.tar.xz` (8 SHA-256 pins in `container/pins.env`) | Compiling static `*-unknown-linux-musl` binaries | Cached in `target/container-cache/rust/` or replaced by distro `rustc`/`cargo` packages |
+| Rust toolchain (`1.101.0`) | `https://static.rust-lang.org/dist/*.tar.xz` (8 SHA-256 pins in `container/pins.env`) | Compiling static `*-unknown-linux-musl` binaries | Cached in `target/container-cache/rust/` or replaced by distro `rustc`/`cargo` packages |
 | Cargo dependencies | `Cargo.lock` (`crates.io`) | `clap` and transitive crates for `ucum-cli` (`ucum-core` has zero runtime dependencies) | Vendored via `cargo vendor --locked --versioned-dirs` into `target/container-cache/vendor/` |
 | Vulnerability scanner | `trivy` (`bin/install-trivy`, SHA-256 pinned in `container/pins.env`) | Image, SBOM, and `Cargo.lock` scanning | Replace with `cargo-audit` / RustSec or Grype |
 | Vulnerability DB | `ghcr.io/aquasecurity/trivy-db:2`, fallback `public.ecr.aws/aquasecurity/trivy-db:2` | Advisory database for Trivy | **Flagged upstream default:** Trivy defaults to Google's `mirror.gcr.io`; `bin/scan-container` always passes `--db-repository` to bypass it. Mirror the OCI DB to a self-hosted `zot` registry for full independence |
 | Signing & verification | `ssh-keygen -Y` (Ed25519) | Independent digest, provenance, and checksum signing (`ucum-container@ucum-rust.github.io` namespace) | Replace with any independently keyed OpenSSH/minisign/sigstore verifier |
-| Local / primary OCI registry | `ghcr.io/project-zot/zot:v2.1.20@sha256:542e25be4d32e7879c0cfad93492a93c81b1e059cbd2d30d485d4bd567318234` | Replaceable self-hosted OCI Distribution Spec v1.1 registry | Substitute any OCI-compliant registry (Harbor, Distribution, Forgejo, GitLab) via `--registry` |
+| Local / primary OCI registry | `ghcr.io/project-zot/zot:v2.1.24@sha256:d8e106547699efc16c0267d7ff29efd7b17d93ecfc8c3b4d76437c2a690d9030` | Replaceable self-hosted OCI Distribution Spec v1.1 registry | Substitute any OCI-compliant registry (Harbor, Distribution, Forgejo, GitLab) via `--registry` |
 | CI orchestration | POSIX `sh` scripts in `bin/` | Build, verify, scan, publish, independence tests | Runs unchanged on GitHub Actions, GitLab CI, Codefloe/Forgejo, Woodpecker, or local runners |
 
 ### Minimal shared-base alternative

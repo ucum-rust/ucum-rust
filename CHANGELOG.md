@@ -15,8 +15,8 @@ that a minor bump may break the API.
     non-root user `65532:65532` with exec-form `ENTRYPOINT ["/usr/bin/ucum"]`,
     embedded licenses, third-party notices, and a CycloneDX 1.5 SBOM.
   - Zero Docker / zero Google supply chain pinned by SHA-256 in
-    `container/pins.env` (`registry.fedoraproject.org/fedora:45`, Rust 1.100.1
-    tarballs, `ghcr.io/project-zot/zot:v2.1.20`), enforced by
+    `container/pins.env` (`registry.fedoraproject.org/fedora:45`, Rust 1.101.0
+    tarballs, `ghcr.io/project-zot/zot:v2.1.24`), enforced by
     `container/registries.conf` and `.containerignore`.
   - Scripts and `Makefile` targets: `bin/make-container` (online, cache prep,
     `--offline`, `--tag-prefix`, and `SOURCE_DATE_EPOCH` reproducible
@@ -47,6 +47,12 @@ that a minor bump may break the API.
     `cargo` is unavailable), empty cache build-context fallback, and rootless
     cgroup v2 controller delegation handling in `bin/verify-container`,
     `bin/publish-container`, and container CI workflows.
+
+### Changed
+- The minimum supported Rust version is now 1.99, two releases behind
+  Rust 1.101. Updated the Cargo lockfile and container toolchain pins.
+- Updated the website to pnpm 12, TypeScript 7, Vite 8.4.6 and the latest
+  Lily Design System components.
 
 ### Fixed
 - Rust and the website preserve representable results when extreme scales

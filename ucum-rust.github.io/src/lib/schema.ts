@@ -61,9 +61,9 @@ export function homeJsonLd(opts: { locale: Locale; rooted: boolean; description:
 				programmingLanguage: {
 					'@type': 'ComputerLanguage',
 					name: 'Rust',
-					version: '1.98'
+					version: '1.99'
 				},
-				runtimePlatform: 'Rust edition 2024 (MSRV 1.98)',
+				runtimePlatform: 'Rust edition 2024 (MSRV 1.99)',
 				applicationCategory: 'DeveloperApplication',
 				operatingSystem: 'Linux, macOS, Windows',
 				isAccessibleForFree: true,
@@ -99,7 +99,7 @@ export function homeJsonLd(opts: { locale: Locale; rooted: boolean; description:
 						name: 'What are the dependencies, safety guarantees, and MSRV of ucum-rust?',
 						acceptedAnswer: {
 							'@type': 'Answer',
-							text: 'ucum-rust has zero runtime dependencies (criterion is the sole dev-dependency, used only for benchmarks), enforces #![forbid(unsafe_code)], denies panic-prone constructs via Clippy, returns typed ucum::Error diagnostics with byte positions, and targets Rust MSRV 1.98 (edition 2024).'
+							text: 'ucum-rust has zero runtime dependencies (criterion is the sole dev-dependency, used only for benchmarks), enforces #![forbid(unsafe_code)], denies panic-prone constructs via Clippy, returns typed ucum::Error diagnostics with byte positions, and targets Rust MSRV 1.99 (edition 2024).'
 						}
 					},
 					{

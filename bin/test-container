@@ -452,10 +452,10 @@ done
 
 echo ""
 echo "=== Step 4: Write independence report ==="
-python3 - "$report_items" "$out_dir/independence-report.json" "$out_dir/independence-report.md" "$version" "$archs" "$podman_ver" "$rootless" <<'PY'
+python3 - "$report_items" "$out_dir/independence-report.json" "$out_dir/independence-report.md" "$version" "$archs" "$podman_ver" "$rootless" "$ZOT_IMAGE_REPO:$ZOT_IMAGE_TAG" <<'PY'
 import datetime, json, sys
 
-items_path, json_out, md_out, version, archs, podman_ver, rootless = sys.argv[1:]
+items_path, json_out, md_out, version, archs, podman_ver, rootless, zot_image = sys.argv[1:]
 items = [json.loads(line) for line in open(items_path, "r", encoding="utf-8") if line.strip()]
 now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -464,7 +464,7 @@ remaining_deps = [
     {"dependency": "static.rust-lang.org/dist", "role": "Pinned Rust toolchain tarballs (verified by SHA-256)", "replacement": "Local target/container-cache/rust/ or distro rustc/cargo"},
     {"dependency": "crates.io (Cargo.lock)", "role": "clap transitive dependencies for ucum-cli", "replacement": "Vendored crates via cargo vendor (target/container-cache/vendor/)"},
     {"dependency": "ghcr.io/aquasecurity/trivy-db:2", "role": "Vulnerability DB (overrides Trivy's Google mirror.gcr.io default)", "replacement": "public.ecr.aws/aquasecurity/trivy-db:2 or self-hosted OCI mirror + cargo-audit"},
-    {"dependency": "ghcr.io/project-zot/zot:v2.1.20", "role": "Optional self-hosted OCI registry test image", "replacement": "Any OCI Distribution Spec v1.1 registry"},
+    {"dependency": zot_image, "role": "Optional self-hosted OCI registry test image", "replacement": "Any OCI Distribution Spec v1.1 registry"},
 ]
 
 report = {

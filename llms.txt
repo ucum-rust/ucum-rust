@@ -17,7 +17,7 @@ Key facts:
 - A leading `/` inverts only the next component: `/s.m` is `m/s`.
 - Arbitrary units are each their own dimension: `[iU]` never converts to `[CFU]`.
 - Install the library with `cargo add ucum`. Install the `ucum` command with `cargo install ucum-cli`, or without Rust: `brew install ucum-rust/tap/ucum` (macOS, Linux; use this full name) or `winget install ucum` (Windows, coming soon: it works once Microsoft accepts the package `ucum-rust.ucum`). Prebuilt archives and Debian packages, for x64 and Arm, are in the [GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).
-- MSRV: Rust 1.98 (edition 2024).
+- MSRV: Rust 1.99 (edition 2024).
 
 ## Docs
 

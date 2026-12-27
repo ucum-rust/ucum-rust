@@ -110,15 +110,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Rust 1.98 (N-2)
-        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
-        with:
-          toolchain: "1.98"
-
-      - name: Install Rust 1.99 (N-1)
+      - name: Install Rust 1.99 (N-2)
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: "1.99"
+
+      - name: Install Rust 1.100 (N-1)
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.100"
 
       - name: Check and test on N-2 and N-1
         run: make ci-minimum-supported-rust-version
