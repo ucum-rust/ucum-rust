@@ -83,6 +83,7 @@ bin_src=$(find "$work" -type f -name dist | head -n 1)
 mkdir -p "$dest"
 cp "$bin_src" "$dest/dist"
 chmod 755 "$dest/dist"
+ln -sf dist "$dest/cargo-dist"
 
 installed=$("$dest/dist" --version)
 [ "$installed" = "cargo-dist $CARGO_DIST_VERSION" ] || {
