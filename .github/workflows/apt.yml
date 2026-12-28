@@ -12,6 +12,7 @@ on:
     paths:
       [
         "bin/cargo-dist-apt",
+        "bin/install-cargo-dist",
         "dist-workspace.toml",
         "ucum-cli/Cargo.toml",
         "ucum-cli/THIRD-PARTY-NOTICES.md",
@@ -21,6 +22,7 @@ on:
     paths:
       [
         "bin/cargo-dist-apt",
+        "bin/install-cargo-dist",
         "dist-workspace.toml",
         "ucum-cli/Cargo.toml",
         "ucum-cli/THIRD-PARTY-NOTICES.md",
