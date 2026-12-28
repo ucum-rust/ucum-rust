@@ -25,6 +25,3 @@ vite.config.ts.timestamp-*
 # Generated from the ucum-rust crate by scripts/gen-units.js
 src/lib/generated/
 .monorepo/
-
-# Release .deb files are fetched and SHA-256-verified at deploy time by scripts/stage-apt.sh
-/static/apt/*.deb

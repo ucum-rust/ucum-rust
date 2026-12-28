@@ -10,20 +10,21 @@ that a minor bump may break the API.
 ### Added
 - Signed Debian and Ubuntu `apt` repository served at
   `https://ucum-rust.github.io/apt` (`amd64` and `arm64`, OpenPGP signing key
-  `82BF111F447042D14B08AF68D2724C1A0E3153FD`):
-  - Commits only the signed metadata and minimal binary public key under
-    `ucum-rust.github.io/static/apt/`; `ucum-rust.github.io/scripts/stage-apt.sh`
-    verifies key fingerprint, signatures (`InRelease`, `Release.gpg`), and
-    downloads + SHA-256-verifies the released `.deb` packages at GitHub Pages
-    build time.
-  - Updated `bin/make-apt-repo` (SHA-512 clearsign/detach-sign, minimal key
-    export, self-verification, no committed `.deb`s) and `Makefile`
-    (`make apt-repo`).
-  - Added `.github/workflows/apt.yml` (loopback `apt-get install` on `amd64`
-    and `arm64` Ubuntu, live `workflow_dispatch` test, and script tamper
-    rejection checks), `tests/apt/mod.rs`, and `bin/ci-local` verification.
-  - Documented `apt` installation in the READMEs, homepage, all 78 localized
-    READMEs, `spec/09-cli.md`, `llms.txt`, `llms.json`, and agent skills.
+  `82BF111F447042D14B08AF68D2724C1A0E3153FD`), published to `ucum-rust/apt`
+  via `bin/cargo-dist-apt`:
+  - Vendored `bin/cargo-dist-apt` from
+    `publicprojects-io/cargo-dist-apt` verbatim, configured
+    `[package.metadata.deb]` (`Package: ucum`, `Depends: libc6`, full UCUM and
+    third-party notices) in `ucum-cli/Cargo.toml`, added
+    `ucum-cli/THIRD-PARTY-NOTICES.md`, added `linux-gnu` targets to
+    `dist-workspace.toml`, and wired `make apt-repo` to `bin/cargo-dist-apt`.
+  - Updated `.github/workflows/apt.yml` (builds and signs into a temporary
+    bare repository, installs via DEB822 `.sources` on `amd64` and `arm64`
+    Ubuntu, plus live `workflow_dispatch`), `tests/apt/mod.rs`, and
+    `tests/cargo_dist/mod.rs`.
+  - Documented DEB822 `apt` installation (`ucum-cli.asc` +
+    `ucum-cli.sources`) in the READMEs, homepage, all 78 localized READMEs,
+    `spec/09-cli.md`, `llms.txt`, `llms.json`, and agent skills.
 - `cargo-dist` (`0.33.1`) packaging and prebuilt installers
   (`ucum-cli-installer.sh`, `ucum-cli-installer.ps1`, `dist-manifest.json`,
   `sha256.sum`, and `ucum-cli-<triple>` archives across all six release

@@ -1,7 +1,7 @@
 [workspace]
 members = ["cargo:."]
 
-# Configuration for `cargo dist` (`dist plan`, `make cargo-dist`).
+# Configuration for `cargo dist` and `bin/cargo-dist-apt`.
 # `.github/workflows/release.yml` is maintained directly so releases also build,
 # verify, and scan Debian packages and rootless Podman OCI container archives.
 [dist]
@@ -9,10 +9,12 @@ cargo-dist-version = "0.33.1"
 ci = "github"
 allow-dirty = ["ci"]
 installers = ["shell", "powershell"]
-include = ["LICENSES", "ucum-core/data/UCUM-LICENSE.md"]
+include = ["LICENSES", "ucum-core/data/UCUM-LICENSE.md", "ucum-cli/THIRD-PARTY-NOTICES.md"]
 targets = [
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-musl",
     "x86_64-unknown-linux-musl",
     "aarch64-pc-windows-msvc",

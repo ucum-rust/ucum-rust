@@ -23,14 +23,22 @@ powershell -ExecutionPolicy Bypass -c "irm https://github.com/ucum-rust/ucum-rus
 ```
 
 On Debian or Ubuntu (`amd64` and `arm64`), install from the signed apt
-repository (OpenPGP key `82BF111F447042D14B08AF68D2724C1A0E3153FD`):
+repository (built with `bin/cargo-dist-apt`, OpenPGP key
+`82BF111F447042D14B08AF68D2724C1A0E3153FD`):
 
 ```sh
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://ucum-rust.github.io/apt/ucum-rust.gpg -o /etc/apt/keyrings/ucum-rust.gpg
-sudo chmod a+r /etc/apt/keyrings/ucum-rust.gpg
-echo "deb [signed-by=/etc/apt/keyrings/ucum-rust.gpg] https://ucum-rust.github.io/apt ./" | sudo tee /etc/apt/sources.list.d/ucum-rust.list >/dev/null
-sudo apt-get update && sudo apt-get install ucum
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://ucum-rust.github.io/apt/ucum-cli.asc | sudo tee /etc/apt/keyrings/ucum-cli.asc >/dev/null
+sudo chmod 644 /etc/apt/keyrings/ucum-cli.asc
+
+cat <<SOURCES | sudo tee /etc/apt/sources.list.d/ucum-cli.sources >/dev/null
+Types: deb
+URIs: https://ucum-rust.github.io/apt
+Suites: ./
+Signed-By: /etc/apt/keyrings/ucum-cli.asc
+SOURCES
+
+sudo apt update && sudo apt install ucum
 ```
 
 Homebrew, `apt`, `cargo-dist`, and winget install a prebuilt program, for Arm

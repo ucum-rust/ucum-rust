@@ -18,7 +18,7 @@ function walk(dir, out = []) {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) {
-			if (!['_app', 'apt', 'themes'].includes(entry.name)) walk(path, out);
+			if (!['_app', 'themes'].includes(entry.name)) walk(path, out);
 		} else if (entry.name === 'index.html') {
 			out.push(path);
 		}

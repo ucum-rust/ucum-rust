@@ -224,7 +224,7 @@ fi
 
 run_docs_links() {
     # 1. Shell syntax checks for scripts and hooks.
-    for f in "$root"/bin/* "$root"/.githooks/* "$root"/ucum-rust.github.io/scripts/*.sh; do
+    for f in "$root"/bin/* "$root"/.githooks/*; do
         [ -f "$f" ] || continue
         first_line=""
         IFS= read -r first_line <"$f" || true
@@ -238,11 +238,6 @@ run_docs_links() {
     # 2. Container static checks (if present).
     if [ -f "$root/Containerfile" ]; then
         sh "$root/bin/test-container" --static || return $?
-    fi
-
-    # 2b. Signed apt repository metadata checks (if present).
-    if [ -d "$root/ucum-rust.github.io/static/apt" ]; then
-        sh "$root/ucum-rust.github.io/scripts/stage-apt.sh" --verify-only "$root/ucum-rust.github.io/static/apt" || return $?
     fi
 
     # 3. JSON, relative markdown links, and locale link checks (if python3 is available).

@@ -19,7 +19,7 @@
     "library": "cargo add ucum",
     "cli": "cargo install ucum-cli",
     "cli_homebrew": "brew install ucum-rust/tap/ucum",
-    "cli_apt": "https://ucum-rust.github.io/apt (signed-by 82BF111F447042D14B08AF68D2724C1A0E3153FD): sudo apt-get install ucum",
+    "cli_apt": "https://ucum-rust.github.io/apt (ucum-rust/apt, cargo-dist-apt, signed-by 82BF111F447042D14B08AF68D2724C1A0E3153FD): sudo apt install ucum",
     "cli_cargo_dist_sh": "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh",
     "cli_cargo_dist_powershell": "powershell -ExecutionPolicy Bypass -c \"irm https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.ps1 | iex\"",
     "cli_winget": "winget install ucum (coming soon)",

@@ -1,6 +1,7 @@
-# Tests the signed Debian/Ubuntu apt repository and its packaging scripts.
-# On push/PR, serves the checkout's metadata and verified release .deb files
-# over loopback HTTP and installs with apt-get on amd64 and arm64 Ubuntu.
+# Tests bin/cargo-dist-apt packaging, signing, and DEB822 apt installation.
+# On push/PR, runs bin/cargo-dist-apt against a temporary bare Git repository
+# with throwaway GPG and SSH signing keys, then installs ucum via apt on amd64
+# and arm64 Ubuntu over loopback HTTP.
 # To test the live published repository at https://ucum-rust.github.io/apt, run:
 #   gh workflow run apt.yml
 name: APT
@@ -10,19 +11,19 @@ on:
     branches: [main]
     paths:
       [
-        "ucum-rust.github.io/static/apt/**",
-        "ucum-rust.github.io/scripts/stage-apt.sh",
-        "bin/make-apt-repo",
-        "bin/make-deb",
+        "bin/cargo-dist-apt",
+        "dist-workspace.toml",
+        "ucum-cli/Cargo.toml",
+        "ucum-cli/THIRD-PARTY-NOTICES.md",
         ".github/workflows/apt.yml",
       ]
   pull_request:
     paths:
       [
-        "ucum-rust.github.io/static/apt/**",
-        "ucum-rust.github.io/scripts/stage-apt.sh",
-        "bin/make-apt-repo",
-        "bin/make-deb",
+        "bin/cargo-dist-apt",
+        "dist-workspace.toml",
+        "ucum-cli/Cargo.toml",
+        "ucum-cli/THIRD-PARTY-NOTICES.md",
         ".github/workflows/apt.yml",
       ]
   workflow_dispatch:
@@ -31,8 +32,88 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    name: build and sign with cargo-dist-apt
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install cargo-dist-apt prerequisites
+        run: |
+          bin/install-cargo-dist "$RUNNER_TEMP/cargo-dist-bin"
+          echo "$RUNNER_TEMP/cargo-dist-bin" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev jq
+          python3 -m pip install --break-system-packages ziglang
+          rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
+          cargo install --locked cargo-zigbuild cargo-deb
+
+      - name: Run bin/cargo-dist-apt into a temporary bare repository
+        run: |
+          bare="$RUNNER_TEMP/bare-apt.git"
+          tmp_gpg="$RUNNER_TEMP/apt-gpg"
+          tmp_gitcfg="$RUNNER_TEMP/apt-gitconfig"
+          tmp_ssh="$RUNNER_TEMP/apt-ssh-sign"
+          out="$RUNNER_TEMP/apt-out"
+          clone="$RUNNER_TEMP/apt-clone"
+          rm -rf "$bare" "$tmp_gpg" "$out" "$clone"
+          mkdir -p "$tmp_gpg"
+          chmod 700 "$tmp_gpg"
+
+          git init --bare -b main "$bare"
+          ssh-keygen -q -t ed25519 -N "" -f "$tmp_ssh"
+          cat > "$tmp_gitcfg" <<EOF
+          [user]
+              name = ucum-apt-test
+              email = test@example.com
+              signingkey = $tmp_ssh.pub
+          [gpg]
+              format = ssh
+          [commit]
+              gpgsign = true
+          EOF
+
+          GNUPGHOME="$tmp_gpg" gpg --batch --gen-key <<'EOF'
+          %no-protection
+          Key-Type: eddsa
+          Key-Curve: ed25519
+          Key-Usage: sign
+          Name-Real: ucum-apt-test
+          Expire-Date: 1d
+          %commit
+          EOF
+          test_fpr=$(GNUPGHOME="$tmp_gpg" gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+          test "${#test_fpr}" -eq 40
+
+          GNUPGHOME="$tmp_gpg" \
+            GIT_CONFIG_GLOBAL="$tmp_gitcfg" \
+            GIT_CONFIG_SYSTEM=/dev/null \
+            REPO_URL="$bare" \
+            PAGES_URL="http://127.0.0.1:8000" \
+            APT_DIR="$out" \
+            bin/cargo-dist-apt --gpg-key-id "$test_fpr"
+
+          git clone "$bare" "$clone"
+          for file in InRelease Release Release.gpg ucum-cli.asc Packages Packages.gz index.html README.md; do
+            test -s "$clone/$file"
+          done
+          ls "$clone"/ucum-cli_*_amd64.deb "$clone"/ucum-cli_*_arm64.deb
+          rm -rf "$clone/.git"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apt-repo-test
+          path: ${{ runner.temp }}/apt-clone/
+          if-no-files-found: error
+
   install:
     name: install and test (${{ matrix.os }})
+    needs: [build]
+    if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || needs.build.result == 'success') }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,12 +125,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Stage and serve this checkout's apt repository
+      - name: Download staged APT repository artifact
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apt-repo-test
+          path: /tmp/apt-repo
+
+      - name: Serve staged APT repository over loopback HTTP
         if: github.event_name != 'workflow_dispatch'
         run: |
-          rm -rf /tmp/apt-repo
-          cp -R ucum-rust.github.io/static/apt /tmp/apt-repo
-          sh ucum-rust.github.io/scripts/stage-apt.sh /tmp/apt-repo
           python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/apt-repo >/tmp/apt-http.log 2>&1 &
           echo $! >/tmp/apt-http.pid
           for _ in $(seq 1 30); do
@@ -62,23 +147,33 @@ jobs:
           echo "error: local apt HTTP server did not start" >&2
           exit 1
 
-      - name: Configure apt source (checkout)
+      - name: Configure DEB822 apt source (staged)
         if: github.event_name != 'workflow_dispatch'
         run: |
-          sudo install -m 0755 -d /etc/apt/keyrings
-          sudo curl -fsSL http://127.0.0.1:8000/ucum-rust.gpg -o /etc/apt/keyrings/ucum-rust.gpg
-          sudo chmod a+r /etc/apt/keyrings/ucum-rust.gpg
-          echo "deb [signed-by=/etc/apt/keyrings/ucum-rust.gpg] http://127.0.0.1:8000 ./" | sudo tee /etc/apt/sources.list.d/ucum-rust.list >/dev/null
+          sudo install -d -m 0755 /etc/apt/keyrings
+          curl -fsSL http://127.0.0.1:8000/ucum-cli.asc | sudo tee /etc/apt/keyrings/ucum-cli.asc >/dev/null
+          sudo chmod 644 /etc/apt/keyrings/ucum-cli.asc
+          cat <<SOURCES | sudo tee /etc/apt/sources.list.d/ucum-cli.sources >/dev/null
+          Types: deb
+          URIs: http://127.0.0.1:8000
+          Suites: ./
+          Signed-By: /etc/apt/keyrings/ucum-cli.asc
+          SOURCES
 
-      - name: Configure apt source (live)
+      - name: Configure DEB822 apt source (live)
         if: github.event_name == 'workflow_dispatch'
         run: |
-          sudo install -m 0755 -d /etc/apt/keyrings
-          sudo curl -fsSL https://ucum-rust.github.io/apt/ucum-rust.gpg -o /etc/apt/keyrings/ucum-rust.gpg
-          sudo chmod a+r /etc/apt/keyrings/ucum-rust.gpg
-          echo "deb [signed-by=/etc/apt/keyrings/ucum-rust.gpg] https://ucum-rust.github.io/apt ./" | sudo tee /etc/apt/sources.list.d/ucum-rust.list >/dev/null
+          sudo install -d -m 0755 /etc/apt/keyrings
+          curl -fsSL https://ucum-rust.github.io/apt/ucum-cli.asc | sudo tee /etc/apt/keyrings/ucum-cli.asc >/dev/null
+          sudo chmod 644 /etc/apt/keyrings/ucum-cli.asc
+          cat <<SOURCES | sudo tee /etc/apt/sources.list.d/ucum-cli.sources >/dev/null
+          Types: deb
+          URIs: https://ucum-rust.github.io/apt
+          Suites: ./
+          Signed-By: /etc/apt/keyrings/ucum-cli.asc
+          SOURCES
 
-      - name: Install ucum with apt-get
+      - name: Install ucum with apt
         run: |
           sudo apt-get update
           sudo apt-get install -y ucum
@@ -94,72 +189,13 @@ jobs:
             *) echo "unexpected version: $got (expected $want)" >&2; exit 1 ;;
           esac
           test "$(ucum convert 1 '[in_i]' cm)" = 2.54
-          for file in copyright THIRD-PARTY-NOTICES.md LICENSE-APACHE LICENSE-MIT LICENSES; do
+          for file in UCUM-LICENSE.md THIRD-PARTY-NOTICES.md LICENSE.md LICENSE-APACHE LICENSE-MIT LICENSES copyright; do
             test -e "/usr/share/doc/ucum/$file"
           done
-          grep -q "UCUM License" /usr/share/doc/ucum/copyright
 
       - name: Stop local apt HTTP server
         if: always() && github.event_name != 'workflow_dispatch'
         run: |
           if [ -f /tmp/apt-http.pid ]; then
             kill "$(cat /tmp/apt-http.pid)" 2>/dev/null || true
-          fi
-
-  scripts:
-    name: test packaging and verification scripts
-    if: github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Add Rust musl targets
-        run: rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
-
-      - name: Build Debian packages
-        run: bin/make-deb
-
-      - name: Test signing, verification, and tamper rejection
-        run: |
-          if ! command -v dpkg-scanpackages >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends dpkg-dev
-          fi
-          tmp_gpg=$(mktemp -d)
-          tmp_bad=$(mktemp -d)
-          trap 'rm -rf "$tmp_gpg" "$tmp_bad" /tmp/test-apt' EXIT
-          chmod 700 "$tmp_gpg"
-
-          GNUPGHOME="$tmp_gpg" gpg --batch --gen-key <<'EOF'
-          %no-protection
-          Key-Type: eddsa
-          Key-Curve: ed25519
-          Key-Usage: sign
-          Name-Real: ucum-apt-test
-          Expire-Date: 1d
-          %commit
-          EOF
-          test_fpr=$(GNUPGHOME="$tmp_gpg" gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
-          test "${#test_fpr}" -eq 40
-
-          GNUPGHOME="$tmp_gpg" APT_SIGNING_KEY="$test_fpr" bin/make-apt-repo target/debian /tmp/test-apt
-          APT_EXPECTED_FPR="$test_fpr" sh ucum-rust.github.io/scripts/stage-apt.sh /tmp/test-apt --debs-dir target/debian
-
-          # Wrong expected fingerprint must fail.
-          if APT_EXPECTED_FPR=0000000000000000000000000000000000000000 \
-              sh ucum-rust.github.io/scripts/stage-apt.sh --verify-only /tmp/test-apt; then
-            echo "error: wrong fingerprint unexpectedly passed" >&2
-            exit 1
-          fi
-
-          # Tampered .deb must fail.
-          cp target/debian/*.deb "$tmp_bad/"
-          printf 'x' >> "$tmp_bad"/ucum_*_amd64.deb
-          if APT_EXPECTED_FPR="$test_fpr" \
-              sh ucum-rust.github.io/scripts/stage-apt.sh /tmp/test-apt --debs-dir "$tmp_bad"; then
-            echo "error: tampered deb unexpectedly passed" >&2
-            exit 1
           fi

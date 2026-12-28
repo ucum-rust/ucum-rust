@@ -64,19 +64,17 @@ publish:
 		"$$(git subtree split -q --prefix=$(PAGES_PREFIX))":refs/heads/main \
 		--force-with-lease
 
-# Debian packages of the ucum command (amd64 and arm64), and a signed apt
-# repository of the published release's packages in ucum-rust.github.io/static/apt/.
+# Build Linux packages with cargo-dist + cargo-deb, sign the multi-version
+# APT repository, and push it to git@github.com:ucum-rust/apt.git.
 APT_SIGNING_KEY ?= 82BF111F447042D14B08AF68D2724C1A0E3153FD
 
 deb:
 	bin/make-deb
 
 apt-repo:
-	rm -rf target/release-debs && mkdir -p target/release-debs
-	tag="v$$(bin/workspace-version)" && gh release download "$$tag" \
-		--repo ucum-rust/ucum-rust \
-		--pattern '*.deb' --dir target/release-debs
-	APT_SIGNING_KEY="$(APT_SIGNING_KEY)" bin/make-apt-repo target/release-debs $(PAGES_PREFIX)/static/apt
+	rm -rf target/apt
+	. bin/ci-rust-env.sh && PATH="$$HOME/.cargo/bin:$$PATH" \
+		bin/cargo-dist-apt --gpg-key-id "$(APT_SIGNING_KEY)"
 
 # Release archives of the ucum command, as .github/workflows/release.yml builds.
 dist:

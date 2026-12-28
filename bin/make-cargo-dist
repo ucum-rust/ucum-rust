@@ -31,11 +31,29 @@ out_dir_abs=$(cd "$out_dir" && pwd)
 version=$(bin/workspace-version)
 tag="v$version"
 
-unix_triples="aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-musl x86_64-unknown-linux-musl"
+unix_triples="aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu aarch64-unknown-linux-musl x86_64-unknown-linux-musl"
 win_triples="aarch64-pc-windows-msvc x86_64-pc-windows-msvc"
 
+archive_for_unix() {
+    triple=$1
+    if [ -s "$in_dir_abs/ucum-$version-$triple.tar.gz" ]; then
+        printf '%s\n' "$triple"
+        return 0
+    fi
+    case "$triple" in
+        *-unknown-linux-gnu)
+            fallback="${triple%-gnu}-musl"
+            if [ -s "$in_dir_abs/ucum-$version-$fallback.tar.gz" ]; then
+                printf '%s\n' "$fallback"
+                return 0
+            fi
+            ;;
+    esac
+    return 1
+}
+
 for triple in $unix_triples; do
-    [ -s "$in_dir_abs/ucum-$version-$triple.tar.gz" ] || {
+    archive_for_unix "$triple" >/dev/null || {
         echo "error: missing archive: $in_dir_abs/ucum-$version-$triple.tar.gz" >&2
         exit 1
     }
@@ -75,11 +93,12 @@ chmod 644 "$work/out/ucum-cli-installer.ps1" "$work/out/dist-manifest.json"
 # Repack Unix .tar.gz archives with top-level directory `ucum-cli-<triple>/`
 # (ucum-cli-installer.sh unpacks with `tar xf ... --strip-components 1`).
 for triple in $unix_triples; do
-    src_archive="$in_dir_abs/ucum-$version-$triple.tar.gz"
+    src_triple=$(archive_for_unix "$triple")
+    src_archive="$in_dir_abs/ucum-$version-$src_triple.tar.gz"
     stage="$work/unpack/$triple"
     mkdir -p "$stage"
     tar -xzf "$src_archive" -C "$stage"
-    old_dir="$stage/ucum-$version-$triple"
+    old_dir="$stage/ucum-$version-$src_triple"
     new_dir="$stage/ucum-cli-$triple"
     [ -d "$old_dir" ] || { echo "error: expected $old_dir inside $src_archive" >&2; exit 1; }
     mv "$old_dir" "$new_dir"

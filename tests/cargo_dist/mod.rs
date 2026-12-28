@@ -24,10 +24,13 @@ fn dist_workspace_and_cargo_toml_are_configured() {
     assert!(dist_cfg.contains("allow-dirty = [\"ci\"]"));
     assert!(dist_cfg.contains("installers = [\"shell\", \"powershell\"]"));
     assert!(dist_cfg.contains("UCUM-LICENSE.md"));
+    assert!(dist_cfg.contains("THIRD-PARTY-NOTICES.md"));
     assert!(dist_cfg.contains("LICENSES"));
     for triple in [
         "aarch64-apple-darwin",
         "x86_64-apple-darwin",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-unknown-linux-gnu",
         "aarch64-unknown-linux-musl",
         "x86_64-unknown-linux-musl",
         "aarch64-pc-windows-msvc",

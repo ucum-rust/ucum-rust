@@ -30,3 +30,23 @@ clap.workspace = true
 
 [lints]
 workspace = true
+
+[package.metadata.deb]
+name = "ucum"
+section = "science"
+priority = "optional"
+depends = "libc6"
+assets = [
+    ["target/release/ucum", "usr/bin/", "755"],
+    ["../ucum-core/data/UCUM-LICENSE.md", "usr/share/doc/ucum/UCUM-LICENSE.md", "644"],
+    ["THIRD-PARTY-NOTICES.md", "usr/share/doc/ucum/THIRD-PARTY-NOTICES.md", "644"],
+    ["LICENSE.md", "usr/share/doc/ucum/LICENSE.md", "644"],
+    ["LICENSE-APACHE", "usr/share/doc/ucum/LICENSE-APACHE", "644"],
+    ["LICENSE-MIT", "usr/share/doc/ucum/LICENSE-MIT", "644"],
+    ["LICENSES/apache-2.0/index.md", "usr/share/doc/ucum/LICENSES/apache-2.0/index.md", "644"],
+    ["LICENSES/bsd-3-clause/index.md", "usr/share/doc/ucum/LICENSES/bsd-3-clause/index.md", "644"],
+    ["LICENSES/gpl-2.0-only/index.md", "usr/share/doc/ucum/LICENSES/gpl-2.0-only/index.md", "644"],
+    ["LICENSES/gpl-3.0-only/index.md", "usr/share/doc/ucum/LICENSES/gpl-3.0-only/index.md", "644"],
+    ["LICENSES/mit/index.md", "usr/share/doc/ucum/LICENSES/mit/index.md", "644"],
+    ["README.md", "usr/share/doc/ucum/README.md", "644"],
+]
