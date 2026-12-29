@@ -1282,6 +1282,27 @@ fn comparison_checks_both_domains_and_uses_the_finite_direction() {
 }
 
 #[test]
+fn scaling_subnormals_preserves_their_significands() {
+    // spec/04 rules 8 and 11. The smallest subnormal is exactly 2^-1074.
+    let u = ucum().unwrap();
+    let tiny = f64::from_bits(1);
+    let expected = 4.940_656_458_412_465;
+    for sign in [-1.0, 1.0] {
+        let value = sign * tiny;
+        let direct = u.convert(value, "10*324.m", "m").unwrap();
+        assert!((direct - sign * expected).abs() < 1e-14);
+        assert_eq!(
+            u.converter("10*324.m", "m")
+                .unwrap()
+                .convert(value)
+                .unwrap(),
+            direct
+        );
+        assert_eq!(u.convert(value, "rad", "%[slope]").unwrap(), value * 100.0);
+    }
+}
+
+#[test]
 fn extreme_special_scales_preserve_range_and_domain() {
     // spec/05 rules 1-2, spec/04 rule 11
     let u = ucum().unwrap();
@@ -1290,6 +1311,14 @@ fn extreme_special_scales_preserve_range_and_domain() {
         (1.0, "10*-400.B", "10*-400.Np", std::f64::consts::LN_10),
         (1.0, "10*400.B", "10*400.Np", std::f64::consts::LN_10),
         (1.0, "10*400.B[W]", "10*400.B[kW]", 1.0),
+        (1e-100, "10*-300.rad", "10*-300.%[slope]", 1e-98),
+        (-1e-100, "10*-300.%[slope]", "10*-300.rad", -1e-102),
+        (1e-20, "10*-300.[p'diop]", "10*-300.rad", 1e-22),
+        (-1e-20, "10*-300.rad", "10*-300.[p'diop]", -1e-18),
+        (1.1e308, "K", "10.[degF]", 1.98e307),
+        (-1.6e308, "[degRe]", "10.K", -2e307),
+        (1.6e308, "[degRe]", "10.[degF]", 3.6e307),
+        (1.1e308, "Cel", "10.[degF]", 1.98e307),
         (1e-200, sqrt, "10*-300.m2/s3", 1e-100),
         (1e200, sqrt, "10*300.m2/s3", 1e100),
         (1e-100, "10*-300.m2/s3", sqrt, 1e-200),
@@ -1306,6 +1335,17 @@ fn extreme_special_scales_preserve_range_and_domain() {
             u.converter(from, to).unwrap().convert(value).unwrap(),
             result
         );
+    }
+    for (from, to) in [("K", "[degF]"), ("[degRe]", "K"), ("rad", "%[slope]")] {
+        assert!(matches!(
+            u.convert(1.6e308, from, to),
+            Err(Error::NonFinite { .. })
+        ));
+        let converter = u.converter(from, to).unwrap();
+        assert!(matches!(
+            converter.convert(1.6e308),
+            Err(Error::NonFinite { .. })
+        ));
     }
     for (from, to) in [
         ("10*-300.m2/s3", sqrt),

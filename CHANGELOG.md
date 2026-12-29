@@ -47,6 +47,10 @@ that a minor bump may break the API.
     agent skills.
 
 ### Fixed
+- Rust and browser conversions preserve significant digits when scaling
+  subnormal values. Tiny angles and slopes retain their magnitude after
+  rescaling, and large temperature conversions can return finite results
+  even when an intermediate value overflows.
 - Debian package checks compare the binary, architecture, dependencies,
   version, licenses and notices with the build inputs. Standalone packages
   now include separate copies of the UCUM and project licenses alongside

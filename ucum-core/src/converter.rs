@@ -4,6 +4,16 @@ use crate::error::Error;
 use crate::semantics::{Failure, Magnitude, Value};
 use crate::special::SpecialFunction;
 
+// A proper unit already includes its reference magnitude in its scale.
+fn temperature_reference(special: Option<(SpecialFunction, Magnitude)>) -> Option<Magnitude> {
+    use SpecialFunction::{Celsius, Fahrenheit, Reaumur};
+    match special {
+        None => Some(Magnitude::ONE),
+        Some((Celsius | Fahrenheit | Reaumur, unit)) => Some(unit),
+        _ => None,
+    }
+}
+
 /// The arithmetic between two commensurable units (spec/04 rule 7, spec/05
 /// rule 2).
 #[derive(Debug, Clone, Copy)]
@@ -118,6 +128,21 @@ impl Route {
                 inverse,
             } => {
                 let scaled = source.scale(value);
+                // At subnormal arguments tan(x) and atan(x) round to x.
+                // Apply the scales together before rounding the tiny angle.
+                if scaled.abs() < 100.0 * f64::MIN_POSITIVE
+                    && let Ok(ratio) = source.mul(inverse)
+                {
+                    match (decode, encode) {
+                        (Some((SpecialFunction::TanTimes100, _)), None) => {
+                            return ratio.combine_values(value, 100.0, true);
+                        }
+                        (None, Some((SpecialFunction::TanTimes100, _))) => {
+                            return ratio.combine_values(value, 100.0, false);
+                        }
+                        _ => {}
+                    }
+                }
                 // Keep the reference powers in log space when the canonical
                 // intermediate would overflow or underflow (spec/05 rule 2).
                 let logarithmic =
@@ -140,9 +165,30 @@ impl Route {
                 {
                     return inverse.scale((value.log10() + (source.log10() - unit.log10())) / k);
                 }
-                inverse.scale(encode.map_or(canonical, |(f, unit)| {
+                let result = encode.map_or(canonical, |(f, unit)| {
                     f.from_canonical(canonical, unit.to_f64())
-                }))
+                });
+                if !result.is_finite()
+                    && scaled.is_finite()
+                    && let Some(u) = temperature_reference(decode)
+                    && let Some(v) = temperature_reference(encode)
+                    && let Ok(ratio) = u.div(v)
+                {
+                    // Converting through kelvins or dividing by the target
+                    // reference can overflow before the final scale is applied.
+                    let shifted = decode.map_or(scaled, |(f, _)| f.to_canonical(scaled, 1.0));
+                    let relative = ratio.scale(shifted);
+                    if relative.is_finite() {
+                        return inverse.scale(
+                            encode.map_or(relative, |(f, _)| f.from_canonical(relative, 1.0)),
+                        );
+                    }
+                    // The target offset is below one ulp at this magnitude.
+                    if let Ok(scale) = ratio.mul(inverse) {
+                        return scale.scale(shifted);
+                    }
+                }
+                inverse.scale(result)
             }
         }
     }

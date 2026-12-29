@@ -37,7 +37,13 @@ fn is_one(x: f64) -> bool {
 }
 
 fn split_scientific(x: f64) -> Option<(f64, i32)> {
-    let text = format!("{x:e}");
+    // The shortest spelling of a subnormal can lose significant digits
+    // once the exponent changes (e.g. 5e-324 scaled up by 10^324).
+    let text = if x.is_subnormal() {
+        format!("{x:.16e}")
+    } else {
+        format!("{x:e}")
+    };
     let (mantissa, exponent) = text.split_once('e')?;
     Some((mantissa.parse().ok()?, exponent.parse().ok()?))
 }

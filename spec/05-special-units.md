@@ -43,6 +43,10 @@ directly. Combine logarithmic powers and scale ratios before rounding if
 an intermediate would overflow or underflow. For square-root units, check
 the input sign before scaling and combine the scale factors so only the
 final square or root needs to fit in an `f64`.
+For tiny angles, combine the scales and the factor of 100 when the
+intermediate angle would lose precision or round to zero. For temperatures
+with a finite scaled input, preserve representable results when an
+intermediate in kelvins or in the target's reference unit overflows.
 
 **Rule 3.** Anything else is `Error::SpecialUnit` with a
 `SpecialUnitMisuse`: an exponent other than 1 (`Exponent`); a special unit

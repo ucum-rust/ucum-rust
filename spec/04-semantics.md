@@ -39,7 +39,10 @@ fits in an `f64`. A conversion between proper units then rounds the ratio of
 the two mantissas, its product with the value, and the power of ten, so a
 result can differ from the correctly rounded one by a few units in the last
 place, which now and then shows in the fifteenth digit that `format_number`
-prints. `1 [in_i]` is exactly
+prints. When rescaling a subnormal input, retain its significand. For
+example, converting the smallest positive `f64` (2⁻¹⁰⁷⁴) from `10*324.m`
+to `m` gives approximately 4.940656458412465.
+`1 [in_i]` is exactly
 `2.54 cm` and `1 [ft_i]` exactly `12 [in_i]`. A result that is infinite
 or NaN is `Error::NonFinite`. A canonical magnitude must also be positive
 when expressed as an `f64`. Check this when returning a canonical form,

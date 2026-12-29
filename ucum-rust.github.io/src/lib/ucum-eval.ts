@@ -84,7 +84,8 @@ function isOneFloat(x: number): boolean {
 
 function splitScientific(x: number): [number, number] | null {
 	if (!Number.isFinite(x) || x === 0) return null;
-	const text = x.toExponential();
+	// Preserve the significand when a subnormal is scaled back into normal range.
+	const text = Math.abs(x) < 2 ** -1022 ? x.toExponential(16) : x.toExponential();
 	const eIdx = text.indexOf('e');
 	if (eIdx === -1) return null;
 	const m = Number(text.slice(0, eIdx));
@@ -370,6 +371,11 @@ interface EvalValue {
 	special: { name: string; properMagnitude: Magnitude } | null;
 }
 
+function temperatureReference(special: EvalValue['special']): Magnitude | undefined {
+	if (!special) return MAG_ONE;
+	if (['Cel', 'degF', 'degRe'].includes(special.name)) return special.properMagnitude;
+}
+
 // Follow ucum-core's Route (spec/05 rule 2). Avoid a canonical intermediate
 // when the functions cancel or its magnitude would exceed the number range.
 function convertScales(value: number, source: EvalValue, target: EvalValue): number {
@@ -402,6 +408,17 @@ function convertScales(value: number, source: EvalValue, target: EvalValue): num
 	}
 	const inverse = divMagnitude(MAG_ONE, target.magnitude);
 	const scaled = scaleMagnitude(source.magnitude, value);
+	// tan and atan round to their argument at these magnitudes. Combine
+	// the scales before the intermediate angle can round to zero.
+	if (Math.abs(scaled) < 100 * 2 ** -1022 && (!a || !b)) {
+		const name = (a ?? b)?.name;
+		if (name === 'tanTimes100' || name === '100tan') {
+			return scaleMagnitude({
+				mantissa: source.magnitude.mantissa * inverse.mantissa * (a ? 0.01 : 100),
+				exponent: source.magnitude.exponent + inverse.exponent
+			}, value);
+		}
+	}
 	const k = a && logFactor(a.name);
 	const j = b && logFactor(b.name);
 	if (a && b && k && j) {
@@ -421,8 +438,22 @@ function convertScales(value: number, source: EvalValue, target: EvalValue): num
 		return scaleMagnitude(inverse,
 			(Math.log10(value) + (logMagnitude(source.magnitude) - logMagnitude(b.properMagnitude))) / j);
 	}
-	return scaleMagnitude(inverse,
-		b ? specialFromCanonical(b.name, c, magnitudeToF64(b.properMagnitude)) : c);
+	const result = b ? specialFromCanonical(b.name, c, magnitudeToF64(b.properMagnitude)) : c;
+	if (!Number.isFinite(result) && Number.isFinite(scaled)) {
+		const u = temperatureReference(a);
+		const v = temperatureReference(b);
+		if (u && v) {
+			const ratio = divMagnitude(u, v);
+			const shifted = a ? specialToCanonical(a.name, scaled, 1) : scaled;
+			const relative = scaleMagnitude(ratio, shifted);
+			if (Number.isFinite(relative)) {
+				return scaleMagnitude(inverse, b ? specialFromCanonical(b.name, relative, 1) : relative);
+			}
+			// The target offset is smaller than the rounding error here.
+			return scaleMagnitude(mulMagnitude(ratio, inverse), shifted);
+		}
+	}
+	return scaleMagnitude(inverse, result);
 }
 
 function dimsEqual(a: Dims, b: Dims): boolean {

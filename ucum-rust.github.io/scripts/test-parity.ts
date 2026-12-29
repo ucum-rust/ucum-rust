@@ -66,6 +66,17 @@ for (const [x, from, to, expected] of [
 	[1, '10*-400.B', '10*-400.Np', Math.LN10],
 	[1, '10*400.B', '10*400.Np', Math.LN10],
 	[1, '10*400.B[W]', '10*400.B[kW]', 1],
+	[Number.MIN_VALUE, '10*324.m', 'm', 4.940656458412465],
+	[-Number.MIN_VALUE, '10*324.m', 'm', -4.940656458412465],
+	[Number.MIN_VALUE, 'rad', '%[slope]', Number.MIN_VALUE * 100],
+	[1e-100, '10*-300.rad', '10*-300.%[slope]', 1e-98],
+	[-1e-100, '10*-300.%[slope]', '10*-300.rad', -1e-102],
+	[1e-20, "10*-300.[p'diop]", '10*-300.rad', 1e-22],
+	[-1e-20, '10*-300.rad', "10*-300.[p'diop]", -1e-18],
+	[1.1e308, 'K', '10.[degF]', 1.98e307],
+	[-1.6e308, '[degRe]', '10.K', -2e307],
+	[1.6e308, '[degRe]', '10.[degF]', 3.6e307],
+	[1.1e308, 'Cel', '10.[degF]', 1.98e307],
 	[1e-200, sqrt, '10*-300.m2/s3', 1e-100],
 	[1e200, sqrt, '10*300.m2/s3', 1e100],
 	[1e-100, '10*-300.m2/s3', sqrt, 1e-200],
@@ -84,6 +95,9 @@ for (const [x, from, to, expected] of [
 assert.equal(ucum.convert(-1e-100, '10*-300.m2/s3', sqrt).ok, false);
 assert.equal(ucum.convert(-1e-100, '10*-300.[m/s2/Hz^(1/2)]', 'm2/s3').ok, false);
 assert.equal(ucum.convert(-1, sqrt, sqrt).ok, false);
+assert.equal(ucum.convert(1.6e308, 'K', '[degF]').ok, false);
+assert.equal(ucum.convert(1.6e308, '[degRe]', 'K').ok, false);
+assert.equal(ucum.convert(1.6e308, 'rad', '%[slope]').ok, false);
 
 // The two round differently in the last digits, so compare with a tolerance.
 // Keep the comparison relative even for tiny results. Allow an absolute
