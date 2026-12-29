@@ -2,6 +2,28 @@
 
 The letters match the [26 December audit](docs/audits/2026-12-26.md). The history review also found a comparison regression, two CLI regressions and duplicated release logic.
 
+## Handoff — 29 December 2026
+
+All P0–P2 items and the `v0.4.5` `cargo-dist` manifest replacement are complete.
+Local `main` is five commits ahead of `origin/main` at `4c2bdc6`, with
+uncommitted review fixes in the working tree. Nothing was pushed to `origin`
+or published to crates.io. There is no `plan.md` in this checkout.
+
+- `8591a3e` covers release package verification and pre-push check selection and caching.
+- `f4fda67` preserves precision for subnormal inputs, angles and large temperatures.
+- `27954b1` fixes comparisons of finite logarithmic levels with nonpositive quantities.
+- `7863daa` and `4c2bdc6` fix temperature conversions in Rust and the website. The second commit fixes a rounding reversal in the first at `-213.835 [degF]`. Keep both together.
+- Follow-up review fixes in the working tree:
+  - Fixed `i32::MIN` target-scale cancellation for tiny angles in `ucum-core` and matched Rust's logarithmic and tiny-angle scale ordering in `ucum-rust.github.io/src/lib/ucum-eval.ts`.
+  - Restored unconvertible special-unit fallback coverage in `ucum-fake`, raising `make test-coverage` from 98.98% (failing) to 99.22% (passing the 99% floor).
+  - Added `sh tests/cargo_dist/scripts.sh` to `.github/workflows/ci.yml` to match `make check`.
+  - Updated `bin/make-ci-minimum-supported-rust-version` to invoke Cargo via `rustup run`. Confirmed upstream stable Rust is `1.101.0`, so MSRV (`rust-version = "1.99"`) is already at N-2; `make ci-minimum-supported-rust-version` passed on Rust `1.99` and `1.100`.
+
+Two WinGet release tasks remain open:
+
+1. For [WinGet](#winget-045), `gh pr create` still fails with GraphQL `CreatePullRequest` permission error on `microsoft/winget-pkgs` (no 0.4.5 PR exists; 0.4.4 PR #517272 is still open). Submit the prepared branch via the browser compare link below.
+2. Catalog verification depends on Microsoft's acceptance and catalog update.
+
 ## P0
 
 - [x] A. Preserve representable logarithmic and square-root conversions in Rust and the browser. Reject negative inputs before scaling can erase their sign. Test direct and prepared conversions against independent results.
@@ -52,7 +74,7 @@ The letters match the [26 December audit](docs/audits/2026-12-26.md). The histor
 - [x] Verify the standalone and APT packages against the build outputs for amd64 and arm64. Run all four extracted commands offline and check version 0.4.5 and the inch conversion. Cover stale notices, partial Cargo output, incorrect architecture and changed licenses.
 - [x] Rebuild the eight cargo-dist archives from the six original archives and verify all source checksums, archive layouts, licenses and manifest entries.
 - [x] Check the default download URL and version in both installers, compare license bytes in all eight archives and reject a stale cached Cargo plugin. Include the offline fixtures in `make check`.
-- [ ] Correct the published `v0.4.5` `dist-manifest.json`. It lists `CHANGELOG.md` in all eight archives, but none includes that file. A local correction removing only those entries passed verification. After replacement, verify a fresh download with `python3 bin/check-cargo-dist.py DIRECTORY 0.4.5`.
+- [x] Correct the published `v0.4.5` `dist-manifest.json`. It lists `CHANGELOG.md` in all eight archives, but none includes that file. Replaced `dist-manifest.json` on release `v0.4.5` (33,169 bytes, `sha256:a9ed3708e39bdd4eecc8bfda4129489e36d81f4d86dd6b567fbb3b0baf5d9451`) and verified a fresh `gh release download` of all 20 cargo-dist assets with `python3 bin/check-cargo-dist.py DIRECTORY 0.4.5`.
 - [x] Confirm the [third macOS CI attempt](https://github.com/ucum-rust/ucum-rust/actions/runs/52331117894/job/161996448615) passed. [CI for `52d078c`](https://github.com/ucum-rust/ucum-rust/actions/runs/52331117894) is green across all jobs.
 - [x] Re-run the [live macOS installer job](https://github.com/ucum-rust/ucum-rust/actions/runs/52330600908/job/161987183008) after the Linux GNU archive upload. All four platforms passed. A separate local installation on Apple Silicon reported 0.4.5 and converted 1 inch to 2.54 cm.
 - [x] Check all 20 published cargo-dist files against the local build and confirm that the [staged](https://github.com/ucum-rust/ucum-rust/actions/runs/52331117965) and [live](https://github.com/ucum-rust/ucum-rust/actions/runs/52330580037) APT jobs passed. Verified both APT signatures against the Makefile fingerprint, both package indexes and both .deb checksums.

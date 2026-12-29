@@ -161,6 +161,23 @@ impl Route {
                 let scale = source.magnitude.div(unit)?.sqrt();
                 return Ok(Route::Root(scale.div(target.magnitude)?));
             }
+            // A target this small can only represent tiny angles where tan(x)
+            // and atan(x) equal x. Combine scales directly and avoid negating
+            // a possible i32::MIN exponent.
+            (Some((SpecialFunction::TanTimes100, _)), None) if target.magnitude.to_f64() == 0.0 => {
+                let ratio = source
+                    .magnitude
+                    .div(target.magnitude)?
+                    .div(Magnitude::from_decimal("100"))?;
+                return Ok(Route::Ratio(ratio));
+            }
+            (None, Some((SpecialFunction::TanTimes100, _))) if target.magnitude.to_f64() == 0.0 => {
+                let ratio = source
+                    .magnitude
+                    .div(target.magnitude)?
+                    .mul(Magnitude::from_decimal("100"))?;
+                return Ok(Route::Ratio(ratio));
+            }
             _ => {}
         }
         if let (Some((a, u)), Some((b, v))) = (source.special, target.special)

@@ -4,6 +4,7 @@
 # Installs a missing toolchain with rustup.
 set -eu
 cd "$(dirname "$0")/.."
+. ./bin/ci-rust-env.sh
 
 msrv=$(sed -n 's/^rust-version *= *"\(.*\)"/\1/p' Cargo.toml)
 n=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
@@ -20,6 +21,6 @@ fi
 for t in "$n2" "$n1"; do
     echo "== Rust $t"
     rustup which --toolchain "$t" cargo >/dev/null 2>&1 || rustup toolchain install "$t" --profile minimal
-    cargo +"$t" check --all-targets --all-features
-    cargo +"$t" test --all-features
+    rustup run "$t" cargo check --all-targets --all-features
+    rustup run "$t" cargo test --all-features
 done

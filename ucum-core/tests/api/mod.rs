@@ -1399,6 +1399,10 @@ fn comparison_checks_both_domains_and_uses_the_finite_direction() {
     for (x, y) in [(&a, &b), (&b, &a)] {
         assert!(matches!(u.compare(x, y), Err(Error::NonFinite { .. })));
     }
+    assert!(matches!(
+        u.compare(&Quantity::new(1.0, "0.m"), &Quantity::new(1.0, "m")),
+        Err(Error::NonFinite { .. })
+    ));
 }
 
 #[test]
@@ -1429,10 +1433,18 @@ fn extreme_special_scales_preserve_range_and_domain() {
     let sqrt = "[m/s2/Hz^(1/2)]";
     for (value, from, to, expected) in [
         (1.0, "10*-400.B", "10*-400.Np", std::f64::consts::LN_10),
+        (
+            1.0,
+            "10*-2147483648.B",
+            "10*-2147483648.Np",
+            std::f64::consts::LN_10,
+        ),
         (1.0, "10*400.B", "10*400.Np", std::f64::consts::LN_10),
         (1.0, "10*400.B[W]", "10*400.B[kW]", 1.0),
         (1e-100, "10*-300.rad", "10*-300.%[slope]", 1e-98),
         (-1e-100, "10*-300.%[slope]", "10*-300.rad", -1e-102),
+        (1.0, "10*-2147483648.rad", "10*-2147483648.%[slope]", 100.0),
+        (1.0, "10*-2147483648.%[slope]", "10*-2147483648.rad", 0.01),
         (1e-20, "10*-300.[p'diop]", "10*-300.rad", 1e-22),
         (-1e-20, "10*-300.rad", "10*-300.[p'diop]", -1e-18),
         (1.1e308, "K", "10.[degF]", 1.98e307),

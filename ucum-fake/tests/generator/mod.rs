@@ -541,8 +541,9 @@ fn powers_of_ten_respect_the_exponent_bound() {
 
 #[test]
 fn rejected_conversions_still_produce_a_valid_pair() {
-    // This special reference overflows in both directions. The base
-    // unit remains usable when the bounded retries run out.
+    // A custom temperature reference with an extreme scale still produces a
+    // valid conversion, while a pair whose conversions fail in both directions
+    // falls back to grouping the base unit (spec/10 rule 8).
     let table = Ucum::from_xml(
         r#"<root>
         <base-unit Code="x" CODE="X" dim="L"/>
@@ -558,4 +559,35 @@ fn rejected_conversions_still_produce_a_valid_pair() {
     let c = g.conversion();
     assert_ne!(c.from, c.to);
     assert_eq!(table.convert(c.value, &c.from, &c.to).unwrap(), c.result);
+
+    let unconvertible = Ucum::from_xml(
+        r#"<root>
+        <base-unit Code="x" CODE="X" dim="L"/>
+        <unit Code="l" CODE="L" isSpecial="yes">
+          <value Unit="100.x2"><function name="ln" Unit="100.x2" value="1e308"/></value>
+        </unit>
+        <unit Code="t" CODE="T" isSpecial="yes">
+          <value Unit="x2"><function name="tanTimes100" Unit="x2" value="1"/></value>
+        </unit>
+    </root>"#,
+    )
+    .unwrap();
+    let mut g = Generator::new(&unconvertible, Rng::new(1))
+        .unwrap()
+        .with_config(Config::default().with_special_probability(1.0));
+    let c = g.conversion();
+    assert_eq!(
+        (c.from.as_str(), c.to.as_str(), c.result),
+        ("x", "(x)", 1.0)
+    );
+
+    // Requesting special units on a table without any falls back cleanly, and
+    // toggling `common` off restores the full non-metric pool.
+    let no_special =
+        Ucum::from_xml(r#"<root><base-unit Code="x" CODE="X" dim="L"/></root>"#).unwrap();
+    let mut g = Generator::new(&no_special, Rng::new(1))
+        .unwrap()
+        .with_config(Config::default().with_common(true))
+        .with_config(Config::default().with_special_probability(1.0));
+    assert!(no_special.canonical(&g.expression()).is_ok());
 }

@@ -119,12 +119,12 @@ jobs:
             bin/cargo-dist-apt --gpg-key-id "$test_fpr"
 
           git clone "$bare" "$clone"
-          for file in InRelease Release Release.gpg ucum-cli.asc Packages Packages.gz index.html README.md; do
+          for file in InRelease Release Release.gpg ucum.asc Packages Packages.gz index.html README.md; do
             test -s "$clone/$file"
           done
           version=$(bin/workspace-version)
           for arch in amd64 arm64; do
-            bin/check-deb apt "$arch" "$clone/ucum-cli_${version}_$arch.deb"
+            bin/check-deb apt "$arch" "$clone/ucum_${version}_$arch.deb"
           done
           rm -rf "$clone/.git"
 
@@ -175,13 +175,13 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         run: |
           sudo install -d -m 0755 /etc/apt/keyrings
-          curl -fsSL http://127.0.0.1:8000/ucum-cli.asc | sudo tee /etc/apt/keyrings/ucum-cli.asc >/dev/null
-          sudo chmod 644 /etc/apt/keyrings/ucum-cli.asc
-          cat <<SOURCES | sudo tee /etc/apt/sources.list.d/ucum-cli.sources >/dev/null
+          curl -fsSL http://127.0.0.1:8000/ucum.asc | sudo tee /etc/apt/keyrings/ucum.asc >/dev/null
+          sudo chmod 644 /etc/apt/keyrings/ucum.asc
+          cat <<SOURCES | sudo tee /etc/apt/sources.list.d/ucum.sources >/dev/null
           Types: deb
           URIs: http://127.0.0.1:8000
           Suites: ./
-          Signed-By: /etc/apt/keyrings/ucum-cli.asc
+          Signed-By: /etc/apt/keyrings/ucum.asc
           SOURCES
 
       - name: Configure DEB822 apt source (live)

@@ -455,18 +455,6 @@ function convertScales(value: number, source: EvalValue, target: EvalValue): num
 		// At this magnitude the offset is negligible. Apply the target scale first.
 		return scaleMagnitude(divMagnitude(inverse, magnitudeFromNumber(from.degrees / to.degrees)), delta);
 	}
-	const inverse = divMagnitude(MAG_ONE, target.magnitude);
-	// tan and atan round to their argument at these magnitudes. Combine
-	// the scales before the intermediate angle can round to zero.
-	if (Math.abs(scaled) < 100 * 2 ** -1022 && (!a || !b)) {
-		const name = (a ?? b)?.name;
-		if (name === 'tanTimes100' || name === '100tan') {
-			return scaleMagnitude({
-				mantissa: source.magnitude.mantissa * inverse.mantissa * (a ? 0.01 : 100),
-				exponent: source.magnitude.exponent + inverse.exponent
-			}, value);
-		}
-	}
 	const k = a && logFactor(a.name);
 	const j = b && logFactor(b.name);
 	if (a && b && k && j) {
@@ -476,8 +464,29 @@ function convertScales(value: number, source: EvalValue, target: EvalValue): num
 			const slope = mulMagnitude(divMagnitude(source.magnitude, target.magnitude), magnitudeFromNumber(k / j));
 			return scaleMagnitude(slope, value);
 		}
-		return scaleMagnitude(inverse, level);
+		return scaleMagnitude(divMagnitude(MAG_ONE, target.magnitude), level);
 	}
+	// tan and atan round to their argument at these magnitudes. Combine
+	// the scales before the intermediate angle can round to zero, and avoid
+	// negating a possible i32::MIN target exponent.
+	if (!a || !b) {
+		const name = (a ?? b)?.name;
+		if (name === 'tanTimes100' || name === '100tan') {
+			const factor = magnitudeFromDecimal(a ? '1e-2' : '1e2');
+			if (magnitudeToF64(target.magnitude) === 0) {
+				const ratio = mulMagnitude(divMagnitude(source.magnitude, target.magnitude), factor);
+				return scaleMagnitude(ratio, value);
+			}
+			if (Math.abs(scaled) < 100 * 2 ** -1022) {
+				const diff = source.magnitude.exponent - target.magnitude.exponent;
+				if (diff >= I32_MIN && diff <= I32_MAX) {
+					const ratio = mulMagnitude(divMagnitude(source.magnitude, target.magnitude), factor);
+					return scaleMagnitude(ratio, value);
+				}
+			}
+		}
+	}
+	const inverse = divMagnitude(MAG_ONE, target.magnitude);
 	const c = a ? specialToCanonical(a.name, scaled, magnitudeToF64(a.properMagnitude)) : scaled;
 	if (a && k && !b && Number.isFinite(scaled) && (!isNormal(c) || !isNormal(c / magnitudeToF64(a.properMagnitude)))) {
 		return 10 ** (scaled * k + (logMagnitude(a.properMagnitude) + logMagnitude(inverse)));
