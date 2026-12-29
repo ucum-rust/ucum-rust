@@ -12,7 +12,15 @@ on:
     paths:
       [
         "bin/cargo-dist-apt",
+        "bin/check-deb",
+        "bin/make-third-party-notices",
+        "bin/workspace-version",
         "bin/install-cargo-dist",
+        "Cargo.lock",
+        "Cargo.toml",
+        "LICENSE*",
+        "LICENSES/**",
+        "ucum-core/data/UCUM-LICENSE.md",
         "dist-workspace.toml",
         "ucum-cli/Cargo.toml",
         "ucum-cli/THIRD-PARTY-NOTICES.md",
@@ -22,7 +30,15 @@ on:
     paths:
       [
         "bin/cargo-dist-apt",
+        "bin/check-deb",
+        "bin/make-third-party-notices",
+        "bin/workspace-version",
         "bin/install-cargo-dist",
+        "Cargo.lock",
+        "Cargo.toml",
+        "LICENSE*",
+        "LICENSES/**",
+        "ucum-core/data/UCUM-LICENSE.md",
         "dist-workspace.toml",
         "ucum-cli/Cargo.toml",
         "ucum-cli/THIRD-PARTY-NOTICES.md",
@@ -53,6 +69,9 @@ jobs:
           python3 -m pip install --break-system-packages ziglang
           rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
           cargo install --locked cargo-zigbuild cargo-deb
+
+      - name: Check third-party notices against both GNU dependency trees
+        run: bin/check-deb --apt-notices
 
       - name: Run bin/cargo-dist-apt into a temporary bare repository
         run: |
@@ -103,7 +122,10 @@ jobs:
           for file in InRelease Release Release.gpg ucum-cli.asc Packages Packages.gz index.html README.md; do
             test -s "$clone/$file"
           done
-          ls "$clone"/ucum-cli_*_amd64.deb "$clone"/ucum-cli_*_arm64.deb
+          version=$(bin/workspace-version)
+          for arch in amd64 arm64; do
+            bin/check-deb apt "$arch" "$clone/ucum-cli_${version}_$arch.deb"
+          done
           rm -rf "$clone/.git"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -165,9 +187,15 @@ jobs:
       - name: Configure DEB822 apt source (live)
         if: github.event_name == 'workflow_dispatch'
         run: |
+          key="$RUNNER_TEMP/ucum-cli.asc"
+          curl -fsSL https://ucum-rust.github.io/apt/ucum-cli.asc -o "$key"
+          expected=$(awk '/^APT_SIGNING_KEY / {print $3}' Makefile)
+          actual=$(gpg --batch --with-colons --show-keys "$key" |
+            awk -F: '$1 == "pub" {primary=1} primary && $1 == "fpr" {print $10; primary=0}')
+          test -n "$expected"
+          test "$actual" = "$expected"
           sudo install -d -m 0755 /etc/apt/keyrings
-          curl -fsSL https://ucum-rust.github.io/apt/ucum-cli.asc | sudo tee /etc/apt/keyrings/ucum-cli.asc >/dev/null
-          sudo chmod 644 /etc/apt/keyrings/ucum-cli.asc
+          sudo install -m 0644 "$key" /etc/apt/keyrings/ucum-cli.asc
           cat <<SOURCES | sudo tee /etc/apt/sources.list.d/ucum-cli.sources >/dev/null
           Types: deb
           URIs: https://ucum-rust.github.io/apt
@@ -183,16 +211,22 @@ jobs:
       - name: Verify the installed command and licenses
         run: |
           test "$(command -v ucum)" = /usr/bin/ucum
+          version=$(bin/workspace-version)
           installed=$(dpkg-query -W -f='${Version}' ucum)
-          want="ucum ${installed%-*}"
+          test "${installed%-*}" = "$version"
+          want="ucum $version"
           got=$(ucum --version)
           case "$got" in
             "$want" | "$want "*) ;;
             *) echo "unexpected version: $got (expected $want)" >&2; exit 1 ;;
           esac
           test "$(ucum convert 1 '[in_i]' cm)" = 2.54
-          for file in UCUM-LICENSE.md THIRD-PARTY-NOTICES.md LICENSE.md LICENSE-APACHE LICENSE-MIT LICENSES copyright; do
-            test -e "/usr/share/doc/ucum/$file"
+          docs=/usr/share/doc/ucum
+          test -s "$docs/copyright"
+          cmp ucum-core/data/UCUM-LICENSE.md "$docs/UCUM-LICENSE.md"
+          cmp ucum-cli/THIRD-PARTY-NOTICES.md "$docs/THIRD-PARTY-NOTICES.md"
+          for file in LICENSE.md LICENSE-APACHE LICENSE-MIT LICENSES/*/index.md; do
+            cmp "$file" "$docs/$file"
           done
 
       - name: Stop local apt HTTP server

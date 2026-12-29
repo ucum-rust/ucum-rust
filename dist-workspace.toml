@@ -9,7 +9,14 @@ cargo-dist-version = "0.33.1"
 ci = "github"
 allow-dirty = ["ci"]
 installers = ["shell", "powershell"]
-include = ["LICENSES", "ucum-core/data/UCUM-LICENSE.md", "ucum-cli/THIRD-PARTY-NOTICES.md"]
+# Match the files repackaged from bin/make-dist, even inside a Git checkout.
+source-tarball = false
+auto-includes = false
+include = [
+    "LICENSES", "LICENSE.md", "LICENSE-APACHE", "LICENSE-MIT",
+    "ucum-core/data/UCUM-LICENSE.md", "ucum-cli/THIRD-PARTY-NOTICES.md",
+    "ucum-cli/README.md",
+]
 targets = [
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",

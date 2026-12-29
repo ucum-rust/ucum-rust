@@ -107,3 +107,19 @@ fn cargo_dist_scripts_and_workflows_are_pinned() {
     }
     assert!(uses_count > 0);
 }
+
+#[test]
+fn winget_uses_the_versioned_windows_archives() {
+    // The cargo-dist ZIPs are flat. WinGet requires the original nested paths.
+    let workflow = read_text(".github/workflows/winget.yml");
+    let generator = read_text("bin/make-winget");
+    assert!(generator.contains(r#"--pattern "ucum-$version-*-windows-msvc.zip.sha256""#));
+    assert_eq!(
+        workflow
+            .matches(r#"bin/make-winget --release "$TAG""#)
+            .count(),
+        2
+    );
+    assert!(workflow.contains(r#"--pattern "ucum-$version-aarch64-pc-windows-msvc.zip""#));
+    assert!(!workflow.contains("target/release/ucum-*.zip"));
+}

@@ -146,20 +146,22 @@ resolve_crates_from_lockfile() {
                 }
             }
         }
-    ' Cargo.lock | LC_ALL=C sort -u
+    ' Cargo.lock
 }
 
 # Resolve every normal (non-proc-macro) crate built into ucum-cli for $triple.
-if [ "${MAKE_CONTAINER_SBOM_LOCKFILE_ONLY:-0}" = "1" ]; then
-    crates=$(resolve_crates_from_lockfile "$triple")
-else
+tree=
+if [ "${MAKE_CONTAINER_SBOM_LOCKFILE_ONLY:-0}" != "1" ]; then
+    # Discard partial stdout when cargo fails. Sorting it would hide the
+    # failure and leave the inventory missing dependencies.
     # shellcheck disable=SC2086
-    crates=$(RUSTUP_AUTO_INSTALL=0 cargo tree $offline_flag --locked -p ucum-cli -e normal,no-proc-macro \
-        --target "$triple" --prefix none --format '{p}' 2>/dev/null | LC_ALL=C sort -u || true)
-    if [ -z "$crates" ]; then
-        crates=$(resolve_crates_from_lockfile "$triple")
-    fi
+    tree=$(RUSTUP_AUTO_INSTALL=0 cargo tree $offline_flag --locked -p ucum-cli -e normal,no-proc-macro \
+        --target "$triple" --prefix none --format '{p}' 2>/dev/null) || tree=
 fi
+if [ -z "$tree" ]; then
+    tree=$(resolve_crates_from_lockfile "$triple")
+fi
+crates=$(printf '%s\n' "$tree" | LC_ALL=C sort -u)
 
 # Build a lookup table of name|version|checksum from Cargo.lock.
 checksums=$(awk '

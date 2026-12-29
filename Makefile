@@ -17,6 +17,10 @@ check:
 	cargo fmt --all -- --check
 	cargo clippy --all-targets --all-features -- -D warnings
 	cargo test --all-features
+	sh tests/apt/scripts.sh
+	sh tests/cargo_dist/scripts.sh
+	sh tests/winget/scripts.sh
+	sh tests/homebrew/scripts.sh
 	cargo test --bench ucum
 	RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
 
@@ -60,9 +64,8 @@ publish:
 	@git diff --quiet HEAD -- $(PAGES_PREFIX) \
 		|| { echo "error: uncommitted changes in $(PAGES_PREFIX); commit them first"; exit 1; }
 	git fetch $(PAGES_REMOTE)
-	git push $(PAGES_REMOTE) \
-		"$$(git subtree split -q --prefix=$(PAGES_PREFIX))":refs/heads/main \
-		--force-with-lease
+	split=$$(git subtree split -q --prefix=$(PAGES_PREFIX)) && test -n "$$split" && \
+		git push $(PAGES_REMOTE) "$$split":refs/heads/main --force-with-lease
 
 # Build Linux packages with cargo-dist + cargo-deb, sign the multi-version
 # APT repository, and push it to git@github.com:ucum-rust/apt.git.
@@ -72,6 +75,7 @@ deb:
 	bin/make-deb
 
 apt-repo:
+	. bin/ci-rust-env.sh && PATH="$$HOME/.cargo/bin:$$PATH" bin/check-deb --apt-notices
 	rm -rf target/apt
 	. bin/ci-rust-env.sh && PATH="$$HOME/.cargo/bin:$$PATH" \
 		bin/cargo-dist-apt --gpg-key-id "$(APT_SIGNING_KEY)"
@@ -80,15 +84,9 @@ apt-repo:
 dist:
 	bin/make-dist
 
-# Build cargo-dist installers, manifest, and archives in target/cargo-dist/
-# from a published release's archives (or from target/dist/ after `make dist`).
+# Repackage the published archives and verify their original checksums.
 cargo-dist:
-	rm -rf target/release-archives && mkdir -p target/release-archives
-	tag="v$$(bin/workspace-version)" && gh release download "$$tag" \
-		--repo ucum-rust/ucum-rust \
-		--pattern 'ucum-[0-9]*.tar.gz' --pattern 'ucum-[0-9]*.zip' \
-		--dir target/release-archives
-	bin/make-cargo-dist target/release-archives target/cargo-dist
+	bin/make-cargo-dist --release
 
 publish-cargo-dist:
 	bin/publish-cargo-dist
@@ -97,10 +95,11 @@ publish-cargo-dist:
 # make its bottles, in target/bottles/.
 formula:
 	rm -rf target/release-sums && mkdir -p target/release-sums
-	tag="v$$(bin/workspace-version)" && gh release download "$$tag" \
-		--pattern '*.tar.gz' --pattern '*.tar.gz.sha256' --dir target/release-sums
+	version=$$(bin/workspace-version) && gh release download "v$$version" \
+		--pattern "ucum-$$version-*.tar.gz" --pattern "ucum-$$version-*.tar.gz.sha256" --dir target/release-sums
 	rm -rf target/bottles && bin/make-bottles target/release-sums target/bottles
-	bin/make-formula target/release-sums target/bottles > $(TAP_PREFIX)/Formula/ucum.rb
+	bin/make-formula target/release-sums target/bottles > target/bottles/ucum.rb && \
+		mv target/bottles/ucum.rb $(TAP_PREFIX)/Formula/ucum.rb
 
 # Attach the bottles that `make formula` made to a release of the tap. Do this
 # before pushing the formula, which names them.
@@ -110,11 +109,7 @@ publish-bottles:
 # Write the winget manifest of a published release, in target/winget/, to submit
 # to microsoft/winget-pkgs.
 winget:
-	rm -rf target/release-sums && mkdir -p target/release-sums
-	tag="v$$(bin/workspace-version)" && \
-		gh release download "$$tag" --pattern '*-windows-msvc.zip.sha256' --dir target/release-sums && \
-		RELEASE_DATE="$$(gh release view "$$tag" --json publishedAt --jq '.publishedAt[:10]')" \
-		bin/make-winget target/release-sums
+	bin/make-winget --release
 
 # Publish the Homebrew tap, a git subtree like the website. Commit first, and
 # release the ucum-cli version the formula names before publishing it.
@@ -127,8 +122,8 @@ publish-homebrew:
 	@! grep -q '"0\{64\}"' $(TAP_PREFIX)/Formula/ucum.rb \
 		|| { echo "error: the formula has no checksums; run 'make formula' after the release"; exit 1; }
 	bin/publish-bottles --check
-	git push $(TAP_REPO) \
-		"$$(git subtree split -q --prefix=$(TAP_PREFIX))":refs/heads/main
+	split=$$(git subtree split -q --prefix=$(TAP_PREFIX)) && test -n "$$split" && \
+		git push $(TAP_REPO) "$$split":refs/heads/main
 
 # The plain `git subtree push` porcelain (spec/monorepo-github-pages/index.md);
 # see bin/make-github-pages. Prefer `publish`.

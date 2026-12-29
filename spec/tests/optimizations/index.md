@@ -35,6 +35,10 @@ POSIX `sh` script (`--stdin`, `--base REF`, or working tree + untracked; `--form
 | `scripts` | `bin/`, `.githooks/`, `Makefile`, `Containerfile`, `.containerignore`, `container/` | No |
 | `ci` | `.github/`, `.config/` (except `.config/nextest.toml`), `.gitignore`, `Containerfile`, `.containerignore`, `container/` | No |
 
+Classify both the removed path and the added path of a rename, including
+when the hook supplies the pushed ranges. Git's quoting of a filename must
+preserve its directory and extension for classification.
+
 ### `bin/ci-local`
 
 POSIX `sh` orchestrator supporting:
@@ -54,7 +58,8 @@ POSIX `sh` self-test suite verifying:
 3. Isolated temp-repo docs-only `bin/ci-local --changed` run with a failing `cargo` shim on `PATH`, proving zero Cargo invocations.
 4. Isolated temp-repo 4-mirror `git push` through `.githooks/pre-push`, verifying `$(git rev-parse --git-dir)/ci-local-pre-push.stamp` deduplicates mirrors 2–4, while `CI_PRE_PUSH_NO_CACHE=1`, `CI_PRE_PUSH_DRY_RUN=1`, and `CI_PRE_PUSH_MODE=off` behave as specified, and that the hook warns when the checks do not run on what is pushed.
 
-The suite ignores the global and system Git configuration, so commit signing and personal hooks do not affect it.
+The suite ignores the global and system Git configuration and resets inherited
+`CI_PRE_PUSH_*` settings before testing the temporary repositories.
 
 ### `.githooks/pre-push` and `bin/install-hooks`
 
@@ -69,6 +74,12 @@ The suite ignores the global and system Git configuration, so commit signing and
 In changed mode the hook passes the union of changed paths from all pushed
 refs to `bin/ci-local --changed -` on standard input. The runner counts
 skipped gates separately. Only a complete, successful run earns a cache stamp.
+
+`bin/ci-fingerprint.py` records the index entries and reads modified and
+untracked paths from Git with NUL separators. The fingerprint includes file
+contents, modes and symlink targets. The hook compares fingerprints before
+and after the checks. If the inputs changed, it leaves no stamp. If Python 3
+is unavailable or the snapshot fails, the hook runs checks without caching.
 
 The checks run on the working tree. The hook warns when a pushed commit is not `HEAD`, or when uncommitted changes are present, because then the checks do not cover exactly what is pushed.
 

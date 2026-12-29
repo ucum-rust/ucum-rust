@@ -7,7 +7,8 @@ set -eu
 GIT_CONFIG_GLOBAL=/dev/null
 GIT_CONFIG_SYSTEM=/dev/null
 export GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
-unset CI_LOCAL_SKIP_MARKER
+# Each nested hook starts in its default mode regardless of the outer push.
+unset CI_LOCAL_SKIP_MARKER CI_PRE_PUSH_MODE CI_PRE_PUSH_NO_CACHE CI_PRE_PUSH_DRY_RUN
 
 if git_env_vars=$(git rev-parse --local-env-vars 2>/dev/null); then
     for _v in $git_env_vars; do
@@ -122,6 +123,7 @@ assert_contains "$list_fallback" "cargo test --all-features --lib" "CARGO_NEXTES
 # 3. Docs-only zero-Cargo skip + --base/worktree detection in isolated temp repo
 doc_repo="$tmp/doc-repo"
 fake_bin="$tmp/fake-bin"
+test_path="$fake_bin:$PATH"
 mkdir -p "$doc_repo/bin" "$doc_repo/spec" "$fake_bin"
 cp "$root/bin/ci-local" "$doc_repo/bin/ci-local"
 cp "$root/bin/ci-rust-env.sh" "$doc_repo/bin/ci-rust-env.sh"
@@ -154,7 +156,7 @@ printf '{"name":"temp"}\n' >"$doc_repo/llms.json"
     assert_eq "$docs" "true" "worktree docs"
     assert_eq "$rust" "false" "worktree rust"
 
-    FAKE_CARGO_LOG="$tmp/cargo.log" PATH="$fake_bin:$PATH" sh bin/ci-local --changed
+    FAKE_CARGO_LOG="$tmp/cargo.log" PATH="$test_path" sh bin/ci-local --changed
     [ ! -f "$tmp/cargo.log" ] || fail "cargo was invoked during docs-only ci-local --changed"
 
     # Commit docs change and test --base HEAD~1
@@ -163,14 +165,29 @@ printf '{"name":"temp"}\n' >"$doc_repo/llms.json"
     eval "$(sh bin/ci-changes --base HEAD~1 --format=env)"
     assert_eq "$docs" "true" "--base docs"
     assert_eq "$rust" "false" "--base rust"
-    FAKE_CARGO_LOG="$tmp/cargo.log" PATH="$fake_bin:$PATH" sh bin/ci-local --changed HEAD~1
+    FAKE_CARGO_LOG="$tmp/cargo.log" PATH="$test_path" sh bin/ci-local --changed HEAD~1
     [ ! -f "$tmp/cargo.log" ] || fail "cargo was invoked during docs-only --changed HEAD~1"
+
+    mkdir src
+    echo '// docs' >src/lib.rs
+    git add src/lib.rs
+    git commit -qm rust
+    git mv src/lib.rs spec/moved.md
+    eval "$(sh bin/ci-changes --format=env)"
+    assert_eq "$rust $docs" "true true" "worktree rename across areas"
+    git commit -qm move
+    eval "$(sh bin/ci-changes --base HEAD~1 --format=env)"
+    assert_eq "$rust $docs" "true true" "committed rename across areas"
+    mkdir -p ucum-rust.github.io
+    touch 'ucum-rust.github.io/file "one".svelte' 'résumé.md'
+    eval "$(sh bin/ci-changes --format=env)"
+    assert_eq "$site $docs $rust" "true true false" "Git-quoted paths retain their areas"
 )
 
 # Failure propagation even when the caller uses --keep-going.
 (
     cd "$doc_repo"
-    export PATH="$fake_bin:$PATH" CARGO_NEXTEST=0
+    export PATH="$test_path" CARGO_NEXTEST=0
     check_docs() { printf 'README.md\n' | bin/ci-local --changed - --keep-going; }
     printf '#!/bin/sh\nif\n' >bin/broken
     if check_docs >"$tmp/docs.log" 2>&1; then fail "syntax failure ignored"; fi
@@ -180,7 +197,11 @@ printf '{"name":"temp"}\n' >"$doc_repo/llms.json"
     : >Containerfile
     if check_docs >"$tmp/docs.log" 2>&1; then fail "container failure ignored"; fi
     printf '#!/bin/sh\nexit 0\n' >bin/test-container
-    printf '#!/bin/sh\necho "$2" >>"$SITE_LOG"\n[ "$2" != check ]\n' >"$fake_bin/pnpm"
+    cat >"$fake_bin/pnpm" <<'EOF'
+#!/bin/sh
+echo "$2" >>"$SITE_LOG"
+[ "$2" != check ]
+EOF
     chmod +x "$fake_bin/pnpm"
     export SITE_LOG="$tmp/site.log"
     check_site() { printf 'ucum-rust.github.io/page\n' | bin/ci-local --full --changed -; }
@@ -194,6 +215,7 @@ printf '{"name":"temp"}\n' >"$doc_repo/llms.json"
 hook_repo="$tmp/hook-repo"
 mkdir -p "$hook_repo/bin" "$hook_repo/.githooks"
 cp "$root/bin/ci-changes" "$hook_repo/bin/ci-changes"
+cp "$root/bin/ci-fingerprint.py" "$hook_repo/bin/"
 cp "$root/.githooks/pre-push" "$hook_repo/.githooks/pre-push"
 chmod +x "$hook_repo/bin/ci-changes" "$hook_repo/.githooks/pre-push"
 
@@ -206,6 +228,7 @@ if [ -f "$count_file" ]; then
     IFS= read -r n <"$count_file" || n=0
 fi
 printf '%s\n' "$((n + 1))" >"$count_file"
+if [ "${EDIT_DURING_CHECK:-0}" = 1 ]; then echo edited >>README.md; fi
 EOF
 chmod +x "$hook_repo/bin/ci-local"
 
@@ -220,7 +243,7 @@ done
     git config user.email "test@example.com"
     git config core.hooksPath .githooks
     printf 'hello\n' >README.md
-    git add README.md bin/ci-changes bin/ci-local .githooks/pre-push
+    git add README.md bin/ci-changes bin/ci-fingerprint.py bin/ci-local .githooks/pre-push
     git commit -q -m "init"
 
     git remote add origin "$tmp/mirror-1.git"
@@ -261,6 +284,48 @@ done
     assert_eq "$(hook refs/heads/main "$head_sha" | grep -c warning || true)" "0" "no warning for a clean HEAD"
     git tag -a -m "tag" v1
     assert_eq "$(hook refs/tags/v1 "$(git rev-parse v1)" | grep -c warning || true)" "0" "no warning for an annotated tag of HEAD"
+
+    # Dirty trees can reuse a pass only while the exact inputs stay the same.
+    cache_run() {
+        sh .githooks/pre-push </dev/null >"$tmp/cache.log" 2>&1
+    }
+    quoted='note "new".md'
+    echo first >"$quoted"
+    cache_run
+    assert_contains "$(hook HEAD "$head_sha")" "cache_hit=yes" "unchanged quoted path"
+    echo second >"$quoted"
+    assert_contains "$(hook HEAD "$head_sha")" "cache_hit=no" "changed quoted path"
+    cache_run
+    chmod +x "$quoted"
+    assert_contains "$(hook HEAD "$head_sha")" "cache_hit=no" "changed untracked mode"
+    rm "$quoted"
+    ln -s missing-one link
+    cache_run
+    ln -snf missing-two link
+    assert_contains "$(hook HEAD "$head_sha")" "cache_hit=no" "changed symlink target"
+    rm link
+
+    # An incomplete snapshot must run checks without leaving a usable stamp.
+    cache_run
+    printf '#!/bin/sh\nexit 1\n' >"$fake_bin/python3"
+    chmod +x "$fake_bin/python3"
+    PATH="$test_path" cache_run
+    [ ! -e "$stamp_file" ] || fail "cached a failed fingerprint"
+    rm "$fake_bin/python3"
+
+    # Keep the working tree and porcelain status identical across two index edits.
+    echo staged >README.md
+    git add README.md
+    echo worktree >README.md
+    cache_run
+    echo restaged >README.md
+    git add README.md
+    echo worktree >README.md
+    assert_contains "$(hook HEAD "$head_sha")" "cache_hit=no" "different index contents"
+    EDIT_DURING_CHECK=1 cache_run
+    [ ! -e "$stamp_file" ] || fail "cached checks while the tree changed"
+    git restore --staged --worktree README.md
+
     printf 'more\n' >>README.md
     assert_contains "$(hook refs/heads/main "$head_sha")" "uncommitted changes" "warns about a dirty tree"
     git add README.md
@@ -274,16 +339,25 @@ done
     git add src/lib.rs
     git commit -qm rust
     rust_sha=$(git rev-parse HEAD)
+    git mv src/lib.rs moved.md
+    git commit -qm move
+    moved_sha=$(git rev-parse HEAD)
     git switch -q --detach "$docs_sha"
     cp "$root/bin/ci-local" "$root/bin/ci-rust-env.sh" bin/
     export FAKE_CARGO_LOG="$tmp/multi.log" CI_PRE_PUSH_MODE=changed CARGO_NEXTEST=0
-    export PATH="$fake_bin:$PATH"
+    export PATH="$test_path"
     if printf 'refs/heads/docs %s refs/heads/docs %s\nrefs/heads/rust %s refs/heads/rust %s\n' \
         "$docs_sha" "$head_sha" "$rust_sha" "$docs_sha" | sh .githooks/pre-push >"$tmp/multi.out" 2>&1; then
         fail "Rust failure from second range ignored"
     fi
     [ -s "$FAKE_CARGO_LOG" ] || fail "second range never ran Cargo"
     [ ! -s "$stamp_file" ] || fail "failed run left a cached success"
+    : >"$FAKE_CARGO_LOG"
+    if printf 'refs/heads/move %s refs/heads/move %s\n' "$moved_sha" "$rust_sha" |
+        sh .githooks/pre-push >"$tmp/rename.out" 2>&1; then
+        fail "rename out of src skipped the Rust failure"
+    fi
+    [ -s "$FAKE_CARGO_LOG" ] || fail "rename never ran Cargo"
 )
 
 echo "test-ci-local: all assertions passed"

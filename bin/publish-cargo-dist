@@ -1,5 +1,5 @@
 #!/bin/sh
-# Upload missing cargo-dist assets from target/cargo-dist/ to the current
+# Upload missing or changed cargo-dist assets from target/cargo-dist/ to the current
 # workspace version's GitHub release, then verify every asset over HTTPS.
 #
 # Usage: bin/publish-cargo-dist [--check]   (--check uploads nothing)
@@ -9,7 +9,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 check_only=0
-if [ "${1:-}" = "--check" ]; then
+if [ "$#" -eq 1 ] && [ "$1" = "--check" ]; then
     check_only=1
 elif [ "$#" -gt 0 ]; then
     echo "usage: bin/publish-cargo-dist [--check]" >&2
@@ -22,70 +22,53 @@ tag="v$version"
 dir=target/cargo-dist
 base_url="https://github.com/$repo/releases/download/$tag"
 
-archives="ucum-cli-aarch64-apple-darwin.tar.gz ucum-cli-x86_64-apple-darwin.tar.gz ucum-cli-aarch64-unknown-linux-gnu.tar.gz ucum-cli-x86_64-unknown-linux-gnu.tar.gz ucum-cli-aarch64-unknown-linux-musl.tar.gz ucum-cli-x86_64-unknown-linux-musl.tar.gz ucum-cli-aarch64-pc-windows-msvc.zip ucum-cli-x86_64-pc-windows-msvc.zip"
-meta="dist-manifest.json sha256.sum ucum-cli-installer.sh ucum-cli-installer.ps1"
+expected=$(python3 bin/check-cargo-dist.py --list)
+work=$(mktemp -d "${TMPDIR:-/tmp}/ucum-publish-dist.XXXXXX")
+trap 'rm -rf "$work"' EXIT HUP INT TERM
 
-expected="$meta"
-for a in $archives; do
-    expected="$expected $a $a.sha256"
-done
-
-sha256_of() {
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum "$1" | awk '{print $1}'
-    else
-        shasum -a 256 "$1" | awk '{print $1}'
-    fi
-}
-
-sha256_stdin() {
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum | awk '{print $1}'
-    else
-        shasum -a 256 | awk '{print $1}'
-    fi
+download() {
+    curl -fsSL -o "$work/$1" "$base_url/$1"
+    [ -s "$work/$1" ] || { echo "error: empty asset $1" >&2; exit 1; }
 }
 
 if [ "$check_only" -eq 0 ]; then
-    for name in $expected; do
-        [ -s "$dir/$name" ] || { echo "error: missing $dir/$name; run bin/make-cargo-dist first" >&2; exit 1; }
-    done
+    python3 bin/check-cargo-dist.py "$dir" "$version"
 
-    existing=$(gh release view "$tag" -R "$repo" --json assets --jq '.assets[].name')
-    to_upload=""
+    gh release view "$tag" -R "$repo" --json assets --jq '.assets[].name' > "$work/existing"
+    set --
     for name in $expected; do
-        if ! printf '%s\n' "$existing" | grep -qx "$name"; then
-            to_upload="$to_upload $dir/$name"
-        else
-            want=$(sha256_of "$dir/$name")
-            have=$(curl -fsSL "$base_url/$name" | sha256_stdin)
-            if [ "$want" != "$have" ]; then
-                to_upload="$to_upload $dir/$name"
+        if grep -Fxq "$name" "$work/existing"; then
+            # A failed request must abort before any --clobber upload.
+            download "$name"
+            if cmp -s "$dir/$name" "$work/$name"; then
+                continue
+            elif [ "$?" -ne 1 ]; then
+                echo "error: could not compare $name" >&2
+                exit 1
             fi
+        elif [ "$?" -ne 1 ]; then
+            echo "error: could not read the release asset list" >&2
+            exit 1
         fi
+        set -- "$@" "$dir/$name"
     done
 
-    if [ -n "$to_upload" ]; then
-        # shellcheck disable=SC2086
-        gh release upload "$tag" --clobber $to_upload -R "$repo"
+    if [ "$#" -gt 0 ]; then
+        gh release upload "$tag" --clobber "$@" -R "$repo"
     else
         echo "all cargo-dist assets are already up to date on $tag"
+        exit 0
     fi
 fi
 
-for name in $meta $archives; do
-    if [ -s "$dir/$name" ]; then
-        want=$(sha256_of "$dir/$name")
-        have=$(curl -fsSL "$base_url/$name" | sha256_stdin)
-        [ "$want" = "$have" ] || {
-            echo "error: $base_url/$name does not match $dir/$name (want $want, have $have)" >&2
-            exit 1
-        }
-    else
-        curl -fsSI "$base_url/$name" >/dev/null || {
-            echo "error: $base_url/$name is missing" >&2
+for name in $expected; do
+    download "$name"
+    if [ -e "$dir/$name" ]; then
+        cmp "$dir/$name" "$work/$name" || {
+            echo "error: $base_url/$name does not match $dir/$name" >&2
             exit 1
         }
     fi
-    echo "ok $name"
 done
+python3 bin/check-cargo-dist.py "$work" "$version"
+echo "verified all cargo-dist assets for $tag"

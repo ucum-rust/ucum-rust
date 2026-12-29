@@ -23,6 +23,9 @@ fi
 version=$(bin/workspace-version)
 maintainer=$(sed -n 's/^authors = \["\([^"]*\)".*/\1/p' Cargo.toml)
 out=target/debian
+mkdir -p "$out"
+work=$(mktemp -d "$out/build.XXXXXX")
+trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 for arch in "$@"; do
     case $arch in
@@ -36,8 +39,8 @@ for arch in "$@"; do
     env "$linker_var=rust-lld" CARGO_PROFILE_RELEASE_STRIP=true \
         cargo build --release --locked -p ucum-cli --target "$triple"
 
-    root=$out/ucum_$version-1_$arch
-    rm -rf "$root"
+    name=ucum_$version-1_$arch
+    root=$work/$name
     mkdir -p "$root/DEBIAN" "$root/usr/bin" "$root/usr/share/doc/ucum"
     cp "target/$triple/release/ucum" "$root/usr/bin/ucum"
     chmod 755 "$root/usr/bin/ucum"
@@ -45,7 +48,8 @@ for arch in "$@"; do
     # The binary embeds the UCUM table, so its license ships with it (spec/07
     # rule 2), along with the full license texts and the notices of the crates
     # built in.
-    cp -R LICENSES LICENSE-APACHE LICENSE-MIT "$root/usr/share/doc/ucum/"
+    cp -R LICENSES LICENSE.md LICENSE-APACHE LICENSE-MIT ucum-core/data/UCUM-LICENSE.md \
+        ucum-cli/README.md "$root/usr/share/doc/ucum/"
     bin/make-third-party-notices "$triple" > "$root/usr/share/doc/ucum/THIRD-PARTY-NOTICES.md"
     {
         cat LICENSE.md
@@ -53,12 +57,13 @@ for arch in "$@"; do
         cat ucum-core/data/UCUM-LICENSE.md
     } > "$root/usr/share/doc/ucum/copyright"
 
+    size=$(du -sk "$root/usr")
     cat > "$root/DEBIAN/control" <<EOF
 Package: ucum
 Version: $version-1
 Architecture: $arch
 Maintainer: $maintainer
-Installed-Size: $(du -sk "$root/usr" | cut -f1)
+Installed-Size: ${size%%[!0-9]*}
 Section: science
 Priority: optional
 Homepage: https://ucum-rust.github.io
@@ -69,5 +74,6 @@ Description: validate and convert UCUM units of measure
 EOF
 
     dpkg-deb --root-owner-group --build "$root" "$root.deb"
-    rm -rf "$root"
+    bin/check-deb release "$arch" "$root.deb"
+    mv "$root.deb" "$out/$name.deb"
 done

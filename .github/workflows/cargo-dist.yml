@@ -13,7 +13,11 @@ on:
         "dist-workspace.toml",
         "bin/install-cargo-dist",
         "bin/make-cargo-dist",
+        "bin/make-dist",
+        "bin/release-checksums.sh",
+        "bin/check-cargo-dist.py",
         "bin/publish-cargo-dist",
+        "tests/cargo_dist/scripts.sh",
         ".github/workflows/cargo-dist.yml",
       ]
   pull_request:
@@ -22,7 +26,11 @@ on:
         "dist-workspace.toml",
         "bin/install-cargo-dist",
         "bin/make-cargo-dist",
+        "bin/make-dist",
+        "bin/release-checksums.sh",
+        "bin/check-cargo-dist.py",
         "bin/publish-cargo-dist",
+        "tests/cargo_dist/scripts.sh",
         ".github/workflows/cargo-dist.yml",
       ]
   workflow_dispatch:
@@ -41,6 +49,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Test repackaging and publishing offline
+        run: sh tests/cargo_dist/scripts.sh
+
       - name: Install pinned cargo-dist and verify plan
         run: |
           bin/install-cargo-dist "$RUNNER_TEMP/cargo-dist-bin"
@@ -50,15 +61,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(bin/workspace-version)
-          mkdir -p "$RUNNER_TEMP/release-archives"
-          gh release download "v$version" \
-            --repo ucum-rust/ucum-rust \
-            --pattern 'ucum-[0-9]*.tar.gz' \
-            --pattern 'ucum-[0-9]*.zip' \
-            --dir "$RUNNER_TEMP/release-archives"
-          PATH="$RUNNER_TEMP/cargo-dist-bin:$PATH" \
-            bin/make-cargo-dist "$RUNNER_TEMP/release-archives" target/cargo-dist
+          PATH="$RUNNER_TEMP/cargo-dist-bin:$PATH" bin/make-cargo-dist --release
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -35,12 +35,26 @@ done
 
 dest=${dest:-${CARGO_DIST_BIN_DIR:-$HOME/.local/bin}}
 
-if [ "$force" -eq 0 ] && [ -x "$dest/dist" ]; then
-    current=$("$dest/dist" --version 2>/dev/null || true)
-    if [ "$current" = "cargo-dist $CARGO_DIST_VERSION" ]; then
-        echo "ok: $dest/dist is already $current"
-        exit 0
+for name in dist cargo-dist; do
+    if [ -d "$dest/$name" ]; then
+        echo "error: $dest/$name is a directory" >&2
+        exit 1
     fi
+done
+
+if [ "$force" -eq 0 ] && [ -x "$dest/dist" ] &&
+    current=$("$dest/dist" --version 2>/dev/null) &&
+    [ "$current" = "cargo-dist $CARGO_DIST_VERSION" ]; then
+    # Older installations only provided dist. Cargo invokes cargo-dist.
+    if [ ! -e "$dest/cargo-dist" ]; then
+        ln -sf dist "$dest/cargo-dist"
+    fi
+    if ! plugin=$("$dest/cargo-dist" --version) || [ "$plugin" != "$current" ]; then
+        echo "error: expected $dest/cargo-dist to report $current" >&2
+        exit 1
+    fi
+    echo "ok: $dest/dist is already $current"
+    exit 0
 fi
 
 os=$(uname -s)

@@ -5,7 +5,7 @@
 # standard `ucum-cli-installer.sh` and `ucum-cli-installer.ps1` installers.
 #
 # Usage: bin/make-cargo-dist [release-archives-dir [out-dir]]
-#        Default release-archives-dir: target/dist
+#        Input: target/dist with .sha256 files, or --release to download both
 #        Default out-dir:              target/cargo-dist
 #
 # Needs: dist (cargo-dist 0.33.1), python3, tar, and sha256sum or shasum.
@@ -13,6 +13,7 @@
 set -eu
 
 cd "$(dirname "$0")/.."
+. bin/release-checksums.sh
 umask 022
 
 in_dir=${1:-target/dist}
@@ -22,14 +23,22 @@ for cmd in dist python3 tar; do
     command -v "$cmd" >/dev/null 2>&1 || { echo "error: required command not found: $cmd" >&2; exit 1; }
 done
 
-[ -d "$in_dir" ] || { echo "error: input directory does not exist: $in_dir" >&2; exit 1; }
-in_dir_abs=$(cd "$in_dir" && pwd)
-
-mkdir -p "$out_dir"
-out_dir_abs=$(cd "$out_dir" && pwd)
-
 version=$(bin/workspace-version)
 tag="v$version"
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/ucum-cargo-dist.XXXXXX")
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+mkdir -p "$work/out" "$work/unpack"
+
+if [ "$in_dir" = --release ]; then
+    in_dir="$work/inputs"
+    mkdir "$in_dir"
+    gh release download "$tag" --repo ucum-rust/ucum-rust \
+        --pattern "ucum-$version-*.tar.gz" --pattern "ucum-$version-*.tar.gz.sha256" \
+        --pattern "ucum-$version-*.zip" --pattern "ucum-$version-*.zip.sha256" \
+        --dir "$in_dir"
+fi
+in_dir_abs=$(cd "$in_dir" && pwd)
 
 unix_triples="aarch64-apple-darwin x86_64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu aarch64-unknown-linux-musl x86_64-unknown-linux-musl"
 win_triples="aarch64-pc-windows-msvc x86_64-pc-windows-msvc"
@@ -52,30 +61,29 @@ archive_for_unix() {
     return 1
 }
 
-for triple in $unix_triples; do
-    archive_for_unix "$triple" >/dev/null || {
-        echo "error: missing archive: $in_dir_abs/ucum-$version-$triple.tar.gz" >&2
+# Verify bin/make-dist's bare digests before extracting any input. A GNU
+# fallback uses the original musl archive and its corresponding checksum.
+check_input() {
+    archive=$1
+    [ -s "$archive" ] || { echo "error: missing archive: $archive" >&2; exit 1; }
+    digest=$(release_sha256 "$archive")
+    expected=$(read_release_sha256 "$archive.sha256")
+    if [ "$digest" != "$expected" ]; then
+        echo "error: incorrect checksum for $archive" >&2
         exit 1
-    }
-done
-for triple in $win_triples; do
-    [ -s "$in_dir_abs/ucum-$version-$triple.zip" ] || {
-        echo "error: missing archive: $in_dir_abs/ucum-$version-$triple.zip" >&2
-        exit 1
-    }
-done
-
-sha256_of() {
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum "$1" | awk '{print $1}'
-    else
-        shasum -a 256 "$1" | awk '{print $1}'
     fi
 }
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/ucum-cargo-dist.XXXXXX")
-trap 'rm -rf "$work"' EXIT HUP INT TERM
-mkdir -p "$work/out" "$work/unpack" "$work/cargo-target"
+for triple in $unix_triples; do
+    src_triple=$(archive_for_unix "$triple") || {
+        echo "error: missing archive: ucum-$version-$triple.tar.gz" >&2
+        exit 1
+    }
+    check_input "$in_dir_abs/ucum-$version-$src_triple.tar.gz"
+done
+for triple in $win_triples; do
+    check_input "$in_dir_abs/ucum-$version-$triple.zip"
+done
 
 # Generate installers and manifest (set CARGO_NET_OFFLINE=true when offline).
 dist build --artifacts=global --tag="$tag"
@@ -102,15 +110,9 @@ for triple in $unix_triples; do
     new_dir="$stage/ucum-cli-$triple"
     [ -d "$old_dir" ] || { echo "error: expected $old_dir inside $src_archive" >&2; exit 1; }
     mv "$old_dir" "$new_dir"
-    for required in ucum UCUM-LICENSE.md THIRD-PARTY-NOTICES.md LICENSES LICENSE.md LICENSE-APACHE LICENSE-MIT README.md; do
-        [ -e "$new_dir/$required" ] || {
-            echo "error: missing $required in $src_archive" >&2
-            exit 1
-        }
-    done
     out_name="ucum-cli-$triple.tar.gz"
     COPYFILE_DISABLE=1 tar -C "$stage" -czf "$work/out/$out_name" "ucum-cli-$triple"
-    digest=$(sha256_of "$work/out/$out_name")
+    digest=$(release_sha256 "$work/out/$out_name")
     printf '%s *%s\n' "$digest" "$out_name" > "$work/out/$out_name.sha256"
     echo "wrote $out_name"
 done
@@ -122,7 +124,6 @@ for triple in $win_triples; do
     stage="$work/unpack/$triple"
     out_name="ucum-cli-$triple.zip"
     python3 - "$src_archive" "$stage" "ucum-$version-$triple" "$work/out/$out_name" <<'PY'
-import os
 import sys
 import zipfile
 from pathlib import Path
@@ -137,20 +138,6 @@ inner = stage / inner_name
 if not inner.is_dir():
     raise SystemExit(f"error: expected {inner} inside {src_zip}")
 
-required = [
-    "ucum.exe",
-    "UCUM-LICENSE.md",
-    "THIRD-PARTY-NOTICES.md",
-    "LICENSES",
-    "LICENSE.md",
-    "LICENSE-APACHE",
-    "LICENSE-MIT",
-    "README.md",
-]
-for name in required:
-    if not (inner / name).exists():
-        raise SystemExit(f"error: missing {name} in {src_zip}")
-
 entries = sorted(p for p in inner.rglob("*") if p.is_file())
 with zipfile.ZipFile(dst_zip, "w", compression=zipfile.ZIP_DEFLATED) as out:
     for path in entries:
@@ -160,7 +147,7 @@ with zipfile.ZipFile(dst_zip, "w", compression=zipfile.ZIP_DEFLATED) as out:
         info.external_attr = (0o644 << 16)
         out.writestr(info, path.read_bytes())
 PY
-    digest=$(sha256_of "$work/out/$out_name")
+    digest=$(release_sha256 "$work/out/$out_name")
     printf '%s *%s\n' "$digest" "$out_name" > "$work/out/$out_name.sha256"
     echo "wrote $out_name"
 done
@@ -168,18 +155,21 @@ done
 # Unified sha256.sum in deterministic sorted filename order.
 (
     cd "$work/out"
-    LC_ALL=C ls -1 ucum-cli-*.sha256 | LC_ALL=C sort | while IFS= read -r sf; do
-        cat "$sf"
-    done
+    export LC_ALL=C
+    cat ucum-cli-*.sha256
 ) > "$work/out/sha256.sum"
-chmod 644 "$work/out/sha256.sum"
 
-if [ "$out_dir_abs" != "$in_dir_abs" ]; then
-    rm -rf "$out_dir_abs"
-    mkdir -p "$out_dir_abs"
-fi
+python3 bin/check-cargo-dist.py "$work/out" "$version"
+mkdir -p "$out_dir"
+out_dir_abs=$(cd "$out_dir" && pwd)
+
+# The output directory can also hold original archives and other release files.
 for f in "$work/out"/*; do
     name=$(basename "$f")
+    if [ -d "$out_dir_abs/$name" ] || [ -L "$out_dir_abs/$name" ]; then
+        echo "error: expected a regular file at $out_dir_abs/$name" >&2
+        exit 1
+    fi
     cp "$f" "$out_dir_abs/$name"
     if [ "$name" = "ucum-cli-installer.sh" ]; then
         chmod 755 "$out_dir_abs/$name"

@@ -45,7 +45,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           bin/make-deb
-          cp target/debian/*.deb target/dist/
+          version=$(bin/workspace-version)
+          cp target/debian/ucum_"${version}"-1_{amd64,arm64}.deb target/dist/
 
       - name: Build the OCI container archives, SBOMs, and provenance
         if: runner.os == 'Linux'

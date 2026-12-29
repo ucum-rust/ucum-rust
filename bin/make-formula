@@ -1,7 +1,7 @@
 #!/bin/sh
 # Print the Homebrew formula for the release archives whose checksums are in a
-# directory. A missing checksum becomes all zeros, which `make
-# publish-homebrew` refuses to publish.
+# directory. Only a local preview without bottles can omit a checksum.
+# Its zero placeholders are rejected by `make publish-homebrew`.
 #
 # Usage: bin/make-formula [directory [bottles]]   (default: target/dist)
 # With a directory of bottles (bin/make-bottles), the formula names them too.
@@ -10,6 +10,7 @@
 set -eu
 
 cd "$(dirname "$0")/.."
+. bin/release-checksums.sh
 
 dir=${1:-target/dist}
 version=$(bin/workspace-version)
@@ -17,8 +18,8 @@ base=${BASE_URL:-https://github.com/ucum-rust/ucum-rust/releases/download/v$vers
 
 archive() {
     file=ucum-$version-$1.tar.gz
-    if [ -f "$dir/$file.sha256" ]; then
-        sum=$(cat "$dir/$file.sha256")
+    if [ -n "$bottles" ] || [ -f "$dir/$file.sha256" ]; then
+        sum=$(read_release_sha256 "$dir/$file.sha256") || return 1
     else
         sum=0000000000000000000000000000000000000000000000000000000000000000
     fi
@@ -26,12 +27,17 @@ archive() {
 }
 
 bottle() {
-    sum=$(cat "$bottles/ucum-$version.$1.bottle.tar.gz.sha256") || return 1
+    sum=$(read_release_sha256 "$bottles/ucum-$version.$1.bottle.tar.gz.sha256") || return 1
     printf '    sha256 cellar: :any_skip_relocation, %-14s "%s"\n' "$1:" "$sum"
 }
 
-bottle_block=
+# A failed substitution inside a here-document would be masked by cat.
 bottles=${2:-}
+mac_arm=$(archive aarch64-apple-darwin)
+mac_intel=$(archive x86_64-apple-darwin)
+linux_arm=$(archive aarch64-unknown-linux-musl)
+linux_intel=$(archive x86_64-unknown-linux-musl)
+bottle_block=
 if [ -n "$bottles" ]; then
     # The first blank line separates it from the license.
     bottle_block="
@@ -51,19 +57,19 @@ class Ucum < Formula
 $bottle_block
   on_macos do
     on_arm do
-$(archive aarch64-apple-darwin)
+$mac_arm
     end
     on_intel do
-$(archive x86_64-apple-darwin)
+$mac_intel
     end
   end
 
   on_linux do
     on_arm do
-$(archive aarch64-unknown-linux-musl)
+$linux_arm
     end
     on_intel do
-$(archive x86_64-unknown-linux-musl)
+$linux_intel
     end
   end
 

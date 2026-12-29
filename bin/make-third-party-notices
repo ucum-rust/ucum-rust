@@ -43,9 +43,11 @@ if command -v cygpath >/dev/null 2>&1; then
     cargo_home=$(cygpath -u "$cargo_home")
 fi
 
-# shellcheck disable=SC2086
-crates=$(cargo tree $offline_flag --locked -p ucum-cli -e normal,no-proc-macro \
-    --target "$triple" --prefix none --format '{p}' | sort -u)
+# A pipeline ending in sort would hide a cargo failure after partial output.
+tree=$(cargo tree $offline_flag --locked -p ucum-cli -e normal,no-proc-macro \
+    --target "$triple" --prefix none --format '{p}')
+[ -n "$tree" ] || { echo "error: empty dependency tree for $triple" >&2; exit 1; }
+crates=$(printf '%s\n' "$tree" | LC_ALL=C sort -u)
 printf '%s\n' "$crates" | while read -r name version rest; do
     # The workspace's own crates have a path here.
     case $rest in "("/* | "("[A-Za-z]:*) continue ;; esac

@@ -61,7 +61,8 @@ while IFS=' ' read -r _local_ref local_sha _remote_ref remote_sha || [ -n "${_lo
     fi
 
     if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
-        diff_out="$(git diff --name-only "$base" "$local_sha")"
+        # A rename out of a Rust directory must still select the Rust checks.
+        diff_out="$(git diff --no-renames --name-only "$base" "$local_sha" --)"
         if [ -n "$diff_out" ]; then
             changed_files="$changed_files
 $diff_out"
@@ -104,26 +105,19 @@ if [ "$mode" = "changed" ]; then
     fi
 fi
 
-fingerprint_inputs() {
-    printf 'mode=%s\n' "$mode"
-    printf 'areas=%s\n' "$areas"
-    printf 'nextest=%s\n' "${CARGO_NEXTEST:-1}"
-    printf 'keep_cache=%s\n' "${CI_KEEP_CACHE:-0}"
-    git rev-parse HEAD 2>/dev/null || printf 'NOHEAD\n'
-    git status --porcelain=v1 --untracked-files=all 2>/dev/null || true
-    git diff --no-ext-diff HEAD -- 2>/dev/null || true
-    git ls-files --others --exclude-standard 2>/dev/null | while IFS= read -r uf; do
-        printf 'U:%s\n' "$uf"
-        cat "$uf" 2>/dev/null || true
-    done
+fingerprint() {
+    command -v python3 >/dev/null 2>&1 || return 1
+    python3 "$root/bin/ci-fingerprint.py" "$mode" "$areas" \
+        "${CARGO_NEXTEST:-1}" "${CI_KEEP_CACHE:-0}" "${CI_LOCAL_SKIP_SELF_TEST:-0}"
 }
 
-fp="$(fingerprint_inputs | git hash-object --stdin)"
+# An incomplete snapshot must neither match nor earn a passing stamp.
+fp=$(fingerprint) || fp=""
 git_dir="$(git rev-parse --git-dir)"
 stamp="$git_dir/ci-local-pre-push.stamp"
 
 cache_hit=no
-if [ "${CI_PRE_PUSH_NO_CACHE:-0}" != "1" ] && [ -f "$stamp" ]; then
+if [ -n "$fp" ] && [ "${CI_PRE_PUSH_NO_CACHE:-0}" != "1" ] && [ -f "$stamp" ]; then
     stamped_fp=""
     IFS= read -r stamped_fp <"$stamp" || true
     if [ "$stamped_fp" = "$fp" ]; then
@@ -154,5 +148,8 @@ else
 fi
 
 [ ! -f "$tmp_stamp" ] || exit 0
+[ -n "$fp" ] || exit 0
+after=$(fingerprint) || exit 0
+[ "$fp" = "$after" ] || exit 0
 printf '%s\n' "$fp" >"$tmp_stamp"
 mv "$tmp_stamp" "$stamp"

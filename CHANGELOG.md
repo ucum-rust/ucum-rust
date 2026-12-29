@@ -8,6 +8,8 @@ that a minor bump may break the API.
 ## [Unreleased]
 
 ### Added
+- The manual WinGet workflow accepts `catalog=true` to check the exact
+  published version and a sample conversion on a fresh Windows runner.
 - Signed Debian and Ubuntu `apt` repository served at
   `https://ucum-rust.github.io/apt` (`amd64` and `arm64`, OpenPGP signing key
   `82BF111F447042D14B08AF68D2724C1A0E3153FD`), published to `ucum-rust/apt`
@@ -27,8 +29,8 @@ that a minor bump may break the API.
     `spec/09-cli.md`, `llms.txt`, `llms.json`, and agent skills.
 - `cargo-dist` (`0.33.1`) packaging and prebuilt installers
   (`ucum-cli-installer.sh`, `ucum-cli-installer.ps1`, `dist-manifest.json`,
-  `sha256.sum`, and `ucum-cli-<triple>` archives across all six release
-  targets):
+  `sha256.sum`, and eight `ucum-cli-<triple>` archives built from six release
+  targets, with static musl binaries also available under Linux GNU names):
   - Added `dist-workspace.toml` (`allow-dirty = ["ci"]`, preserving the
     existing Podman/Debian release workflow) and `[profile.dist]` in
     `Cargo.toml` (also excluded `/dist-workspace.toml` from crate packaging).
@@ -45,6 +47,43 @@ that a minor bump may break the API.
     agent skills.
 
 ### Fixed
+- Debian package checks compare the binary, architecture, dependencies,
+  version, licenses and notices with the build inputs. Standalone packages
+  now include separate copies of the UCUM and project licenses alongside
+  Debian's `copyright` file. The release workflow selects only the current
+  amd64 and arm64 packages.
+- A failed `cargo tree` now stops notice generation even when it prints
+  partial results. The container inventory discards partial output and uses
+  its lockfile fallback. APT publication checks the committed notices against
+  both Linux GNU targets before building.
+- Local CI checks both paths of a rename and recognizes Git-quoted filenames.
+  The pre-push cache detects changes to staged contents, untracked files,
+  permissions and symlink targets. Changes during checks prevent caching.
+  Hook self-tests also work when the outer push uses changed mode.
+- Website and Homebrew tap publishing stop when Git fails to produce a
+  subtree commit. An empty source in a push would request branch deletion.
+- Homebrew publishing checks all four bottles against the current formula
+  before creating a release. It stops on failed GitHub requests and excludes
+  bottles left over from older builds. Formula generation rejects malformed
+  checksums and preserves the existing formula if generation fails.
+- The APT smoke tests check the installed package against the workspace
+  version. The live test also verifies the repository key fingerprint before
+  installing the key.
+- WinGet downloads only the versioned Windows archives and checksums. Manifest
+  generation uses the original release date on reruns and rejects malformed
+  checksums. Installation checks verify the exact version and a conversion
+  using the installed executable or the Arm binary from the versioned ZIP.
+- Repackaging preserves unrelated output files. The cargo-dist manifest lists
+  the files shipped in the archives, and cached installs restore a missing
+  `cargo-dist` link. A stale or failing Cargo plugin now fails the cache check.
+- Repackaging verifies the source archive checksums before extraction.
+  Builds and publication checks compare each license byte for byte with the
+  checkout and verify archive contents against the manifest. Both installers
+  must target the workspace version and its GitHub release URL.
+  `make check` now runs the offline cargo-dist suite.
+- The cargo-dist publisher stops on failed downloads before replacing release
+  assets. It verifies the release tag, individual archive checksums and
+  `sha256.sum`, including in read-only checks without a local build.
 - The SBOM checksum lookup consumes its full input to avoid intermittent
   broken-pipe diagnostics on macOS. The generated inventories are unchanged.
 

@@ -75,6 +75,11 @@ count=0
 
 classify_path() {
     p="$1"
+    # Git quotes the entire path when a component needs escaping. Directory
+    # prefixes and extensions are ASCII, so the inner escapes can stay intact.
+    case "$p" in
+        \"*\\*\") p=${p#\"}; p=${p%\"} ;;
+    esac
     # Strip leading ./ if present.
     while :; do
         case "$p" in
@@ -135,20 +140,21 @@ classify_path() {
 }
 
 collect_paths() {
+    # A rename can cross areas. Include both the removal and the addition.
     case "$mode" in
         stdin)
             cat
             ;;
         base)
-            git diff --name-only "$base"
+            git diff --no-renames --name-only "$base" --
             git ls-files --others --exclude-standard
             ;;
         worktree)
             if git rev-parse --verify HEAD >/dev/null 2>&1; then
-                git diff --name-only HEAD
+                git diff --no-renames --name-only HEAD --
             else
-                git diff --name-only --cached
-                git diff --name-only
+                git diff --no-renames --name-only --cached
+                git diff --no-renames --name-only
             fi
             git ls-files --others --exclude-standard
             ;;

@@ -1,0 +1,49 @@
+#!/bin/sh
+# Run from Git Bash on a fresh Windows runner. For Arm, the workflow
+# has already verified and extracted the ZIP named in the manifest.
+set -eu
+cd "$(dirname "$0")/.."
+version=$(bin/workspace-version)
+[ "${2:-}" = "v$version" ] || { echo "expected release tag v$version" >&2; exit 1; }
+
+case "${1:-}" in
+    arm64)
+        exe="target/out/ucum-$version-aarch64-pc-windows-msvc/ucum.exe"
+        ;;
+    catalog|manifest)
+        user_root=$(cygpath -u "$LOCALAPPDATA")
+        machine_root=$(cygpath -u "${PROGRAMFILES:-$ProgramFiles}")
+        user_exe="$user_root/Microsoft/WinGet/Links/ucum.exe"
+        machine_exe="$machine_root/WinGet/Links/ucum.exe"
+        if command -v ucum >/dev/null || [ -e "$user_exe" ] || [ -e "$machine_exe" ]; then
+            echo "ucum is already installed" >&2
+            exit 1
+        fi
+        if [ "$1" = catalog ]; then
+            set -- --exact --id ucum-rust.ucum --version "$version" --source winget
+        else
+            winget settings --enable LocalManifestFiles
+            set -- --manifest "target/winget/manifests/u/ucum-rust/ucum/$version"
+        fi
+        winget install "$@" --accept-package-agreements --accept-source-agreements --disable-interactivity
+        exe=$user_exe
+        if [ ! -f "$exe" ]; then exe=$machine_exe; fi
+        ;;
+    *)
+        echo "usage: bin/test-winget catalog|manifest|arm64 TAG" >&2
+        exit 2
+        ;;
+esac
+
+[ -f "$exe" ] || { echo "missing ucum executable for $version" >&2; exit 1; }
+# Capture each exit code before removing the Windows line ending.
+cr=$(printf '\r')
+got=$("$exe" --version)
+got=${got%"$cr"}
+echo "$exe reports $got"
+case "$got" in
+    "ucum $version"|"ucum $version "*) ;;
+    *) echo "expected ucum $version" >&2; exit 1 ;;
+esac
+result=$("$exe" convert 1 '[in_i]' cm)
+[ "${result%"$cr"}" = 2.54 ] || { echo "unexpected conversion: $result" >&2; exit 1; }

@@ -15,6 +15,7 @@ archives=$(cd "$1" && pwd)
 bottles=$(cd "$2" && pwd)
 
 cd "$(dirname "$0")/.."
+. bin/release-checksums.sh
 version=$(bin/workspace-version)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -33,8 +34,9 @@ fi
 # lay the files out as that step and Homebrew itself would.
 bottle() {
     name=ucum-$version-$2
-    sum=$(shasum -a 256 "$archives/$name.tar.gz" | cut -d' ' -f1)
-    [ "$sum" = "$(cat "$archives/$name.tar.gz.sha256")" ] \
+    sum=$(release_sha256 "$archives/$name.tar.gz")
+    expected=$(read_release_sha256 "$archives/$name.tar.gz.sha256")
+    [ "$sum" = "$expected" ] \
         || { echo "error: wrong checksum for $name.tar.gz" >&2; exit 1; }
     mkdir "$tmp/$1"
     tar -C "$tmp/$1" -xzf "$archives/$name.tar.gz"
@@ -49,7 +51,7 @@ bottle() {
     file=ucum-$version.$1.bottle.tar.gz
     # shellcheck disable=SC2086 # several options
     COPYFILE_DISABLE=1 tar -C "$tmp/$1" $owner -czf "$bottles/$file" ucum
-    shasum -a 256 "$bottles/$file" | cut -d' ' -f1 > "$bottles/$file.sha256"
+    release_sha256 "$bottles/$file" > "$bottles/$file.sha256"
     echo "wrote $2 as $file"
 }
 

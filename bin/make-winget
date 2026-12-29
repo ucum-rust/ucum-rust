@@ -5,27 +5,45 @@
 #
 # Usage: bin/make-winget [directory]   (default: target/dist)
 # RELEASE_DATE (YYYY-MM-DD, default: today in UTC) is the release's date.
+# Or: bin/make-winget --release [TAG]   (use the published checksums and date)
 
 set -eu
 
 cd "$(dirname "$0")/.."
+. bin/release-checksums.sh
 
 dir=${1:-target/dist}
 version=$(bin/workspace-version)
 license=$(sed -n '/^\[workspace\.package\]/,/^$/s/^license = "\(.*\)"/\1/p' Cargo.toml)
-date=${RELEASE_DATE:-$(date -u +%Y-%m-%d)}
-repo=https://github.com/ucum-rust/ucum-rust
+project=ucum-rust/ucum-rust
+repo=https://github.com/$project
 id=ucum-rust.ucum
 schema=1.28.0
 out=target/winget/manifests/u/ucum-rust/ucum/$version
 
 [ -n "$license" ] || { echo "error: no license in Cargo.toml" >&2; exit 1; }
 
-# One installer entry; a missing checksum is an error.
+if [ "$dir" = --release ]; then
+    tag=${2-v$version}
+    [ "$tag" = "v$version" ] || { echo "error: expected tag v$version" >&2; exit 1; }
+    date=$(gh release view "$tag" --repo "$project" --json publishedAt --jq '.publishedAt[:10]')
+    dir=$(mktemp -d "${TMPDIR:-/tmp}/ucum-winget.XXXXXX")
+    trap 'rm -rf "$dir"' EXIT HUP INT TERM
+    gh release download "$tag" --repo "$project" \
+        --pattern "ucum-$version-*-windows-msvc.zip.sha256" --dir "$dir"
+else
+    date=${RELEASE_DATE:-$(date -u +%Y-%m-%d)}
+fi
+case "$date" in
+    [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+    *) echo "error: expected a release date in YYYY-MM-DD format" >&2; exit 1 ;;
+esac
+
+# Each versioned ZIP has a single bare SHA-256 line from bin/make-dist.
 installer() {
     name=ucum-$version-$2
-    sum=$(tr -d '\r\n' < "$dir/$name.zip.sha256" | tr 'a-f' 'A-F')
-    [ "${#sum}" -eq 64 ] || { echo "error: bad checksum for $name.zip" >&2; return 1; }
+    digest=$(read_release_sha256 "$dir/$name.zip.sha256") || return 1
+    sum=$(printf '%s' "$digest" | tr 'a-f' 'A-F') || return 1
     cat <<EOF
 - Architecture: $1
   NestedInstallerFiles:

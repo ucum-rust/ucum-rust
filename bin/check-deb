@@ -1,0 +1,72 @@
+#!/bin/sh
+# Compare Debian packages with the build outputs without installing them.
+# The signed APT repository uses GNU binaries and one checked-in notice file.
+# The standalone releases use static musl binaries and target-specific notices.
+set -eu
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/ucum-check-deb.XXXXXX")
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+
+if [ "$#" -eq 1 ] && [ "$1" = --apt-notices ]; then
+    for triple in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+        bin/make-third-party-notices "$triple" >"$work/notices"
+        cmp ucum-cli/THIRD-PARTY-NOTICES.md "$work/notices" || {
+            echo "error: regenerate ucum-cli/THIRD-PARTY-NOTICES.md for $triple" >&2
+            exit 1
+        }
+    done
+    exit 0
+fi
+
+usage() {
+    echo "usage: bin/check-deb --apt-notices | (apt|release) (amd64|arm64) FILE.deb" >&2
+    exit 2
+}
+[ "$#" -eq 3 ] || usage
+case "$2" in
+    amd64) cpu=x86_64 ;;
+    arm64) cpu=aarch64 ;;
+    *) usage ;;
+esac
+case "$1" in
+    apt)
+        triple=$cpu-unknown-linux-gnu
+        profile=dist
+        depends=libc6
+        notices=ucum-cli/THIRD-PARTY-NOTICES.md ;;
+    release)
+        triple=$cpu-unknown-linux-musl
+        profile=release
+        depends=
+        notices=$work/notices
+        CARGO_NET_OFFLINE=true bin/make-third-party-notices "$triple" >"$notices" ;;
+    *) usage ;;
+esac
+
+deb=$3
+field() {
+    value=$(dpkg-deb --field "$deb" "$1")
+    [ "$value" = "$2" ] || {
+        echo "error: $deb has $1 '$value', expected '$2'" >&2
+        exit 1
+    }
+}
+version=$(bin/workspace-version)
+field Package ucum
+field Version "$version-1"
+field Architecture "$2"
+field Depends "$depends"
+dpkg-deb --extract "$deb" "$work/root"
+binary=$work/root/usr/bin/ucum
+test -x "$binary"
+cmp "target/$triple/$profile/ucum" "$binary"
+
+# spec/07 rule 2. Check the delivered texts, including every nested license.
+docs=$work/root/usr/share/doc/ucum
+test -s "$docs/copyright"
+cmp ucum-core/data/UCUM-LICENSE.md "$docs/UCUM-LICENSE.md"
+cmp "$notices" "$docs/THIRD-PARTY-NOTICES.md"
+for file in LICENSE.md LICENSE-APACHE LICENSE-MIT LICENSES/*/index.md; do
+    cmp "$file" "$docs/$file"
+done
+echo "verified $deb"

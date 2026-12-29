@@ -29,9 +29,26 @@ The letters match the [26 December audit](docs/audits/2026-12-26.md). The histor
 - [x] Refresh the seed 21 conversion examples in both READMEs and test documented console output.
 - [x] Add the missing subcommand help examples or narrow the CLI README claim.
 - [x] Use the union of changed paths from all pushed refs when selecting local checks.
+- [x] Check both sides of renames and classify Git-quoted paths. Verify mirror cache invalidation for staged edits, unusual filenames, symlink targets and changes during checks.
 - [x] Fail site example generation on unexpected statuses, signals and failed display commands.
+
+## Homebrew 0.4.5
+
+- [x] Verify the four published bottles against the formula. Rebuild from the original archives and compare all files and modes with the published bottles. Test failed lookups, stale versions, incomplete transfers and invalid checksums offline.
+- [x] Preserve the tap formula on partial generation. Test that the website and tap publish targets never call Git push on a failed or empty subtree split.
 
 ## WinGet 0.4.5
 
-- [ ] Resolve GitHub's `CreatePullRequest` permission error and [submit the prepared branch](https://github.com/microsoft/winget-pkgs/compare/master...joelparkerhenderson:ucum-rust.ucum-0.4.5?expand=1) to Microsoft. No pull request was created for 0.4.5. Commit `6021eb5` contains only the three manifests from the [passing Windows release checks](https://github.com/ucum-rust/ucum-rust/actions/runs/52037194689). Both ZIP checksums matched.
-- [ ] After Microsoft accepts the submission and updates the catalog, run `winget install --exact --id ucum-rust.ucum --version 0.4.5 --source winget` on a clean Windows machine and check `ucum --version`.
+- [x] Regenerate the three manifests from the published release and verify that they match the prepared branch byte for byte. Exercise the catalog, manifest and Arm checks offline, including stale installations and incorrect versions.
+- [ ] Resolve GitHub's `CreatePullRequest` permission error and [submit the prepared branch](https://github.com/microsoft/winget-pkgs/compare/master...joelparkerhenderson:ucum-rust.ucum-0.4.5?expand=1) to Microsoft. No pull request was created for 0.4.5. Commit `6021eb5` contains only the three manifests from the [passing Windows release checks](https://github.com/ucum-rust/ucum-rust/actions/runs/52037194689). Both ZIP checksums matched. The separate [0.4.4 submission](https://github.com/microsoft/winget-pkgs/pull/517272) passed validation and awaits review.
+- [ ] After Microsoft accepts the submission and updates the catalog, run `winget install --exact --id ucum-rust.ucum --version 0.4.5 --source winget` on a clean Windows machine and check `ucum --version`. Once the workflow change reaches main, `gh workflow run winget.yml -f tag=v0.4.5 -f catalog=true` runs this check and verifies a conversion.
+
+## cargo-dist and APT 0.4.5
+
+- [x] Verify the standalone and APT packages against the build outputs for amd64 and arm64. Run all four extracted commands offline and check version 0.4.5 and the inch conversion. Cover stale notices, partial Cargo output, incorrect architecture and changed licenses.
+- [x] Rebuild the eight cargo-dist archives from the six original archives and verify all source checksums, archive layouts, licenses and manifest entries.
+- [x] Check the default download URL and version in both installers, compare license bytes in all eight archives and reject a stale cached Cargo plugin. Include the offline fixtures in `make check`.
+- [ ] Correct the published `v0.4.5` `dist-manifest.json`. It lists `CHANGELOG.md` in all eight archives, but none includes that file. A local correction removing only those entries passed verification. After replacement, verify a fresh download with `python3 bin/check-cargo-dist.py DIRECTORY 0.4.5`.
+- [x] Confirm the [third macOS CI attempt](https://github.com/ucum-rust/ucum-rust/actions/runs/52331117894/job/161996448615) passed. [CI for `52d078c`](https://github.com/ucum-rust/ucum-rust/actions/runs/52331117894) is green across all jobs.
+- [x] Re-run the [live macOS installer job](https://github.com/ucum-rust/ucum-rust/actions/runs/52330600908/job/161987183008) after the Linux GNU archive upload. All four platforms passed. A separate local installation on Apple Silicon reported 0.4.5 and converted 1 inch to 2.54 cm.
+- [x] Check all 20 published cargo-dist files against the local build and confirm that the [staged](https://github.com/ucum-rust/ucum-rust/actions/runs/52331117965) and [live](https://github.com/ucum-rust/ucum-rust/actions/runs/52330580037) APT jobs passed. Verified both APT signatures against the Makefile fingerprint, both package indexes and both .deb checksums.
