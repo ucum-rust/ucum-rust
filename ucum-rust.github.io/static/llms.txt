@@ -8,11 +8,12 @@ Key facts:
 - `ucum::Error` is typed and `#[non_exhaustive]`. Parse errors carry byte positions. An all-zero factor gives `ParseError::ZeroFactor`. Zero exponents and zero quantity values are valid.
 - `canonical` returns `Error::NonFinite` for magnitudes outside the positive finite `f64` range. Use `convert` directly so large decimal scales can cancel.
 - To convert many values between the same units, make a converter once: `let c = ucum.converter("[degF]", "Cel")?;` then `c.convert(98.6)?`. It gives exactly the results of `convert` without reading the units again.
+- The standard temperature scales convert exactly at freezing. `273.15 K`, `32 [degF]`, `0 Cel` and `0 [degRe]` compare equal.
 - `Ucum::from_xml` resolves custom table definitions and reports circular references as `EssenceError::Cycle`.
 - The CLI (`ucum-cli`, built with clap) requires UTF-8 arguments and returns exit status 2 for usage errors. `ucum fake [atom|prefix|unit|expression|quantity|pair|conversion|invalid] [--count N] [--seed S] [--json] [--common] [--special P]` prints fake data. Without `--seed`, it prints the random seed it used to stderr as `seed: N`.
 - `ucum_fake::Generator::seeded(seed)?` (or `Generator::new(&ucum, Rng::new(seed))?`) has `atom`, `prefix`, `unit`, `expression`, `expressions`, `value`, `quantity`, `commensurable_pair`, `conversion`, `invalid_expression`; every result is checked against `ucum-core`, and the same seed gives the same data. `Config::default().with_common(true)` limits it to everyday units.
 - `--special 1` includes a special unit in each generated pair or conversion. `--max-exponent` also bounds powers of ten. Help flags before `--` take precedence over usage errors. Use `-V` or `--version` alone. `ucum convert -1e-3 m m` accepts a signed exponent. `fake invalid --common` uses everyday codes for nonmetric prefix errors.
-- `compare` uses either finite conversion direction and checks the source domain of both quantities. A zero versus nonzero distinction takes precedence over equality in the other direction.
+- `compare` checks both source domains and orders quantities on the first unit's scale. A zero versus nonzero distinction takes precedence over equality in the other direction. A finite logarithmic level represents a positive quantity even if its conversion rounds to zero or overflows.
 - Special units cannot be used in algebra: `Cel/s` validates but `canonical`/`convert` return `Error::SpecialUnit`.
 - A leading `/` inverts only the next component: `/s.m` is `m/s`.
 - Arbitrary units are each their own dimension: `[iU]` never converts to `[CFU]`.

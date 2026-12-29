@@ -376,6 +376,25 @@ function temperatureReference(special: EvalValue['special']): Magnitude | undefi
 	if (['Cel', 'degF', 'degRe'].includes(special.name)) return special.properMagnitude;
 }
 
+// Proper units are already scaled to kelvins. Custom references use the
+// general special-function route.
+function standardTemperature(special: EvalValue['special']) {
+	if (!special) return { degrees: 5, freezing: 273.15, absoluteZero: 0 };
+	let degrees: number; // per five kelvins
+	switch (special.name) {
+		case 'Cel': degrees = 5; break;
+		case 'degF': degrees = 9; break;
+		case 'degRe': degrees = 4; break;
+		default: return;
+	}
+	if (magnitudeToF64(special.properMagnitude) !== 5 / degrees) return;
+	return {
+		degrees,
+		freezing: special.name === 'degF' ? 32 : 0,
+		absoluteZero: specialFromCanonical(special.name, 0, 1)
+	};
+}
+
 // Follow ucum-core's Route (spec/05 rule 2). Avoid a canonical intermediate
 // when the functions cancel or its magnitude would exceed the number range.
 function convertScales(value: number, source: EvalValue, target: EvalValue): number {
@@ -408,6 +427,24 @@ function convertScales(value: number, source: EvalValue, target: EvalValue): num
 	}
 	const inverse = divMagnitude(MAG_ONE, target.magnitude);
 	const scaled = scaleMagnitude(source.magnitude, value);
+	const from = standardTemperature(a);
+	const to = standardTemperature(b);
+	if (from && to) {
+		if (from.freezing === 0 && to.freezing === 0) {
+			const ratio = divMagnitude(source.magnitude, target.magnitude);
+			return scaleMagnitude(mulMagnitude(ratio, magnitudeFromNumber(to.degrees / from.degrees)), value);
+		}
+		// Measure from the nearer fixed point to preserve small differences.
+		const origin = Math.abs(scaled - from.absoluteZero) < Math.abs(scaled - from.freezing)
+			? 'absoluteZero' : 'freezing';
+		const delta = scaled - from[origin];
+		const relative = from.degrees >= to.degrees
+			? delta * (to.degrees / from.degrees)
+			: delta / (from.degrees / to.degrees);
+		if (Number.isFinite(relative)) return scaleMagnitude(inverse, relative + to[origin]);
+		// At this magnitude the offset is negligible. Apply the target scale first.
+		return scaleMagnitude(divMagnitude(inverse, magnitudeFromNumber(from.degrees / to.degrees)), delta);
+	}
 	// tan and atan round to their argument at these magnitudes. Combine
 	// the scales before the intermediate angle can round to zero.
 	if (Math.abs(scaled) < 100 * 2 ** -1022 && (!a || !b)) {

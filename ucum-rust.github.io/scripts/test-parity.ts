@@ -52,6 +52,26 @@ function fake<T>(...args: string[]): T[] {
 }
 
 const sqrt = '[m/s2/Hz^(1/2)]';
+// Check the exact freezing point before applying any numerical tolerance.
+const freezing = [[0, 'Cel'], [32, '[degF]'], [0, '[degRe]'], [16, '2.[degF]'], [273.15, 'K']] as const;
+for (const [x, from] of freezing) {
+	for (const [y, to] of freezing) {
+		const rust = spawnSync(executable, ['convert', String(x), from, to], { encoding: 'utf8' });
+		assert.equal(commandOutput(rust, [from, to]), String(y));
+		assert.equal(ucum.convert(x, from, to).value, y, `${from} -> ${to}`);
+	}
+}
+for (const [zero, unit] of [[-273.15, 'Cel'], [-459.67, '[degF]'], [-218.52, '[degRe]']] as const) {
+	assert.equal(ucum.convert(0, 'K', unit).value, zero);
+	assert.equal(ucum.convert(zero, unit, 'K').value, 0);
+}
+for (const delta of [-(2 ** -44), 2 ** -44]) {
+	assert.equal(ucum.convert(273.15 + delta, 'K', '[degRe]').value, delta * 0.8);
+}
+for (const delta of [-(2 ** -48), 2 ** -47]) {
+	assert.equal(ucum.convert(32 + delta, '[degF]', 'Cel').value, delta * (5 / 9));
+	assert.equal(ucum.convert(32 + delta, '[degF]', '[degRe]').value, delta * (4 / 9));
+}
 // Extreme but representable values need relative checks even close to zero.
 for (const [x, from, to, expected] of [
 	[1, '10*-330.999999999999.999999999999', '1', 9.99999999998e-307],
@@ -77,6 +97,10 @@ for (const [x, from, to, expected] of [
 	[-1.6e308, '[degRe]', '10.K', -2e307],
 	[1.6e308, '[degRe]', '10.[degF]', 3.6e307],
 	[1.1e308, 'Cel', '10.[degF]', 1.98e307],
+	[1e-15, 'Cel', '[degRe]', 8e-16],
+	[-1e-15, '[degRe]', 'Cel', -1.25e-15],
+	[1, '10*-400.Cel', '10*-400.[degRe]', 0.8],
+	[-1, '10*400.[degRe]', '10*400.Cel', -1.25],
 	[1e-200, sqrt, '10*-300.m2/s3', 1e-100],
 	[1e200, sqrt, '10*300.m2/s3', 1e100],
 	[1e-100, '10*-300.m2/s3', sqrt, 1e-200],

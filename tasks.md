@@ -6,6 +6,7 @@ The letters match the [26 December audit](docs/audits/2026-12-26.md). The histor
 
 - [x] A. Preserve representable logarithmic and square-root conversions in Rust and the browser. Reject negative inputs before scaling can erase their sign. Test direct and prepared conversions against independent results.
 - [x] Preserve subnormal input precision, tiny angles and finite temperature results across intermediate overflows. Check direct, prepared and browser conversions against independent results.
+- [x] Preserve the freezing point and nearby differences across kelvins, Celsius, Fahrenheit and Réaumur. Check direct and prepared conversions, comparisons, custom references and browser results.
 - [x] B. Require verification and vulnerability scans of both staged Linux OCI archives and their SBOMs before upload. Confirm the published inputs match the scanned files.
 - [x] Comparison follow-up. Prevent false equality when one conversion loses a nonzero value. Test both operand orders and the example where 1 m and 2 m each compared equal to zero. Review spec/04 rule 9 against those examples.
 - [x] Compare finite logarithmic levels against nonpositive proper values without losing their positive sign to underflow. Test both orders and decreasing scales including pH.

@@ -63,6 +63,62 @@ fn temperatures() {
 }
 
 #[test]
+fn temperatures_preserve_freezing_and_nearby_differences() {
+    // spec/05 rule 2 and spec/04 rules 9 and 11
+    let u = ucum().unwrap();
+    let freezing = [
+        (0.0, "Cel"),
+        (32.0, "[degF]"),
+        (0.0, "[degRe]"),
+        (16.0, "2.[degF]"),
+        (273.15, "K"),
+    ];
+    for (x, from) in freezing {
+        for (y, to) in freezing {
+            assert_eq!(u.convert(x, from, to).unwrap(), y, "{from} -> {to}");
+            assert_eq!(u.converter(from, to).unwrap().convert(x).unwrap(), y);
+            assert_eq!(
+                u.compare(&Quantity::new(x, from), &Quantity::new(y, to))
+                    .unwrap(),
+                Some(Ordering::Equal)
+            );
+        }
+    }
+    for (zero, unit) in [(-273.15, "Cel"), (-459.67, "[degF]"), (-218.52, "[degRe]")] {
+        assert_eq!(u.convert(0.0, "K", unit).unwrap(), zero);
+        assert_eq!(u.convert(zero, unit, "K").unwrap(), 0.0);
+    }
+    for x in [273.15_f64.next_down(), 273.15_f64.next_up()] {
+        let delta = x - 273.15;
+        assert_eq!(u.convert(x, "K", "[degRe]").unwrap(), delta * 0.8);
+    }
+    for x in [32.0_f64.next_down(), 32.0_f64.next_up()] {
+        let delta = x - 32.0;
+        assert_eq!(u.convert(x, "[degF]", "Cel").unwrap(), delta * (5.0 / 9.0));
+        assert_eq!(
+            u.convert(x, "[degF]", "[degRe]").unwrap(),
+            delta * (4.0 / 9.0)
+        );
+        assert_eq!(
+            u.compare(&Quantity::new(x, "[degF]"), &Quantity::new(0.0, "Cel"))
+                .unwrap(),
+            delta.partial_cmp(&0.0)
+        );
+    }
+}
+
+#[test]
+fn temperature_conversions_respect_custom_references() {
+    // spec/05 rule 2. These synthetic scales have equal degree sizes.
+    let u = tiny(
+        r#"<unit Code="c" CODE="C"><value Unit="m"><function name="Cel" value="1" Unit="m"/></value></unit>
+        <unit Code="r" CODE="R"><value Unit="m"><function name="degRe" value="1" Unit="m"/></value></unit>"#,
+    ).unwrap();
+    assert!(close(u.convert(0.0, "c", "r").unwrap(), 54.63));
+    assert!(close(u.convert(0.0, "r", "c").unwrap(), -54.63));
+}
+
+#[test]
 fn logarithmic_and_other_special_units() {
     assert!(close(convert(10.0, "dB", "B"), 1.0));
     assert!(close(convert(1.0, "B", "1"), 10.0));
@@ -1319,6 +1375,10 @@ fn extreme_special_scales_preserve_range_and_domain() {
         (-1.6e308, "[degRe]", "10.K", -2e307),
         (1.6e308, "[degRe]", "10.[degF]", 3.6e307),
         (1.1e308, "Cel", "10.[degF]", 1.98e307),
+        (1e-15, "Cel", "[degRe]", 8e-16),
+        (-1e-15, "[degRe]", "Cel", -1.25e-15),
+        (1.0, "10*-400.Cel", "10*-400.[degRe]", 0.8),
+        (-1.0, "10*400.[degRe]", "10*400.Cel", -1.25),
         (1e-200, sqrt, "10*-300.m2/s3", 1e-100),
         (1e200, sqrt, "10*300.m2/s3", 1e100),
         (1e-100, "10*-300.m2/s3", sqrt, 1e-200),

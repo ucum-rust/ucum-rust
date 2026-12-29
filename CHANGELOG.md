@@ -47,6 +47,9 @@ that a minor bump may break the API.
     agent skills.
 
 ### Fixed
+- Rust and browser conversions now map `273.15 K`, `0 Cel`, `32 [degF]`
+  and `0 [degRe]` to one another exactly. They preserve small differences
+  near freezing, including the nearest Fahrenheit readings on either side of 32.
 - `Ucum::compare` distinguishes finite logarithmic levels from zero even
   when conversion underflows. It also orders these levels against nonpositive
   quantities when conversion overflows, respecting the first unit's scale.

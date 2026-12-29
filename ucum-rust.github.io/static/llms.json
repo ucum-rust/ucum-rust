@@ -33,8 +33,9 @@
       "Ucum::from_xml"
     ],
     "validation": "Integer factors must be positive. ParseError::ZeroFactor includes the byte position. Zero exponents are valid.",
-    "compare": "Checks both source domains and uses the first unit's ordering even when only the reverse conversion is finite. A zero versus nonzero distinction takes precedence over equality in the other direction.",
+    "compare": "Checks both source domains and uses the first unit's ordering even when only the reverse conversion is finite. A zero versus nonzero distinction takes precedence over equality in the other direction. A finite logarithmic level represents a positive quantity even if its conversion rounds to zero or overflows.",
     "canonical": "A canonical magnitude outside the positive finite f64 range yields Error::NonFinite. Convert directly to allow scales to cancel.",
+    "temperature": "The standard temperature scales convert exactly at freezing. 273.15 K, 32 [degF], 0 Cel and 0 [degRe] compare equal.",
     "methods": [
       "validate",
       "parse",

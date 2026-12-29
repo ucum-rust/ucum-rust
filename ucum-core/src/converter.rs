@@ -4,6 +4,63 @@ use crate::error::Error;
 use crate::semantics::{Failure, Magnitude, Value};
 use crate::special::SpecialFunction;
 
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct TemperatureScale {
+    degrees_per_five_kelvins: f64,
+    freezing: f64,
+    absolute_zero: f64,
+}
+
+impl TemperatureScale {
+    // Proper units already include their conversion to kelvins in the scale.
+    // Custom references still use the general special-function route.
+    fn standard(special: Option<(SpecialFunction, Magnitude)>) -> Option<Self> {
+        let Some((f, unit)) = special else {
+            return Some(Self {
+                degrees_per_five_kelvins: 5.0,
+                freezing: 273.15,
+                absolute_zero: 0.0,
+            });
+        };
+        let (degrees, freezing) = match f {
+            SpecialFunction::Celsius => (5.0, 0.0),
+            SpecialFunction::Fahrenheit => (9.0, 32.0),
+            SpecialFunction::Reaumur => (4.0, 0.0),
+            _ => return None,
+        };
+        (unit.to_f64().to_bits() == (5.0_f64 / degrees).to_bits()).then(|| Self {
+            degrees_per_five_kelvins: degrees,
+            freezing,
+            absolute_zero: f.from_canonical(0.0, 1.0),
+        })
+    }
+
+    fn convert(self, value: f64, target: Self, inverse: Magnitude) -> f64 {
+        // Measure from the nearer fixed point so cancellation cannot erase
+        // the small difference we want to convert (spec/05 rule 2).
+        let (delta, offset) = if (value - self.absolute_zero).abs() < (value - self.freezing).abs()
+        {
+            (value - self.absolute_zero, target.absolute_zero)
+        } else {
+            (value - self.freezing, target.freezing)
+        };
+        let from = self.degrees_per_five_kelvins;
+        let to = target.degrees_per_five_kelvins;
+        let relative = if from >= to {
+            delta * (to / from)
+        } else {
+            delta / (from / to)
+        };
+        if relative.is_finite() {
+            inverse.scale(relative + offset)
+        } else {
+            // The offset is negligible here, but the target scale can still
+            // bring the result back into range.
+            inverse.combine_values(delta, from / to, true)
+        }
+    }
+}
+
 // A proper unit already includes its reference magnitude in its scale.
 fn temperature_reference(special: Option<(SpecialFunction, Magnitude)>) -> Option<Magnitude> {
     use SpecialFunction::{Celsius, Fahrenheit, Reaumur};
@@ -25,6 +82,13 @@ pub(crate) enum Route {
     /// Square or take the root of the input, with all unit scales combined.
     Square(Magnitude),
     Root(Magnitude),
+    /// Temperature differences from a common fixed point.
+    Temperature {
+        source: Magnitude,
+        inverse: Magnitude,
+        from: TemperatureScale,
+        to: TemperatureScale,
+    },
     /// Logarithmic levels with different references (spec/05 rule 2).
     Logarithmic {
         source: Magnitude,
@@ -53,6 +117,24 @@ impl Route {
                 Some((SpecialFunction::Sqrt, _)) => Ok(Route::NonNegativeRatio(ratio)),
                 _ => Ok(Route::Ratio(ratio)),
             };
+        }
+        if let (Some(from), Some(to)) = (
+            TemperatureScale::standard(source.special),
+            TemperatureScale::standard(target.special),
+        ) {
+            // Celsius and Réaumur share a zero. Cancel large or tiny unit
+            // scales before applying the ratio to the input.
+            if from.freezing == 0.0 && to.freezing == 0.0 {
+                let ratio = to.degrees_per_five_kelvins / from.degrees_per_five_kelvins;
+                let scale = source.magnitude.div(target.magnitude)?;
+                return Ok(Route::Ratio(scale.mul(Magnitude::from_f64(ratio))?));
+            }
+            return Ok(Route::Temperature {
+                source: source.magnitude,
+                inverse: Magnitude::ONE.div(target.magnitude)?,
+                from,
+                to,
+            });
         }
         // Keep powers of ten separate until after the square or root. The
         // canonical intermediate can be outside f64 even for ordinary results.
@@ -104,6 +186,12 @@ impl Route {
             Route::Square(scale) => scale.combine_values(value, value, false),
             Route::Root(scale) => scale.scale(value.sqrt()),
             Route::Ratio(ratio) | Route::NonNegativeRatio(ratio) => ratio.scale(value),
+            Route::Temperature {
+                source,
+                inverse,
+                from,
+                to,
+            } => from.convert(source.scale(value), to, inverse),
             Route::Logarithmic {
                 source,
                 factor,
