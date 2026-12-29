@@ -1365,6 +1365,76 @@ fn extreme_special_scales_preserve_range_and_domain() {
 }
 
 #[test]
+fn logarithmic_levels_never_compare_equal_to_proper_zero() {
+    // spec/04 rule 9 and spec/05 rule 1. A finite level always represents
+    // a positive quantity, even if the conversion rounds to zero.
+    let u = ucum().unwrap();
+    for (value, unit, proper, order) in [
+        (-400.0, "B", "1", Ordering::Greater),
+        (-4000.0, "dB", "1", Ordering::Greater),
+        (-800.0, "Np", "1", Ordering::Greater),
+        (-1100.0, "bit_s", "1", Ordering::Greater),
+        (-400.0, "B[W]", "W", Ordering::Greater),
+        (-800.0, "B[V]", "V", Ordering::Greater),
+        (0.0, "B", "10*400", Ordering::Greater),
+        (400.0, "[pH]", "mol/L", Ordering::Less),
+        (400.0, "[hp'_X]", "1", Ordering::Less),
+    ] {
+        let level = Quantity::new(value, unit);
+        assert_eq!(u.convert(value, unit, proper).unwrap(), 0.0);
+        for reference in [0.0, -0.0, -1.0] {
+            let other = Quantity::new(reference, proper);
+            assert_eq!(
+                u.compare(&level, &other).unwrap(),
+                Some(order),
+                "{level} vs {other}"
+            );
+            assert_eq!(
+                u.compare(&other, &level).unwrap(),
+                Some(Ordering::Less),
+                "{other} vs {level}"
+            );
+        }
+    }
+}
+
+#[test]
+fn logarithmic_comparison_checks_inputs_before_using_the_positive_domain() {
+    // spec/04 rule 9. Even when neither conversion fits, the sign is known.
+    let u = ucum().unwrap();
+    let zero = Quantity::new(0.0, "1");
+    let huge = Quantity::new(400.0, "B");
+    assert!(u.convert_quantity(&huge, "1").is_err());
+    assert!(u.convert_quantity(&zero, "B").is_err());
+    assert_eq!(u.compare(&huge, &zero).unwrap(), Some(Ordering::Greater));
+    assert_eq!(u.compare(&zero, &huge).unwrap(), Some(Ordering::Less));
+
+    for (q, other) in [
+        (Quantity::new(f64::NAN, "B"), &zero),
+        (Quantity::new(f64::NAN, "1"), &huge),
+    ] {
+        assert_eq!(u.compare(&q, other).unwrap(), None);
+        assert_eq!(u.compare(other, &q).unwrap(), None);
+    }
+    for (q, other) in [
+        (Quantity::new(f64::NEG_INFINITY, "1"), &huge),
+        (Quantity::new(f64::INFINITY, "B"), &zero),
+    ] {
+        assert!(matches!(u.compare(&q, other), Err(Error::NonFinite { .. })));
+        assert!(matches!(u.compare(other, &q), Err(Error::NonFinite { .. })));
+    }
+    assert!(matches!(
+        u.compare(&zero, &Quantity::new(400.0, "[pH]")),
+        Err(Error::NotCommensurable { .. })
+    ));
+    // Positive proper inputs still use the conversion, including subnormals.
+    let tiny = Quantity::new(-400.0, "B");
+    let least = Quantity::new(f64::from_bits(1), "1");
+    assert_eq!(u.compare(&tiny, &least).unwrap(), Some(Ordering::Less));
+    assert_eq!(u.compare(&least, &tiny).unwrap(), Some(Ordering::Greater));
+}
+
+#[test]
 fn comparison_does_not_equate_lost_values_to_zero() {
     // spec/04 rule 9
     let u = ucum().unwrap();

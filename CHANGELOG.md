@@ -47,6 +47,9 @@ that a minor bump may break the API.
     agent skills.
 
 ### Fixed
+- `Ucum::compare` distinguishes finite logarithmic levels from zero even
+  when conversion underflows. It also orders these levels against nonpositive
+  quantities when conversion overflows, respecting the first unit's scale.
 - Rust and browser conversions preserve significant digits when scaling
   subnormal values. Tiny angles and slopes retain their magnitude after
   rescaling, and large temperature conversions can return finite results

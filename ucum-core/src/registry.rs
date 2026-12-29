@@ -675,6 +675,8 @@ impl Ucum {
     ///
     /// Both source values must be in their domains. If conversion overflows
     /// in one direction, the finite direction determines the order.
+    /// A finite logarithmic level always represents a positive quantity,
+    /// even when conversion to the other unit would round it to zero.
     ///
     /// Values are `f64`s: `0.1 [ft_i]` is greater than `1.2 [in_i]`, because
     /// twelve times the `f64` nearest 0.1 is greater than the `f64` nearest
@@ -710,6 +712,22 @@ impl Ucum {
                     expression: q.to_string(),
                 });
             }
+        }
+        // A logarithm has a strictly positive reference quantity (spec/05
+        // rule 1). A nonpositive proper value cannot convert back to a level,
+        // so a rounded exponential alone could give false equality.
+        match (left.special, right.special) {
+            (None, Some((f, _))) if a.value <= 0.0 && f.log_factor().is_some() => {
+                return Ok(Some(Ordering::Less));
+            }
+            (Some((f, _)), None) if b.value <= 0.0 && f.log_factor().is_some() => {
+                return Ok(Some(if f.is_decreasing() {
+                    Ordering::Less
+                } else {
+                    Ordering::Greater
+                }));
+            }
+            _ => {}
         }
         let decreasing = |v: &Value| v.special.is_some_and(|(f, _)| f.is_decreasing());
         let opposite = decreasing(&left) != decreasing(&right);

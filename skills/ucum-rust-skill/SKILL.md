@@ -104,7 +104,10 @@ The `Rng` is SplitMix64: reproducible, not cryptographic.
 `Ucum::compare` checks both source domains and uses the first unit's
 ordering even when only the reverse conversion is finite. If one conversion
 rounds to equality and the other distinguishes zero from a nonzero value,
-the latter determines the order. It applies no tolerance, and a conversion can be off by a few units
+the latter determines the order. A finite logarithmic level represents a
+positive quantity even if conversion rounds to zero or overflows. The order
+still follows the first unit, including decreasing scales such as `[pH]`.
+It applies no tolerance, and a conversion can be off by a few units
 in the last place. To compare measurements, `convert` one and allow a tolerance.
 
 ## Pitfalls
