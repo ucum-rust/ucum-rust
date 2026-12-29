@@ -49,11 +49,15 @@ with a finite scaled input, preserve representable results when an
 intermediate in kelvins or in the target's reference unit overflows.
 For conversions among kelvins and the temperature scales in spec/05 rule 1,
 keep their common freezing point exact (`273.15 K`, `0 Cel`, `32 [degF]`,
-`0 [degRe]`). Preserve exact conversions to and from `0 K`. Measure from
-the nearer point so small differences retain their sign.
-Celsius and Réaumur share a zero, so combine their scale factors before
-rounding. If a custom table changes the reference magnitudes, use the
-functions with those references.
+`0 [degRe]`). Keep absolute zero exact across all four scales as well.
+Measure from the nearer point so small differences retain their sign.
+At the switch, map the midpoint directly (`136.575 K`, `-136.575 Cel`,
+`-213.835 [degF]`, `-109.26 [degRe]`). Increasing the input across this
+boundary must never decrease the result, including with scaled units.
+Celsius and Réaumur share a zero at freezing, so combine their scale
+factors before rounding near freezing or if scaling would overflow.
+If a custom table changes the reference magnitudes, use the functions
+with those references.
 
 **Rule 3.** Anything else is `Error::SpecialUnit` with a
 `SpecialUnitMisuse`: an exponent other than 1 (`Exponent`); a special unit

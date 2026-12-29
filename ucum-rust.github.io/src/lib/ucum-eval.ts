@@ -425,18 +425,28 @@ function convertScales(value: number, source: EvalValue, target: EvalValue): num
 		};
 		return scaleMagnitude(divMagnitude(root, target.magnitude), Math.sqrt(value));
 	}
-	const inverse = divMagnitude(MAG_ONE, target.magnitude);
 	const scaled = scaleMagnitude(source.magnitude, value);
 	const from = standardTemperature(a);
 	const to = standardTemperature(b);
 	if (from && to) {
-		if (from.freezing === 0 && to.freezing === 0) {
+		const midpoint = (from.absoluteZero + from.freezing) / 2;
+		// Combine the scales before taking the inverse, which can overflow
+		// for a target with the minimum exponent.
+		const sharedZero = from.freezing === 0 && to.freezing === 0;
+		const tinyTarget = sharedZero && magnitudeToF64(target.magnitude) === 0;
+		if (sharedZero && (scaled > midpoint || !Number.isFinite(scaled) || tinyTarget)) {
 			const ratio = divMagnitude(source.magnitude, target.magnitude);
-			return scaleMagnitude(mulMagnitude(ratio, magnitudeFromNumber(to.degrees / from.degrees)), value);
+			const result = scaleMagnitude(mulMagnitude(ratio, magnitudeFromNumber(to.degrees / from.degrees)), value);
+			// Combining scales must not round the upper branch below the midpoint.
+			if (!tinyTarget && Number.isFinite(scaled) && scaled < 0) {
+				return Math.max(result, scaleMagnitude(divMagnitude(MAG_ONE, target.magnitude), to.absoluteZero / 2));
+			}
+			return result;
 		}
-		// Measure from the nearer fixed point to preserve small differences.
-		const origin = Math.abs(scaled - from.absoluteZero) < Math.abs(scaled - from.freezing)
-			? 'absoluteZero' : 'freezing';
+		const inverse = divMagnitude(MAG_ONE, target.magnitude);
+		// Both formulas can round past a neighbor at the midpoint.
+		if (scaled === midpoint) return scaleMagnitude(inverse, (to.absoluteZero + to.freezing) / 2);
+		const origin = scaled < midpoint ? 'absoluteZero' : 'freezing';
 		const delta = scaled - from[origin];
 		const relative = from.degrees >= to.degrees
 			? delta * (to.degrees / from.degrees)
@@ -445,6 +455,7 @@ function convertScales(value: number, source: EvalValue, target: EvalValue): num
 		// At this magnitude the offset is negligible. Apply the target scale first.
 		return scaleMagnitude(divMagnitude(inverse, magnitudeFromNumber(from.degrees / to.degrees)), delta);
 	}
+	const inverse = divMagnitude(MAG_ONE, target.magnitude);
 	// tan and atan round to their argument at these magnitudes. Combine
 	// the scales before the intermediate angle can round to zero.
 	if (Math.abs(scaled) < 100 * 2 ** -1022 && (!a || !b)) {

@@ -35,14 +35,18 @@ impl TemperatureScale {
         })
     }
 
+    fn midpoint(self) -> f64 {
+        self.absolute_zero.midpoint(self.freezing)
+    }
+
     fn convert(self, value: f64, target: Self, inverse: Magnitude) -> f64 {
         // Measure from the nearer fixed point so cancellation cannot erase
-        // the small difference we want to convert (spec/05 rule 2).
-        let (delta, offset) = if (value - self.absolute_zero).abs() < (value - self.freezing).abs()
-        {
-            (value - self.absolute_zero, target.absolute_zero)
-        } else {
-            (value - self.freezing, target.freezing)
+        // small differences. At the switch either formula can round past
+        // its neighbor, so map the midpoint directly (spec/05 rule 2).
+        let (delta, offset) = match value.total_cmp(&self.midpoint()) {
+            std::cmp::Ordering::Less => (value - self.absolute_zero, target.absolute_zero),
+            std::cmp::Ordering::Greater => (value - self.freezing, target.freezing),
+            std::cmp::Ordering::Equal => return inverse.scale(target.midpoint()),
         };
         let from = self.degrees_per_five_kelvins;
         let to = target.degrees_per_five_kelvins;
@@ -88,6 +92,7 @@ pub(crate) enum Route {
         inverse: Magnitude,
         from: TemperatureScale,
         to: TemperatureScale,
+        shared_zero_ratio: Option<Magnitude>,
     },
     /// Logarithmic levels with different references (spec/05 rule 2).
     Logarithmic {
@@ -124,16 +129,25 @@ impl Route {
         ) {
             // Celsius and Réaumur share a zero. Cancel large or tiny unit
             // scales before applying the ratio to the input.
-            if from.freezing == 0.0 && to.freezing == 0.0 {
+            let shared_zero_ratio = if from.freezing == 0.0 && to.freezing == 0.0 {
                 let ratio = to.degrees_per_five_kelvins / from.degrees_per_five_kelvins;
                 let scale = source.magnitude.div(target.magnitude)?;
-                return Ok(Route::Ratio(scale.mul(Magnitude::from_f64(ratio))?));
-            }
+                let combined = scale.mul(Magnitude::from_f64(ratio))?;
+                // A target this small cannot represent temperatures near
+                // the midpoint. Avoid negating a possible i32::MIN exponent.
+                if target.magnitude.to_f64() == 0.0 {
+                    return Ok(Route::Ratio(combined));
+                }
+                Some(combined)
+            } else {
+                None
+            };
             return Ok(Route::Temperature {
                 source: source.magnitude,
                 inverse: Magnitude::ONE.div(target.magnitude)?,
                 from,
                 to,
+                shared_zero_ratio,
             });
         }
         // Keep powers of ten separate until after the square or root. The
@@ -191,7 +205,26 @@ impl Route {
                 inverse,
                 from,
                 to,
-            } => from.convert(source.scale(value), to, inverse),
+                shared_zero_ratio,
+            } => {
+                let scaled = source.scale(value);
+                // Use the combined ratio near the shared zero and whenever
+                // the intermediate scale overflows. Below the midpoint,
+                // measuring from absolute zero keeps that point exact too.
+                if let Some(ratio) = shared_zero_ratio
+                    && (scaled > from.midpoint() || !scaled.is_finite())
+                {
+                    let result = ratio.scale(value);
+                    // Combining scales changes the rounding order. Keep the
+                    // upper branch on its side of the scaled midpoint.
+                    return if scaled.is_finite() && scaled < 0.0 {
+                        result.max(inverse.scale(to.midpoint()))
+                    } else {
+                        result
+                    };
+                }
+                from.convert(scaled, to, inverse)
+            }
             Route::Logarithmic {
                 source,
                 factor,

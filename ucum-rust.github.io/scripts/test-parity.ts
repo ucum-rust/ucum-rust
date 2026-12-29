@@ -65,6 +65,38 @@ for (const [zero, unit] of [[-273.15, 'Cel'], [-459.67, '[degF]'], [-218.52, '[d
 	assert.equal(ucum.convert(0, 'K', unit).value, zero);
 	assert.equal(ucum.convert(zero, unit, 'K').value, 0);
 }
+// The two formulas must meet in order, even one floating-point step apart.
+const temperatures = [
+	['[degF]', -459.67, -213.835],
+	['K', 0, 136.575],
+	['Cel', -273.15, -136.575],
+	['[degRe]', -218.52, -109.26],
+	['2.[degF]', -229.835, -106.9175]
+] as const;
+for (const [from, zero, mid] of temperatures) {
+	for (const [to, targetZero, targetMid] of temperatures) {
+		for (const [x, y] of [[mid, targetMid], [zero, targetZero]]) {
+			const step = x === 0 ? Number.MIN_VALUE : 2 ** (Math.floor(Math.log2(Math.abs(x))) - 52);
+			const [below, at, above] = [x - step, x, x + step].map(v => ucum.convert(v, from, to).value!);
+			assert.ok(below <= at && at <= above, `${from} -> ${to}: ${below}, ${at}, ${above}`);
+			assert.equal(at, y, `${x} ${from} -> ${to}`);
+		}
+	}
+}
+// The combined scale used above the midpoint can round differently from
+// the offset calculation below it, for example from [degRe] to 9.Cel.
+for (const [from, mid, to] of [['[degRe]', -109.26, 'Cel'], ['Cel', -136.575, '[degRe]']] as const) {
+	for (let a = 1; a <= 30; a++) {
+		const x = mid / a;
+		const step = 2 ** (Math.floor(Math.log2(Math.abs(x))) - 52);
+		for (let b = 1; b <= 30; b++) {
+			const source = `${a}.${from}`;
+			const target = `${b}.${to}`;
+			const results = [-2, -1, 0, 1, 2].map(i => ucum.convert(x + i * step, source, target).value!);
+			assert.ok(results.every((v, i) => i === 0 || v >= results[i - 1]), `${source} -> ${target}: ${results}`);
+		}
+	}
+}
 for (const delta of [-(2 ** -44), 2 ** -44]) {
 	assert.equal(ucum.convert(273.15 + delta, 'K', '[degRe]').value, delta * 0.8);
 }
@@ -100,6 +132,7 @@ for (const [x, from, to, expected] of [
 	[1e-15, 'Cel', '[degRe]', 8e-16],
 	[-1e-15, '[degRe]', 'Cel', -1.25e-15],
 	[1, '10*-400.Cel', '10*-400.[degRe]', 0.8],
+	[1, '10*-2147483648.Cel', '10*-2147483648.[degRe]', 0.8],
 	[-1, '10*400.[degRe]', '10*400.Cel', -1.25],
 	[1e-200, sqrt, '10*-300.m2/s3', 1e-100],
 	[1e200, sqrt, '10*300.m2/s3', 1e100],

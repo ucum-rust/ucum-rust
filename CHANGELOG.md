@@ -50,6 +50,9 @@ that a minor bump may break the API.
 - Rust and browser conversions now map `273.15 K`, `0 Cel`, `32 [degF]`
   and `0 [degRe]` to one another exactly. They preserve small differences
   near freezing, including the nearest Fahrenheit readings on either side of 32.
+- Temperature conversions preserve order where the calculation switches
+  between absolute zero and freezing. Celsius and Réaumur also convert
+  exactly at absolute zero, even when converting directly between them.
 - `Ucum::compare` distinguishes finite logarithmic levels from zero even
   when conversion underflows. It also orders these levels against nonpositive
   quantities when conversion overflows, respecting the first unit's scale.

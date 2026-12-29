@@ -124,7 +124,7 @@ in the last place. To compare measurements, `convert` one and allow a tolerance.
   as whole units; `Cel/s` validates but `convert`/`canonical` return
   `Error::SpecialUnit`.
 - Arbitrary units (`[iU]`, `[CFU]`) each form their own dimension.
-- The standard temperature scales convert exactly at freezing.
+- The standard temperature scales convert exactly at absolute zero and freezing.
   `273.15 K`, `32 [degF]`, `0 Cel` and `0 [degRe]` compare equal.
 - A leading `/` inverts only the next component: `/s.m` is `m/s`.
 - `{annotations}` are syntax-checked and otherwise ignored.

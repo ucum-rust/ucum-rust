@@ -108,6 +108,70 @@ fn temperatures_preserve_freezing_and_nearby_differences() {
 }
 
 #[test]
+fn temperature_conversions_stay_ordered_across_the_midpoint() {
+    // spec/05 rule 2. The two formulas must meet without a downward step.
+    let u = ucum().unwrap();
+    let scales = [
+        ("[degF]", -459.67, -213.835_f64),
+        ("K", 0.0, 136.575),
+        ("Cel", -273.15, -136.575),
+        ("[degRe]", -218.52, -109.26),
+        ("2.[degF]", -229.835, -106.9175),
+    ];
+    for (from, zero, mid) in scales {
+        for (to, target_zero, target_mid) in scales {
+            let converter = u.converter(from, to).unwrap();
+            for (x, y) in [(mid, target_mid), (zero, target_zero)] {
+                let [below, at, above] = [x.next_down(), x, x.next_up()].map(|value| {
+                    let direct = u.convert(value, from, to).unwrap();
+                    assert_eq!(converter.convert(value).unwrap(), direct);
+                    direct
+                });
+                assert!(
+                    below <= at && at <= above,
+                    "{from} -> {to}: {below}, {at}, {above}"
+                );
+                assert_eq!(at, y, "{x} {from} -> {to}");
+                assert_eq!(
+                    u.compare(&Quantity::new(x, from), &Quantity::new(y, to))
+                        .unwrap(),
+                    Some(Ordering::Equal)
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn scaled_temperatures_do_not_reverse_at_the_midpoint() {
+    // spec/05 rule 2. Combining the two factors can change the last bit,
+    // for example when converting [degRe] to 9.Cel.
+    let u = ucum().unwrap();
+    for (from, mid, to) in [
+        ("[degRe]", -109.26_f64, "Cel"),
+        ("Cel", -136.575, "[degRe]"),
+    ] {
+        for a in 1..=30 {
+            let x = mid / f64::from(a);
+            let values = [
+                x.next_down().next_down(),
+                x.next_down(),
+                x,
+                x.next_up(),
+                x.next_up().next_up(),
+            ];
+            let source = format!("{a}.{from}");
+            for b in 1..=30 {
+                let target = format!("{b}.{to}");
+                let converter = u.converter(&source, &target).unwrap();
+                let results = values.map(|v| converter.convert(v).unwrap());
+                assert!(results.is_sorted(), "{source} -> {target}: {results:?}");
+            }
+        }
+    }
+}
+
+#[test]
 fn temperature_conversions_respect_custom_references() {
     // spec/05 rule 2. These synthetic scales have equal degree sizes.
     let u = tiny(
@@ -1378,6 +1442,7 @@ fn extreme_special_scales_preserve_range_and_domain() {
         (1e-15, "Cel", "[degRe]", 8e-16),
         (-1e-15, "[degRe]", "Cel", -1.25e-15),
         (1.0, "10*-400.Cel", "10*-400.[degRe]", 0.8),
+        (1.0, "10*-2147483648.Cel", "10*-2147483648.[degRe]", 0.8),
         (-1.0, "10*400.[degRe]", "10*400.Cel", -1.25),
         (1e-200, sqrt, "10*-300.m2/s3", 1e-100),
         (1e200, sqrt, "10*300.m2/s3", 1e100),
