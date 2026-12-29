@@ -32,7 +32,7 @@ podman run --rm \
   --memory=64m \
   --cpus=1 \
   --user=65532:65532 \
-  localhost/ucum:0.4.5-linux-amd64 \
+  localhost/ucum:0.4.6-linux-amd64 \
   convert 98.6 '[degF]' Cel
 ```
 
@@ -180,7 +180,7 @@ bin/verify-container \
   --signer-id release@ucum-rust.github.io \
   --require-signature \
   --load-and-test \
-  /path/to/release/ucum-0.4.5-linux-amd64.oci.tar
+  /path/to/release/ucum-0.4.6-linux-amd64.oci.tar
 ```
 
 `bin/verify-container` refuses a `--trusted-signers` file placed inside the

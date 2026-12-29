@@ -7,6 +7,8 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.4.6] — 2026-12-29
+
 ### Added
 - The manual WinGet workflow accepts `catalog=true` to check the exact
   published version and a sample conversion on a fresh Windows runner.
@@ -47,6 +49,13 @@ that a minor bump may break the API.
     agent skills.
 
 ### Fixed
+- Rust and browser conversions preserve cancelling `i32::MIN` scales for
+  logarithmic and tiny-angle units without premature exponent overflow.
+- CI now runs the offline `cargo-dist` script suite alongside the Debian,
+  WinGet, and Homebrew script checks, `make ci-minimum-supported-rust-version`
+  invokes Cargo through `rustup run` so non-rustup `PATH` entries do not break
+  toolchain selection, and `ucum-fake` tests again exercise the unconvertible
+  special-unit fallback so workspace line coverage stays above 99%.
 - Rust and browser conversions now map `273.15 K`, `0 Cel`, `32 [degF]`
   and `0 [degRe]` to one another exactly. They preserve small differences
   near freezing, including the nearest Fahrenheit readings on either side of 32.
