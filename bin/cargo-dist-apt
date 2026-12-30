@@ -263,9 +263,28 @@ prefer_rustup_toolchain() {
 dist_workspace_members() {
     [ -f dist-workspace.toml ] || return 0
     awk '
-        /^[[:space:]]*#/ { next }
         {
-            line = $0
+            # Strip comments starting with # outside double-quoted strings
+            in_q = 0
+            esc = 0
+            line = ""
+            for (i = 1; i <= length($0); i++) {
+                c = substr($0, i, 1)
+                if (esc) {
+                    line = line c
+                    esc = 0
+                } else if (c == "\\" && in_q) {
+                    line = line c
+                    esc = 1
+                } else if (c == "\"") {
+                    in_q = !in_q
+                    line = line c
+                } else if (c == "#" && !in_q) {
+                    break
+                } else {
+                    line = line c
+                }
+            }
             while (match(line, /"cargo:[^"]+"/)) {
                 token = substr(line, RSTART + 7, RLENGTH - 8)
                 print token
@@ -277,10 +296,11 @@ dist_workspace_members() {
 
 # Return the Cargo.toml or Cargo.lock path for a workspace directory
 workspace_file() {
-    if [ "$1" = "." ]; then
+    dir="${1%/}"
+    if [ "$dir" = "." ] || [ -z "$dir" ]; then
         printf '%s\n' "$2"
     else
-        printf '%s/%s\n' "${1%/}" "$2"
+        printf '%s/%s\n' "$dir" "$2"
     fi
 }
 
@@ -573,6 +593,7 @@ generate_docs() {
     # Tell GitHub Pages to serve files as they are, without running Jekyll
     touch .nojekyll
     gpg --batch --yes --armor --export "$GPG_KEY_ID" > "${PKG_NAME}.asc"
+    [ -s "${PKG_NAME}.asc" ] || die "Failed to export GPG public key: $GPG_KEY_ID"
 
     # A key published earlier under the crate name stays current, so that
     # existing setup instructions keep working
