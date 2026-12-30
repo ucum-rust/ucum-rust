@@ -7,6 +7,14 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Changed
+- Updated the pinned Fedora 45 container builder image digest in
+  `container/pins.env` and `Containerfile`.
+
+### Fixed
+- `make formula` passes `--repo ucum-rust/ucum-rust` to `gh release download`
+  so it works in clones with multiple remotes without a default `gh` repo.
+
 ## [0.4.6] — 2026-12-29
 
 ### Added

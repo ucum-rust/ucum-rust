@@ -30,9 +30,11 @@ case "$1" in
     release)
         if [ "$2" = download ]; then
             test "$3" = "v$version"
-            test "$5" = "ucum-$version-*.tar.gz"
-            test "$7" = "ucum-$version-*.tar.gz.sha256"
-            cp sums/* "$9/"
+            test "$4" = "--repo"
+            test "$5" = "ucum-rust/ucum-rust"
+            test "$7" = "ucum-$version-*.tar.gz"
+            test "$9" = "ucum-$version-*.tar.gz.sha256"
+            cp sums/* "${11}/"
             exit 0
         fi
         touch attempted

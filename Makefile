@@ -95,7 +95,7 @@ publish-cargo-dist:
 # make its bottles, in target/bottles/.
 formula:
 	rm -rf target/release-sums && mkdir -p target/release-sums
-	version=$$(bin/workspace-version) && gh release download "v$$version" \
+	version=$$(bin/workspace-version) && gh release download "v$$version" --repo ucum-rust/ucum-rust \
 		--pattern "ucum-$$version-*.tar.gz" --pattern "ucum-$$version-*.tar.gz.sha256" --dir target/release-sums
 	rm -rf target/bottles && bin/make-bottles target/release-sums target/bottles
 	bin/make-formula target/release-sums target/bottles > target/bottles/ucum.rb && \

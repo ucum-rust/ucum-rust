@@ -2,27 +2,20 @@
 
 The letters match the [26 December audit](docs/audits/2026-12-26.md). The history review also found a comparison regression, two CLI regressions and duplicated release logic.
 
-## Handoff — 29 December 2026
+## Handoff — 30 December 2026
 
-All P0–P2 items and the `v0.4.5` `cargo-dist` manifest replacement are complete.
-Local `main` is five commits ahead of `origin/main` at `4c2bdc6`, with
-uncommitted review fixes in the working tree. Nothing was pushed to `origin`
-or published to crates.io. There is no `plan.md` in this checkout.
+All P0–P2 items and the `0.4.6` release are complete and published across
+crates.io (`ucum-core`, `ucum-fake`, `ucum-cli`, `ucum`), the website
+(`https://ucum-rust.github.io`), GitHub Release `v0.4.6` + `cargo-dist`,
+APT (`https://ucum-rust.github.io/apt`), and Homebrew (`ucum-rust/homebrew-tap`).
+Container builder digest in `container/pins.env` and `Containerfile` is
+updated to the latest Fedora 45 digest, and `make formula` now passes
+`--repo ucum-rust/ucum-rust` so it works without a default `gh` repo.
 
-- `8591a3e` covers release package verification and pre-push check selection and caching.
-- `f4fda67` preserves precision for subnormal inputs, angles and large temperatures.
-- `27954b1` fixes comparisons of finite logarithmic levels with nonpositive quantities.
-- `7863daa` and `4c2bdc6` fix temperature conversions in Rust and the website. The second commit fixes a rounding reversal in the first at `-213.835 [degF]`. Keep both together.
-- Follow-up review fixes in the working tree:
-  - Fixed `i32::MIN` target-scale cancellation for tiny angles in `ucum-core` and matched Rust's logarithmic and tiny-angle scale ordering in `ucum-rust.github.io/src/lib/ucum-eval.ts`.
-  - Restored unconvertible special-unit fallback coverage in `ucum-fake`, raising `make test-coverage` from 98.98% (failing) to 99.22% (passing the 99% floor).
-  - Added `sh tests/cargo_dist/scripts.sh` to `.github/workflows/ci.yml` to match `make check`.
-  - Updated `bin/make-ci-minimum-supported-rust-version` to invoke Cargo via `rustup run`. Confirmed upstream stable Rust is `1.101.0`, so MSRV (`rust-version = "1.99"`) is already at N-2; `make ci-minimum-supported-rust-version` passed on Rust `1.99` and `1.100`.
-
-Two WinGet release tasks remain open:
-
-1. For [WinGet](#winget-045), `gh pr create` still fails with GraphQL `CreatePullRequest` permission error on `microsoft/winget-pkgs` (no 0.4.5 PR exists; 0.4.4 PR #517272 is still open). Submit the prepared branch via the browser compare link below.
-2. Catalog verification depends on Microsoft's acceptance and catalog update.
+Only WinGet PR submission and post-merge catalog verification remain open
+(GitHub's `gh` CLI token hits `CreatePullRequest` permission error on
+`microsoft/winget-pkgs`; both `0.4.5` and `0.4.6` branches are prepared
+on `joelparkerhenderson/winget-pkgs` for browser submission).
 
 ## P0
 
@@ -62,6 +55,12 @@ Two WinGet release tasks remain open:
 
 - [x] Verify the four published bottles against the formula. Rebuild from the original archives and compare all files and modes with the published bottles. Test failed lookups, stale versions, incomplete transfers and invalid checksums offline.
 - [x] Preserve the tap formula on partial generation. Test that the website and tap publish targets never call Git push on a failed or empty subtree split.
+
+## WinGet 0.4.6
+
+- [x] Generate the three `0.4.6` manifests from `v0.4.6`, verify byte-for-byte match with the `winget-manifest` artifact from [Release 0.4.6](https://github.com/ucum-rust/ucum-rust/actions/runs/52605707326) and both Windows ZIP SHA-256 digests, and push commit `ee0569c` to `joelparkerhenderson/winget-pkgs` branch `ucum-rust.ucum-0.4.6`.
+- [ ] Submit the prepared `0.4.6` branch via [GitHub compare](https://github.com/microsoft/winget-pkgs/compare/master...joelparkerhenderson:ucum-rust.ucum-0.4.6?expand=1) (blocked from CLI by GitHub's `CreatePullRequest` permission error on `microsoft/winget-pkgs`).
+- [ ] After Microsoft accepts `0.4.6` and updates the catalog, run `gh workflow run winget.yml -f tag=v0.4.6 -f catalog=true` to verify installation and conversion on a clean Windows runner.
 
 ## WinGet 0.4.5
 
