@@ -2,8 +2,10 @@
 
 mod apt;
 mod cargo_dist;
+mod choco;
 mod container;
 mod facade;
 mod licenses;
 mod locales;
+mod scoop;
 mod spec_citations;

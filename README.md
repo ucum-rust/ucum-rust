@@ -63,12 +63,16 @@ cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 To install the `ucum` command without Rust, use [Homebrew](https://brew.sh),
 `apt` (Debian and Ubuntu), the
-[`cargo-dist`](https://opensource.axo.dev/cargo-dist/) prebuilt installers, or
-[winget](https://learn.microsoft.com/windows/package-manager/winget/):
+[`cargo-dist`](https://opensource.axo.dev/cargo-dist/) prebuilt installers,
+[winget](https://learn.microsoft.com/windows/package-manager/winget/),
+[Chocolatey](https://chocolatey.org/), or
+[Scoop](https://scoop.sh/):
 
 ```sh
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
+choco install ucum                # Windows (coming soon)
+scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh

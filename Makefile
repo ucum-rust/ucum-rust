@@ -10,7 +10,7 @@
 PAGES_REMOTE := pages
 PAGES_PREFIX := ucum-rust.github.io
 
-.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew publish-bottles deb apt-repo dist cargo-dist publish-cargo-dist formula winget github-pages site-table container scan-container verify-container test-container test-container-independence publish-container update-container-pins
+.PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew publish-bottles deb apt-repo dist cargo-dist publish-cargo-dist formula winget choco publish-choco scoop publish-scoop github-pages site-table container scan-container verify-container test-container test-container-independence publish-container update-container-pins
 
 # Everything CI runs for the crate.
 check:
@@ -20,6 +20,8 @@ check:
 	sh tests/apt/scripts.sh
 	sh tests/cargo_dist/scripts.sh
 	sh tests/winget/scripts.sh
+	sh tests/choco/scripts.sh
+	sh tests/scoop/scripts.sh
 	sh tests/homebrew/scripts.sh
 	cargo test --bench ucum
 	RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
@@ -110,6 +112,34 @@ publish-bottles:
 # to microsoft/winget-pkgs.
 winget:
 	bin/make-winget --release
+
+# Write the Chocolatey package files of a published release, in target/choco/.
+choco:
+	bin/make-choco --release
+
+# Pack and push the Chocolatey package to the Chocolatey Community Repository.
+publish-choco:
+	bin/publish-choco
+
+# Point the Scoop bucket manifest at a published release's prebuilt Windows archives.
+SCOOP_REPO := git@github.com:ucum-rust/scoop-bucket.git
+SCOOP_PREFIX := scoop-bucket
+
+scoop:
+	bin/make-scoop --release --out $(SCOOP_PREFIX)/bucket/ucum.json
+
+# Publish the Scoop bucket, a git subtree like the website and Homebrew tap.
+# Commit first, and release the ucum-cli version the manifest names before
+# publishing it.
+publish-scoop:
+	@git diff --quiet HEAD -- $(SCOOP_PREFIX) \
+		|| { echo "error: uncommitted changes in $(SCOOP_PREFIX); commit them first"; exit 1; }
+	@! grep -q '"0\{64\}"' $(SCOOP_PREFIX)/bucket/ucum.json \
+		|| { echo "error: the Scoop manifest has no checksums; run 'make scoop' after the release"; exit 1; }
+	@version=$$(bin/workspace-version) && grep -Fq "\"version\": \"$$version\"" $(SCOOP_PREFIX)/bucket/ucum.json \
+		|| { echo "error: $(SCOOP_PREFIX)/bucket/ucum.json does not match Cargo.toml version"; exit 1; }
+	split=$$(git subtree split -q --prefix=$(SCOOP_PREFIX)) && test -n "$$split" && \
+		git push $(SCOOP_REPO) "$$split":refs/heads/main
 
 # Publish the Homebrew tap, a git subtree like the website. Commit first, and
 # release the ucum-cli version the formula names before publishing it.

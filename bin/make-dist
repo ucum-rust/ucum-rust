@@ -1,8 +1,8 @@
 #!/bin/sh
 # Build release archives of the ucum command, with a checksum for each, in
 # target/dist/. These are the files of a GitHub release
-# (.github/workflows/release.yml), which the Homebrew formula and the winget
-# package install.
+# (.github/workflows/release.yml), which the Homebrew formula, the winget
+# package, the Chocolatey package, and the Scoop manifest install.
 #
 # Usage: bin/make-dist [target-triple]...   (default: macOS and Linux)
 # Needs: each Rust target (rustup target add <triple>). The macOS targets build

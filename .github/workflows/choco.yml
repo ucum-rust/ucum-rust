@@ -1,0 +1,146 @@
+# Packs, test-installs, and optionally pushes a published release as a
+# Chocolatey package from the files bin/make-choco writes; for Arm, verifies
+# and runs the archive named in chocolateyInstall.ps1. Every release runs this;
+# to run it manually:
+#   gh workflow run choco.yml -f tag=v1.2.3
+# Add `-f publish=true` to push the verified package to the Chocolatey
+# Community Repository (requires the CHOCOLATEY_API_KEY secret).
+# After publication, add `-f catalog=true` to test the live Chocolatey
+# Community Repository on a separate clean runner.
+name: Chocolatey
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release's tag, which must match the version in Cargo.toml
+        required: true
+        type: string
+      publish:
+        description: Push the verified package to the Chocolatey Community Repository when CHOCOLATEY_API_KEY is set
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      CHOCOLATEY_API_KEY:
+        description: Chocolatey Community Repository API key
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, which must match the version in Cargo.toml
+        required: true
+        type: string
+      publish:
+        description: Push the verified package to the Chocolatey Community Repository
+        type: boolean
+        default: false
+      catalog:
+        description: Also install the exact release from the public Chocolatey Community Repository
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    name: install from the Chocolatey Community Repository
+    if: github.event_name == 'workflow_dispatch' && inputs.catalog
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the requested version on a clean runner
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: bin/test-choco catalog "$TAG"
+
+  install:
+    name: pack, install, and run
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Write and pack the Chocolatey package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          choco --version
+          bin/make-choco --release --pack "$TAG"
+
+      - name: Install, verify, and uninstall
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: bin/test-choco local "$TAG"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: choco-package
+          path: target/choco/
+          if-no-files-found: error
+
+  arm:
+    name: check and run the Arm program
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the release and write the package files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          bin/make-choco --release "$TAG"
+          version=$(bin/workspace-version)
+          gh release download "$TAG" --pattern "ucum-$version-aarch64-pc-windows-msvc.zip" --dir target/release
+
+      - name: Check the archive against chocolateyInstall.ps1, and run the command
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version=$(bin/workspace-version)
+          zip="target/release/ucum-$version-aarch64-pc-windows-msvc.zip"
+          sum=$(sha256sum "$zip" | cut -d' ' -f1 | tr 'A-F' 'a-f')
+          script=target/choco/ucum/tools/chocolateyInstall.ps1
+          grep -Fq "\$arm64Checksum = '$sum'" "$script"
+          grep -Fq "\$arm64Url = 'https://github.com/ucum-rust/ucum-rust/releases/download/$TAG/ucum-$version-aarch64-pc-windows-msvc.zip'" "$script"
+          mkdir target/out
+          "$SYSTEMROOT/System32/tar.exe" -xf "$zip" -C target/out
+          bin/test-choco arm64 "$TAG"
+
+  publish:
+    name: push to the Chocolatey Community Repository
+    needs: [install, arm]
+    if: inputs.publish
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: choco-package
+          path: target/choco
+
+      - name: Push the verified package
+        shell: bash
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -z "$CHOCOLATEY_API_KEY" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "error: CHOCOLATEY_API_KEY secret is not configured" >&2
+              exit 1
+            fi
+            echo "CHOCOLATEY_API_KEY secret is not configured; skipping Chocolatey push"
+            exit 0
+          fi
+          bin/publish-choco "$TAG"

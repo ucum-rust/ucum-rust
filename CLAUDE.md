@@ -32,6 +32,8 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
 - Run the CLI: `cargo run --bin ucum -- <subcommand> [args...]`
 - Debian packages and signed apt repository (`ucum-rust/apt`): `make deb`, `make apt-repo` (`bin/cargo-dist-apt`)
 - `cargo-dist` installers and archives: `dist plan`, `make cargo-dist`, `make publish-cargo-dist`
+- Windows Chocolatey package: `make choco`, `make publish-choco` (`bin/make-choco`, `bin/test-choco`, `bin/publish-choco`, `.github/workflows/choco.yml`)
+- Windows Scoop bucket (`ucum-rust/scoop-bucket`): `make scoop`, `make publish-scoop` (`bin/make-scoop`, `bin/test-scoop`, `scoop-bucket/`, `.github/workflows/scoop.yml`)
 - Container (Podman, `FROM scratch`): `make container`, `make test-container`, `make test-container-independence`, `make scan-container`, `make publish-container`, `make update-container-pins` (see `docs/container.md`)
 - Website: `cd ucum-rust.github.io && pnpm install && pnpm run dev`
 - Publish the website (spec/monorepo-github-pages/index.md): `make publish` (splits `ucum-rust.github.io/` and

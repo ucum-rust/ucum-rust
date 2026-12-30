@@ -14,6 +14,8 @@ the unit table, and generate random fake UCUM data. Built on
 cargo install ucum-cli               # with Rust
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
+choco install ucum                # Windows (coming soon)
+scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -41,7 +43,7 @@ SOURCES
 sudo apt update && sudo apt install ucum
 ```
 
-Homebrew, `apt`, `cargo-dist`, and winget install a prebuilt program, for Arm
+Homebrew, `apt`, `cargo-dist`, winget, Chocolatey, and Scoop install a prebuilt program, for Arm
 or Intel, from the [GitHub releases](https://github.com/ucum-rust/ucum-rust/releases).
 
 ## Usage

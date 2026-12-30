@@ -1,0 +1,45 @@
+{
+  "version": "0.4.6",
+  "description": "Validate and convert UCUM (Unified Code for Units of Measure) units",
+  "homepage": "https://ucum-rust.github.io",
+  "license": {
+    "identifier": "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only",
+    "url": "https://github.com/ucum-rust/ucum-rust/blob/v0.4.6/LICENSE.md"
+  },
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.6/ucum-0.4.6-x86_64-pc-windows-msvc.zip",
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "extract_dir": "ucum-0.4.6-x86_64-pc-windows-msvc"
+    },
+    "arm64": {
+      "url": "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.6/ucum-0.4.6-aarch64-pc-windows-msvc.zip",
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "extract_dir": "ucum-0.4.6-aarch64-pc-windows-msvc"
+    }
+  },
+  "bin": "ucum.exe",
+  "checkver": {
+    "github": "https://github.com/ucum-rust/ucum-rust"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/ucum-rust/ucum-rust/releases/download/v$version/ucum-$version-x86_64-pc-windows-msvc.zip",
+        "extract_dir": "ucum-$version-x86_64-pc-windows-msvc",
+        "hash": {
+          "url": "$url.sha256",
+          "regex": "^([0-9a-fA-F]{64})$"
+        }
+      },
+      "arm64": {
+        "url": "https://github.com/ucum-rust/ucum-rust/releases/download/v$version/ucum-$version-aarch64-pc-windows-msvc.zip",
+        "extract_dir": "ucum-$version-aarch64-pc-windows-msvc",
+        "hash": {
+          "url": "$url.sha256",
+          "regex": "^([0-9a-fA-F]{64})$"
+        }
+      }
+    }
+  }
+}

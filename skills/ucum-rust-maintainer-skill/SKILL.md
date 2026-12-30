@@ -74,8 +74,10 @@ specifies a narrower scope.
    Verify the deployment and the crate version on the live homepage.
 6. Push the tag `v<version>`. `.github/workflows/release.yml` builds the
    macOS, Linux, and Windows archives, Debian packages, OCI container bundles,
-   Homebrew formula, and `cargo-dist` installers/archives, creates the GitHub
-   release, and test-installs the winget package.
+   Homebrew formula, Scoop manifest (`ucum.json`), and `cargo-dist`
+   installers/archives, creates the GitHub release, test-installs the winget
+   and Scoop packages, and packs, test-installs, and (when `CHOCOLATEY_API_KEY`
+   is configured) publishes the Chocolatey package.
 7. Run `make apt-repo` (`bin/cargo-dist-apt`) to build and package the
    Linux binaries, sign the multi-version APT repository with OpenPGP key
    `82BF111F447042D14B08AF68D2724C1A0E3153FD`, and push it to
@@ -92,6 +94,18 @@ specifies a narrower scope.
    `target/winget/manifests/u/ucum-rust/ucum/<version>/` to
    [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs): one
    version per pull request. Microsoft reviews and merges it.
+10. For Chocolatey (`choco`), ensure the `CHOCOLATEY_API_KEY` repository secret
+    is configured so `release.yml` pushes `ucum.<version>.nupkg` automatically,
+    or publish manually with `gh workflow run choco.yml -f tag=v<version> -f publish=true`
+    (or locally on Windows with `make choco` and `CHOCOLATEY_API_KEY=... make publish-choco`).
+    Once the Chocolatey Community Repository approves the version, verify the
+    live catalog with `gh workflow run choco.yml -f tag=v<version> -f catalog=true`
+    or `bin/publish-choco --check v<version>`.
+11. For Scoop (`scoop`), run `make scoop` to point `scoop-bucket/bucket/ucum.json`
+    at the published Windows ZIP checksums, commit, push `origin`, then run
+    `make publish-scoop` to push the `scoop-bucket/` subtree to
+    `git@github.com:ucum-rust/scoop-bucket.git`. Verify the live bucket with
+    `gh workflow run scoop.yml -f tag=v<version> -f bucket=true`.
 
 ## Gotchas
 

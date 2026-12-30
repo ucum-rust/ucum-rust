@@ -1,0 +1,139 @@
+#!/bin/sh
+# Write the Scoop manifest of the ucum command for the release archives whose
+# checksums are in a directory, to target/scoop/ucum.json (or --out FILE).
+#
+# Usage:
+#   bin/make-scoop [--out FILE] [directory]        (default: target/dist)
+#   bin/make-scoop --release [--out FILE] [TAG]    (use the published checksums)
+
+set -eu
+
+cd "$(dirname "$0")/.."
+. bin/release-checksums.sh
+
+release=0
+out=target/scoop/ucum.json
+arg=""
+
+usage() {
+    echo "usage: bin/make-scoop [--out FILE] [directory] | bin/make-scoop --release [--out FILE] [TAG]" >&2
+    exit 2
+}
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --release) release=1 ;;
+        --out)
+            [ "$#" -ge 2 ] || usage
+            shift
+            out=$1
+            ;;
+        --out=*)
+            out=${1#--out=}
+            [ -n "$out" ] || usage
+            ;;
+        -h|--help)
+            sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0
+            ;;
+        -*)
+            usage
+            ;;
+        *)
+            [ -z "$arg" ] || usage
+            arg=$1
+            ;;
+    esac
+    shift
+done
+
+version=$(bin/workspace-version)
+license=$(sed -n '/^\[workspace\.package\]/,/^$/s/^license = "\(.*\)"/\1/p' Cargo.toml)
+project=ucum-rust/ucum-rust
+repo=https://github.com/$project
+
+[ -n "$license" ] || { echo "error: no license in Cargo.toml" >&2; exit 1; }
+
+tmp_dir=""
+tmp_out=""
+cleanup() {
+    if [ -n "$tmp_dir" ]; then
+        rm -rf "$tmp_dir"
+    fi
+    if [ -n "$tmp_out" ]; then
+        rm -f "$tmp_out"
+    fi
+}
+trap cleanup EXIT HUP INT TERM
+
+if [ "$release" -eq 1 ]; then
+    tag=${arg:-v$version}
+    [ "$tag" = "v$version" ] || { echo "error: expected tag v$version" >&2; exit 1; }
+    tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/ucum-scoop.XXXXXX")
+    gh release download "$tag" --repo "$project" \
+        --pattern "ucum-$version-*-windows-msvc.zip.sha256" --dir "$tmp_dir"
+    dir=$tmp_dir
+else
+    dir=${arg:-target/dist}
+fi
+
+x64_name=ucum-$version-x86_64-pc-windows-msvc
+arm64_name=ucum-$version-aarch64-pc-windows-msvc
+x64_sum=$(read_release_sha256 "$dir/$x64_name.zip.sha256")
+arm64_sum=$(read_release_sha256 "$dir/$arm64_name.zip.sha256")
+
+out_dir=$(dirname "$out")
+mkdir -p "$out_dir"
+tmp_out=$(mktemp "$out_dir/.ucum-scoop.XXXXXX")
+
+cat <<EOF > "$tmp_out"
+{
+  "version": "$version",
+  "description": "Validate and convert UCUM (Unified Code for Units of Measure) units",
+  "homepage": "https://ucum-rust.github.io",
+  "license": {
+    "identifier": "$license",
+    "url": "$repo/blob/v$version/LICENSE.md"
+  },
+  "architecture": {
+    "64bit": {
+      "url": "$repo/releases/download/v$version/$x64_name.zip",
+      "hash": "$x64_sum",
+      "extract_dir": "$x64_name"
+    },
+    "arm64": {
+      "url": "$repo/releases/download/v$version/$arm64_name.zip",
+      "hash": "$arm64_sum",
+      "extract_dir": "$arm64_name"
+    }
+  },
+  "bin": "ucum.exe",
+  "checkver": {
+    "github": "$repo"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "$repo/releases/download/v\$version/ucum-\$version-x86_64-pc-windows-msvc.zip",
+        "extract_dir": "ucum-\$version-x86_64-pc-windows-msvc",
+        "hash": {
+          "url": "\$url.sha256",
+          "regex": "^([0-9a-fA-F]{64})\$"
+        }
+      },
+      "arm64": {
+        "url": "$repo/releases/download/v\$version/ucum-\$version-aarch64-pc-windows-msvc.zip",
+        "extract_dir": "ucum-\$version-aarch64-pc-windows-msvc",
+        "hash": {
+          "url": "\$url.sha256",
+          "regex": "^([0-9a-fA-F]{64})\$"
+        }
+      }
+    }
+  }
+}
+EOF
+
+mv "$tmp_out" "$out"
+tmp_out=""
+echo "wrote $out"

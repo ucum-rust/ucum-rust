@@ -7,6 +7,43 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Added
+- Windows Scoop (`scoop`) package manager bucket, manifest generation,
+  verification, and subtree publishing for the `ucum` command (`x64` and
+  `Arm64`):
+  - Added `scoop-bucket/` (`bucket/ucum.json` and `README.md`, excluded from
+    crate packaging in `Cargo.toml`) for `ucum-rust/scoop-bucket`, plus
+    `bin/make-scoop` (generates `ucum.json` with verified SHA-256 checksums,
+    `extract_dir`, `checkver`, and `autoupdate`) and `bin/test-scoop` (tests
+    local manifest, live `ucum-rust/scoop-bucket`, and Arm64 archive installs,
+    license files, and uninstall cleanup).
+  - Added `.github/workflows/scoop.yml` (SHA-pinned, invoked by
+    `.github/workflows/release.yml`, which also attaches `ucum.json` to each
+    GitHub release before build provenance attestation; supports manual
+    `bucket=true` live verification), `Makefile` targets `scoop` and
+    `publish-scoop`, offline shell checks (`tests/scoop/scripts.sh`), and Rust
+    policy tests (`tests/scoop/mod.rs`), wired into `.github/workflows/ci.yml`.
+  - Documented Scoop installation in the READMEs, homepage, all 78 localized
+    READMEs, `spec/09-cli.md`, `llms.txt`, `llms.json`, and agent skills.
+- Windows Chocolatey (`choco`) package manager packaging, verification, and
+  publishing for the `ucum` command (`x64` and `Arm64`):
+  - Added `bin/make-choco` (generates `target/choco/ucum/ucum.nuspec` and
+    `tools/chocolateyInstall.ps1` with verified SHA-256 checksums for both
+    Windows ZIP archives, plus optional `--pack`), `bin/test-choco` (tests
+    local `.nupkg`, live Chocolatey Community Repository catalog, and Arm64
+    archive installs, license files, and uninstall cleanup), and
+    `bin/publish-choco` (`choco push` with `CHOCOLATEY_API_KEY` and `--check`
+    catalog verification).
+  - Added `.github/workflows/choco.yml` (SHA-pinned, invoked by
+    `.github/workflows/release.yml` to pack, test-install on `windows-latest`,
+    verify Arm64 on `windows-11-arm`, and push when `CHOCOLATEY_API_KEY` is
+    configured; also supports manual `publish=true` and `catalog=true` runs),
+    `Makefile` targets `choco` and `publish-choco`, offline shell checks
+    (`tests/choco/scripts.sh`), and Rust policy tests (`tests/choco/mod.rs`),
+    wired into `.github/workflows/ci.yml`.
+  - Documented `choco install ucum` in the READMEs, homepage, all 78 localized
+    READMEs, `spec/09-cli.md`, `llms.txt`, `llms.json`, and agent skills.
+
 ### Changed
 - Updated the pinned Fedora 45 container builder image digest in
   `container/pins.env` and `Containerfile`.

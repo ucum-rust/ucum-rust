@@ -1,0 +1,114 @@
+# Installs a published release with Scoop, from the manifest bin/make-scoop
+# writes, and runs it; for Arm, verifies and runs the archive named in
+# ucum.json. Every release runs this; to run it manually:
+#   gh workflow run scoop.yml -f tag=v1.2.3
+# After running `make scoop` and `make publish-scoop`, add `-f bucket=true`
+# to test the live ucum-rust/scoop-bucket on a clean runner.
+name: Scoop
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release's tag, which must match the version in Cargo.toml
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, which must match the version in Cargo.toml
+        required: true
+        type: string
+      bucket:
+        description: Also install the exact release from the published ucum-rust/scoop-bucket
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  bucket:
+    name: install from the published Scoop bucket
+    if: github.event_name == 'workflow_dispatch' && inputs.bucket
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          irm https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\install-scoop.ps1"
+          & "$env:RUNNER_TEMP\install-scoop.ps1" -RunAsAdmin
+          "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install the requested version on a clean runner
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: bin/test-scoop bucket "$TAG"
+
+  install:
+    name: validate, install, and run
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Write the Scoop manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: bin/make-scoop --release "$TAG"
+
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          irm https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\install-scoop.ps1"
+          & "$env:RUNNER_TEMP\install-scoop.ps1" -RunAsAdmin
+          "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install, verify, and uninstall
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: bin/test-scoop local "$TAG"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scoop-manifest
+          path: target/scoop/
+          if-no-files-found: error
+
+  arm:
+    name: check and run the Arm program
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the release and write the Scoop manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          bin/make-scoop --release "$TAG"
+          version=$(bin/workspace-version)
+          gh release download "$TAG" --pattern "ucum-$version-aarch64-pc-windows-msvc.zip" --dir target/release
+
+      - name: Check the archive against ucum.json, and run the command
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version=$(bin/workspace-version)
+          zip="target/release/ucum-$version-aarch64-pc-windows-msvc.zip"
+          sum=$(sha256sum "$zip" | cut -d' ' -f1 | tr 'A-F' 'a-f')
+          grep -A4 '"arm64":' target/scoop/ucum.json |
+            grep -Fq "\"hash\": \"$sum\""
+          grep -A4 '"arm64":' target/scoop/ucum.json |
+            grep -Fq "\"url\": \"https://github.com/ucum-rust/ucum-rust/releases/download/$TAG/ucum-$version-aarch64-pc-windows-msvc.zip\""
+          mkdir target/out
+          "$SYSTEMROOT/System32/tar.exe" -xf "$zip" -C target/out
+          bin/test-scoop arm64 "$TAG"

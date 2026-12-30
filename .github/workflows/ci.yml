@@ -41,12 +41,14 @@ jobs:
       - name: Test the local CI scripts and the pre-push hook
         run: bin/test-ci-local
 
-      - name: Test Debian, cargo-dist, WinGet and Homebrew release scripts offline
+      - name: Test Debian, cargo-dist, WinGet, Chocolatey, Scoop and Homebrew release scripts offline
         if: matrix.os == 'ubuntu-latest'
         run: |
           sh tests/apt/scripts.sh
           sh tests/cargo_dist/scripts.sh
           sh tests/winget/scripts.sh
+          sh tests/choco/scripts.sh
+          sh tests/scoop/scripts.sh
           sh tests/homebrew/scripts.sh
 
       - name: Check benchmark workloads
@@ -102,6 +104,14 @@ jobs:
       - name: Write the winget manifest
         if: matrix.os == 'windows-latest'
         run: bin/make-winget
+
+      - name: Write and pack the Chocolatey package
+        if: matrix.os == 'windows-latest'
+        run: bin/make-choco --pack
+
+      - name: Write the Scoop manifest
+        if: matrix.os == 'windows-latest'
+        run: bin/make-scoop
 
       - name: Run the packaged command
         run: |
