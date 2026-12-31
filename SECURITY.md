@@ -22,9 +22,20 @@ Fixes go into the newest release only.
 
 ## Check a download
 
-Each release file has a SHA-256 checksum next to it and a build provenance
-attestation:
+The files that the release workflow attaches to a release have a build
+provenance attestation:
 
 ```sh
 gh attestation verify FILE --repo ucum-rust/ucum-rust
 ```
+
+Releases are not signed with a project key: the attestation is the check of
+where a file was built.
+
+Releases after 0.4.6 also attach `SHA256SUMS`, which lists every release file,
+and their install scripts refuse an archive whose checksum differs (the shell
+script needs `sha256sum` to check, and says so when it skips the check).
+
+Release 0.4.6 and earlier have checksum files for the archives only, and their
+install scripts do not check what they download. Some files of earlier releases
+were uploaded by hand and have no attestation.

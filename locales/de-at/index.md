@@ -5,12 +5,14 @@ Maßeinheiten in Rust parsen, validieren, kanonisieren und umrechnen – mit der
 **ucum-rust** implementiert den [Unified Code for Units of Measure](https://ucum.org/) (UCUM), das Codesystem, mit dem HL7 FHIR, LOINC und Laborsysteme Einheiten wie `mg/dL`, `10*3/uL`, `mm[Hg]` und `Cel` austauschen. Es parst und validiert Einheitenausdrücke, führt sie auf die kanonische Form zurück, prüft ihre Kommensurabilität und rechnet Werte um, einschließlich spezieller Einheiten auf Nicht-Verhältnisskalen und arbiträrer Einheiten.
 
 - **Vollständig.** Alle 320 Einheitenatome und 24 Präfixe von UCUM 2.3, gelesen aus der offiziellen, unveränderten `ucum-essence.xml`, die im Crate eingebettet ist.
-- **Konform.** Besteht jeden Fall der funktionalen UCUM-Testsuite: 558 Validierungsfälle sowie Anzeigenamen, Umrechnung, Multiplikation und Division. Die einzige Ausnahme, der Umrechnungsfall 3-124, erwartet einen veralteten Wert von `[mu_0]`.
-- **Keine Abhängigkeiten.** Keine Laufzeitabhängigkeiten (die einzige Dev-Abhängigkeit ist `criterion` für Benchmarks), kein `unsafe`-Code und bei keiner Eingabe Panics (von clippy erzwungen).
+- **Konform.** Besteht jeden Fall der funktionalen UCUM-Testsuite: 570 Validierungsfälle sowie Anzeigenamen, Umrechnung, Multiplikation und Division. Die einzige Ausnahme, der Umrechnungsfall 3-124, erwartet einen veralteten Wert von `[mu_0]`.
+- **Keine Abhängigkeiten.** Keine Laufzeitabhängigkeiten (die einzige Dev-Abhängigkeit ist `criterion` für Benchmarks), kein `unsafe`-Code und bei keiner Eingabe Panics (von clippy erzwungen). Das Kommandozeilenwerkzeug und der Fake-Daten-Generator sind eigene Crates und fügen Ihrem Build daher nichts hinzu.
 - **Präzise.** Dezimalfaktoren werden exakt verrechnet, sodass `1 [in_i]` genau `2.54 cm` und `1 [ft_i]` genau `12 [in_i]` ist.
 - **Hilfreiche Fehler.** Typisierte Fehler enthalten Byte-Positionen, etwa `missing '.' or '/' operator at position 3`.
 
 Website: <https://ucum-rust.github.io/de-at/> · [Übersetzungen](../../README.md#translations)
+
+Das Crate `ucum` ist die Bibliothek, mit den optionalen Features `fake` und `cli`; es bündelt `ucum-core` (die Logik), `ucum-fake` (Fake-Daten für Tests) und `ucum-cli` (den Befehl `ucum`).
 
 ## Installation
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Außerdem: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` und `ucum license`. Der Exit-Status ist 0 bei Erfolg, 1 bei einer ungültigen Einheit oder fehlgeschlagenen Umrechnung und 2 bei einem Aufruffehler.
+Außerdem: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (zufällige, gültige Fake-Daten aus dem Crate `ucum-fake`) und `ucum license`. Der Exit-Status ist 0 bei Erfolg, 1 bei einer ungültigen Einheit oder fehlgeschlagenen Umrechnung und 2 bei einem Aufruffehler.
 
 ## Was die UCUM-Regeln hier bedeuten
 

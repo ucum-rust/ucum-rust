@@ -14,7 +14,7 @@ categories = ["science", "parser-implementations", "encoding"]
 authors.workspace = true
 # The other workspace crates are published on their own. The website has its
 # own toolchain, and the integration tests are for a checkout.
-exclude = ["/tests/", "/.config/", "/.githooks/", "/.gitignore", "/.gitattributes", "/rust-toolchain.toml", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/tasks.md", "/AGENTS.md", "/CLAUDE.md", "/SECURITY.md", "/ucum-core/", "/ucum-cli/", "/ucum-fake/", "/homebrew-tap/", "/scoop-bucket/", "/docs/", "/Containerfile", "/.containerignore", "/container/", "/dist-workspace.toml"]
+exclude = ["/tests/", "/agents/", "/.config/", "/.githooks/", "/.gitignore", "/.gitattributes", "/rust-toolchain.toml", "/ucum-rust.github.io/", "/.github/", "/spec/", "/locales/", "/skills/", "/bin/", "/Makefile", "/llms.txt", "/llms.json", "/tasks.md", "/AGENTS.md", "/CLAUDE.md", "/SECURITY.md", "/ucum-core/", "/ucum-cli/", "/ucum-fake/", "/homebrew-tap/", "/scoop-bucket/", "/docs/", "/Containerfile", "/.containerignore", "/container/", "/dist-workspace.toml"]
 
 [lib]
 name = "ucum"

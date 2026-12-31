@@ -112,6 +112,31 @@ fn pairs_and_conversions_are_commensurable() {
 }
 
 #[test]
+fn conversions_do_not_offer_underflow_as_zero() {
+    // spec/10 rule 6: a zero result must convert back to the value.
+    let ucum = Ucum::new().unwrap();
+    let mut fake = Generator::seeded(1)
+        .unwrap()
+        .with_config(Config::default().with_special_probability(1.0));
+    for _ in 0..3000 {
+        let c = fake.conversion();
+        if c.result.is_normal() {
+            continue;
+        }
+        let back = ucum.convert(c.result, &c.to, &c.from);
+        assert!(
+            back.as_ref()
+                .is_ok_and(|back| (back - c.value).abs() <= 1e-9 * c.value),
+            "{} {} = {} {}, back: {back:?}",
+            c.value,
+            c.from,
+            c.result,
+            c.to
+        );
+    }
+}
+
+#[test]
 fn invalid_expressions_are_rejected() {
     // spec/10 rule 7
     let ucum = ucum_core::ucum().unwrap();

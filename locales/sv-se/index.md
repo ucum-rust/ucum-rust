@@ -5,12 +5,14 @@ Tolka, validera, kanonisera och konvertera måttenheter i Rust, med den komplett
 **ucum-rust** implementerar [Unified Code for Units of Measure](https://ucum.org/) (UCUM), det kodsystem som HL7 FHIR, LOINC och laboratoriesystem använder för att utbyta enheter som `mg/dL`, `10*3/uL`, `mm[Hg]` och `Cel`. Den tolkar och validerar enhetsuttryck, reducerar dem till kanonisk form, testar kommensurabilitet och konverterar värden, inklusive specialenheter på skalor utan kvotegenskap samt godtyckliga enheter.
 
 - **Komplett.** Alla 320 enhetsatomer och 24 prefix i UCUM 2.3, lästa från den officiella, oförändrade `ucum-essence.xml`, som är inbäddad i cratet.
-- **Standardenlig.** Klarar varje fall i UCUM:s funktionella testsvit: 558 valideringsfall, plus visningsnamn, konvertering, multiplikation och division. Det enda undantaget, konverteringsfall 3-124, förväntar sig ett föråldrat värde på `[mu_0]`.
-- **Noll beroenden.** Inga körtidsberoenden (det enda utvecklingsberoendet är `criterion`, för benchmarks), ingen `unsafe`-kod och inga paniker vid någon indata (säkerställt av clippy).
+- **Standardenlig.** Klarar varje fall i UCUM:s funktionella testsvit: 570 valideringsfall, plus visningsnamn, konvertering, multiplikation och division. Det enda undantaget, konverteringsfall 3-124, förväntar sig ett föråldrat värde på `[mu_0]`.
+- **Noll beroenden.** Inga körtidsberoenden (det enda utvecklingsberoendet är `criterion`, för benchmarks), ingen `unsafe`-kod och inga paniker vid någon indata (säkerställt av clippy). Kommandoradsverktyget och generatorn för påhittade data är separata crates, så de tillför ingenting till ditt bygge.
 - **Exakt.** Decimala faktorer kombineras exakt, så `1 [in_i]` är exakt `2.54 cm` och `1 [ft_i]` är exakt `12 [in_i]`.
 - **Hjälpsamma fel.** Typade fel anger bytepositioner, till exempel `missing '.' or '/' operator at position 3`.
 
 Website: <https://ucum-rust.github.io/sv-se/> · [Översättningar](../../README.md#translations)
+
+Craten `ucum` är biblioteket, med de valfria funktionerna `fake` och `cli`; den omsluter `ucum-core` (logiken), `ucum-fake` (påhittade data för tester) och `ucum-cli` (kommandot `ucum`).
 
 ## Installation
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Dessutom: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` och `ucum license`. Slutstatus är 0 vid lyckat resultat, 1 vid ogiltig enhet eller misslyckad konvertering och 2 vid användningsfel.
+Dessutom: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (slumpmässiga, giltiga påhittade data från craten `ucum-fake`) och `ucum license`. Slutstatus är 0 vid lyckat resultat, 1 vid ogiltig enhet eller misslyckad konvertering och 2 vid användningsfel.
 
 ## Vad UCUM-reglerna innebär här
 

@@ -5,12 +5,14 @@
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) लागू करते — ही अशी कोड प्रणाली आहे जी HL7 FHIR, LOINC आणि प्रयोगशाळा प्रणाली `mg/dL`, `10*3/uL`, `mm[Hg]` आणि `Cel` सारख्या एककांच्या देवाणघेवाणीसाठी वापरतात. हे एकक अभिव्यक्तींचे पार्सिंग आणि वैधता तपासणी करते, त्यांना प्रमाणित रूपात आणते, सममापता (commensurability) तपासते आणि मूल्यांचे रूपांतरण करते, ज्यात प्रमाणबाह्य मापनांवरील विशेष एकके आणि स्वैर एककांचा (arbitrary units) समावेश आहे.
 
 - **संपूर्ण.** UCUM 2.3 चे सर्व 320 एकक अणू आणि 24 उपसर्ग, क्रेटमध्ये समाविष्ट केलेल्या अधिकृत, अपरिवर्तित `ucum-essence.xml` मधून वाचलेले.
-- **नियमानुकूल.** UCUM कार्यात्मक चाचणी संचातील प्रत्येक केस उत्तीर्ण होते: 558 वैधता चाचण्या, तसेच प्रदर्शन नावे, रूपांतरणे, गुणाकार आणि भागाकार. एकमेव अपवाद म्हणजे रूपांतरण केस 3-124, जी `[mu_0]` च्या जुन्या मूल्याची अपेक्षा करते.
-- **शून्य अवलंबित्व.** कोणतेही रनटाइम अवलंबित्व नाही (बेंचमार्कसाठी फक्त `criterion` हे dev-dependency आहे), कोणताही `unsafe` कोड नाही, आणि कोणत्याही इनपुटवर panic होत नाही (clippy द्वारे लागू).
+- **नियमानुकूल.** UCUM कार्यात्मक चाचणी संचातील प्रत्येक केस उत्तीर्ण होते: 570 वैधता चाचण्या, तसेच प्रदर्शन नावे, रूपांतरणे, गुणाकार आणि भागाकार. एकमेव अपवाद म्हणजे रूपांतरण केस 3-124, जी `[mu_0]` च्या जुन्या मूल्याची अपेक्षा करते.
+- **शून्य अवलंबित्व.** कोणतेही रनटाइम अवलंबित्व नाही (बेंचमार्कसाठी फक्त `criterion` हे dev-dependency आहे), कोणताही `unsafe` कोड नाही, आणि कोणत्याही इनपुटवर panic होत नाही (clippy द्वारे लागू). कमांड-लाइन साधन आणि बनावट डेटा जनरेटर हे वेगळे क्रेट आहेत, त्यामुळे ते तुमच्या बिल्डमध्ये काहीही भर घालत नाहीत.
 - **अचूक.** दशांश घटक अचूकपणे एकत्रित केले जातात, त्यामुळे `1 [in_i]` बरोबर `2.54 cm` आणि `1 [ft_i]` बरोबर `12 [in_i]` असते.
 - **मदतगार त्रुटी.** टाइप केलेल्या त्रुटींमध्ये बाइट स्थान असते, जसे की `missing '.' or '/' operator at position 3`.
 
 वेबसाइट: <https://ucum-rust.github.io/mr-001/> · [भाषांतरे](../../README.md#translations)
+
+`ucum` क्रेट ही लायब्ररी आहे, ज्यात पर्यायी `fake` आणि `cli` फीचर्स आहेत; ती `ucum-core` (मुख्य तर्क), `ucum-fake` (चाचण्यांसाठी बनावट डेटा) आणि `ucum-cli` (`ucum` आदेश) यांना गुंडाळते.
 
 ## स्थापना
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-तसेच: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` आणि `ucum license`. यशस्वी झाल्यावर एक्झिट कोड 0, अवैध एकक किंवा अयशस्वी रूपांतरणावर 1 आणि वापर त्रुटीवर 2 असतो.
+तसेच: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` क्रेटमधील यादृच्छिक, वैध बनावट डेटा) आणि `ucum license`. यशस्वी झाल्यावर एक्झिट कोड 0, अवैध एकक किंवा अयशस्वी रूपांतरणावर 1 आणि वापर त्रुटीवर 2 असतो.
 
 ## येथे UCUM नियमांचा अर्थ
 

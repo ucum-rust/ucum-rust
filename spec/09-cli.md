@@ -2,8 +2,9 @@
 
 The `ucum` binary is the `ucum-cli` crate (`cargo install ucum-cli`,
 `brew install ucum-rust/tap/ucum`, `apt install ucum` from the signed apt
-repository, the `cargo-dist` shell and PowerShell installers, or, coming soon,
-`winget install ucum`, `choco install ucum`, and `scoop install ucum-rust/ucum`). It
+repository, the `cargo-dist` shell and PowerShell installers, or
+`choco install ucum`; `winget install ucum` and `scoop install ucum-rust/ucum`
+are coming soon). It
 is a thin layer over `ucum-core` and `ucum-fake`; its logic is in the
 `ucum_cli` library so it can be tested and embedded.
 

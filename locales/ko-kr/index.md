@@ -5,12 +5,14 @@ Rust에서 측정 단위를 파싱, 검증, 정규화, 변환합니다. 공식 U
 **ucum-rust**는 [Unified Code for Units of Measure](https://ucum.org/)(UCUM, 측정 단위 통합 코드)를 구현합니다. UCUM은 HL7 FHIR, LOINC, 검사실 시스템이 `mg/dL`, `10*3/uL`, `mm[Hg]`, `Cel` 같은 단위를 주고받을 때 쓰는 코드 체계입니다. 단위 표현식을 파싱하고 검증하며, 정규 형식으로 줄이고, 동일 차원 여부(commensurability)를 검사하고, 비비례 척도의 특수 단위와 임의 단위를 포함해 값을 변환합니다.
 
 - **완전함.** UCUM 2.3의 단위 원자 320개와 접두사 24개를 모두 담았으며, 크레이트에 내장된 공식 원본 `ucum-essence.xml`에서 수정 없이 읽습니다.
-- **적합성.** UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 558개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다. 유일한 예외인 변환 케이스 3-124는 `[mu_0]`의 오래된 값을 기대합니다.
-- **의존성 없음.** 런타임 의존성이 없고(개발 의존성은 벤치마크용 `criterion` 하나뿐), `unsafe` 코드도 없으며, 어떤 입력에도 패닉이 발생하지 않습니다(clippy로 강제).
+- **적합성.** UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 570개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다. 유일한 예외인 변환 케이스 3-124는 `[mu_0]`의 오래된 값을 기대합니다.
+- **의존성 없음.** 런타임 의존성이 없고(개발 의존성은 벤치마크용 `criterion` 하나뿐), `unsafe` 코드도 없으며, 어떤 입력에도 패닉이 발생하지 않습니다(clippy로 강제). 명령줄 도구와 가짜 데이터 생성기는 별도의 크레이트이므로 빌드에 아무것도 추가하지 않습니다.
 - **정밀함.** 십진 계수를 정확하게 결합하므로 `1 [in_i]`는 정확히 `2.54 cm`이고 `1 [ft_i]`는 정확히 `12 [in_i]`입니다.
 - **친절한 오류.** 타입이 있는 오류에 `missing '.' or '/' operator at position 3`처럼 바이트 위치가 포함됩니다.
 
 웹사이트: <https://ucum-rust.github.io/ko-kr/> · [번역](../../README.md#translations)
+
+`ucum` 크레이트가 라이브러리이며 선택적 기능 `fake`와 `cli`를 제공합니다. `ucum-core`(핵심 로직), `ucum-fake`(테스트용 가짜 데이터), `ucum-cli`(`ucum` 명령)를 감싼 것입니다.
 
 ## 설치
 
@@ -19,8 +21,9 @@ cargo add ucum            # 라이브러리
 cargo install ucum-cli         # ucum 명령줄 도구
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # 테스트용 무작위의 유효한 가짜 UCUM 데이터
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-그 밖에 `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum license`가 있습니다. 종료 상태는 성공이면 0, 잘못된 단위나 변환 실패면 1, 사용법 오류면 2입니다.
+그 밖에 `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` 크레이트가 만드는 무작위의 유효한 가짜 데이터), `ucum license`가 있습니다. 종료 상태는 성공이면 0, 잘못된 단위나 변환 실패면 1, 사용법 오류면 2입니다.
 
 ## 여기서 UCUM 규칙이 뜻하는 바
 

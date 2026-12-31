@@ -8,7 +8,10 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 mkdir -p "$work/bin" "$work/scoop-bucket/bucket"
 cp bin/make-scoop bin/test-scoop bin/workspace-version bin/release-checksums.sh "$work/bin/"
 cp Cargo.toml Makefile "$work/"
-cp scoop-bucket/bucket/ucum.json "$work/scoop-bucket/bucket/"
+# The committed manifest holds real checksums after a release; the tests start
+# from placeholders.
+sed 's/"hash": "[0-9a-f]\{64\}"/"hash": "0000000000000000000000000000000000000000000000000000000000000000"/' \
+    scoop-bucket/bucket/ucum.json >"$work/scoop-bucket/bucket/ucum.json"
 cd "$work"
 export PATH="$work/bin:/usr/bin:/bin"
 version=$(bin/workspace-version)

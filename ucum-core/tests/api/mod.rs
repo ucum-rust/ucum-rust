@@ -1589,3 +1589,20 @@ fn comparison_does_not_equate_lost_values_to_zero() {
         }
     }
 }
+
+#[test]
+fn logarithmic_scale_factors_are_exact_values() {
+    // hp'_Q is a homeopathic potency in steps of 50 000; ld is log base 2.
+    let ucum = ucum().unwrap();
+    let q = ucum.convert(1.0, "[hp'_Q]", "[hp'_X]").unwrap();
+    assert!((q - 50_000f64.log10()).abs() < 1e-12, "{q}");
+    let bit = ucum.convert(1.0, "bit_s", "B").unwrap();
+    assert!((bit - std::f64::consts::LOG10_2).abs() < 1e-12, "{bit}");
+}
+
+#[test]
+fn a_comment_may_not_end_in_a_hyphen() {
+    // XML 1.0 section 2.5: `--->` is not well formed.
+    let error = Ucum::from_xml("<!-- a ---><root/>").unwrap_err();
+    assert!(error.to_string().contains("comment"), "{error}");
+}

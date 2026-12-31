@@ -5,12 +5,14 @@ Phân tích cú pháp, xác thực, chuẩn hóa và quy đổi đơn vị đo l
 **ucum-rust** triển khai [Unified Code for Units of Measure](https://ucum.org/) (Bộ mã thống nhất cho đơn vị đo lường, UCUM), hệ thống mã mà HL7 FHIR, LOINC và các hệ thống xét nghiệm dùng để trao đổi các đơn vị như `mg/dL`, `10*3/uL`, `mm[Hg]` và `Cel`. Nó phân tích cú pháp và xác thực biểu thức đơn vị, rút gọn chúng về dạng chuẩn, kiểm tra tính tương thích về thứ nguyên và quy đổi giá trị, kể cả các đơn vị đặc biệt trên thang không theo tỉ lệ và các đơn vị tùy ý.
 
 - **Đầy đủ.** Toàn bộ 320 nguyên tử đơn vị và 24 tiền tố của UCUM 2.3, được đọc từ tệp `ucum-essence.xml` chính thức, chưa sửa đổi, được nhúng sẵn trong crate.
-- **Tuân thủ.** Vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 558 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia. Ngoại lệ duy nhất là ca quy đổi 3-124, vốn mong đợi một giá trị đã lỗi thời của `[mu_0]`.
-- **Không phụ thuộc.** Không có phụ thuộc khi chạy (phụ thuộc phát triển duy nhất là `criterion`, dùng cho benchmark), không có mã `unsafe` và không bao giờ panic với bất kỳ đầu vào nào (do clippy bắt buộc).
+- **Tuân thủ.** Vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 570 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia. Ngoại lệ duy nhất là ca quy đổi 3-124, vốn mong đợi một giá trị đã lỗi thời của `[mu_0]`.
+- **Không phụ thuộc.** Không có phụ thuộc khi chạy (phụ thuộc phát triển duy nhất là `criterion`, dùng cho benchmark), không có mã `unsafe` và không bao giờ panic với bất kỳ đầu vào nào (do clippy bắt buộc). Công cụ dòng lệnh và trình sinh dữ liệu giả là các crate riêng biệt, nên chúng không thêm gì vào bản dựng của bạn.
 - **Chính xác.** Các hệ số thập phân được kết hợp một cách chính xác tuyệt đối, nên `1 [in_i]` đúng bằng `2.54 cm` và `1 [ft_i]` đúng bằng `12 [in_i]`.
 - **Lỗi hữu ích.** Các lỗi có kiểu cụ thể kèm vị trí theo byte, chẳng hạn `missing '.' or '/' operator at position 3`.
 
 Trang web: <https://ucum-rust.github.io/vi-001/> · [Bản dịch](../../README.md#translations)
+
+Crate `ucum` chính là thư viện, với các tính năng tùy chọn `fake` và `cli`; nó gói `ucum-core` (phần logic), `ucum-fake` (dữ liệu giả cho kiểm thử) và `ucum-cli` (lệnh `ucum`).
 
 ## Cài đặt
 
@@ -19,8 +21,9 @@ cargo add ucum            # thư viện
 cargo install ucum-cli         # công cụ dòng lệnh ucum
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # dữ liệu UCUM giả ngẫu nhiên, hợp lệ cho kiểm thử
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Ngoài ra còn có: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` và `ucum license`. Mã thoát là 0 khi thành công, 1 khi đơn vị không hợp lệ hoặc quy đổi thất bại, và 2 khi dùng lệnh sai cú pháp.
+Ngoài ra còn có: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (dữ liệu giả ngẫu nhiên, hợp lệ từ crate `ucum-fake`) và `ucum license`. Mã thoát là 0 khi thành công, 1 khi đơn vị không hợp lệ hoặc quy đổi thất bại, và 2 khi dùng lệnh sai cú pháp.
 
 ## Các quy tắc UCUM có ý nghĩa gì ở đây
 

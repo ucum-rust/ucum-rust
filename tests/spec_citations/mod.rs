@@ -17,7 +17,7 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) {
             ) {
                 files(&path, out);
             }
-        } else if name.ends_with(".rs") || name.ends_with(".md") {
+        } else {
             out.push(path);
         }
     }
@@ -44,14 +44,32 @@ fn rules(number: &str) -> Vec<u32> {
         .collect()
 }
 
-/// Citations in `text`: `spec/NN rule M` and `spec/NN rules A-B`.
+/// `text` on one line, without the comment markers, so that a citation may be
+/// wrapped.
+fn one_line(text: &str) -> String {
+    text.lines()
+        .flat_map(|line| {
+            let line = line.trim_start();
+            ["//!", "///", "//", "#", "*"]
+                .iter()
+                .find_map(|marker| line.strip_prefix(marker))
+                .unwrap_or(line)
+                .split_whitespace()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Citations in `text`: `spec/NN rule M`, `spec/NN rules A-B`, and lists such
+/// as `spec/NN rules A, B, and C`.
 #[expect(
     clippy::string_slice,
     reason = "slices just past an ASCII match found by str::find"
 )]
 fn citations(text: &str) -> Vec<(String, u32)> {
     let mut out = Vec::new();
-    let mut rest = text;
+    let text = one_line(text);
+    let mut rest = text.as_str();
     while let Some(at) = rest.find("spec/") {
         rest = &rest[at + 5..];
         let number: String = rest.chars().take(2).collect();
@@ -61,24 +79,31 @@ fn citations(text: &str) -> Vec<(String, u32)> {
         let after =
             rest[2..].trim_start_matches(|c: char| c != ' ' && c != '\n' && c != ')' && c != ',');
         let words = after.trim_start();
-        let numbers = if let Some(r) = words.strip_prefix("rules ") {
-            r
+        let (mut numbers, listed) = if let Some(r) = words.strip_prefix("rules ") {
+            (r, true)
         } else if let Some(r) = words.strip_prefix("rule ") {
-            r
+            (r, false)
         } else {
             continue;
         };
-        let range: String = numbers
-            .chars()
-            .take_while(|c| c.is_ascii_digit() || *c == '-' || *c == '\u{2013}')
-            .collect();
-        let bounds: Vec<u32> = range
-            .split(['-', '\u{2013}'])
-            .filter(|s| !s.is_empty())
-            .map(|s| s.parse().unwrap())
-            .collect();
-        for rule in bounds {
-            out.push((number.clone(), rule));
+        loop {
+            let range: String = numbers
+                .chars()
+                .take_while(|c| c.is_ascii_digit() || *c == '-' || *c == '\u{2013}')
+                .collect();
+            for rule in range.split(['-', '\u{2013}']).filter(|s| !s.is_empty()) {
+                out.push((number.clone(), rule.parse().unwrap()));
+            }
+            let after = &numbers[range.len()..];
+            let next = [", and ", " and ", ", "]
+                .iter()
+                .find_map(|separator| after.strip_prefix(separator));
+            match next {
+                Some(next) if listed && next.starts_with(|c: char| c.is_ascii_digit()) => {
+                    numbers = next;
+                }
+                _ => break,
+            }
         }
     }
     out
@@ -91,7 +116,10 @@ fn every_citation_resolves() {
     let mut checked = 0;
     let mut broken = Vec::new();
     for path in all {
-        let text = fs::read_to_string(&path).unwrap();
+        // Binary files hold no citations.
+        let Ok(text) = fs::read_to_string(&path) else {
+            continue;
+        };
         for (number, rule) in citations(&text) {
             checked += 1;
             if !rules(&number).contains(&rule) {
@@ -108,6 +136,22 @@ fn every_citation_resolves() {
         "broken citations:\n{}",
         broken.join("\n")
     );
+}
+
+#[test]
+fn the_scanner_reads_wrapped_and_listed_rules() {
+    let wrapped = "// see spec/04\n// rule 2, and spec/05 rules\n// 1 and 4.";
+    let listed = "# spec/02 rules 1, 2, and 4-5";
+    let expected = |number: &str, rules: &[u32]| {
+        rules
+            .iter()
+            .map(|r| (number.to_string(), *r))
+            .collect::<Vec<_>>()
+    };
+    let mut both = expected("04", &[2]);
+    both.extend(expected("05", &[1, 4]));
+    assert_eq!(citations(wrapped), both);
+    assert_eq!(citations(listed), expected("02", &[1, 2, 4, 5]));
 }
 
 #[test]

@@ -116,18 +116,14 @@ if [ "$changed" -eq 1 ]; then
         areas=$("$root/bin/ci-changes" --format=env --base "$changed_base")
         eval "$areas"
     else
-        areas=$("$root/bin/ci-changes" --format=env)
-        eval "$areas"
-        if [ "$rust" = false ] && [ "$benches" = false ] && [ "$docs" = false ] && [ "$site" = false ] && [ "$scripts" = false ] && [ "$ci" = false ] && [ "$data" = false ]; then
-            if git rev-parse --verify origin/main >/dev/null 2>&1; then
-                head_sha=$(git rev-parse HEAD 2>/dev/null || true)
-                origin_sha=$(git rev-parse origin/main 2>/dev/null || true)
-                if [ -n "$head_sha" ] && [ "$head_sha" != "$origin_sha" ]; then
-                    areas=$("$root/bin/ci-changes" --format=env --base origin/main)
-                    eval "$areas"
-                fi
-            fi
+        # Unpushed commits and uncommitted changes together: everything that
+        # differs from where this branch left origin/main.
+        if fork=$(git merge-base HEAD origin/main 2>/dev/null); then
+            areas=$("$root/bin/ci-changes" --format=env --base "$fork")
+        else
+            areas=$("$root/bin/ci-changes" --format=env)
         fi
+        eval "$areas"
     fi
 fi
 
@@ -170,8 +166,20 @@ if [ "$any_rust" -eq 1 ]; then
     fi
 fi
 
+if [ "$mode" != "smoke" ]; then
+    # Rust suites also read workflows, scripts, the README, the spec, and the
+    # website; rust-tests already includes them.
+    if [ "$any_rust" -eq 0 ] && { [ "$docs" = true ] || [ "$site" = true ] || [ "$scripts" = true ] || [ "$ci" = true ]; }; then
+        add_gate "repo-tests"
+    fi
+    if [ "$changed" -eq 0 ] || [ "$scripts" = true ] || [ "$ci" = true ]; then
+        add_gate "script-tests"
+    fi
+fi
+
 if [ "$mode" = "full" ]; then
-    if [ "$changed" -eq 0 ] || [ "$site" = true ]; then
+    # The website's parity check compares it with the crate.
+    if [ "$changed" -eq 0 ] || [ "$site" = true ] || [ "$any_rust" -eq 1 ]; then
         add_gate "site-check"
     fi
 fi
@@ -201,6 +209,8 @@ gate_command_desc() {
         rust-doctests) echo "cargo test --all-features --doc" ;;
         rust-bench-check) echo "cargo test --bench ucum" ;;
         rust-doc) echo "RUSTDOCFLAGS=\"-D warnings\" cargo doc --all-features --no-deps" ;;
+        repo-tests) echo "cargo test: repository suites, documented CLI output, and doctests" ;;
+        script-tests) echo "sh tests/*/scripts.sh" ;;
         site-check) echo "cd ucum-rust.github.io && pnpm run check && pnpm run build" ;;
     esac
 }
@@ -262,7 +272,7 @@ link_re = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)\s]*)?\)")
 broken = []
 
 for md in sorted(root.rglob("*.md")):
-    if any(part in skip_dirs for part in md.parts):
+    if any(part in skip_dirs for part in md.relative_to(root).parts):
         continue
     text = md.read_text(encoding="utf-8", errors="replace")
     in_fence = False
@@ -346,6 +356,17 @@ run_gate() {
             ;;
         rust-doc)
             RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
+            ;;
+        repo-tests)
+            cargo test -p ucum --test main &&
+                cargo test -p ucum-cli --test main documented_seeded_output &&
+                cargo test --all-features --doc
+            ;;
+        script-tests)
+            for s in "$root"/tests/*/scripts.sh; do
+                [ -f "$s" ] || continue
+                sh "$s" || return $?
+            done
             ;;
         site-check)
             if ! command -v pnpm >/dev/null 2>&1; then

@@ -5,12 +5,14 @@ Jäsennä, validoi, kanonisoi ja muunna mittayksiköitä Rustissa täydellisen v
 **ucum-rust** toteuttaa [Unified Code for Units of Measure](https://ucum.org/) -standardin (UCUM), eli koodijärjestelmän, jota HL7 FHIR, LOINC ja laboratoriojärjestelmät käyttävät yksiköiden, kuten `mg/dL`, `10*3/uL`, `mm[Hg]` ja `Cel`, välittämiseen. Se jäsentää ja validoi yksikkölausekkeet, sieventää ne kanoniseen muotoon, testaa yhteismitallisuuden ja muuntaa arvot, mukaan lukien epäsuhteellisten asteikkojen erikoisyksiköt ja mielivaltaiset yksiköt.
 
 - **Täydellinen.** Kaikki 320 yksikköatomia ja 24 etuliitettä UCUM 2.3:sta luettuna virallisesta, muuttamattomasta `ucum-essence.xml`-tiedostosta, joka on upotettu crateen.
-- **Standardinmukainen.** Läpäisee kaikki UCUM:n toiminnallisen testisarjan tapaukset: 558 validointitapausta sekä näyttönimet, muunnokset, kertolaskun ja jakolaskun. Ainoa poikkeus, muunnostapaus 3-124, odottaa vakion `[mu_0]` vanhentunutta arvoa.
-- **Nolla riippuvuutta.** Ei ajonaikaisia riippuvuuksia (ainoa dev-riippuvuus on `criterion` suorituskykytestejä varten), ei `unsafe`-koodia eikä panikointia millään syötteellä (clippyn varmistama).
+- **Standardinmukainen.** Läpäisee kaikki UCUM:n toiminnallisen testisarjan tapaukset: 570 validointitapausta sekä näyttönimet, muunnokset, kertolaskun ja jakolaskun. Ainoa poikkeus, muunnostapaus 3-124, odottaa vakion `[mu_0]` vanhentunutta arvoa.
+- **Nolla riippuvuutta.** Ei ajonaikaisia riippuvuuksia (ainoa dev-riippuvuus on `criterion` suorituskykytestejä varten), ei `unsafe`-koodia eikä panikointia millään syötteellä (clippyn varmistama). Komentorivityökalu ja tekaistun datan generaattori ovat erillisiä crate-paketteja, joten ne eivät lisää mitään käännökseesi.
 - **Tarkka.** Kymmenkertoimet yhdistetään tarkasti, joten `1 [in_i]` on täsmälleen `2.54 cm` ja `1 [ft_i]` täsmälleen `12 [in_i]`.
 - **Hyödylliset virheet.** Tyypitetyt virheet sisältävät tavuposition, esimerkiksi `missing '.' or '/' operator at position 3`.
 
 Verkkosivusto: <https://ucum-rust.github.io/fi-001/> · [Käännökset](../../README.md#translations)
+
+Crate `ucum` on kirjasto, jossa on valinnaiset ominaisuudet `fake` ja `cli`; se kokoaa yhteen paketit `ucum-core` (logiikka), `ucum-fake` (tekaistu testidata) ja `ucum-cli` (komento `ucum`).
 
 ## Asennus
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Lisäksi: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` ja `ucum license`. Paluukoodi on 0 onnistuessa, 1 virheellisen yksikön tai epäonnistuneen muunnoksen yhteydessä ja 2 käyttövirheessä.
+Lisäksi: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (satunnaista, kelvollista tekaistua dataa cratesta `ucum-fake`) ja `ucum license`. Paluukoodi on 0 onnistuessa, 1 virheellisen yksikön tai epäonnistuneen muunnoksen yhteydessä ja 2 käyttövirheessä.
 
 ## Mitä UCUM:n säännöt tarkoittavat tässä
 

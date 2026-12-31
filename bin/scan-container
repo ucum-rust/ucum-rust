@@ -2,15 +2,17 @@
 # Scan UCUM container images, embedded CycloneDX SBOMs, and Cargo.lock with
 # Trivy using non-Google DB repositories, asserting package coverage before
 # accepting zero findings (spec/containerization-with-podman).
+# SBOM components that Trivy does not report (such as musl and rustc) are
+# listed as not covered. The builder base image is not scanned.
 #
 # Usage:
-#   bin/scan-container [--offline] [--include-builder] [--lock-only] [target/container/ucum-*.oci.tar]...
+#   bin/scan-container [--offline] [--lock-only] [target/container/ucum-*.oci.tar]...
 #
 # Options:
-#   --offline          Use local cached Trivy DB/checks without network access.
-#   --include-builder  Also scan the pinned Fedora builder base image.
-#   --lock-only        Scan Cargo.lock only (no OCI archives required).
-#   -h, --help         Show this help and exit.
+#   --offline    Use local cached Trivy DB/checks without network access
+#                (warns when the database is more than 7 days old).
+#   --lock-only  Scan Cargo.lock only (no OCI archives required).
+#   -h, --help   Show this help and exit.
 
 set -eu
 
@@ -21,17 +23,15 @@ cd "$root"
 . "$root/container/pins.env"
 
 usage() {
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 offline=0
-include_builder=0
 lock_only=0
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --offline) offline=1 ;;
-        --include-builder) include_builder=1 ;;
         --lock-only) lock_only=1 ;;
         -h | --help)
             usage
@@ -108,6 +108,29 @@ fi
 tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/ucum-scan.XXXXXX")
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 
+# An offline scan cannot refresh the database, so report how old it is.
+if [ "$offline" -eq 1 ]; then
+    trivy version --format json >"$tmp_dir/version.json" || true
+    python3 - "$tmp_dir/version.json" <<'PY'
+import datetime
+import json
+import sys
+
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as f:
+        updated = json.load(f)["VulnerabilityDB"]["UpdatedAt"]
+    # Whole seconds only: Trivy prints nanoseconds, which Python rejects.
+    then = datetime.datetime.strptime(updated[:19], "%Y-%m-%dT%H:%M:%S")
+    age = (datetime.datetime.now(datetime.timezone.utc) - then.replace(tzinfo=datetime.timezone.utc)).days
+except (OSError, ValueError, KeyError, TypeError):
+    print("warning: cannot determine the age of the offline vulnerability database", file=sys.stderr)
+else:
+    if age > 7:
+        print(f"warning: offline vulnerability database is {age} days old; refresh it with "
+              "'trivy image --download-db-only'", file=sys.stderr)
+PY
+fi
+
 # Always override Trivy's default mirror.gcr.io repositories.
 evaluate_report() {
     report_json="$1"
@@ -115,12 +138,13 @@ evaluate_report() {
     require_cargo_coverage="$3"
     min_cargo_pkgs="$4"
     expected_os_mode="${5:-any}"
+    sbom="${6:-}"
 
-    python3 - "$report_json" "$exceptions_file" "$label" "$require_cargo_coverage" "$min_cargo_pkgs" "$expected_os_mode" <<'PY'
+    python3 - "$report_json" "$exceptions_file" "$label" "$require_cargo_coverage" "$min_cargo_pkgs" "$expected_os_mode" "$sbom" <<'PY'
 import json
 import sys
 
-report_path, exc_path, label, require_cov, min_pkgs_s, expected_os_mode = sys.argv[1:]
+report_path, exc_path, label, require_cov, min_pkgs_s, expected_os_mode, sbom_path = sys.argv[1:]
 min_pkgs = int(min_pkgs_s)
 
 with open(exc_path, "r", encoding="utf-8") as f:
@@ -147,12 +171,16 @@ os_pkgs = 0
 total_pkgs = 0
 findings = []
 secrets = []
+reported = set()
+# Findings that do not block, counted so the summary never hides them.
+counts = {"medium": 0, "low": 0, "unknown": 0, "excepted": 0}
 
 for res in results:
     rtype = res.get("Type", "")
     rclass = res.get("Class", "")
     pkgs = res.get("Packages") or []
     total_pkgs += len(pkgs)
+    reported.update((p.get("Name", ""), p.get("Version", "")) for p in pkgs)
     if rclass == "os-pkgs":
         os_pkgs += len(pkgs)
     if rtype == "cargo":
@@ -181,7 +209,10 @@ for res in results:
                     findings.append((vid, sev, pkg, vuln.get("InstalledVersion", ""), fixed, "unfixed"))
                 else:
                     e = matched[0]
+                    counts["excepted"] += 1
                     print(f"allowed exception in {label}: {vid} {sev} {pkg} (unfixed; owner={e['owner']}, expires={e['expires']})")
+        else:
+            counts[sev.lower() if sev in ("MEDIUM", "LOW") else "unknown"] += 1
 
 if require_cov == "1":
     if len(cargo_pkgs) < min_pkgs or "clap" not in cargo_pkgs:
@@ -193,8 +224,6 @@ if require_cov == "1":
 
 if expected_os_mode == "zero" and os_pkgs != 0:
     raise SystemExit(f"error: expected 0 OS packages in FROM scratch image {label}, found {os_pkgs}")
-if expected_os_mode == "builder" and os_pkgs < 50:
-    raise SystemExit(f"error: insufficient OS package coverage for builder {label}: found {os_pkgs}, expected >= 50")
 
 if secrets:
     for tgt, rid, title in secrets:
@@ -207,10 +236,21 @@ if findings:
         print(f"FAIL {label}: {vid} {sev} {pkg}@{inst} ({fix_note}, policy={reason})", file=sys.stderr)
     raise SystemExit(1)
 
+summary = " ".join(f"{name}={count}" for name, count in counts.items())
 print(
-    f"ok: {label} clean (total_pkgs={total_pkgs}, os_pkgs={os_pkgs}, cargo_pkgs={len(cargo_pkgs)}, "
-    f"high_or_critical=0, kev=0, secrets=0)"
+    f"ok: {label} has no blocking findings (total_pkgs={total_pkgs}, os_pkgs={os_pkgs}, "
+    f"cargo_pkgs={len(cargo_pkgs)}, kev=0, secrets=0, {summary})"
 )
+
+if sbom_path:
+    with open(sbom_path, "r", encoding="utf-8") as f:
+        components = json.load(f).get("components") or []
+    uncovered = [
+        f"{c.get('name')} {c.get('version')}" for c in components
+        if (c.get("name"), c.get("version")) not in reported
+    ]
+    if uncovered:
+        print(f"note: {label}: not covered by vulnerability scanning: {', '.join(uncovered)}")
 PY
 }
 
@@ -300,29 +340,5 @@ for oci_tar in "$@"; do
             --output "$sbom_report" \
             "$sbom_file"
     fi
-    evaluate_report "$sbom_report" "$(basename "$sbom_file")" 1 10
+    evaluate_report "$sbom_report" "$(basename "$sbom_file")" 1 10 any "$sbom_file"
 done
-
-if [ "$include_builder" -eq 1 ]; then
-    builder_report="$tmp_dir/builder.json"
-    echo "==> Scanning builder base image $BUILDER_IMAGE"
-    if [ "$offline" -eq 1 ]; then
-        trivy image --quiet \
-            --db-repository "$TRIVY_DB_REPOSITORIES" \
-            --skip-db-update --skip-check-update --offline-scan \
-            --skip-java-db-update \
-            --scanners vuln \
-            --format json \
-            --output "$builder_report" \
-            "$BUILDER_IMAGE"
-    else
-        trivy image --quiet \
-            --db-repository "$TRIVY_DB_REPOSITORIES" \
-            --skip-java-db-update \
-            --scanners vuln \
-            --format json \
-            --output "$builder_report" \
-            "$BUILDER_IMAGE"
-    fi
-    evaluate_report "$builder_report" "$BUILDER_IMAGE (builder)" 0 0 builder
-fi

@@ -8,6 +8,10 @@ that a minor bump may break the API.
 ## [Unreleased]
 
 ### Added
+- Releases attach `SHA256SUMS`, which lists every release file.
+- The release workflow runs each container image on a machine of its own
+  architecture before publishing.
+- The 12 annotation cases that upstream added to the UCUM functional tests.
 - Windows Scoop (`scoop`) package manager bucket, manifest generation,
   verification, and subtree publishing for the `ucum` command (`x64` and
   `Arm64`):
@@ -45,12 +49,48 @@ that a minor bump may break the API.
     READMEs, `spec/09-cli.md`, `llms.txt`, `llms.json`, and agent skills.
 
 ### Changed
+- The shell and PowerShell installers refuse an archive whose checksum
+  differs from the one they were built for.
+- `make publish` no longer forces the website push.
+- Install instructions no longer call Chocolatey "coming soon"; the Community
+  Repository approved `ucum` 0.4.6.
+- Documentation and the site state 570 functional validation cases.
+- `bin/verify-container` and `bin/publish-container` require signatures when
+  trusted signers are named.
+- The container scanner reports the number of findings that do not block, names
+  the SBOM components it does not cover, and warns about an old offline
+  database. Weekly pin drift raises a workflow warning.
+- `make check` also runs the local CI self-tests, and `ci-local --fast` and
+  `--full` run the suites that read changed scripts, workflows, documents, and website
+  files.
+- CI installs fixed versions of its tools.
 - Updated the pinned Fedora 45 container builder image digest in
   `container/pins.env` and `Containerfile`.
 
 ### Fixed
+- `ucum --help` no longer prints a Rust example.
+- The `ucum` crate no longer contains the repository's `agents/` notes.
+- Fake conversions no longer report a value lost to underflow as 0.
+- The minimum-supported-Rust check compiles with the toolchain it names, and
+  local checks use the toolchain that `rust-toolchain.toml` pins.
+- `make test-changed` includes unpushed commits when the tree is also dirty.
+- The Scoop tests pass after the manifest holds real checksums.
+- `make choco` discards a package packed from older files.
+- The cargo-dist workflow no longer fails on a version that is not yet
+  released.
+- The container SBOM records the exact musl release, and the container
+  documents no longer overstate scan coverage or copy digests.
+- Translated READMEs and site introductions cover `ucum fake` and the
+  `ucum-fake` crate.
+- Website: example conversions clear the case-insensitive option, error
+  messages match the `ucum` binary's, and only the deploy job can write to
+  Pages.
 - `make formula` passes `--repo ucum-rust/ucum-rust` to `gh release download`
   so it works in clones with multiple remotes without a default `gh` repo.
+
+### Removed
+- `bin/scan-container --include-builder`, which could never succeed. The
+  builder image is not scanned.
 
 ## [0.4.6] — 2026-12-29
 

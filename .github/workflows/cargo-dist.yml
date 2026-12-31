@@ -43,6 +43,8 @@ jobs:
     name: plan and build cargo-dist artifacts
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.released }}
     defaults:
       run:
         shell: bash
@@ -57,13 +59,31 @@ jobs:
           bin/install-cargo-dist "$RUNNER_TEMP/cargo-dist-bin"
           "$RUNNER_TEMP/cargo-dist-bin/dist" plan
 
+      # A push that raises the version runs before its release exists.
+      - name: Check that this version is released
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(bin/workspace-version)"
+          if error=$(gh release view "$tag" --repo ucum-rust/ucum-rust 2>&1 >/dev/null); then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          elif [ "$error" = "release not found" ]; then
+            echo "::notice::$tag is not released yet, so the installer tests are skipped"
+          else
+            printf '%s\n' "$error" >&2
+            exit 1
+          fi
+
       - name: Download release archives and build cargo-dist outputs
+        if: steps.release.outputs.released == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           PATH="$RUNNER_TEMP/cargo-dist-bin:$PATH" bin/make-cargo-dist --release
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.release.outputs.released == 'true'
         with:
           name: cargo-dist-test
           path: target/cargo-dist/
@@ -72,7 +92,7 @@ jobs:
   unix:
     name: install shell script (${{ matrix.os }})
     needs: [build]
-    if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || needs.build.result == 'success') }}
+    if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || (needs.build.result == 'success' && needs.build.outputs.released == 'true')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -116,6 +136,22 @@ jobs:
             *) echo "unexpected version: $got" >&2; exit 1 ;;
           esac
           test "$("$out/ucum" convert 1 '[in_i]' cm)" = 2.54
+          # The installer must refuse an archive that differs from the one it
+          # was built for.
+          for archive in target/cargo-dist/ucum-cli-*.tar.gz; do
+            printf x >>"$archive"
+          done
+          if log=$(HOME="$home" UCUM_CLI_UNMANAGED_INSTALL="$out" UCUM_CLI_NO_MODIFY_PATH=1 \
+            UCUM_CLI_DOWNLOAD_URL="http://127.0.0.1:8000" \
+            sh target/cargo-dist/ucum-cli-installer.sh 2>&1); then
+            echo "error: the installer accepted a changed archive" >&2
+            exit 1
+          fi
+          printf '%s\n' "$log"
+          case "$log" in
+            *"checksum mismatch"*) ;;
+            *) echo "error: the installer failed for another reason" >&2; exit 1 ;;
+          esac
 
       - name: Install from live GitHub release
         if: github.event_name == 'workflow_dispatch'
@@ -137,7 +173,7 @@ jobs:
   windows:
     name: install PowerShell script (windows-latest)
     needs: [build]
-    if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || needs.build.result == 'success') }}
+    if: ${{ !failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || (needs.build.result == 'success' && needs.build.outputs.released == 'true')) }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -177,6 +213,14 @@ jobs:
             if ($gotVer -ne "ucum $ver" -and -not $gotVer.StartsWith("ucum $ver ")) { throw "unexpected version: $gotVer" }
             $gotConv = (& (Join-Path $out 'ucum.exe') convert 1 '[in_i]' cm).Trim()
             if ($gotConv -ne '2.54') { throw "unexpected conversion: $gotConv" }
+            # The installer must refuse an archive that differs from the one it
+            # was built for.
+            Get-ChildItem target/cargo-dist/ucum-cli-*.zip | ForEach-Object { Add-Content -LiteralPath $_.FullName -Value 'x' }
+            $log = pwsh -NoProfile -File target/cargo-dist/ucum-cli-installer.ps1 2>&1 | Out-String
+            Write-Output $log
+            if ($LASTEXITCODE -eq 0) { throw "the installer accepted a changed archive" }
+            if ($log -notmatch 'checksum mismatch') { throw "the installer failed for another reason" }
+            $global:LASTEXITCODE = 0
           } finally {
             Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
           }

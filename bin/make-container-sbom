@@ -35,6 +35,9 @@ json_escape() {
 app_version=$(bin/workspace-version)
 workspace_license=$(sed -n '/^\[workspace\.package\]/,/^$/s/^license = "\(.*\)"/\1/p' Cargo.toml)
 rust_version=${RUST_VERSION:-$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)}
+# The Containerfile passes MUSL_VERSION after checking it against libc.a.
+musl_version=${MUSL_VERSION:-$(sed -n 's/^MUSL_VERSION="\(.*\)"/\1/p' container/pins.env)}
+[ -n "$musl_version" ] || { echo "error: missing MUSL_VERSION" >&2; exit 1; }
 essence_sha=$(sha256_file ucum-core/data/ucum-essence.xml)
 # The XML declaration has a separate version. Read only the root start tag.
 essence_version=$(awk -v RS=">" '
@@ -188,7 +191,7 @@ checksums=$(awk '
     }
 ' Cargo.lock)
 
-serial_input="ucum-cli|${app_version}|${triple}|${rust_version}|${essence_sha}"
+serial_input="ucum-cli|${app_version}|${triple}|${rust_version}|${musl_version}|${essence_sha}"
 if command -v sha256sum >/dev/null 2>&1; then
     digest=$(printf '%s' "$serial_input" | sha256sum | cut -d' ' -f1)
 else
@@ -305,10 +308,10 @@ case $triple in
         printf ',\n'
         printf '    {\n'
         printf '      "type": "library",\n'
-        printf '      "bom-ref": "pkg:generic/musl@1.2",\n'
+        printf '      "bom-ref": "pkg:generic/musl@%s",\n' "$(json_escape "$musl_version")"
         printf '      "name": "musl",\n'
-        printf '      "version": "1.2",\n'
-        printf '      "purl": "pkg:generic/musl@1.2",\n'
+        printf '      "version": "%s",\n' "$(json_escape "$musl_version")"
+        printf '      "purl": "pkg:generic/musl@%s",\n' "$(json_escape "$musl_version")"
         printf '      "licenses": [{"license": {"id": "MIT"}}]\n'
         printf '    }'
         ;;
@@ -345,7 +348,7 @@ done
 printf '        "pkg:generic/rust-lang/rustc@%s",\n' "$esc_rust"
 case $triple in
     *-musl)
-        printf '        "pkg:generic/musl@1.2",\n'
+        printf '        "pkg:generic/musl@%s",\n' "$(json_escape "$musl_version")"
         ;;
 esac
 printf '        "pkg:generic/ucum-org/ucum-essence@%s"\n' "$esc_ev"

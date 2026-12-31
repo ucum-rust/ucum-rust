@@ -143,6 +143,7 @@ jobs:
             status=$?
             cat pin-drift.txt
             if [ "$status" -ne 3 ]; then exit "$status"; fi
+            echo "::warning title=Container pin drift::Upstream digests or checksums differ from container/pins.env. Run bin/update-container-pins --apply."
             {
               echo "### Container digest updates available"
               echo '```text'

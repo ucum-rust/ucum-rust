@@ -38,7 +38,9 @@ partner or finite result may fall back to proper units (rule 8).
 
 **Rule 6.** A commensurable pair is two different expressions for which
 `is_commensurable` is true. A conversion is such a pair with a positive
-value and the finite result that `convert` gives for it. The one exception is
+value and the finite result that `convert` gives for it. A zero or
+subnormal result is kept only when converting it back gives the value, so a
+value lost to underflow is never offered as equal to 0. The one exception is
 a custom table too small to offer two commensurable expressions, such as one
 unit and no prefixes: there the pair is the same unit twice, so that no
 method fails (rule 8).

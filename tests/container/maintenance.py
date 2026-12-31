@@ -69,7 +69,9 @@ esac
     pins = ["bash", "-eo", "pipefail", "-c", step("Check upstream container digest pins")]
     run(*pins, MODE="fail", status=1)
     assert not (root / "summary").exists()
-    run(*pins, MODE="valid")
+    # Drift must be visible on a green run, not only inside its summary.
+    output = run(*pins, MODE="valid")
+    assert "::warning " in output, output
     assert "updates available" in (root / "summary").read_text()
     run("bin/update-container-pins", "--apply", MODE="valid")
     run("bin/update-container-pins", "--check", MODE="valid")

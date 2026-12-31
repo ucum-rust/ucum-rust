@@ -5,12 +5,14 @@ Razčlenjujte, preverjajte, kanonizirajte in pretvarjajte merske enote v jeziku 
 **ucum-rust** uresničuje [Unified Code for Units of Measure](https://ucum.org/) (UCUM), sistem kod, ki ga HL7 FHIR, LOINC in laboratorijski sistemi uporabljajo za izmenjavo enot, kot so `mg/dL`, `10*3/uL`, `mm[Hg]` in `Cel`. Razčlenjuje in preverja izraze enot, jih prevede v kanonično obliko, preverja soizmerljivost in pretvarja vrednosti, vključno s posebnimi enotami na nerazmernostnih lestvicah ter poljubnimi enotami.
 
 - **Popoln.** Vseh 320 atomov enot in 24 predpon UCUM 2.3, prebranih iz uradne, nespremenjene datoteke `ucum-essence.xml`, vdelane v crate.
-- **Skladen.** Uspešno opravi vsak primer iz funkcionalne zbirke testov UCUM: 558 primerov preverjanja ter prikazna imena, pretvorbe, množenje in deljenje. Edina izjema, primer pretvorbe 3-124, pričakuje zastarelo vrednost `[mu_0]`.
-- **Nič odvisnosti.** Brez odvisnosti v času izvajanja (edina razvojna odvisnost je `criterion` za merila zmogljivosti), brez kode `unsafe` in brez panik pri kakršnem koli vnosu (zagotovljeno s clippyjem).
+- **Skladen.** Uspešno opravi vsak primer iz funkcionalne zbirke testov UCUM: 570 primerov preverjanja ter prikazna imena, pretvorbe, množenje in deljenje. Edina izjema, primer pretvorbe 3-124, pričakuje zastarelo vrednost `[mu_0]`.
+- **Nič odvisnosti.** Brez odvisnosti v času izvajanja (edina razvojna odvisnost je `criterion` za merila zmogljivosti), brez kode `unsafe` in brez panik pri kakršnem koli vnosu (zagotovljeno s clippyjem). Orodje za ukazno vrstico in generator lažnih podatkov sta ločena cratea, zato vaši gradnji ne dodata ničesar.
 - **Natančen.** Desetiški faktorji se kombinirajo natančno, zato je `1 [in_i]` natanko `2.54 cm`, `1 [ft_i]` pa natanko `12 [in_i]`.
 - **Koristne napake.** Tipizirane napake vsebujejo bajtne položaje, na primer `missing '.' or '/' operator at position 3`.
 
 Spletno mesto: <https://ucum-rust.github.io/sl-001/> · [Prevodi](../../README.md#translations)
+
+Crate `ucum` je knjižnica z izbirnima funkcionalnostma `fake` in `cli`; združuje `ucum-core` (logiko), `ucum-fake` (lažne podatke za teste) in `ucum-cli` (ukaz `ucum`).
 
 ## Namestitev
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Prav tako: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` in `ucum license`. Izhodna koda je 0 ob uspehu, 1 ob neveljavni enoti ali neuspešni pretvorbi ter 2 ob napaki uporabe.
+Prav tako: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (naključni, veljavni lažni podatki iz cratea `ucum-fake`) in `ucum license`. Izhodna koda je 0 ob uspehu, 1 ob neveljavni enoti ali neuspešni pretvorbi ter 2 ob napaki uporabe.
 
 ## Kaj tukaj pomenijo pravila UCUM
 

@@ -5,12 +5,14 @@
 **ucum-rust** реализира [Unified Code for Units of Measure](https://ucum.org/) (UCUM) — системата от кодове, която HL7 FHIR, LOINC и лабораторните системи използват за обмен на единици като `mg/dL`, `10*3/uL`, `mm[Hg]` и `Cel`. Тя парсва и валидира изрази за единици, свежда ги до каноничен вид, проверява съизмеримостта и преобразува стойности, включително специални единици с непропорционални скали и произволни единици.
 
 - **Пълна.** Всички 320 единици атоми и 24 представки на UCUM 2.3, прочетени от официалния, непроменен `ucum-essence.xml`, вграден в крейта.
-- **Съвместима.** Преминава всеки случай от функционалния тестов пакет на UCUM: 558 случая за валидиране, плюс имена за показване, преобразуване, умножение и деление. Единственото изключение, случаят за преобразуване 3-124, очаква остаряла стойност на `[mu_0]`.
-- **Нула зависимости.** Няма зависимости по време на изпълнение (единствената dev-зависимост е `criterion` за бенчмаркове), няма `unsafe` код и няма паники при какъвто и да е вход (подсигурено от clippy).
+- **Съвместима.** Преминава всеки случай от функционалния тестов пакет на UCUM: 570 случая за валидиране, плюс имена за показване, преобразуване, умножение и деление. Единственото изключение, случаят за преобразуване 3-124, очаква остаряла стойност на `[mu_0]`.
+- **Нула зависимости.** Няма зависимости по време на изпълнение (единствената dev-зависимост е `criterion` за бенчмаркове), няма `unsafe` код и няма паники при какъвто и да е вход (подсигурено от clippy). Инструментът за команден ред и генераторът на фиктивни данни са отделни крейтове, така че не добавят нищо към вашата компилация.
 - **Прецизна.** Десетичните множители се комбинират точно, така че `1 [in_i]` е точно `2.54 cm`, а `1 [ft_i]` е точно `12 [in_i]`.
 - **Полезни грешки.** Типизираните грешки съдържат байтови позиции, например `missing '.' or '/' operator at position 3`.
 
 Уебсайт: <https://ucum-rust.github.io/bg-001/> · [Преводи](../../README.md#translations)
+
+Крейтът `ucum` е библиотеката, с незадължителни възможности `fake` и `cli`; той обвива `ucum-core` (логиката), `ucum-fake` (фиктивни данни за тестове) и `ucum-cli` (командата `ucum`).
 
 ## Инсталиране
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Също така: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` и `ucum license`. Изходният код е 0 при успех, 1 при невалидна единица или неуспешно преобразуване и 2 при грешка в употребата.
+Също така: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (случайни, валидни фиктивни данни от крейта `ucum-fake`) и `ucum license`. Изходният код е 0 при успех, 1 при невалидна единица или неуспешно преобразуване и 2 при грешка в употребата.
 
 ## Какво означават правилата на UCUM тук
 

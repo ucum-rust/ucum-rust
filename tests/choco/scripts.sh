@@ -181,6 +181,11 @@ reject bin/publish-choco v0.invalid
 unset CHOCOLATEY_API_KEY || true
 reject bin/publish-choco "$tag"
 
+# Writing the package files again discards a package packed from older ones.
+printf 'stale\n' >"target/choco/ucum.$version.nupkg"
+bin/make-choco --release "$tag"
+test ! -e "target/choco/ucum.$version.nupkg"
+
 # Push existing .nupkg, and auto-pack when .nupkg is missing.
 rm -f "target/choco/ucum.$version.nupkg"
 CHOCOLATEY_API_KEY=test-key bin/publish-choco "$tag"

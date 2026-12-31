@@ -62,9 +62,22 @@ def check_installers(directory, version, manifest, release):
             or f"{url}/{name}" not in artifact["install_hint"]
         ):
             raise ValueError(f"incorrect installer metadata for {name}")
-        lines = (directory / name).read_text(encoding="utf-8").splitlines()
-        if expected.difference(line.strip() for line in lines):
+        text = (directory / name).read_text(encoding="utf-8")
+        if expected.difference(line.strip() for line in text.splitlines()):
             raise ValueError(f"{name} does not target ucum-cli v{version} at {url}")
+
+
+def check_installer_digests(directory):
+    # A changed archive must make the installer that downloads it refuse.
+    for name, suffix in (
+        ("ucum-cli-installer.sh", ".tar.gz"),
+        ("ucum-cli-installer.ps1", ".zip"),
+    ):
+        text = (directory / name).read_text(encoding="utf-8")
+        for archive in sorted(a for a in ARCHIVES if a.endswith(suffix)):
+            digest = hashlib.sha256((directory / archive).read_bytes()).hexdigest()
+            if digest not in text:
+                raise ValueError(f"{name} does not verify the checksum of {archive}")
 
 
 def archive_files(path, triple):
@@ -120,7 +133,7 @@ def check_archive(path, artifact, triple, licenses):
         raise ValueError(f"{path.name} unexpected files: {', '.join(sorted(extra))}")
 
 
-def check_bundle(directory, version):
+def check_bundle(directory, version, installer_digests=True):
     for name in FILES:
         path = directory / name
         if not path.is_file() or not path.stat().st_size:
@@ -155,14 +168,16 @@ def check_bundle(directory, version):
         check_archive(path, manifest["artifacts"][name], ARCHIVES[name], licenses)
     if (directory / "sha256.sum").read_bytes() != b"".join(checksums):
         raise ValueError(f"inconsistent sha256.sum in {directory}")
+    if installer_digests:
+        check_installer_digests(directory)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--list"]:
         print(*sorted(FILES), sep="\n")
-    elif len(sys.argv) == 3:
+    elif len(sys.argv) == 3 or sys.argv[3:] == ["--installers-predate-digests"]:
         try:
-            check_bundle(Path(sys.argv[1]), sys.argv[2])
+            check_bundle(Path(sys.argv[1]), sys.argv[2], len(sys.argv) == 3)
         except (
             OSError,
             ValueError,
@@ -173,4 +188,7 @@ if __name__ == "__main__":
         ) as error:
             raise SystemExit(f"error: {error}") from error
     else:
-        raise SystemExit("usage: check-cargo-dist.py --list | DIRECTORY VERSION")
+        raise SystemExit(
+            "usage: check-cargo-dist.py --list | DIRECTORY VERSION "
+            "[--installers-predate-digests]"
+        )

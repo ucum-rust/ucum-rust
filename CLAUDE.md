@@ -21,7 +21,7 @@ as described in `AGENTS.md` and `skills/ucum-rust-maintainer-skill/SKILL.md`.
   the CLI suites are `cargo test -p ucum-cli --test main cli` (or `fake`)
 - Lint (must stay clean): `cargo clippy --all-targets --all-features -- -D warnings`
 - Format: `cargo fmt`
-- Everything CI runs: `make check`
+- CI's crate checks: `make check` (not MSRV, coverage, the website, or Windows)
 - Fast iterative local CI: `make smoke`, `make test-changed`, `make ci-fast`,
   `make test-ci-local`, `make install-hooks` (`bin/ci-local`, `bin/ci-changes`,
   `.config/nextest.toml` — see `spec/tests/optimizations/index.md`)

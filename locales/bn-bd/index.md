@@ -5,12 +5,14 @@ Rust-এ পরিমাপ একক পার্স, যাচাই, ক্�
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) বাস্তবায়ন করে। এটি এমন একটি কোড সিস্টেম, যা HL7 FHIR, LOINC ও ল্যাবরেটরি সিস্টেম `mg/dL`, `10*3/uL`, `mm[Hg]` ও `Cel`-এর মতো একক আদান-প্রদানে ব্যবহার করে। এটি এককের এক্সপ্রেশন পার্স ও যাচাই করে, সেগুলোকে ক্যানোনিক্যাল রূপে নামিয়ে আনে, পরিমাপ-সামঞ্জস্য (commensurability) পরীক্ষা করে এবং মান কনভার্ট করে, যার মধ্যে অ-অনুপাত স্কেলের বিশেষ একক ও নির্বিচার (arbitrary) একক অন্তর্ভুক্ত।
 
 - **সম্পূর্ণ।** UCUM 2.3-এর সবকটি ৩২০টি একক অ্যাটম ও ২৪টি প্রিফিক্স, অফিসিয়াল ও অপরিবর্তিত `ucum-essence.xml` থেকে পড়া, যা ক্রেটের ভেতরেই এমবেড করা আছে।
-- **নিয়মসম্মত।** UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৫৮টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ। একমাত্র ব্যতিক্রম কনভার্শন কেস 3-124, যা `[mu_0]`-এর পুরোনো মান আশা করে।
-- **শূন্য নির্ভরতা।** কোনো রানটাইম নির্ভরতা নেই (একমাত্র dev-নির্ভরতা বেঞ্চমার্কের জন্য `criterion`), কোনো `unsafe` কোড নেই, এবং কোনো ইনপুটেই প্যানিক (panic) হয় না (clippy দিয়ে নিশ্চিত করা)।
+- **নিয়মসম্মত।** UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৭০টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ। একমাত্র ব্যতিক্রম কনভার্শন কেস 3-124, যা `[mu_0]`-এর পুরোনো মান আশা করে।
+- **শূন্য নির্ভরতা।** কোনো রানটাইম নির্ভরতা নেই (একমাত্র dev-নির্ভরতা বেঞ্চমার্কের জন্য `criterion`), কোনো `unsafe` কোড নেই, এবং কোনো ইনপুটেই প্যানিক (panic) হয় না (clippy দিয়ে নিশ্চিত করা)। কমান্ড-লাইন টুল এবং নকল ডেটা জেনারেটর আলাদা ক্রেট, তাই সেগুলো আপনার বিল্ডে কিছুই যোগ করে না।
 - **নিখুঁত।** দশমিক গুণকগুলো সুনির্দিষ্টভাবে যুক্ত হয়, তাই `1 [in_i]` ঠিক `2.54 cm` এবং `1 [ft_i]` ঠিক `12 [in_i]`।
 - **সহায়ক ত্রুটিবার্তা।** টাইপযুক্ত ত্রুটিতে বাইট অবস্থান থাকে, যেমন `missing '.' or '/' operator at position 3`।
 
 ওয়েবসাইট: <https://ucum-rust.github.io/bn-bd/> · [অনুবাদ](../../README.md#translations)
+
+`ucum` ক্রেটটিই লাইব্রেরি, যাতে ঐচ্ছিক `fake` ও `cli` ফিচার আছে; এটি `ucum-core` (মূল লজিক), `ucum-fake` (পরীক্ষার জন্য নকল ডেটা) এবং `ucum-cli` (`ucum` কমান্ড)-কে মুড়ে রাখে।
 
 ## ইনস্টল
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-এছাড়াও আছে: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` এবং `ucum license`। সফল হলে এক্সিট স্ট্যাটাস 0, অবৈধ একক বা ব্যর্থ কনভার্শনে 1, এবং ব্যবহারে ভুল হলে 2।
+এছাড়াও আছে: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` ক্রেট থেকে এলোমেলো, বৈধ নকল ডেটা) এবং `ucum license`। সফল হলে এক্সিট স্ট্যাটাস 0, অবৈধ একক বা ব্যর্থ কনভার্শনে 1, এবং ব্যবহারে ভুল হলে 2।
 
 ## এখানে UCUM-এর নিয়মের অর্থ
 

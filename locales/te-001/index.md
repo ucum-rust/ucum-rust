@@ -5,12 +5,14 @@
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) ను అమలు చేస్తుంది — `mg/dL`, `10*3/uL`, `mm[Hg]`, మరియు `Cel` వంటి ప్రమాణాలను మార్చుకోవడానికి HL7 FHIR, LOINC మరియు ప్రయోగశాల వ్యవస్థలు ఉపయోగించే కోడ్ వ్యవస్థ ఇది. ఇది ప్రమాణ వ్యక్తీకరణలను పార్స్ చేసి ధృవీకరిస్తుంది, కెనానికల్ రూపంలోకి తగ్గిస్తుంది, సహ-మాపన యోగ్యతను (commensurability) పరీక్షిస్తుంది మరియు నిష్పత్తి-రహిత స్కేళ్లపై ఉన్న ప్రత్యేక ప్రమాణాలు మరియు ఏకపక్ష ప్రమాణాలతో (arbitrary units) సహా విలువలను మారుస్తుంది.
 
 - **పూర్తి.** UCUM 2.3 లోని మొత్తం 320 ప్రమాణ అణువులు మరియు 24 పూర్వపదాలు, క్రేట్‌లో పొందుపరిచిన అధికారిక, మార్పు చేయని `ucum-essence.xml` నుండి చదవబడినవి.
-- **ప్రమాణానికి అనుగుణం.** UCUM ఫంక్షనల్ టెస్ట్ సూట్‌లోని ప్రతి కేస్‌ను పాస్ అవుతుంది: 558 ధృవీకరణ కేసులు, అలాగే ప్రదర్శన పేర్లు, మార్పిడులు, గుణకారం మరియు భాగహారం. ఏకైక మినహాయింపు మార్పిడి కేసు 3-124; అది `[mu_0]` యొక్క పాత విలువను ఆశిస్తుంది.
-- **సున్నా ఆధారపడటాలు.** రన్‌టైమ్ ఆధారపడటాలు లేవు (బెంచ్‌మార్క్‌ల కోసం `criterion` మాత్రమే dev-dependency), `unsafe` కోడ్ లేదు, మరియు ఏ ఇన్‌పుట్‌పైనైనా panic అవ్వదు (clippy ద్వారా అమలు).
+- **ప్రమాణానికి అనుగుణం.** UCUM ఫంక్షనల్ టెస్ట్ సూట్‌లోని ప్రతి కేస్‌ను పాస్ అవుతుంది: 570 ధృవీకరణ కేసులు, అలాగే ప్రదర్శన పేర్లు, మార్పిడులు, గుణకారం మరియు భాగహారం. ఏకైక మినహాయింపు మార్పిడి కేసు 3-124; అది `[mu_0]` యొక్క పాత విలువను ఆశిస్తుంది.
+- **సున్నా ఆధారపడటాలు.** రన్‌టైమ్ ఆధారపడటాలు లేవు (బెంచ్‌మార్క్‌ల కోసం `criterion` మాత్రమే dev-dependency), `unsafe` కోడ్ లేదు, మరియు ఏ ఇన్‌పుట్‌పైనైనా panic అవ్వదు (clippy ద్వారా అమలు). కమాండ్-లైన్ సాధనం మరియు నకిలీ డేటా జనరేటర్ వేర్వేరు క్రేట్‌లు, కాబట్టి అవి మీ బిల్డ్‌కు ఏమీ జోడించవు.
 - **ఖచ్చితమైనది.** దశాంశ కారకాలు ఖచ్చితంగా కలపబడతాయి, కాబట్టి `1 [in_i]` సరిగ్గా `2.54 cm` మరియు `1 [ft_i]` సరిగ్గా `12 [in_i]` అవుతుంది.
 - **సహాయకరమైన లోపాలు.** టైప్ చేసిన లోపాలలో బైట్ స్థానాలు ఉంటాయి, ఉదాహరణకు `missing '.' or '/' operator at position 3`.
 
 వెబ్‌సైట్: <https://ucum-rust.github.io/te-001/> · [అనువాదాలు](../../README.md#translations)
+
+`ucum` క్రేట్ లైబ్రరీ, దీనిలో ఐచ్ఛిక `fake` మరియు `cli` ఫీచర్లు ఉన్నాయి; ఇది `ucum-core` (ప్రధాన లాజిక్), `ucum-fake` (పరీక్షల కోసం నకిలీ డేటా), `ucum-cli` (`ucum` ఆదేశం) లను కలిపి అందిస్తుంది.
 
 ## స్థాపన
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-అలాగే: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` మరియు `ucum license`. విజయం సాధించినప్పుడు ఎగ్జిట్ కోడ్ 0, చెల్లని ప్రమాణం లేదా విఫలమైన మార్పిడిపై 1, వినియోగ లోపంపై 2 ఉంటుంది.
+అలాగే: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` క్రేట్ నుండి యాదృచ్ఛిక, చెల్లుబాటు అయ్యే నకిలీ డేటా) మరియు `ucum license`. విజయం సాధించినప్పుడు ఎగ్జిట్ కోడ్ 0, చెల్లని ప్రమాణం లేదా విఫలమైన మార్పిడిపై 1, వినియోగ లోపంపై 2 ఉంటుంది.
 
 ## ఇక్కడ UCUM నియమాల అర్థం
 

@@ -5,12 +5,14 @@
 Το **ucum-rust** υλοποιεί το [Unified Code for Units of Measure](https://ucum.org/) (UCUM), το σύστημα κωδικών που χρησιμοποιούν το HL7 FHIR, το LOINC και εργαστηριακά συστήματα για την ανταλλαγή μονάδων όπως `mg/dL`, `10*3/uL`, `mm[Hg]` και `Cel`. Αναλύει και επικυρώνει εκφράσεις μονάδων, τις ανάγει σε κανονική μορφή, ελέγχει τη συμμετρησιμότητα και μετατρέπει τιμές, συμπεριλαμβανομένων ειδικών μονάδων σε μη αναλογικές κλίμακες και αυθαίρετων μονάδων.
 
 - **Πλήρες.** Και τα 320 άτομα μονάδων και 24 προθέματα του UCUM 2.3, από το επίσημο, αμετάβλητο `ucum-essence.xml`, ενσωματωμένο στο crate.
-- **Συμβατό.** Περνά κάθε περίπτωση της λειτουργικής σουίτας δοκιμών UCUM: 558 περιπτώσεις επικύρωσης, καθώς και ονόματα εμφάνισης, μετατροπές, πολλαπλασιασμό και διαίρεση. Η μόνη εξαίρεση, η περίπτωση μετατροπής 3-124, αναμένει μια παρωχημένη τιμή του `[mu_0]`.
-- **Μηδέν εξαρτήσεις.** Καμία εξάρτηση χρόνου εκτέλεσης (η μόνη dev-εξάρτηση είναι το `criterion` για τα benchmarks), κανένας `unsafe` κώδικας και κανένα panic σε οποιαδήποτε είσοδο (επιβάλλεται από το clippy).
+- **Συμβατό.** Περνά κάθε περίπτωση της λειτουργικής σουίτας δοκιμών UCUM: 570 περιπτώσεις επικύρωσης, καθώς και ονόματα εμφάνισης, μετατροπές, πολλαπλασιασμό και διαίρεση. Η μόνη εξαίρεση, η περίπτωση μετατροπής 3-124, αναμένει μια παρωχημένη τιμή του `[mu_0]`.
+- **Μηδέν εξαρτήσεις.** Καμία εξάρτηση χρόνου εκτέλεσης (η μόνη dev-εξάρτηση είναι το `criterion` για τα benchmarks), κανένας `unsafe` κώδικας και κανένα panic σε οποιαδήποτε είσοδο (επιβάλλεται από το clippy). Το εργαλείο γραμμής εντολών και η γεννήτρια ψεύτικων δεδομένων είναι ξεχωριστά crates, επομένως δεν προσθέτουν τίποτα στο build σας.
 - **Ακριβές.** Οι δεκαδικοί συντελεστές συνδυάζονται με ακρίβεια, ώστε `1 [in_i]` να ισούται ακριβώς με `2.54 cm` και `1 [ft_i]` ακριβώς με `12 [in_i]`.
 - **Χρήσιμα σφάλματα.** Τα τυποποιημένα σφάλματα αναφέρουν θέσεις byte, όπως `missing '.' or '/' operator at position 3`.
 
 Ιστότοπος: <https://ucum-rust.github.io/el-001/> · [Μεταφράσεις](../../README.md#translations)
+
+Το crate `ucum` είναι η βιβλιοθήκη, με τα προαιρετικά features `fake` και `cli`· περιτυλίγει τα `ucum-core` (τη λογική), `ucum-fake` (ψεύτικα δεδομένα για δοκιμές) και `ucum-cli` (την εντολή `ucum`).
 
 ## Εγκατάσταση
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Επίσης: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` και `ucum license`. Ο κωδικός εξόδου είναι 0 σε επιτυχία, 1 σε μη έγκυρη μονάδα ή αποτυχημένη μετατροπή και 2 σε σφάλμα χρήσης.
+Επίσης: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (τυχαία, έγκυρα ψεύτικα δεδομένα από το crate `ucum-fake`) και `ucum license`. Ο κωδικός εξόδου είναι 0 σε επιτυχία, 1 σε μη έγκυρη μονάδα ή αποτυχημένη μετατροπή και 2 σε σφάλμα χρήσης.
 
 ## Τι σημαίνουν εδώ οι κανόνες UCUM
 

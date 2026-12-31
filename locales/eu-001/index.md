@@ -5,12 +5,14 @@ Analizatu, baliozkotu, forma kanonikora ekarri eta bihurtu neurri-unitateak Rust
 **ucum-rust**-ek [Unified Code for Units of Measure](https://ucum.org/) (UCUM) inplementatzen du, HL7 FHIR, LOINC eta laborategi-sistemek `mg/dL`, `10*3/uL`, `mm[Hg]` eta `Cel` bezalako unitateak trukatzeko erabiltzen duten kode-sistema. Unitate-adierazpenak analizatu eta baliozkotzen ditu, forma kanonikora murrizten ditu, neurgarritasuna egiaztatzen du eta balioak bihurtzen ditu, eskala ez-proportzionaletako unitate bereziak eta unitate arbitrarioak barne.
 
 - **Osoa.** UCUM 2.3ko 320 unitate-atomoak eta 24 aurrizkiak, crate-an txertatutako `ucum-essence.xml` fitxategi ofizial eta aldatu gabeetik irakurriak.
-- **Konformea.** UCUM proba funtzionalen multzoko kasu guztiak gainditzen ditu: 558 baliozkotze-kasu, gehi bistaratze-izenak, bihurketak, biderketak eta zatiketak. Salbuespen bakarra 3-124 bihurketa-kasua da, `[mu_0]` konstantearen balio zaharkitua espero baitu.
-- **Zero mendekotasun.** Ez du exekuzio-denborako mendekotasunik (garapen-mendekotasun bakarra `criterion` da, errendimendu-probetarako), ez du `unsafe` koderik, eta sarrera batekin ere ez du panic-ik eragiten (clippy-k behartua).
+- **Konformea.** UCUM proba funtzionalen multzoko kasu guztiak gainditzen ditu: 570 baliozkotze-kasu, gehi bistaratze-izenak, bihurketak, biderketak eta zatiketak. Salbuespen bakarra 3-124 bihurketa-kasua da, `[mu_0]` konstantearen balio zaharkitua espero baitu.
+- **Zero mendekotasun.** Ez du exekuzio-denborako mendekotasunik (garapen-mendekotasun bakarra `criterion` da, errendimendu-probetarako), ez du `unsafe` koderik, eta sarrera batekin ere ez du panic-ik eragiten (clippy-k behartua). Komando-lerroko tresna eta datu faltsuen sortzailea crate bereiziak dira; beraz, ez dute ezer gehitzen zure konpilazioari.
 - **Zehatza.** Faktore hamartarrak zehatz konbinatzen dira; beraz, `1 [in_i]` zehazki `2.54 cm` da eta `1 [ft_i]` zehazki `12 [in_i]`.
 - **Errore lagungarriak.** Motadun erroreek byte-posizioa dute, adibidez `missing '.' or '/' operator at position 3`.
 
 Webgunea: <https://ucum-rust.github.io/eu-001/> · [Itzulpenak](../../README.md#translations)
+
+`ucum` crate-a liburutegia da, `fake` eta `cli` aukerako ezaugarriekin; hauek biltzen ditu: `ucum-core` (logika), `ucum-fake` (probetarako datu faltsuak) eta `ucum-cli` (`ucum` komandoa).
 
 ## Instalazioa
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Gainera: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` eta `ucum license`. Irteera-kodea 0 da arrakastan, 1 unitate baliogabean edo bihurketak huts egitean, eta 2 erabilera-errorean.
+Gainera: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (ausazko datu faltsu baliozkoak, `ucum-fake` crate-tik) eta `ucum license`. Irteera-kodea 0 da arrakastan, 1 unitate baliogabean edo bihurketak huts egitean, eta 2 erabilera-errorean.
 
 ## Zer esan nahi dute hemen UCUM arauek
 

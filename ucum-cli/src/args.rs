@@ -33,6 +33,8 @@ Exit status:
 #[command(
     name = "ucum",
     about = "Unified Code for Units of Measure (UCUM): validate, convert, and explore unit expressions",
+    // Without this, `--help` prints the doc comment, Rust example and all.
+    long_about = None,
     after_help = AFTER_HELP,
     disable_version_flag = true,
     args_conflicts_with_subcommands = true,

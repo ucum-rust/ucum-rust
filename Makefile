@@ -12,19 +12,22 @@ PAGES_PREFIX := ucum-rust.github.io
 
 .PHONY: check smoke test-changed ci-fast test-ci-local install-hooks ci-minimum-supported-rust-version test-coverage test-benchmarks publish publish-homebrew publish-bottles deb apt-repo dist cargo-dist publish-cargo-dist formula winget choco publish-choco scoop publish-scoop github-pages site-table container scan-container verify-container test-container test-container-independence publish-container update-container-pins
 
-# Everything CI runs for the crate.
+# The crate's checks from CI: format, Clippy, tests, script tests, and docs.
+# The MSRV (ci-minimum-supported-rust-version), coverage (test-coverage), the
+# website, and the Windows jobs are separate.
 check:
-	cargo fmt --all -- --check
-	cargo clippy --all-targets --all-features -- -D warnings
-	cargo test --all-features
+	bin/test-ci-local
+	. bin/ci-rust-env.sh && cargo fmt --all -- --check
+	. bin/ci-rust-env.sh && cargo clippy --all-targets --all-features -- -D warnings
+	. bin/ci-rust-env.sh && cargo test --all-features
 	sh tests/apt/scripts.sh
 	sh tests/cargo_dist/scripts.sh
 	sh tests/winget/scripts.sh
 	sh tests/choco/scripts.sh
 	sh tests/scoop/scripts.sh
 	sh tests/homebrew/scripts.sh
-	cargo test --bench ucum
-	RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
+	. bin/ci-rust-env.sh && cargo test --bench ucum
+	. bin/ci-rust-env.sh && RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
 
 # Cheap-first local smoke checks (docs/links, ci-local tests, fmt, clippy, unit tests).
 smoke:
@@ -67,7 +70,7 @@ publish:
 		|| { echo "error: uncommitted changes in $(PAGES_PREFIX); commit them first"; exit 1; }
 	git fetch $(PAGES_REMOTE)
 	split=$$(git subtree split -q --prefix=$(PAGES_PREFIX)) && test -n "$$split" && \
-		git push $(PAGES_REMOTE) "$$split":refs/heads/main --force-with-lease
+		git push $(PAGES_REMOTE) "$$split":refs/heads/main
 
 # Build Linux packages with cargo-dist + cargo-deb, sign the multi-version
 # APT repository, and push it to git@github.com:ucum-rust/apt.git.

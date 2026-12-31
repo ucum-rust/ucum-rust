@@ -67,9 +67,9 @@ function matches(actual: number, expected: string): boolean {
 	return Math.abs(actual - target) <= tolerance;
 }
 
-// 1. All 558 UCUM validation cases
+// 1. All 570 UCUM validation cases
 const validation = cases('validation');
-assert.equal(validation.length, 558);
+assert.equal(validation.length, 570);
 for (const c of validation) {
 	const expected = c.valid === 'true';
 	const res = ucum.validate(c.unit);
@@ -119,6 +119,24 @@ assert.equal(ucum.inspect('N').canonical, '1000 g.m.s-2');
 assert.equal(formatNumber(-0), '0');
 assert.equal(formatNumber(1e24), '1e24');
 assert.equal(formatNumber(1e-7), '1e-7');
+
+// 5. The listed example conversions are case-sensitive, so loading one has to
+// clear the case-insensitive option: with it set, some of them fail.
+assert.equal(ucum.convert(120, 'mm[Hg]', 'kPa', true).ok, false);
+const home = readFileSync(join(siteRoot, 'src/lib/HomePage.svelte'), 'utf8');
+const loader = /class="example-load"\s*onclick=\{\(\) => \{([\s\S]*?)\}\}/.exec(home);
+assert.ok(loader, 'HomePage.svelte has no example button');
+assert.match(loader[1], /\bconvCi = false;/);
+
+// 6. Only the deploy job may publish, and the build job, which runs
+// third-party code, keeps no checkout credential.
+const workflow = readFileSync(join(siteRoot, '.github/workflows/deploy.yml'), 'utf8');
+const [buildPart, deployPart] = workflow.split(/^  deploy:$/m);
+assert.doesNotMatch(buildPart, /(pages|id-token): write/);
+assert.match(deployPart, /^    permissions:\n      pages: write\n      id-token: write$/m);
+const checkouts = buildPart.split(/^      - /m).filter((step) => step.includes('actions/checkout@'));
+assert.equal(checkouts.length, 2);
+for (const step of checkouts) assert.match(step, /persist-credentials: false/);
 
 console.log(
 	`ucum-eval conformance passed: ${validation.length} validation, ${display.length} display, ${conversion.length} conversion cases + edge checks`

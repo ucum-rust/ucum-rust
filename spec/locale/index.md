@@ -100,6 +100,12 @@ Each `locales/<code>/` holds:
 
 There are no topic subdirectories, so there are no per-locale slugs.
 
+A translation covers what the English README covers. `tests/locales` fails a
+translation that omits a CLI subcommand, a crate name, or the
+`cargo add --dev ucum-fake` line, a site introduction (`cliIntroHtml`) that
+omits a subcommand or `ucum-fake`, and any translation or site string whose
+validation case count differs from the functional test file.
+
 The [README translation index](../../README.md#translations) links to all
 47 worldwide (`-001`) translations. Each localized README links back to
 the index beside its website link.

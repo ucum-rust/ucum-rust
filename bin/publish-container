@@ -9,7 +9,8 @@
 # Options:
 #   --registry HOST/REPO    Target OCI registry repository (e.g. registry.example/ucum).
 #   --from-dir DIR          Directory holding .oci.tar + verification material (default: target/container).
-#   --trusted-signers FILE  Separately trusted ssh-keygen allowed_signers file.
+#   --trusted-signers FILE  Separately trusted ssh-keygen allowed_signers file;
+#                           naming one requires signatures.
 #   --signer-id ID          Expected signer identity (default: release@ucum-rust.github.io).
 #   --require-signature     Fail if signatures are missing.
 #   --local-zot-test        Start a disposable rootless loopback zot registry,
@@ -26,7 +27,7 @@ cd "$root"
 . "$root/container/pins.env"
 
 usage() {
-    sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 registry=""

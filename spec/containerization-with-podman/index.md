@@ -74,6 +74,20 @@ available locally and in continuous integration (CI).
 - Automate digest update proposals, rebuilds, and tests. Rescan released
   images regularly, even when application code has not changed.
 
+## Known gaps
+
+This project does not yet meet every rule above.
+
+- Releases are not signed with independently controlled keys. No signing key is
+  configured for the release workflow, so releases carry no signatures. The
+  supported check is the GitHub build attestation,
+  `gh attestation verify FILE --repo ucum-rust/ucum-rust`, which depends on
+  GitHub. Signature verification applies only to builds where a key is
+  configured.
+- `musl`, `rustc` and the UCUM table are listed in the SBOM but are not covered
+  by vulnerability scanning.
+- The builder image is not scanned: the scanner does not support Fedora.
+
 ## Test independence
 
 1. On a clean runner, block access to Docker and Google services. Build and

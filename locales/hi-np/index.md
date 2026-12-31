@@ -5,12 +5,14 @@ Rust में माप की इकाइयों को पार्स क
 **ucum-rust** [माप की इकाइयों के लिए एकीकृत कोड](https://ucum.org/) (Unified Code for Units of Measure, UCUM) को लागू करता है। यह वह कोड प्रणाली है जिसका उपयोग HL7 FHIR, LOINC और प्रयोगशाला प्रणालियाँ `mg/dL`, `10*3/uL`, `mm[Hg]` और `Cel` जैसी इकाइयों के आदान-प्रदान के लिए करती हैं। यह इकाई व्यंजकों को पार्स और सत्यापित करता है, उन्हें मानक रूप में बदलता है, सममेयता जाँचता है और मानों को रूपांतरित करता है, जिनमें गैर-अनुपाती पैमानों वाली विशेष इकाइयाँ और स्वेच्छ इकाइयाँ भी शामिल हैं।
 
 - **पूर्ण।** UCUM 2.3 के सभी 320 इकाई परमाणु और 24 उपसर्ग, जो crate में शामिल आधिकारिक और अपरिवर्तित `ucum-essence.xml` से पढ़े जाते हैं।
-- **मानक के अनुरूप।** UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 558 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग। एकमात्र अपवाद रूपांतरण मामला 3-124 है, जो `[mu_0]` के पुराने मान की अपेक्षा करता है।
-- **शून्य निर्भरताएँ।** कोई रनटाइम निर्भरता नहीं (एकमात्र विकास निर्भरता बेंचमार्क के लिए `criterion` है), कोई `unsafe` कोड नहीं, और किसी भी इनपुट पर panic नहीं (clippy द्वारा लागू)।
+- **मानक के अनुरूप।** UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 570 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग। एकमात्र अपवाद रूपांतरण मामला 3-124 है, जो `[mu_0]` के पुराने मान की अपेक्षा करता है।
+- **शून्य निर्भरताएँ।** कोई रनटाइम निर्भरता नहीं (एकमात्र विकास निर्भरता बेंचमार्क के लिए `criterion` है), कोई `unsafe` कोड नहीं, और किसी भी इनपुट पर panic नहीं (clippy द्वारा लागू)। कमांड-लाइन टूल और नकली डेटा जनरेटर अलग crate हैं, इसलिए वे आपके बिल्ड में कुछ भी नहीं जोड़ते।
 - **सटीक।** दशमलव गुणक बिल्कुल सटीक रूप से जोड़े जाते हैं, इसलिए `1 [in_i]` ठीक `2.54 cm` है और `1 [ft_i]` ठीक `12 [in_i]` है।
 - **उपयोगी त्रुटियाँ।** टाइप की गई त्रुटियों में बाइट स्थिति होती है, जैसे `missing '.' or '/' operator at position 3`।
 
 वेबसाइट: <https://ucum-rust.github.io/hi-np/> · [अनुवाद](../../README.md#translations)
+
+`ucum` crate ही लाइब्रेरी है, जिसमें वैकल्पिक `fake` और `cli` फ़ीचर हैं; यह `ucum-core` (मुख्य तर्क), `ucum-fake` (परीक्षणों के लिए नकली डेटा) और `ucum-cli` (`ucum` कमांड) को समेटता है।
 
 ## इंस्टॉल करें
 
@@ -19,8 +21,9 @@ cargo add ucum            # लाइब्रेरी
 cargo install ucum-cli         # ucum कमांड-लाइन टूल
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # परीक्षणों के लिए यादृच्छिक, वैध नकली UCUM डेटा
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-इसके अलावा: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` और `ucum license`। सफलता पर निकास स्थिति 0 होती है, अमान्य इकाई या विफल रूपांतरण पर 1, और उपयोग की त्रुटि पर 2।
+इसके अलावा: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` crate से यादृच्छिक, वैध नकली डेटा) और `ucum license`। सफलता पर निकास स्थिति 0 होती है, अमान्य इकाई या विफल रूपांतरण पर 1, और उपयोग की त्रुटि पर 2।
 
 ## यहाँ UCUM नियमों का अर्थ
 

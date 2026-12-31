@@ -5,12 +5,14 @@ Changanua, thibitisha, rekebisha kuwa umbo la kanuni, na ubadilishe vipimo katik
 **ucum-rust** inatekeleza [Unified Code for Units of Measure](https://ucum.org/) (UCUM), mfumo wa misimbo ambao HL7 FHIR, LOINC, na mifumo ya maabara hutumia kubadilishana vipimo kama vile `mg/dL`, `10*3/uL`, `mm[Hg]`, na `Cel`. Inachanganua na kuthibitisha semi za vipimo, kuzipunguza hadi umbo la kanuni, kupima ulinganifu wa vipimo, na kubadilisha thamani, ikijumuisha vipimo maalum vya vipimo visivyo vya uwiano na vipimo holela.
 
 - **Kamili.** Atomu zote 320 za vipimo na viambishi awali 24 vya UCUM 2.3, vinavyosomwa kutoka `ucum-essence.xml` rasmi isiyobadilishwa, iliyopachikwa ndani ya crate.
-- **Inazingatia viwango.** Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 558 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji. Kisa pekee kisichopita ni kisa cha ubadilishaji 3-124, ambacho kinatarajia thamani ya zamani ya `[mu_0]`.
-- **Bila tegemezi.** Hakuna tegemezi za wakati wa utekelezaji (tegemezi pekee la uundaji ni `criterion`, kwa vipimo vya utendaji), hakuna msimbo wa `unsafe`, na hakuna panic kwa pembejeo yoyote (inalazimishwa na clippy).
+- **Inazingatia viwango.** Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 570 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji. Kisa pekee kisichopita ni kisa cha ubadilishaji 3-124, ambacho kinatarajia thamani ya zamani ya `[mu_0]`.
+- **Bila tegemezi.** Hakuna tegemezi za wakati wa utekelezaji (tegemezi pekee la uundaji ni `criterion`, kwa vipimo vya utendaji), hakuna msimbo wa `unsafe`, na hakuna panic kwa pembejeo yoyote (inalazimishwa na clippy). Zana ya mstari wa amri na kizalishaji cha data bandia ni crate tofauti, kwa hivyo haziongezi chochote kwenye build yako.
 - **Sahihi.** Vipengele vya desimali huunganishwa kwa usahihi kamili, kwa hiyo `1 [in_i]` ni hasa `2.54 cm` na `1 [ft_i]` ni hasa `12 [in_i]`.
 - **Makosa yenye msaada.** Makosa yenye aina hubeba nafasi za baiti, kama vile `missing '.' or '/' operator at position 3`.
 
 Website: <https://ucum-rust.github.io/sw-tz/> · [Tafsiri](../../README.md#translations)
+
+Crate ya `ucum` ndiyo maktaba, yenye vipengele vya hiari `fake` na `cli`; inajumuisha `ucum-core` (mantiki), `ucum-fake` (data bandia kwa majaribio), na `ucum-cli` (amri ya `ucum`).
 
 ## Usakinishaji
 
@@ -19,8 +21,9 @@ cargo add ucum            # maktaba
 cargo install ucum-cli         # zana ya mstari wa amri ya ucum
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # data bandia za UCUM za nasibu na halali kwa majaribio
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Pia: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, na `ucum license`. Hali ya kutoka ni 0 kwa mafanikio, 1 kwa kipimo batili au ubadilishaji ulioshindwa, na 2 kwa kosa la matumizi.
+Pia: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (data bandia ya nasibu na halali kutoka crate ya `ucum-fake`), na `ucum license`. Hali ya kutoka ni 0 kwa mafanikio, 1 kwa kipimo batili au ubadilishaji ulioshindwa, na 2 kwa kosa la matumizi.
 
 ## Maana ya kanuni za UCUM hapa
 

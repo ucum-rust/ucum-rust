@@ -7,5 +7,7 @@ mod container;
 mod facade;
 mod licenses;
 mod locales;
+mod package;
 mod scoop;
 mod spec_citations;
+mod workflows;

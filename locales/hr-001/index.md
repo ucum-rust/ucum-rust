@@ -5,12 +5,14 @@ Parsirajte, provjeravajte, svodite na kanonski oblik i pretvarajte mjerne jedini
 **ucum-rust** implementira [Unified Code for Units of Measure](https://ucum.org/) (UCUM), sustav kodova koji HL7 FHIR, LOINC i laboratorijski sustavi koriste za razmjenu jedinica poput `mg/dL`, `10*3/uL`, `mm[Hg]` i `Cel`. Parsira i provjerava izraze jedinica, svodi ih na kanonski oblik, ispituje sumjerljivost i pretvara vrijednosti, uključujući posebne jedinice na neproporcionalnim ljestvicama i proizvoljne jedinice.
 
 - **Potpun.** Svih 320 atoma jedinica i 24 prefiksa sustava UCUM 2.3, učitanih iz službene, neizmijenjene datoteke `ucum-essence.xml` ugrađene u crate.
-- **Sukladan.** Prolazi svaki slučaj funkcijskog skupa testova UCUM: 558 slučajeva provjere valjanosti, uz nazive za prikaz, pretvorbe, množenje i dijeljenje. Jedina iznimka, slučaj pretvorbe 3-124, očekuje zastarjelu vrijednost `[mu_0]`.
-- **Nula ovisnosti.** Nema ovisnosti u vremenu izvođenja (jedina razvojna ovisnost je `criterion` za mjerenja performansi), nema `unsafe` koda i nema panike ni za kakav ulaz (osigurava clippy).
+- **Sukladan.** Prolazi svaki slučaj funkcijskog skupa testova UCUM: 570 slučajeva provjere valjanosti, uz nazive za prikaz, pretvorbe, množenje i dijeljenje. Jedina iznimka, slučaj pretvorbe 3-124, očekuje zastarjelu vrijednost `[mu_0]`.
+- **Nula ovisnosti.** Nema ovisnosti u vremenu izvođenja (jedina razvojna ovisnost je `criterion` za mjerenja performansi), nema `unsafe` koda i nema panike ni za kakav ulaz (osigurava clippy). Alat naredbenog retka i generator lažnih podataka zasebni su crateovi, pa ne dodaju ništa vašem buildu.
 - **Precizan.** Dekadski faktori kombiniraju se egzaktno, tako da je `1 [in_i]` točno `2.54 cm`, a `1 [ft_i]` točno `12 [in_i]`.
 - **Korisne poruke o pogreškama.** Tipizirane pogreške navode položaje bajtova, primjerice `missing '.' or '/' operator at position 3`.
 
 Web-stranica: <https://ucum-rust.github.io/hr-001/> · [Prijevodi](../../README.md#translations)
+
+Crate `ucum` je biblioteka s neobaveznim značajkama `fake` i `cli`; obuhvaća `ucum-core` (logiku), `ucum-fake` (lažne podatke za testove) i `ucum-cli` (naredbu `ucum`).
 
 ## Instalacija
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Također: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` i `ucum license`. Izlazni status je 0 pri uspjehu, 1 pri nevaljanoj jedinici ili neuspjeloj pretvorbi te 2 pri pogrešci u uporabi.
+Također: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (nasumični, valjani lažni podaci iz cratea `ucum-fake`) i `ucum license`. Izlazni status je 0 pri uspjehu, 1 pri nevaljanoj jedinici ili neuspjeloj pretvorbi te 2 pri pogrešci u uporabi.
 
 ## Što ovdje znače pravila UCUM
 

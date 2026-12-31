@@ -25,6 +25,7 @@ done
 
 version=$(bin/workspace-version)
 tag="v$version"
+DIST_MANIFEST_VERSION=$(sed -n 's/^CARGO_DIST_VERSION=//p' bin/install-cargo-dist)
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/ucum-cargo-dist.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
@@ -85,19 +86,6 @@ for triple in $win_triples; do
     check_input "$in_dir_abs/ucum-$version-$triple.zip"
 done
 
-# Generate installers and manifest (set CARGO_NET_OFFLINE=true when offline).
-dist build --artifacts=global --tag="$tag"
-dist manifest --artifacts=all --tag="$tag" --output-format=json --no-local-paths \
-    > "$work/out/dist-manifest.json"
-
-for installer in ucum-cli-installer.sh ucum-cli-installer.ps1; do
-    src="target/distrib/$installer"
-    [ -s "$src" ] || { echo "error: dist did not produce $installer" >&2; exit 1; }
-    cp "$src" "$work/out/$installer"
-done
-chmod 755 "$work/out/ucum-cli-installer.sh"
-chmod 644 "$work/out/ucum-cli-installer.ps1" "$work/out/dist-manifest.json"
-
 # Repack Unix .tar.gz archives with top-level directory `ucum-cli-<triple>/`
 # (ucum-cli-installer.sh unpacks with `tar xf ... --strip-components 1`).
 for triple in $unix_triples; do
@@ -151,6 +139,79 @@ PY
     printf '%s *%s\n' "$digest" "$out_name" > "$work/out/$out_name.sha256"
     echo "wrote $out_name"
 done
+
+# cargo-dist embeds an archive's digest in the shell installer only when a
+# local dist manifest supplies it, so describe the repacked archives first.
+mkdir -p target/distrib
+rm -f target/distrib/*-dist-manifest.json
+python3 - "$work/out" target/distrib/ucum-dist-manifest.json "$DIST_MANIFEST_VERSION" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+out, manifest, version = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+artifacts = {}
+for archive in sorted(out.glob("ucum-cli-*.sha256")):
+    digest, name = archive.read_text().split()
+    name = name.removeprefix("*")
+    triple = name.removeprefix("ucum-cli-").removesuffix(".tar.gz").removesuffix(".zip")
+    artifacts[name] = {
+        "name": name,
+        "kind": "executable-zip",
+        "target_triples": [triple],
+        "checksums": {"sha256": digest},
+    }
+manifest.write_text(json.dumps({"dist_version": version, "releases": [], "artifacts": artifacts}))
+PY
+
+# Generate installers and manifest (set CARGO_NET_OFFLINE=true when offline).
+dist build --artifacts=global --tag="$tag"
+# `dist manifest` would merge this partial description over its own.
+rm -f target/distrib/ucum-dist-manifest.json
+dist manifest --artifacts=all --tag="$tag" --output-format=json --no-local-paths \
+    > "$work/out/dist-manifest.json"
+
+for installer in ucum-cli-installer.sh ucum-cli-installer.ps1; do
+    src="target/distrib/$installer"
+    [ -s "$src" ] || { echo "error: dist did not produce $installer" >&2; exit 1; }
+    cp "$src" "$work/out/$installer"
+done
+
+# cargo-dist's PowerShell installer verifies nothing: check each download
+# against the digests of the archives built above.
+python3 - "$work/out" <<'PY'
+import sys
+from pathlib import Path
+
+out = Path(sys.argv[1])
+installer = out / "ucum-cli-installer.ps1"
+text = installer.read_bytes().decode("utf-8")
+anchor = "Invoke-DownloadFile -client $wc -url $url -path $dir_path"
+if text.count(anchor) != 1:
+    raise SystemExit("error: cannot find the download step in ucum-cli-installer.ps1")
+newline = "\r\n" if "\r\n" in text else "\n"
+digests = []
+for archive in sorted(out.glob("ucum-cli-*.zip.sha256")):
+    digest, name = archive.read_text().split()
+    digests.append(f'    "{name.removeprefix("*")}" = "{digest}"')
+check = [
+    anchor,
+    "",
+    "  $expected = @{",
+    *digests,
+    "  }[$artifact_name]",
+    # .NET rather than Get-FileHash, whose module Windows PowerShell can fail
+    # to load when it was started from PowerShell 7.
+    "  $sha256 = [System.Security.Cryptography.SHA256]::Create()",
+    "  $actual = [System.BitConverter]::ToString($sha256.ComputeHash([System.IO.File]::ReadAllBytes($dir_path))).Replace('-', '')",
+    "  if ($actual -ne $expected) {",
+    '    throw "checksum mismatch for ${artifact_name}: expected $expected, got $actual"',
+    "  }",
+]
+installer.write_bytes(text.replace(anchor, newline.join(check)).encode("utf-8"))
+PY
+chmod 755 "$work/out/ucum-cli-installer.sh"
+chmod 644 "$work/out/ucum-cli-installer.ps1" "$work/out/dist-manifest.json"
 
 # Unified sha256.sum in deterministic sorted filename order.
 (

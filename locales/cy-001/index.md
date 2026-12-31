@@ -5,12 +5,14 @@ Dosrannu, dilysu, canoneiddio a throsi unedau mesur yn Rust, gyda thabl swyddogo
 Mae **ucum-rust** yn gweithredu'r [Cod Unedig ar gyfer Unedau Mesur](https://ucum.org/) (Unified Code for Units of Measure, UCUM), y system godau y mae HL7 FHIR, LOINC a systemau labordy yn ei defnyddio i gyfnewid unedau fel `mg/dL`, `10*3/uL`, `mm[Hg]` a `Cel`. Mae'n dosrannu ac yn dilysu mynegiadau unedau, yn eu lleihau i ffurf ganonaidd, yn profi cymesuredd ac yn trosi gwerthoedd, gan gynnwys unedau arbennig ar raddfeydd anghymarebol ac unedau mympwyol.
 
 - **Cyflawn.** Pob un o 320 atom uned a 24 rhagddodiad UCUM 2.3, wedi'u darllen o'r ffeil swyddogol `ucum-essence.xml`, heb ei newid, sydd wedi'i hymgorffori yn y crate.
-- **Cydymffurfiol.** Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 558 o achosion dilysu, ynghyd ag enwau dangos, trosi, lluosi a rhannu. Yr unig eithriad yw achos trosi 3-124, sy'n disgwyl gwerth `[mu_0]` sydd wedi dyddio.
-- **Dim dibyniaethau.** Dim dibyniaethau amser rhedeg (yr unig ddibyniaeth ddatblygu yw `criterion`, ar gyfer meincnodau), dim cod `unsafe`, a dim panig ar unrhyw fewnbwn (wedi'i orfodi gan clippy).
+- **Cydymffurfiol.** Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 570 o achosion dilysu, ynghyd ag enwau dangos, trosi, lluosi a rhannu. Yr unig eithriad yw achos trosi 3-124, sy'n disgwyl gwerth `[mu_0]` sydd wedi dyddio.
+- **Dim dibyniaethau.** Dim dibyniaethau amser rhedeg (yr unig ddibyniaeth ddatblygu yw `criterion`, ar gyfer meincnodau), dim cod `unsafe`, a dim panig ar unrhyw fewnbwn (wedi'i orfodi gan clippy). Mae'r offeryn llinell orchymyn a'r generadur data ffug yn crates ar wahân, felly nid ydynt yn ychwanegu dim at eich adeiladwaith.
 - **Manwl gywir.** Caiff ffactorau degol eu cyfuno'n union, felly mae `1 [in_i]` yn union `2.54 cm` ac mae `1 [ft_i]` yn union `12 [in_i]`.
 - **Gwallau defnyddiol.** Mae gwallau teipiedig yn nodi safleoedd beit, fel `missing '.' or '/' operator at position 3`.
 
 Gwefan: <https://ucum-rust.github.io/cy-001/> · [Cyfieithiadau](../../README.md#translations)
+
+Y crate `ucum` yw'r llyfrgell, gyda'r nodweddion dewisol `fake` a `cli`; mae'n lapio `ucum-core` (y rhesymeg), `ucum-fake` (data ffug ar gyfer profion), ac `ucum-cli` (y gorchymyn `ucum`).
 
 ## Gosod
 
@@ -19,8 +21,9 @@ cargo add ucum            # y llyfrgell
 cargo install ucum-cli         # yr offeryn llinell orchymyn ucum
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # data UCUM ffug, ar hap a dilys, ar gyfer profion
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Hefyd: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` a `ucum license`. Y statws gadael yw 0 ar lwyddiant, 1 ar uned annilys neu drosiad a fethodd, a 2 ar wall defnydd.
+Hefyd: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (data ffug ar hap, dilys, o'r crate `ucum-fake`) a `ucum license`. Y statws gadael yw 0 ar lwyddiant, 1 ar uned annilys neu drosiad a fethodd, a 2 ar wall defnydd.
 
 ## Ystyr rheolau UCUM yma
 

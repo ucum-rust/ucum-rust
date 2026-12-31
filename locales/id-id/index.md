@@ -5,12 +5,14 @@ Mengurai, memvalidasi, mengkanonikalkan, dan mengonversi satuan ukur di Rust, de
 **ucum-rust** mengimplementasikan [Unified Code for Units of Measure](https://ucum.org/) (UCUM), sistem kode yang digunakan HL7 FHIR, LOINC, dan sistem laboratorium untuk mempertukarkan satuan seperti `mg/dL`, `10*3/uL`, `mm[Hg]`, dan `Cel`. Pustaka ini mengurai dan memvalidasi ekspresi satuan, menyederhanakannya ke bentuk kanonik, menguji kekomensurabelan, dan mengonversi nilai, termasuk satuan khusus pada skala nonrasio dan satuan sembarang.
 
 - **Lengkap.** Seluruh 320 atom satuan dan 24 prefiks UCUM 2.3, dibaca dari `ucum-essence.xml` resmi yang tidak dimodifikasi, yang disematkan di dalam crate.
-- **Sesuai standar.** Lulus setiap kasus dalam rangkaian uji fungsional UCUM: 558 kasus validasi, ditambah nama tampilan, konversi, perkalian, dan pembagian. Satu-satunya pengecualian, kasus konversi 3-124, mengharapkan nilai `[mu_0]` yang sudah usang.
-- **Tanpa dependensi.** Tanpa dependensi runtime (satu-satunya dependensi pengembangan adalah `criterion`, untuk benchmark), tanpa kode `unsafe`, dan tanpa panic pada masukan apa pun (ditegakkan oleh clippy).
+- **Sesuai standar.** Lulus setiap kasus dalam rangkaian uji fungsional UCUM: 570 kasus validasi, ditambah nama tampilan, konversi, perkalian, dan pembagian. Satu-satunya pengecualian, kasus konversi 3-124, mengharapkan nilai `[mu_0]` yang sudah usang.
+- **Tanpa dependensi.** Tanpa dependensi runtime (satu-satunya dependensi pengembangan adalah `criterion`, untuk benchmark), tanpa kode `unsafe`, dan tanpa panic pada masukan apa pun (ditegakkan oleh clippy). Alat baris perintah dan pembuat data palsu adalah crate terpisah, sehingga keduanya tidak menambahkan apa pun ke build Anda.
 - **Presisi.** Faktor desimal digabungkan secara tepat, sehingga `1 [in_i]` tepat `2.54 cm` dan `1 [ft_i]` tepat `12 [in_i]`.
 - **Galat yang membantu.** Galat bertipe membawa posisi byte, seperti `missing '.' or '/' operator at position 3`.
 
 Situs web: <https://ucum-rust.github.io/id-id/> · [Terjemahan](../../README.md#translations)
+
+Crate `ucum` adalah pustakanya, dengan fitur opsional `fake` dan `cli`; crate ini membungkus `ucum-core` (logikanya), `ucum-fake` (data palsu untuk pengujian), dan `ucum-cli` (perintah `ucum`).
 
 ## Pemasangan
 
@@ -19,8 +21,9 @@ cargo add ucum            # pustaka
 cargo install ucum-cli         # alat baris perintah ucum
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # data UCUM palsu yang acak dan valid untuk pengujian
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Tersedia juga: `ucum commensurable A B`, `ucum search TEKS`, `ucum table [--json]`, dan `ucum license`. Status keluar adalah 0 jika berhasil, 1 jika satuan tidak valid atau konversi gagal, dan 2 jika terjadi kesalahan penggunaan.
+Tersedia juga: `ucum commensurable A B`, `ucum search TEKS`, `ucum table [--json]`, `ucum fake [KIND]` (data palsu acak yang valid dari crate `ucum-fake`), dan `ucum license`. Status keluar adalah 0 jika berhasil, 1 jika satuan tidak valid atau konversi gagal, dan 2 jika terjadi kesalahan penggunaan.
 
 ## Arti aturan UCUM di sini
 

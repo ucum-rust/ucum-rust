@@ -5,12 +5,14 @@ Yi fassara, tantance, daidaita zuwa sigar asali, da juyar da raka'o'in awo a cik
 **ucum-rust** yana aiwatar da [Unified Code for Units of Measure](https://ucum.org/) (UCUM), tsarin lambobin da HL7 FHIR, LOINC, da tsarin dakunan gwaje-gwaje ke amfani da su don musayar raka'o'i kamar `mg/dL`, `10*3/uL`, `mm[Hg]`, da `Cel`. Yana fassara tare da tantance furucin raka'o'i, yana mayar da su zuwa sigar asali, yana gwada daidaiton ma'auni, kuma yana juyar da ƙima, gami da raka'o'i na musamman kan ma'aunai marasa rabo da raka'o'i na bazuwa.
 
 - **Cikakke.** Dukkan rukunin raka'o'i 320 da ƙarin gabobi 24 na UCUM 2.3, waɗanda aka karanta daga cikakken `ucum-essence.xml` na hukuma wanda ba a sauya ba, kuma aka saka a cikin crate ɗin.
-- **Mai bin ƙa'ida.** Yana cin nasarar dukkan gwaje-gwajen aiki na UCUM: gwaje-gwajen tantancewa 558, tare da sunayen nuni, juyarwa, ninkawa, da rabawa. Gwajin juyarwa 3-124 ne kaɗai bai yi nasara ba, domin yana tsammanin tsohuwar ƙimar `[mu_0]`.
-- **Babu dogara ta waje.** Babu dogara ta lokacin aiki (abokiyar dogara ta gina kawai ita ce `criterion` don gwaje-gwajen gudu), babu lambar `unsafe`, kuma babu fargabar panic a kan kowace shigarwa (wanda clippy ke tilastawa).
+- **Mai bin ƙa'ida.** Yana cin nasarar dukkan gwaje-gwajen aiki na UCUM: gwaje-gwajen tantancewa 570, tare da sunayen nuni, juyarwa, ninkawa, da rabawa. Gwajin juyarwa 3-124 ne kaɗai bai yi nasara ba, domin yana tsammanin tsohuwar ƙimar `[mu_0]`.
+- **Babu dogara ta waje.** Babu dogara ta lokacin aiki (abokiyar dogara ta gina kawai ita ce `criterion` don gwaje-gwajen gudu), babu lambar `unsafe`, kuma babu fargabar panic a kan kowace shigarwa (wanda clippy ke tilastawa). Kayan aikin layin umarni da janareton bayanan ƙarya crates ne daban, don haka ba sa ƙara komai a ginin ku.
 - **Daidai.** Ana haɗa ƙididdigar goma daidai, don haka `1 [in_i]` daidai yake da `2.54 cm` kuma `1 [ft_i]` daidai yake da `12 [in_i]`.
 - **Kurakurai masu taimako.** Kurakurai masu nau'i suna ɗauke da matsayin byte, misali `missing '.' or '/' operator at position 3`.
 
 Shafin yanar gizo: <https://ucum-rust.github.io/ha-001/> · [Fassarori](../../README.md#translations)
+
+Crate ɗin `ucum` shi ne ɗakin karatun, tare da siffofin zaɓi `fake` da `cli`; yana ƙunshe da `ucum-core` (dabarun aiki), `ucum-fake` (bayanan ƙarya don gwaje-gwaje), da `ucum-cli` (umarnin `ucum`).
 
 ## Sanyawa
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Har ila yau: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, da `ucum license`. Lambar fita ita ce 0 idan an yi nasara, 1 idan raka'a ba ta da inganci ko juyarwa ta gaza, da 2 idan akwai kuskuren amfani.
+Har ila yau: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (bayanan ƙarya na bazuwa kuma masu inganci daga crate ɗin `ucum-fake`), da `ucum license`. Lambar fita ita ce 0 idan an yi nasara, 1 idan raka'a ba ta da inganci ko juyarwa ta gaza, da 2 idan akwai kuskuren amfani.
 
 ## Abin da ƙa'idodin UCUM suke nufi a nan
 

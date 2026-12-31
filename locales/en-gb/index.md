@@ -5,7 +5,7 @@ Parse, validate, canonicalise, and convert units of measure in Rust, with the co
 **ucum-rust** implements the [Unified Code for Units of Measure](https://ucum.org/) (UCUM), the code system that HL7 FHIR, LOINC, and laboratory systems use to exchange units such as `mg/dL`, `10*3/uL`, `mm[Hg]`, and `Cel`. It parses and validates unit expressions, reduces them to canonical form, tests commensurability, and converts values, including special units on non-ratio scales and arbitrary units.
 
 - **Complete.** All 320 unit atoms and 24 prefixes of UCUM 2.3, read from the official, unmodified `ucum-essence.xml`, which is embedded in the crate.
-- **Conformant.** Passes every case of the UCUM functional test suite: 558 validation cases, plus display names, conversion, multiplication, and division. The one exception, conversion case 3-124, expects an outdated value of `[mu_0]`.
+- **Conformant.** Passes every case of the UCUM functional test suite: 570 validation cases, plus display names, conversion, multiplication, and division. The one exception, conversion case 3-124, expects an outdated value of `[mu_0]`.
 - **Zero dependencies.** The library has no runtime dependencies (the only dev-dependency is `criterion`, for benchmarks), no `unsafe` code, and no panics on any input (clippy-enforced). The command-line tool and the fake-data generator are separate crates, so they add nothing to your build.
 - **Precise.** Decimal factors are combined exactly, so `1 [in_i]` is exactly `2.54 cm` and `1 [ft_i]` is exactly `12 [in_i]`.
 - **Helpful errors.** Typed errors carry byte positions, such as `missing '.' or '/' operator at position 3`.
@@ -23,7 +23,7 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
 cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 

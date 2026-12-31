@@ -5,12 +5,14 @@ Rust میں پیمائش کی اکائیوں کو پارس، تصدیق، کین
 **ucum-rust** [یونیفائیڈ کوڈ فار یونٹس آف میژر](https://ucum.org/) (Unified Code for Units of Measure, UCUM) کو نافذ کرتا ہے، یعنی وہ کوڈ نظام جسے HL7 FHIR، LOINC اور لیبارٹری سسٹمز `mg/dL`، `10*3/uL`، `mm[Hg]` اور `Cel` جیسی اکائیوں کے تبادلے کے لیے استعمال کرتے ہیں۔ یہ اکائیوں کے اظہارات کو پارس اور ان کی تصدیق کرتا ہے، انہیں کینونیکل شکل میں لاتا ہے، ہم پیمائش پذیری (commensurability) جانچتا ہے اور قدروں کو کنورٹ کرتا ہے، جس میں غیر تناسبی پیمانوں پر مبنی خصوصی اکائیاں اور من مانی اکائیاں (arbitrary units) بھی شامل ہیں۔
 
 - **مکمل۔** UCUM 2.3 کے تمام 320 یونٹ ایٹم اور 24 سابقے (prefixes)، جو سرکاری اور غیر ترمیم شدہ `ucum-essence.xml` سے پڑھے جاتے ہیں، اور جو crate میں شامل ہے۔
-- **مطابق۔** UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 558 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔ واحد استثنا کنورژن کیس 3-124 ہے، جو `[mu_0]` کی پرانی قدر کی توقع رکھتا ہے۔
-- **صفر انحصاریاں۔** نہ رن ٹائم انحصاریاں (واحد ڈیولپمنٹ انحصاری بینچ مارک کے لیے `criterion` ہے)، نہ `unsafe` کوڈ، اور کسی بھی ان پٹ پر کوئی پینک (panic) نہیں (clippy اسے لازم کرتا ہے)۔
+- **مطابق۔** UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 570 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔ واحد استثنا کنورژن کیس 3-124 ہے، جو `[mu_0]` کی پرانی قدر کی توقع رکھتا ہے۔
+- **صفر انحصاریاں۔** نہ رن ٹائم انحصاریاں (واحد ڈیولپمنٹ انحصاری بینچ مارک کے لیے `criterion` ہے)، نہ `unsafe` کوڈ، اور کسی بھی ان پٹ پر کوئی پینک (panic) نہیں (clippy اسے لازم کرتا ہے)۔ کمانڈ لائن ٹول اور فرضی ڈیٹا جنریٹر الگ crates ہیں، اس لیے وہ آپ کے build میں کچھ بھی اضافہ نہیں کرتے۔
 - **درست۔** اعشاری عوامل ٹھیک ٹھیک ملائے جاتے ہیں، اس لیے `1 [in_i]` عین `2.54 cm` ہے اور `1 [ft_i]` عین `12 [in_i]` ہے۔
 - **مددگار غلطیاں۔** ٹائپ شدہ غلطیوں میں بائٹ پوزیشنز شامل ہوتی ہیں، جیسے `missing '.' or '/' operator at position 3`۔
 
 ویب سائٹ: <https://ucum-rust.github.io/ur-001/> · [تراجم](../../README.md#translations)
+
+`ucum` crate ہی لائبریری ہے، جس میں اختیاری فیچرز `fake` اور `cli` ہیں؛ یہ `ucum-core` (بنیادی منطق)، `ucum-fake` (ٹیسٹس کے لیے فرضی ڈیٹا) اور `ucum-cli` (`ucum` کمانڈ) کو یکجا کرتا ہے۔
 
 ## انسٹالیشن
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-مزید: `ucum commensurable A B`، `ucum search TEXT`، `ucum table [--json]` اور `ucum license`۔ کامیابی پر ایگزٹ اسٹیٹس 0، غلط اکائی یا ناکام کنورژن پر 1، اور استعمال کی غلطی پر 2 ہوتا ہے۔
+مزید: `ucum commensurable A B`، `ucum search TEXT`، `ucum table [--json]`، `ucum fake [KIND]` (`ucum-fake` crate سے بے ترتیب، درست فرضی ڈیٹا) اور `ucum license`۔ کامیابی پر ایگزٹ اسٹیٹس 0، غلط اکائی یا ناکام کنورژن پر 1، اور استعمال کی غلطی پر 2 ہوتا ہے۔
 
 ## یہاں UCUM کے قواعد کا مطلب
 

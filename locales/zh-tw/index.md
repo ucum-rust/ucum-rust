@@ -5,12 +5,14 @@
 **ucum-rust** 實作了[統一計量單位代碼](https://ucum.org/)（Unified Code for Units of Measure，UCUM）。HL7 FHIR、LOINC 與檢驗系統都使用這套代碼系統來交換 `mg/dL`、`10*3/uL`、`mm[Hg]`、`Cel` 等單位。它可以解析與驗證單位運算式，將其化簡為正規形式，判斷可通約性，並換算數值，包括非比例刻度上的特殊單位與任意單位。
 
 - **完整。** 包含 UCUM 2.3 的全部 320 個單位原子與 24 個前綴，讀取自嵌入在 crate 中、未經修改的官方 `ucum-essence.xml`。
-- **符合標準。** 通過 UCUM 功能測試套件的每一個案例：558 個驗證案例，以及顯示名稱、換算、乘法與除法案例。唯一的例外是換算案例 3-124，它預期的是 `[mu_0]` 的過時數值。
-- **零相依套件。** 沒有執行階段相依套件（唯一的開發相依套件是用於基準測試的 `criterion`），沒有 `unsafe` 程式碼，任何輸入都不會導致 panic（由 clippy 強制檢查）。
+- **符合標準。** 通過 UCUM 功能測試套件的每一個案例：570 個驗證案例，以及顯示名稱、換算、乘法與除法案例。唯一的例外是換算案例 3-124，它預期的是 `[mu_0]` 的過時數值。
+- **零相依套件。** 沒有執行階段相依套件（唯一的開發相依套件是用於基準測試的 `criterion`），沒有 `unsafe` 程式碼，任何輸入都不會導致 panic（由 clippy 強制檢查）。命令列工具與假資料產生器是獨立的 crate，因此不會替你的建置增加任何東西。
 - **精確。** 十進位因子精確組合，因此 `1 [in_i]` 正好等於 `2.54 cm`，`1 [ft_i]` 正好等於 `12 [in_i]`。
 - **實用的錯誤訊息。** 具型別的錯誤帶有位元組位置，例如 `missing '.' or '/' operator at position 3`。
 
 網站: <https://ucum-rust.github.io/zh-tw/> · [翻譯版本](../../README.md#translations)
+
+`ucum` crate 就是函式庫本身，提供可選功能 `fake` 與 `cli`；它封裝了 `ucum-core`（核心邏輯）、`ucum-fake`（測試用假資料）以及 `ucum-cli`（`ucum` 指令）。
 
 ## 安裝
 
@@ -19,8 +21,9 @@ cargo add ucum            # 函式庫
 cargo install ucum-cli         # ucum 命令列工具
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # 用於測試的隨機、有效的 UCUM 假資料
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-另外還有：`ucum commensurable A B`、`ucum search TEXT`、`ucum table [--json]` 和 `ucum license`。成功時結束狀態為 0，單位無效或換算失敗時為 1，用法錯誤時為 2。
+另外還有：`ucum commensurable A B`、`ucum search TEXT`、`ucum table [--json]`、`ucum fake [KIND]`（來自 `ucum-fake` crate 的隨機、有效的假資料）和 `ucum license`。成功時結束狀態為 0，單位無效或換算失敗時為 1，用法錯誤時為 2。
 
 ## UCUM 規則在這裡的含義
 

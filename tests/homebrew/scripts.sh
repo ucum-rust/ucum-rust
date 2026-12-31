@@ -135,7 +135,7 @@ for target in publish publish-homebrew; do
     done
     SPLIT=ok make "$target" PAGES_REMOTE=./pages TAP_REPO=./tap
     case "$target" in
-        publish) test "$(cat pushed)" = 'push ./pages abc123:refs/heads/main --force-with-lease' ;;
+        publish) test "$(cat pushed)" = 'push ./pages abc123:refs/heads/main' ;;
         publish-homebrew) test "$(cat pushed)" = 'push ./tap abc123:refs/heads/main' ;;
     esac
     mv pushed "$target.log"

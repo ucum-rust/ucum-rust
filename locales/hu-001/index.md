@@ -5,12 +5,14 @@ Elemezzen, ellenőrizzen, kanonizáljon és váltson át mértékegységeket Rus
 A **ucum-rust** a [Unified Code for Units of Measure](https://ucum.org/) (UCUM) szabványt valósítja meg — azt a kódrendszert, amelyet a HL7 FHIR, a LOINC és a laboratóriumi rendszerek használnak olyan mértékegységek cseréjére, mint a `mg/dL`, `10*3/uL`, `mm[Hg]` és `Cel`. Elemzi és ellenőrzi a mértékegység-kifejezéseket, kanonikus alakra hozza őket, vizsgálja az összemérhetőséget, és átváltja az értékeket, beleértve a nem arányossági skálán lévő speciális egységeket és a tetszőleges egységeket is.
 
 - **Teljes.** A UCUM 2.3 mind a 320 egységatomja és 24 prefixuma, a crate-be ágyazott, hivatalos és változatlan `ucum-essence.xml` fájlból beolvasva.
-- **Szabványkövető.** A UCUM funkcionális tesztkészletének minden esetét teljesíti: 558 ellenőrzési esetet, továbbá a megjelenítési neveket, az átváltásokat, a szorzást és az osztást. Az egyetlen kivétel a 3-124 átváltási eset, amely a `[mu_0]` elavult értékét várja.
-- **Nulla függőség.** Nincsenek futásidejű függőségek (az egyetlen fejlesztői függőség a `criterion` a teljesítménymérésekhez), nincs `unsafe` kód, és semmilyen bemenetre nem pánikol (clippy által kikényszerítve).
+- **Szabványkövető.** A UCUM funkcionális tesztkészletének minden esetét teljesíti: 570 ellenőrzési esetet, továbbá a megjelenítési neveket, az átváltásokat, a szorzást és az osztást. Az egyetlen kivétel a 3-124 átváltási eset, amely a `[mu_0]` elavult értékét várja.
+- **Nulla függőség.** Nincsenek futásidejű függőségek (az egyetlen fejlesztői függőség a `criterion` a teljesítménymérésekhez), nincs `unsafe` kód, és semmilyen bemenetre nem pánikol (clippy által kikényszerítve). A parancssori eszköz és a hamisadat-generátor külön crate-ek, így semmit sem adnak hozzá a buildhez.
 - **Pontos.** A tizes alapú szorzók pontosan egyesülnek, így `1 [in_i]` pontosan `2.54 cm`, `1 [ft_i]` pedig pontosan `12 [in_i]`.
 - **Segítőkész hibák.** A típusos hibák tartalmazzák a bájtpozíciókat, például: `missing '.' or '/' operator at position 3`.
 
 Weboldal: <https://ucum-rust.github.io/hu-001/> · [Fordítások](../../README.md#translations)
+
+A `ucum` crate maga a könyvtár, a választható `fake` és `cli` funkciókkal; ez fogja össze a következőket: `ucum-core` (a logika), `ucum-fake` (hamis adatok tesztekhez) és `ucum-cli` (a `ucum` parancs).
 
 ## Telepítés
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Továbbá: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` és `ucum license`. A kilépési kód 0 siker esetén, 1 érvénytelen egység vagy sikertelen átváltás esetén, és 2 használati hiba esetén.
+Továbbá: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (véletlenszerű, érvényes hamis adatok a `ucum-fake` crate-ből) és `ucum license`. A kilépési kód 0 siker esetén, 1 érvénytelen egység vagy sikertelen átváltás esetén, és 2 használati hiba esetén.
 
 ## Mit jelentenek itt a UCUM szabályai
 

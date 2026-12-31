@@ -150,6 +150,22 @@ fn usage_errors_exit_2() {
 }
 
 #[test]
+fn help_is_for_users_not_rust_documentation() {
+    // The doc comment on `Cli` has a Rust example, which is for docs.rs only.
+    for args in [&["--help"][..], &["-h"], &[]] {
+        let help = stdout(&ucum(args));
+        assert!(
+            !help.contains("```"),
+            "{args:?} prints a code fence:\n{help}"
+        );
+        assert!(
+            !help.contains("use clap"),
+            "{args:?} prints Rust code:\n{help}"
+        );
+    }
+}
+
+#[test]
 fn validate_escapes_control_characters() {
     // spec/09 rule 6: input cannot forge a column or a line.
     let forged = ucum(&["validate", "m\nvalid\tkg"]);

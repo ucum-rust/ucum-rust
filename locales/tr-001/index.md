@@ -5,12 +5,14 @@ Tam resmî UCUM tablosuyla ve sıfır bağımlılıkla Rust'ta ölçü birimleri
 **ucum-rust**, HL7 FHIR, LOINC ve laboratuvar sistemlerinin `mg/dL`, `10*3/uL`, `mm[Hg]` ve `Cel` gibi birimleri paylaşmak için kullandığı [Unified Code for Units of Measure](https://ucum.org/) (UCUM) kod sistemini uygular. Birim ifadelerini ayrıştırıp doğrular, kanonik biçime indirger, eşölçülebilirliği (commensurability) sınar ve oransal olmayan ölçeklerdeki özel birimler ile keyfî birimler dâhil değerleri dönüştürür.
 
 - **Eksiksiz.** Crate içine gömülü resmî, değiştirilmemiş `ucum-essence.xml` dosyasından okunan UCUM 2.3'nin tüm 320 birim atomu ve 24 ön eki.
-- **Standartlara uyumlu.** UCUM işlevsel test paketindeki her durumu geçer: 558 doğrulama durumu, ayrıca görüntüleme adları, dönüşümler, çarpma ve bölme. Tek istisna olan 3-124 numaralı dönüşüm durumu, `[mu_0]` sabitinin eski değerini bekler.
-- **Sıfır bağımlılık.** Çalışma zamanı bağımlılığı yoktur (tek geliştirme bağımlılığı performans testleri için `criterion`'dur), `unsafe` kod içermez ve hiçbir girdide panik vermez (clippy ile zorlanır).
+- **Standartlara uyumlu.** UCUM işlevsel test paketindeki her durumu geçer: 570 doğrulama durumu, ayrıca görüntüleme adları, dönüşümler, çarpma ve bölme. Tek istisna olan 3-124 numaralı dönüşüm durumu, `[mu_0]` sabitinin eski değerini bekler.
+- **Sıfır bağımlılık.** Çalışma zamanı bağımlılığı yoktur (tek geliştirme bağımlılığı performans testleri için `criterion`'dur), `unsafe` kod içermez ve hiçbir girdide panik vermez (clippy ile zorlanır). Komut satırı aracı ile sahte veri üreticisi ayrı crate’lerdir, dolayısıyla derlemenize hiçbir şey eklemezler.
 - **Kesin.** Ondalık çarpanlar tam olarak birleştirilir; bu sayede `1 [in_i]` tam olarak `2.54 cm` ve `1 [ft_i]` tam olarak `12 [in_i]` olur.
 - **Yol gösterici hatalar.** Türlendirilmiş hatalar bayt konumunu bildirir; örneğin `missing '.' or '/' operator at position 3`.
 
 Web sitesi: <https://ucum-rust.github.io/tr-001/> · [Çeviriler](../../README.md#translations)
+
+`ucum` crate’i kütüphanenin kendisidir ve isteğe bağlı `fake` ile `cli` özelliklerine sahiptir; `ucum-core` (mantık), `ucum-fake` (testler için sahte veri) ve `ucum-cli` (`ucum` komutu) paketlerini bir araya getirir.
 
 ## Kurulum
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Ayrıca: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` ve `ucum license`. Çıkış durumu başarıda 0, geçersiz birimde veya başarısız dönüşümde 1, kullanım hatasında 2'dir.
+Ayrıca: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` crate’inden rastgele, geçerli sahte veriler) ve `ucum license`. Çıkış durumu başarıda 0, geçersiz birimde veya başarısız dönüşümde 1, kullanım hatasında 2'dir.
 
 ## UCUM kurallarının buradaki anlamı
 

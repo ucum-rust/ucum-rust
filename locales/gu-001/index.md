@@ -5,12 +5,14 @@
 **ucum-rust** એ [Unified Code for Units of Measure](https://ucum.org/) (UCUM) નો અમલ કરે છે — તે કોડ સિસ્ટમ જેનો ઉપયોગ HL7 FHIR, LOINC અને પ્રયોગશાળા પ્રણાલીઓ `mg/dL`, `10*3/uL`, `mm[Hg]` અને `Cel` જેવા એકમોના વિનિમય માટે કરે છે. તે એકમ અભિવ્યક્તિઓનું પદચ્છેદન અને માન્યતા ચકાસે છે, તેમને કેનોનિકલ સ્વરૂપમાં લાવે છે, સમમાપતા (commensurability) ચકાસે છે અને મૂલ્યોનું રૂપાંતરણ કરે છે, જેમાં બિન-પ્રમાણસર માપદંડો પરના વિશિષ્ટ એકમો અને મનસ્વી એકમોનો સમાવેશ થાય છે.
 
 - **સંપૂર્ણ.** UCUM 2.3 ના તમામ 320 એકમ અણુઓ અને 24 ઉપસર્ગો, crate માં સમાવિષ્ટ સત્તાવાર, અપરિવર્તિત `ucum-essence.xml` માંથી વાંચેલા.
-- **અનુરૂપ.** UCUM ફંક્શનલ ટેસ્ટ સ્યુટના દરેક કેસને પાસ કરે છે: 558 માન્યતા કેસ, ઉપરાંત ડિસ્પ્લે નામો, રૂપાંતરણ, ગુણાકાર અને ભાગાકાર. એકમાત્ર અપવાદ રૂપાંતરણ કેસ 3-124 છે, જે `[mu_0]` ના જૂના મૂલ્યની અપેક્ષા રાખે છે.
-- **શૂન્ય નિર્ભરતાઓ.** કોઈ રનટાઈમ નિર્ભરતા નથી (બેન્ચમાર્ક માટે માત્ર `criterion` dev-dependency છે), કોઈ `unsafe` કોડ નથી, અને કોઈપણ ઇનપુટ પર panic થતું નથી (clippy દ્વારા અમલી).
+- **અનુરૂપ.** UCUM ફંક્શનલ ટેસ્ટ સ્યુટના દરેક કેસને પાસ કરે છે: 570 માન્યતા કેસ, ઉપરાંત ડિસ્પ્લે નામો, રૂપાંતરણ, ગુણાકાર અને ભાગાકાર. એકમાત્ર અપવાદ રૂપાંતરણ કેસ 3-124 છે, જે `[mu_0]` ના જૂના મૂલ્યની અપેક્ષા રાખે છે.
+- **શૂન્ય નિર્ભરતાઓ.** કોઈ રનટાઈમ નિર્ભરતા નથી (બેન્ચમાર્ક માટે માત્ર `criterion` dev-dependency છે), કોઈ `unsafe` કોડ નથી, અને કોઈપણ ઇનપુટ પર panic થતું નથી (clippy દ્વારા અમલી). કમાન્ડ-લાઇન ટૂલ અને નકલી ડેટા જનરેટર અલગ crate છે, તેથી તેઓ તમારા બિલ્ડમાં કંઈ ઉમેરતા નથી.
 - **ચોક્કસ.** દશાંશ પરિબળો ચોકસાઈપૂર્વક જોડાય છે, તેથી `1 [in_i]` બરાબર `2.54 cm` અને `1 [ft_i]` બરાબર `12 [in_i]` થાય છે.
 - **મદદરૂપ ભૂલો.** ટાઈપ કરેલી ભૂલોમાં બાઈટ સ્થાન હોય છે, જેમ કે `missing '.' or '/' operator at position 3`.
 
 વેબસાઈટ: <https://ucum-rust.github.io/gu-001/> · [અનુવાદો](../../README.md#translations)
+
+`ucum` crate એ લાઇબ્રેરી છે, જેમાં વૈકલ્પિક `fake` અને `cli` ફીચર્સ છે; તે `ucum-core` (તર્ક), `ucum-fake` (પરીક્ષણો માટે નકલી ડેટા) અને `ucum-cli` (`ucum` આદેશ) ને આવરી લે છે.
 
 ## સ્થાપન
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-ઉપરાંત: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` અને `ucum license`. સફળતા પર એક્ઝિટ કોડ 0, અમાન્ય એકમ અથવા નિષ્ફળ રૂપાંતરણ પર 1, અને વપરાશ ભૂલ પર 2 હોય છે.
+ઉપરાંત: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` crate માંથી રેન્ડમ, માન્ય નકલી ડેટા) અને `ucum license`. સફળતા પર એક્ઝિટ કોડ 0, અમાન્ય એકમ અથવા નિષ્ફળ રૂપાંતરણ પર 1, અને વપરાશ ભૂલ પર 2 હોય છે.
 
 ## અહીં UCUM નિયમોનો અર્થ
 

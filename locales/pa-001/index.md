@@ -5,12 +5,14 @@
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) ਨੂੰ ਲਾਗੂ ਕਰਦਾ ਹੈ — ਉਹ ਕੋਡ ਪ੍ਰਣਾਲੀ ਜੋ HL7 FHIR, LOINC ਅਤੇ ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਪ੍ਰਣਾਲੀਆਂ `mg/dL`, `10*3/uL`, `mm[Hg]` ਅਤੇ `Cel` ਵਰਗੀਆਂ ਇਕਾਈਆਂ ਦੇ ਅਦਾਨ-ਪ੍ਰਦਾਨ ਲਈ ਵਰਤਦੀਆਂ ਹਨ। ਇਹ ਇਕਾਈ ਸਮੀਕਰਨਾਂ ਨੂੰ ਪਾਰਸ ਅਤੇ ਪ੍ਰਮਾਣਿਤ ਕਰਦਾ ਹੈ, ਉਹਨਾਂ ਨੂੰ ਕੈਨੋਨੀਕਲ ਰੂਪ ਵਿੱਚ ਲਿਆਉਂਦਾ ਹੈ, ਸਮ-ਮਾਪਯੋਗਤਾ (commensurability) ਦੀ ਜਾਂਚ ਕਰਦਾ ਹੈ ਅਤੇ ਮੁੱਲਾਂ ਨੂੰ ਰੂਪਾਂਤਰਿਤ ਕਰਦਾ ਹੈ, ਜਿਸ ਵਿੱਚ ਗੈਰ-ਅਨੁਪਾਤਕ ਪੈਮਾਨਿਆਂ 'ਤੇ ਵਿਸ਼ੇਸ਼ ਇਕਾਈਆਂ ਅਤੇ ਮਨਮਰਜ਼ੀ ਇਕਾਈਆਂ (arbitrary units) ਵੀ ਸ਼ਾਮਲ ਹਨ।
 
 - **ਸੰਪੂਰਨ।** UCUM 2.3 ਦੇ ਸਾਰੇ 320 ਇਕਾਈ ਪਰਮਾਣੂ ਅਤੇ 24 ਅਗੇਤਰ, ਕਰੇਟ ਵਿੱਚ ਸ਼ਾਮਲ ਅਧਿਕਾਰਤ, ਅਣ-ਬਦਲੀ `ucum-essence.xml` ਤੋਂ ਪੜ੍ਹੇ ਗਏ।
-- **ਅਨੁਕੂਲ।** UCUM ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦੇ ਹਰ ਕੇਸ ਨੂੰ ਪਾਸ ਕਰਦਾ ਹੈ: 558 ਪ੍ਰਮਾਣੀਕਰਣ ਕੇਸ, ਨਾਲ ਹੀ ਡਿਸਪਲੇ ਨਾਮ, ਰੂਪਾਂਤਰਣ, ਗੁਣਾ ਅਤੇ ਭਾਗ। ਇਕੋ-ਇਕ ਅਪਵਾਦ ਰੂਪਾਂਤਰਣ ਕੇਸ 3-124 ਹੈ, ਜੋ `[mu_0]` ਦੇ ਪੁਰਾਣੇ ਮੁੱਲ ਦੀ ਉਮੀਦ ਕਰਦਾ ਹੈ।
-- **ਸਿਫ਼ਰ ਨਿਰਭਰਤਾਵਾਂ।** ਕੋਈ ਰਨਟਾਈਮ ਨਿਰਭਰਤਾ ਨਹੀਂ (ਬੈਂਚਮਾਰਕ ਲਈ ਕੇਵਲ `criterion` dev-dependency ਹੈ), ਕੋਈ `unsafe` ਕੋਡ ਨਹੀਂ, ਅਤੇ ਕਿਸੇ ਵੀ ਇਨਪੁੱਟ 'ਤੇ ਕੋਈ panic ਨਹੀਂ (clippy ਦੁਆਰਾ ਲਾਗੂ)।
+- **ਅਨੁਕੂਲ।** UCUM ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦੇ ਹਰ ਕੇਸ ਨੂੰ ਪਾਸ ਕਰਦਾ ਹੈ: 570 ਪ੍ਰਮਾਣੀਕਰਣ ਕੇਸ, ਨਾਲ ਹੀ ਡਿਸਪਲੇ ਨਾਮ, ਰੂਪਾਂਤਰਣ, ਗੁਣਾ ਅਤੇ ਭਾਗ। ਇਕੋ-ਇਕ ਅਪਵਾਦ ਰੂਪਾਂਤਰਣ ਕੇਸ 3-124 ਹੈ, ਜੋ `[mu_0]` ਦੇ ਪੁਰਾਣੇ ਮੁੱਲ ਦੀ ਉਮੀਦ ਕਰਦਾ ਹੈ।
+- **ਸਿਫ਼ਰ ਨਿਰਭਰਤਾਵਾਂ।** ਕੋਈ ਰਨਟਾਈਮ ਨਿਰਭਰਤਾ ਨਹੀਂ (ਬੈਂਚਮਾਰਕ ਲਈ ਕੇਵਲ `criterion` dev-dependency ਹੈ), ਕੋਈ `unsafe` ਕੋਡ ਨਹੀਂ, ਅਤੇ ਕਿਸੇ ਵੀ ਇਨਪੁੱਟ 'ਤੇ ਕੋਈ panic ਨਹੀਂ (clippy ਦੁਆਰਾ ਲਾਗੂ)। ਕਮਾਂਡ-ਲਾਈਨ ਟੂਲ ਅਤੇ ਨਕਲੀ ਡੇਟਾ ਜਨਰੇਟਰ ਵੱਖਰੇ ਕਰੇਟ ਹਨ, ਇਸ ਲਈ ਉਹ ਤੁਹਾਡੇ ਬਿਲਡ ਵਿੱਚ ਕੁਝ ਵੀ ਨਹੀਂ ਜੋੜਦੇ।
 - **ਸਟੀਕ।** ਦਸ਼ਮਲਵ ਗੁਣਕ ਸਹੀ ਢੰਗ ਨਾਲ ਮਿਲਦੇ ਹਨ, ਇਸ ਲਈ `1 [in_i]` ਬਿਲਕੁਲ `2.54 cm` ਅਤੇ `1 [ft_i]` ਬਿਲਕੁਲ `12 [in_i]` ਹੈ।
 - **ਮਦਦਗਾਰ ਗਲਤੀਆਂ।** ਟਾਈਪ ਕੀਤੀਆਂ ਗਲਤੀਆਂ ਵਿੱਚ ਬਾਈਟ ਸਥਿਤੀਆਂ ਹੁੰਦੀਆਂ ਹਨ, ਜਿਵੇਂ ਕਿ `missing '.' or '/' operator at position 3`।
 
 ਵੈੱਬਸਾਈਟ: <https://ucum-rust.github.io/pa-001/> · [ਅਨੁਵਾਦ](../../README.md#translations)
+
+`ucum` ਕਰੇਟ ਲਾਇਬ੍ਰੇਰੀ ਹੈ, ਜਿਸ ਵਿੱਚ ਵਿਕਲਪਿਕ `fake` ਅਤੇ `cli` ਫੀਚਰ ਹਨ; ਇਹ `ucum-core` (ਮੁੱਖ ਤਰਕ), `ucum-fake` (ਟੈਸਟਾਂ ਲਈ ਨਕਲੀ ਡੇਟਾ) ਅਤੇ `ucum-cli` (`ucum` ਕਮਾਂਡ) ਨੂੰ ਸਮੇਟਦਾ ਹੈ।
 
 ## ਇੰਸਟਾਲੇਸ਼ਨ
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-ਨਾਲ ਹੀ: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, ਅਤੇ `ucum license`। ਸਫ਼ਲਤਾ 'ਤੇ ਐਗਜ਼ਿਟ ਕੋਡ 0, ਅਵੈਧ ਇਕਾਈ ਜਾਂ ਅਸਫਲ ਰੂਪਾਂਤਰਣ 'ਤੇ 1, ਅਤੇ ਵਰਤੋਂ ਗਲਤੀ 'ਤੇ 2 ਹੁੰਦਾ ਹੈ।
+ਨਾਲ ਹੀ: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` ਕਰੇਟ ਤੋਂ ਬੇਤਰਤੀਬ, ਵੈਧ ਨਕਲੀ ਡੇਟਾ), ਅਤੇ `ucum license`। ਸਫ਼ਲਤਾ 'ਤੇ ਐਗਜ਼ਿਟ ਕੋਡ 0, ਅਵੈਧ ਇਕਾਈ ਜਾਂ ਅਸਫਲ ਰੂਪਾਂਤਰਣ 'ਤੇ 1, ਅਤੇ ਵਰਤੋਂ ਗਲਤੀ 'ਤੇ 2 ਹੁੰਦਾ ਹੈ।
 
 ## ਇੱਥੇ UCUM ਨਿਯਮਾਂ ਦਾ ਮਤਲਬ
 

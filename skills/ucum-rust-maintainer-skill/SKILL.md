@@ -30,7 +30,7 @@ short version.
 
 | Task | Command |
 |---|---|
-| Everything CI runs | `make check` |
+| CI's crate checks (not MSRV, coverage, site, Windows) | `make check` |
 | Fast local CI gates | `make smoke`, `make test-changed`, `make ci-fast` |
 | Install pre-push hook | `make install-hooks` |
 | Rust N-2 (MSRV) and N-1 | `make ci-minimum-supported-rust-version` |
@@ -84,7 +84,8 @@ specifies a narrower scope.
    `git@github.com:ucum-rust/apt.git` (`https://ucum-rust.github.io/apt`).
    Verify the live repository with `gh workflow run apt.yml`, and verify
    `cargo-dist` installers live with `gh workflow run cargo-dist.yml` (or
-   backfill a release with `make cargo-dist && make publish-cargo-dist`).
+   backfill a release with `make cargo-dist && make publish-cargo-dist`;
+   it refuses to replace files of a release that has `SHA256SUMS`).
 8. Run `make formula` to point `homebrew-tap/Formula/ucum.rb` at them and make
    its bottles, then `make publish-bottles` to upload those. Commit,
    push `origin`, and wait for the Homebrew workflow, which installs the

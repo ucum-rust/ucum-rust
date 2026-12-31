@@ -5,12 +5,14 @@ Urai, validasi, kanonisasi, lan konversi ékan ukuran ing Rust, nganggo tabel re
 **ucum-rust** ngetrapaké [Unified Code for Units of Measure](https://ucum.org/) (UCUM), yaiku sistem kodhe sing digunakaké déning HL7 FHIR, LOINC, lan sistem laboratorium kanggo ijol-ijolan ékan kaya `mg/dL`, `10*3/uL`, `mm[Hg]`, lan `Cel`. Pustaka iki ngurai lan mvalidasi èksprèsi ékan, nyuda menyang wujud kanonis, mriksa kasapadanan ukuran (commensurability), lan ngonversi biji, kalebu ékan mirunggan ing skala dudu rasio lan ékan arbiter.
 
 - **Pepak.** Kabèh 320 atom ékan lan 24 ater-ater saka UCUM 2.3, diwaca saka berkas resmi sing ora diowahi `ucum-essence.xml` sing ditanem ing crate.
-- **Miturut standar.** Lulus kabèh kasus ing suite uji fungsional UCUM: 558 kasus validasi, ditambah jeneng tampilan, konversi, ping-pingan, lan paran-paran. Siji-sijiné pangecualian, kasus konversi 3-124, ngarepaké nilai `[mu_0]` sing wis lawas.
-- **Tanpa dependensi.** Ora ana dependensi runtime (siji-sijiné dependensi pangembangan mung `criterion` kanggo benchmark), ora ana kodhe `unsafe`, lan ora ana panic kanggo input apa waé (dijaga déning clippy).
+- **Miturut standar.** Lulus kabèh kasus ing suite uji fungsional UCUM: 570 kasus validasi, ditambah jeneng tampilan, konversi, ping-pingan, lan paran-paran. Siji-sijiné pangecualian, kasus konversi 3-124, ngarepaké nilai `[mu_0]` sing wis lawas.
+- **Tanpa dependensi.** Ora ana dependensi runtime (siji-sijiné dependensi pangembangan mung `criterion` kanggo benchmark), ora ana kodhe `unsafe`, lan ora ana panic kanggo input apa waé (dijaga déning clippy). Piranti baris préntah lan generator data palsu iku crate sing kapisah, mula ora nambahi apa-apa ing build sampéyan.
 - **Tliti.** Faktor desimal digabungaké kanthi persis, mulané `1 [in_i]` persis `2.54 cm` lan `1 [ft_i]` persis `12 [in_i]`.
 - **Kasalahan sing mbiyantu.** Kasalahan mawa jinis ngemot posisi bita, contoné `missing '.' or '/' operator at position 3`.
 
 Situs web: <https://ucum-rust.github.io/jv-001/> · [Terjemahan](../../README.md#translations)
+
+Crate `ucum` yaiku pustakané, kanthi fitur opsional `fake` lan `cli`; crate iki mbungkus `ucum-core` (logikané), `ucum-fake` (data palsu kanggo tès), lan `ucum-cli` (préntah `ucum`).
 
 ## Instalasi
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Uga: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, lan `ucum license`. Kodhe metu yaiku 0 yèn sukses, 1 yèn ékan ora sah utawa konversi gagal, lan 2 yèn ana kasalahan panganggo.
+Uga: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (data palsu acak sing sah saka crate `ucum-fake`), lan `ucum license`. Kodhe metu yaiku 0 yèn sukses, 1 yèn ékan ora sah utawa konversi gagal, lan 2 yèn ana kasalahan panganggo.
 
 ## Tegesé aturan UCUM ing kéné
 

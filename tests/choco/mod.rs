@@ -83,6 +83,50 @@ fn choco_workflows_are_pinned_and_wired() {
     assert!(ci.contains("bin/make-choco --pack"));
 }
 
+// The Community Repository approved the package, so no install instructions may
+// still call Chocolatey "coming soon". winget and Scoop may.
+#[test]
+fn choco_install_is_not_announced_as_coming_soon() {
+    let mut files = vec![
+        "README.md".to_string(),
+        "ucum-cli/README.md".to_string(),
+        "skills/ucum-rust-skill/SKILL.md".to_string(),
+        "llms.txt".to_string(),
+        "llms.json".to_string(),
+        "ucum-rust.github.io/static/llms.txt".to_string(),
+        "ucum-rust.github.io/static/llms.json".to_string(),
+        "ucum-rust.github.io/src/lib/HomePage.svelte".to_string(),
+        "spec/09-cli.md".to_string(),
+    ];
+    for entry in fs::read_dir(Path::new(ROOT).join("locales")).expect("locales") {
+        let dir = entry.expect("locale entry").path();
+        if dir.is_dir() {
+            let code = dir.file_name().and_then(|n| n.to_str()).expect("code");
+            files.push(format!("locales/{code}/index.md"));
+        }
+    }
+    for file in files {
+        let text = read_text(&file);
+        for after in text.split("choco install ucum").skip(1) {
+            // What is said about this command ends where the next one starts.
+            let about = after.split("scoop").next().unwrap_or(after);
+            let about = about.lines().next().unwrap_or(about);
+            assert!(
+                !about.contains("coming soon"),
+                "{file}: choco install ucum{about}"
+            );
+        }
+        // Nor may it be listed after a "coming soon" that covers several commands.
+        for after in text.split("coming soon").skip(1) {
+            let listed = after.split(')').next().unwrap_or(after);
+            assert!(
+                !listed.contains("choco install ucum"),
+                "{file}: coming soon{listed}"
+            );
+        }
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn choco_scripts_pass_shell_syntax_and_help() {

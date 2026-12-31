@@ -5,12 +5,14 @@ Analysez, validez, canonisez et convertissez des unités de mesure en Rust, avec
 **ucum-rust** implémente l'[Unified Code for Units of Measure](https://ucum.org/) (UCUM, « code unifié pour les unités de mesure »), le système de codes qu'utilisent HL7 FHIR, LOINC et les systèmes de laboratoire pour échanger des unités telles que `mg/dL`, `10*3/uL`, `mm[Hg]` et `Cel`. Il analyse et valide les expressions d'unités, les réduit à leur forme canonique, teste leur commensurabilité et convertit les valeurs, y compris les unités spéciales sur des échelles non proportionnelles et les unités arbitraires.
 
 - **Complet.** Les 320 atomes d'unités et les 24 préfixes d'UCUM 2.3, lus dans le fichier officiel et non modifié `ucum-essence.xml`, intégré à la crate.
-- **Conforme.** Réussit tous les cas de la suite de tests fonctionnels d'UCUM : 558 cas de validation, ainsi que les noms d'affichage, la conversion, la multiplication et la division. La seule exception, le cas de conversion 3-124, attend une valeur périmée de `[mu_0]`.
-- **Zéro dépendance.** Aucune dépendance d'exécution (la seule dépendance de développement est `criterion`, pour les benchmarks), aucun code `unsafe`, et aucune panique (panic) quelle que soit l'entrée (garanti par clippy).
+- **Conforme.** Réussit tous les cas de la suite de tests fonctionnels d'UCUM : 570 cas de validation, ainsi que les noms d'affichage, la conversion, la multiplication et la division. La seule exception, le cas de conversion 3-124, attend une valeur périmée de `[mu_0]`.
+- **Zéro dépendance.** Aucune dépendance d'exécution (la seule dépendance de développement est `criterion`, pour les benchmarks), aucun code `unsafe`, et aucune panique (panic) quelle que soit l'entrée (garanti par clippy). L'outil en ligne de commande et le générateur de données factices sont des crates distinctes ; ils n'ajoutent donc rien à votre compilation.
 - **Précis.** Les facteurs décimaux sont combinés exactement : `1 [in_i]` vaut exactement `2.54 cm` et `1 [ft_i]` vaut exactement `12 [in_i]`.
 - **Erreurs utiles.** Les erreurs typées indiquent des positions en octets, par exemple `missing '.' or '/' operator at position 3`.
 
 Site Web : <https://ucum-rust.github.io/fr-ca/> · [Traductions](../../README.md#translations)
+
+La crate `ucum` est la bibliothèque, avec les fonctionnalités optionnelles `fake` et `cli` ; elle enveloppe `ucum-core` (la logique), `ucum-fake` (des données factices pour les tests) et `ucum-cli` (la commande `ucum`).
 
 ## Installation
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-On dispose aussi de : `ucum commensurable A B`, `ucum search TEXTE`, `ucum table [--json]` et `ucum license`. Le code de sortie est 0 en cas de succès, 1 pour une unité invalide ou une conversion échouée, et 2 pour une erreur d'utilisation.
+On dispose aussi de : `ucum commensurable A B`, `ucum search TEXTE`, `ucum table [--json]`, `ucum fake [KIND]` (des données factices aléatoires et valides, issues de la crate `ucum-fake`) et `ucum license`. Le code de sortie est 0 en cas de succès, 1 pour une unité invalide ou une conversion échouée, et 2 pour une erreur d'utilisation.
 
 ## Ce que signifient les règles d'UCUM ici
 

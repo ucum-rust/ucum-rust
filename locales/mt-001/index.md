@@ -5,12 +5,14 @@ Analizza, ivvalida, kanonizza u ikkonverti l-unitajiet ta' kejl f'Rust, bit-tabe
 **ucum-rust** jimplimenta l-[Unified Code for Units of Measure](https://ucum.org/) (UCUM), is-sistema ta' kodiċijiet li jużaw HL7 FHIR, LOINC u sistemi tal-laboratorji biex jiskambjaw unitajiet bħal `mg/dL`, `10*3/uL`, `mm[Hg]` u `Cel`. Jipparseja u jivvalida l-espressjonijiet tal-unitajiet, inaqqashom għall-forma kanonika, jittestja l-kommensurabbiltà u jikkonverti l-valuri, inklużi unitajiet speċjali fuq skali mhux proporzjonali u unitajiet arbitrarji.
 
 - **Komplut.** L-320 atomu ta' unitajiet u l-24 prefiss kollha tal-UCUM 2.3, moqrija mill-fajl uffiċjali u mhux mibdul `ucum-essence.xml`, li huwa inkorporat fil-crate.
-- **Konformi.** Jgħaddi minn kull każ fis-suite ta' testijiet funzjonali tal-UCUM: 558 każ ta' validazzjoni, flimkien ma' ismijiet tal-wiri, konverżjonijiet, multiplikazzjoni u diviżjoni. L-unika eċċezzjoni, il-każ ta' konverżjoni 3-124, jistenna valur antikwat ta' `[mu_0]`.
-- **Żero dipendenzi.** L-ebda dipendenza runtime (l-unika dipendenza tal-iżvilupp hija `criterion` għall-benchmarks), l-ebda kodiċi `unsafe` u l-ebda panic fuq ebda input (infurzat minn clippy).
+- **Konformi.** Jgħaddi minn kull każ fis-suite ta' testijiet funzjonali tal-UCUM: 570 każ ta' validazzjoni, flimkien ma' ismijiet tal-wiri, konverżjonijiet, multiplikazzjoni u diviżjoni. L-unika eċċezzjoni, il-każ ta' konverżjoni 3-124, jistenna valur antikwat ta' `[mu_0]`.
+- **Żero dipendenzi.** L-ebda dipendenza runtime (l-unika dipendenza tal-iżvilupp hija `criterion` għall-benchmarks), l-ebda kodiċi `unsafe` u l-ebda panic fuq ebda input (infurzat minn clippy). L-għodda tal-linja tal-kmand u l-ġeneratur ta' data falza huma crates separati, għalhekk ma jżidu xejn mal-build tiegħek.
 - **Preċiż.** Il-fatturi deċimali jingħaqdu b'eżattezza, hekk li `1 [in_i]` huwa eżattament `2.54 cm` u `1 [ft_i]` huwa eżattament `12 [in_i]`.
 - **Żbalji utli.** L-iżbalji b'tip jinkludu l-pożizzjoni tal-bytes, bħal `missing '.' or '/' operator at position 3`.
 
 Sit elettroniku: <https://ucum-rust.github.io/mt-001/> · [Traduzzjonijiet](../../README.md#translations)
+
+Il-crate `ucum` huwa l-librerija, bil-features mhux obbligatorji `fake` u `cli`; jiġbor fih `ucum-core` (il-loġika), `ucum-fake` (data falza għat-testijiet) u `ucum-cli` (il-kmand `ucum`).
 
 ## Installazzjoni
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Ukoll: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` u `ucum license`. L-istatus tal-ħruġ huwa 0 fuq suċċess, 1 fuq unità invalida jew konverżjoni li falliet, u 2 fuq żball tal-użu.
+Ukoll: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (data falza każwali u valida mill-crate `ucum-fake`) u `ucum license`. L-istatus tal-ħruġ huwa 0 fuq suċċess, 1 fuq unità invalida jew konverżjoni li falliet, u 2 fuq żball tal-użu.
 
 ## X'jfissru hawn ir-regoli tal-UCUM
 

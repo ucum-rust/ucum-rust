@@ -5,12 +5,14 @@
 **ucum-rust** استاندارد [Unified Code for Units of Measure](https://ucum.org/) (UCUM) را پیاده‌سازی می‌کند؛ نظام کدگذاری‌ای که HL7 FHIR، LOINC و سامانه‌های آزمایشگاهی برای تبادل واحدهایی مانند `mg/dL`، `10*3/uL`، `mm[Hg]` و `Cel` به کار می‌برند. این کتابخانه عبارات واحدها را تجزیه و اعتبارسنجی می‌کند، به شکل استاندارد درمی‌آورد، هم‌اندازه‌بودن (commensurability) را بررسی می‌کند و مقادیر را تبدیل می‌کند، از جمله واحدهای ویژه روی مقیاس‌های غیرنسبی و واحدهای اختیاری.
 
 - **کامل.** هر 320 اتم واحد و 24 پیشوند در UCUM 2.3، خوانده‌شده از فایل رسمی و دست‌نخوردهٔ `ucum-essence.xml` که در crate گنجانده شده است.
-- **مطابق استاندارد.** تمام موارد مجموعه آزمون عملکردی UCUM را با موفقیت می‌گذراند: 558 مورد اعتبارسنجی، به همراه نام‌های نمایشی، تبدیل‌ها، ضرب و تقسیم. تنها استثنا مورد تبدیل 3-124 است که مقدار قدیمی `[mu_0]` را انتظار دارد.
-- **صفر وابستگی.** بدون وابستگی زمان اجرا (تنها dev-dependency برای بنچمارک‌ها `criterion` است)، بدون کد `unsafe` و بدون panic روی هیچ ورودی (تضمین‌شده با clippy).
+- **مطابق استاندارد.** تمام موارد مجموعه آزمون عملکردی UCUM را با موفقیت می‌گذراند: 570 مورد اعتبارسنجی، به همراه نام‌های نمایشی، تبدیل‌ها، ضرب و تقسیم. تنها استثنا مورد تبدیل 3-124 است که مقدار قدیمی `[mu_0]` را انتظار دارد.
+- **صفر وابستگی.** بدون وابستگی زمان اجرا (تنها dev-dependency برای بنچمارک‌ها `criterion` است)، بدون کد `unsafe` و بدون panic روی هیچ ورودی (تضمین‌شده با clippy). ابزار خط فرمان و مولد داده‌های ساختگی در crateهای جداگانه‌اند، بنابراین چیزی به build شما اضافه نمی‌کنند.
 - **دقیق.** ضرایب اعشاری به‌طور دقیق ترکیب می‌شوند، بنابراین `1 [in_i]` دقیقاً برابر `2.54 cm` و `1 [ft_i]` دقیقاً برابر `12 [in_i]` است.
 - **خطاهای راهنما.** خطاهای تایپ‌شده دارای موقعیت بایت هستند، مانند `missing '.' or '/' operator at position 3`.
 
 وب‌سایت: <https://ucum-rust.github.io/fa-001/> · [ترجمه‌ها](../../README.md#translations)
+
+crate `ucum` همان کتابخانه است، با قابلیت‌های اختیاری `fake` و `cli`؛ این crate سه بخش `ucum-core` (منطق)، `ucum-fake` (داده‌های ساختگی برای آزمون) و `ucum-cli` (فرمان `ucum`) را در بر می‌گیرد.
 
 ## نصب
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-همچنین: `ucum commensurable A B`، `ucum search TEXT`، `ucum table [--json]` و `ucum license`. کد خروج در موفقیت 0، در واحد نامعتبر یا تبدیل ناموفق 1، و در خطای کاربرد 2 است.
+همچنین: `ucum commensurable A B`، `ucum search TEXT`، `ucum table [--json]`، `ucum fake [KIND]` (داده‌های ساختگیِ تصادفی و معتبر از crate `ucum-fake`) و `ucum license`. کد خروج در موفقیت 0، در واحد نامعتبر یا تبدیل ناموفق 1، و در خطای کاربرد 2 است.
 
 ## معنای قوانین UCUM در اینجا
 

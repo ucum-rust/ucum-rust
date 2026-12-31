@@ -54,6 +54,12 @@ if [ "$check_only" -eq 0 ]; then
     done
 
     if [ "$#" -gt 0 ]; then
+        # The release workflow's SHA256SUMS lists these files: replacing one
+        # here would make it wrong.
+        if grep -Fxq SHA256SUMS "$work/existing"; then
+            echo "error: $tag has SHA256SUMS, so its files must not be replaced" >&2
+            exit 1
+        fi
         gh release upload "$tag" --clobber "$@" -R "$repo"
     else
         echo "all cargo-dist assets are already up to date on $tag"
@@ -70,5 +76,10 @@ for name in $expected; do
         }
     fi
 done
-python3 bin/check-cargo-dist.py "$work" "$version"
+# Releases up to 0.4.6 were published with installers that check no digests.
+set --
+case "$version" in
+    0.[0-3].* | 0.4.[0-6]) set -- --installers-predate-digests ;;
+esac
+python3 bin/check-cargo-dist.py "$work" "$version" "$@"
 echo "verified all cargo-dist assets for $tag"

@@ -491,6 +491,7 @@ impl<'u> Generator<'u> {
             let value = self.value();
             if let Ok(result) = self.ucum.convert(value, &from, &to)
                 && result.is_finite()
+                && (result.is_normal() || self.round_trips(value, result, &from, &to))
             {
                 return Conversion {
                     value,
@@ -509,6 +510,14 @@ impl<'u> Generator<'u> {
             from: unit,
             result: 1.0,
         }
+    }
+
+    /// Whether `result` still holds `value`, so that a zero is a real one and
+    /// not an underflow (spec/10 rule 6).
+    fn round_trips(&self, value: f64, result: f64, from: &str, to: &str) -> bool {
+        self.ucum
+            .convert(result, to, from)
+            .is_ok_and(|back| (back - value).abs() <= 1e-9 * value)
     }
 
     /// An expression that `ucum_core` rejects, for testing error handling:

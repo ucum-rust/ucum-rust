@@ -63,7 +63,7 @@ const EN = {
 		'The crate embeds the official <code>ucum-essence.xml</code> (UCUM {version}, revision {date}) byte for byte, and can load any other revision at run time.',
 	cardConformanceHeading: 'Conformance-tested',
 	cardConformanceHtml:
-		'It passes every case of the UCUM functional test suite: 558 validation cases, plus display names, conversions, multiplication, and division. The one exception, conversion case 3-124, expects an outdated value of <code>[mu_0]</code>.',
+		'It passes every case of the UCUM functional test suite: 570 validation cases, plus display names, conversions, multiplication, and division. The one exception, conversion case 3-124, expects an outdated value of <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Special units',
 	cardSpecialHtml:
 		'Units on non-ratio scales convert through their functions: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> and the other bels, and more. Misuse, such as <code>Cel/s</code>, is a typed error.',
@@ -217,7 +217,7 @@ const ZH: Partial<Strings> = {
 	cardTableHtml:
 		'本 crate 逐字节嵌入官方 <code>ucum-essence.xml</code>（UCUM {version}，修订日期 {date}），也可以在运行时加载任何其他修订版。',
 	cardConformanceHeading: '通过一致性测试',
-	cardConformanceHtml: '它通过 UCUM 功能测试套件的每一个用例：558 个验证用例，以及显示名称、换算、乘法和除法用例。唯一的例外是换算用例 3-124，它期望的是 <code>[mu_0]</code> 的过时数值。',
+	cardConformanceHtml: '它通过 UCUM 功能测试套件的每一个用例：570 个验证用例，以及显示名称、换算、乘法和除法用例。唯一的例外是换算用例 3-124，它期望的是 <code>[mu_0]</code> 的过时数值。',
 	cardSpecialHeading: '特殊单位',
 	cardSpecialHtml:
 		'非比例标度上的单位通过各自的函数换算：<code>Cel</code>、<code>[degF]</code>、<code>[pH]</code>、<code>Np</code>、<code>B[SPL]</code> 及其他贝尔单位等。误用（例如 <code>Cel/s</code>）会得到类型化的错误。',
@@ -251,7 +251,7 @@ const ZH: Partial<Strings> = {
 	colError: '错误',
 	cliHeading: '命令行',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> 会安装 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code>、<code>fake</code> 和 <code>license</code>。',
+		'<code>cargo install ucum-cli</code> 会安装 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code>、<code>fake</code>（来自 <code>ucum-fake</code> crate 的假数据）和 <code>license</code>。',
 	cliLabel: '命令行示例',
 	compareHeading: '其他 UCUM crate',
 	compareLabel: 'UCUM crate 比较',
@@ -353,7 +353,7 @@ const HI: Partial<Strings> = {
 		'यह crate आधिकारिक <code>ucum-essence.xml</code> (UCUM {version}, संशोधन {date}) को बाइट-दर-बाइट शामिल करता है, और रनटाइम पर कोई अन्य संशोधन भी लोड कर सकता है।',
 	cardConformanceHeading: 'अनुरूपता-परीक्षित',
 	cardConformanceHtml:
-		'यह UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 558 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग। एकमात्र अपवाद रूपांतरण मामला 3-124 है, जो <code>[mu_0]</code> के पुराने मान की अपेक्षा करता है।',
+		'यह UCUM कार्यात्मक परीक्षण सूट का हर मामला पास करता है: 570 सत्यापन मामले, साथ ही प्रदर्शन नाम, रूपांतरण, गुणा और भाग। एकमात्र अपवाद रूपांतरण मामला 3-124 है, जो <code>[mu_0]</code> के पुराने मान की अपेक्षा करता है।',
 	cardSpecialHeading: 'विशेष इकाइयाँ',
 	cardSpecialHtml:
 		'गैर-अनुपाती पैमानों वाली इकाइयाँ अपने फलनों के माध्यम से रूपांतरित होती हैं: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> और अन्य बेल इकाइयाँ, तथा और भी। गलत उपयोग, जैसे <code>Cel/s</code>, एक टाइप की गई त्रुटि है।',
@@ -388,7 +388,7 @@ const HI: Partial<Strings> = {
 	colError: 'त्रुटि',
 	cliHeading: 'कमांड लाइन',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> से <code>ucum</code> इंस्टॉल होता है, जिसमें ये उप-कमांड हैं: <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> और <code>license</code>।',
+		'<code>cargo install ucum-cli</code> से <code>ucum</code> इंस्टॉल होता है, जिसमें ये उप-कमांड हैं: <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (<code>ucum-fake</code> crate से नकली डेटा) और <code>license</code>।',
 	cliLabel: 'कमांड लाइन उदाहरण',
 	compareHeading: 'अन्य UCUM crates',
 	compareLabel: 'UCUM crates की तुलना',
@@ -491,7 +491,7 @@ const CY: Partial<Strings> = {
 		"Mae'r crate yn ymgorffori'r ffeil swyddogol <code>ucum-essence.xml</code> (UCUM {version}, diwygiad {date}) beit am feit, a gall lwytho unrhyw ddiwygiad arall wrth redeg.",
 	cardConformanceHeading: "Wedi'i brofi am gydymffurfiaeth",
 	cardConformanceHtml:
-		"Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 558 o achosion dilysu, ynghyd ag enwau dangos, trosiadau, lluosi a rhannu. Yr unig eithriad yw achos trosi 3-124, sy'n disgwyl gwerth <code>[mu_0]</code> sydd wedi dyddio.",
+		"Mae'n pasio pob achos yng nghyfres profion swyddogaethol UCUM: 570 o achosion dilysu, ynghyd ag enwau dangos, trosiadau, lluosi a rhannu. Yr unig eithriad yw achos trosi 3-124, sy'n disgwyl gwerth <code>[mu_0]</code> sydd wedi dyddio.",
 	cardSpecialHeading: 'Unedau arbennig',
 	cardSpecialHtml:
 		"Mae unedau ar raddfeydd anghymarebol yn trosi drwy eu ffwythiannau: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> a'r belau eraill, a mwy. Mae camddefnydd, fel <code>Cel/s</code>, yn wall teipiedig.",
@@ -526,7 +526,7 @@ const CY: Partial<Strings> = {
 	colError: 'Gwall',
 	cliHeading: 'Llinell orchymyn',
 	cliIntroHtml:
-		"Mae <code>cargo install ucum-cli</code> yn gosod <code>ucum</code>, gyda'r is-orchmynion <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> a <code>license</code>.",
+		"Mae <code>cargo install ucum-cli</code> yn gosod <code>ucum</code>, gyda'r is-orchmynion <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (data ffug o'r crate <code>ucum-fake</code>) a <code>license</code>.",
 	cliLabel: 'Enghreifftiau llinell orchymyn',
 	compareHeading: 'Crates UCUM eraill',
 	compareLabel: "Crates UCUM o'u cymharu",
@@ -630,7 +630,7 @@ const AR: Partial<Strings> = {
 		'تضمّن الحزمة الملف الرسمي <code>ucum-essence.xml</code> ‏(UCUM {version}، مراجعة {date}) بايتًا ببايت، ويمكنها تحميل أي مراجعة أخرى وقت التشغيل.',
 	cardConformanceHeading: 'مختبَرة للمطابقة',
 	cardConformanceHtml:
-		'تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 558 حالة تحقّق، إضافة إلى أسماء العرض والتحويلات والضرب والقسمة. الاستثناء الوحيد هو حالة التحويل 3-124، التي تتوقع قيمة قديمة للثابت <code>[mu_0]</code>.',
+		'تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 570 حالة تحقّق، إضافة إلى أسماء العرض والتحويلات والضرب والقسمة. الاستثناء الوحيد هو حالة التحويل 3-124، التي تتوقع قيمة قديمة للثابت <code>[mu_0]</code>.',
 	cardSpecialHeading: 'الوحدات الخاصة',
 	cardSpecialHtml:
 		'تُحوَّل الوحدات ذات المقاييس غير النسبية عبر دوالها: <code>Cel</code> و<code>[degF]</code> و<code>[pH]</code> و<code>Np</code> و<code>B[SPL]</code> وسائر وحدات البل، وغيرها. وسوء الاستخدام، مثل <code>Cel/s</code>، خطأ محدَّد النوع.',
@@ -665,7 +665,7 @@ const AR: Partial<Strings> = {
 	colError: 'الخطأ',
 	cliHeading: 'سطر الأوامر',
 	cliIntroHtml:
-		'يثبّت الأمر <code>cargo install ucum-cli</code> البرنامج <code>ucum</code>، مع الأوامر الفرعية <code>validate</code> و<code>convert</code> و<code>canonical</code> و<code>commensurable</code> و<code>display</code> و<code>info</code> و<code>search</code> و<code>table</code> و<code>fake</code> و<code>license</code>.',
+		'يثبّت الأمر <code>cargo install ucum-cli</code> البرنامج <code>ucum</code>، مع الأوامر الفرعية <code>validate</code> و<code>convert</code> و<code>canonical</code> و<code>commensurable</code> و<code>display</code> و<code>info</code> و<code>search</code> و<code>table</code> و<code>fake</code> (بيانات مزيّفة من الحزمة <code>ucum-fake</code>) و<code>license</code>.',
 	cliLabel: 'أمثلة سطر الأوامر',
 	compareHeading: 'حزم UCUM الأخرى',
 	compareLabel: 'مقارنة حزم UCUM',
@@ -770,7 +770,7 @@ const ES: Partial<Strings> = {
 		'El crate incluye el <code>ucum-essence.xml</code> oficial (UCUM {version}, revisión {date}) byte por byte, y puede cargar cualquier otra revisión en tiempo de ejecución.',
 	cardConformanceHeading: 'Probada en conformidad',
 	cardConformanceHtml:
-		'Pasa todos los casos de la suite funcional de pruebas de UCUM: 558 casos de validación, además de nombres para mostrar, conversiones, multiplicación y división. La única excepción, el caso de conversión 3-124, espera un valor obsoleto de <code>[mu_0]</code>.',
+		'Pasa todos los casos de la suite funcional de pruebas de UCUM: 570 casos de validación, además de nombres para mostrar, conversiones, multiplicación y división. La única excepción, el caso de conversión 3-124, espera un valor obsoleto de <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unidades especiales',
 	cardSpecialHtml:
 		'Las unidades de escalas no proporcionales se convierten mediante sus funciones: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> y los demás belios, entre otras. El mal uso, como <code>Cel/s</code>, es un error tipado.',
@@ -805,7 +805,7 @@ const ES: Partial<Strings> = {
 	colError: 'Error',
 	cliHeading: 'Línea de comandos',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> instala <code>ucum</code>, con los subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> y <code>license</code>.',
+		'<code>cargo install ucum-cli</code> instala <code>ucum</code>, con los subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (datos ficticios del crate <code>ucum-fake</code>) y <code>license</code>.',
 	cliLabel: 'Ejemplos de línea de comandos',
 	compareHeading: 'Otros crates de UCUM',
 	compareLabel: 'Comparación de crates de UCUM',
@@ -955,7 +955,7 @@ const FR: Partial<Strings> = {
 	cardConformanceHeading:
 		'Testée pour la conformité',
 	cardConformanceHtml:
-		'Elle réussit tous les cas de la suite de tests fonctionnels d\'UCUM : 558 cas de validation, ainsi que les noms d\'affichage, les conversions, la multiplication et la division. La seule exception, le cas de conversion 3-124, attend une valeur périmée de <code>[mu_0]</code>.',
+		'Elle réussit tous les cas de la suite de tests fonctionnels d\'UCUM : 570 cas de validation, ainsi que les noms d\'affichage, les conversions, la multiplication et la division. La seule exception, le cas de conversion 3-124, attend une valeur périmée de <code>[mu_0]</code>.',
 	cardSpecialHeading:
 		'Unités spéciales',
 	cardSpecialHtml:
@@ -1013,7 +1013,7 @@ const FR: Partial<Strings> = {
 	cliHeading:
 		'Ligne de commande',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> installe <code>ucum</code>, avec les sous-commandes <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> et <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installe <code>ucum</code>, avec les sous-commandes <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (données factices issues de la crate <code>ucum-fake</code>) et <code>license</code>.',
 	cliLabel:
 		'Exemples en ligne de commande',
 	compareHeading:
@@ -1170,7 +1170,7 @@ const RU: Partial<Strings> = {
 		'Крейт встраивает официальный <code>ucum-essence.xml</code> (UCUM {version}, редакция {date}) байт в байт и может во время выполнения загрузить любую другую редакцию.',
 	cardConformanceHeading: 'Проверено на соответствие',
 	cardConformanceHtml:
-		'Проходит все случаи функционального тестового набора UCUM: 558 случаев проверки, а также отображаемые названия, преобразования, умножение и деление. Единственное исключение — случай преобразования 3-124, который ожидает устаревшее значение <code>[mu_0]</code>.',
+		'Проходит все случаи функционального тестового набора UCUM: 570 случаев проверки, а также отображаемые названия, преобразования, умножение и деление. Единственное исключение — случай преобразования 3-124, который ожидает устаревшее значение <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Специальные единицы',
 	cardSpecialHtml:
 		'Единицы на неотносительных шкалах преобразуются через свои функции: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> и другие белы, и не только. Неверное использование, например <code>Cel/s</code>, — типизированная ошибка.',
@@ -1205,7 +1205,7 @@ const RU: Partial<Strings> = {
 	colError: 'Ошибка',
 	cliHeading: 'Командная строка',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> устанавливает <code>ucum</code> с подкомандами <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> и <code>license</code>.',
+		'<code>cargo install ucum-cli</code> устанавливает <code>ucum</code> с подкомандами <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (фиктивные данные из крейта <code>ucum-fake</code>) и <code>license</code>.',
 	cliLabel: 'Примеры командной строки',
 	compareHeading: 'Другие крейты UCUM',
 	compareLabel: 'Сравнение крейтов UCUM',
@@ -1311,7 +1311,7 @@ const ZH_TW: Partial<Strings> = {
 	cardTableHtml:
 		'本 crate 逐位元組嵌入官方 <code>ucum-essence.xml</code>（UCUM {version}，修訂日期 {date}），也可以在執行時載入任何其他修訂版。',
 	cardConformanceHeading: '通過一致性測試',
-	cardConformanceHtml: '它通過 UCUM 功能測試套件的每一個案例：558 個驗證案例，以及顯示名稱、換算、乘法與除法案例。唯一的例外是換算案例 3-124，它預期的是 <code>[mu_0]</code> 的過時數值。',
+	cardConformanceHtml: '它通過 UCUM 功能測試套件的每一個案例：570 個驗證案例，以及顯示名稱、換算、乘法與除法案例。唯一的例外是換算案例 3-124，它預期的是 <code>[mu_0]</code> 的過時數值。',
 	cardSpecialHeading: '特殊單位',
 	cardSpecialHtml:
 		'非比例刻度上的單位透過各自的函式換算：<code>Cel</code>、<code>[degF]</code>、<code>[pH]</code>、<code>Np</code>、<code>B[SPL]</code> 及其他貝爾單位等。誤用（例如 <code>Cel/s</code>）會得到具型別的錯誤。',
@@ -1345,7 +1345,7 @@ const ZH_TW: Partial<Strings> = {
 	colError: '錯誤',
 	cliHeading: '命令列',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> 會安裝 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code>、<code>fake</code> 與 <code>license</code>。',
+		'<code>cargo install ucum-cli</code> 會安裝 <code>ucum</code>，包含子命令 <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code>、<code>fake</code>（來自 <code>ucum-fake</code> crate 的假資料）與 <code>license</code>。',
 	cliLabel: '命令列範例',
 	compareHeading: '其他 UCUM crate',
 	compareLabel: 'UCUM crate 比較',
@@ -1449,7 +1449,7 @@ const BN: Partial<Strings> = {
 		'ক্রেটটি অফিসিয়াল <code>ucum-essence.xml</code> (UCUM {version}, রিভিশন {date}) বাইটে বাইটে হুবহু এমবেড করে, এবং রানটাইমে অন্য যেকোনো রিভিশনও লোড করতে পারে।',
 	cardConformanceHeading: 'নিয়মসম্মততা পরীক্ষিত',
 	cardConformanceHtml:
-		'এটি UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৫৮টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ। একমাত্র ব্যতিক্রম কনভার্শন কেস 3-124, যা <code>[mu_0]</code>-এর পুরোনো মান আশা করে।',
+		'এটি UCUM ফাংশনাল টেস্ট স্যুটের প্রতিটি কেস পাস করে: ৫৭০টি যাচাই কেস, সঙ্গে ডিসপ্লে নাম, কনভার্শন, গুণ ও ভাগ। একমাত্র ব্যতিক্রম কনভার্শন কেস 3-124, যা <code>[mu_0]</code>-এর পুরোনো মান আশা করে।',
 	cardSpecialHeading: 'বিশেষ একক',
 	cardSpecialHtml:
 		'অ-অনুপাত স্কেলের একক নিজ নিজ ফাংশনের মাধ্যমে কনভার্ট হয়: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> ও অন্যান্য বেল, এবং আরও। ভুল ব্যবহার, যেমন <code>Cel/s</code>, একটি টাইপযুক্ত ত্রুটি।',
@@ -1484,7 +1484,7 @@ const BN: Partial<Strings> = {
 	colError: 'ত্রুটি',
 	cliHeading: 'কমান্ড লাইন',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> চালালে <code>ucum</code> ইনস্টল হয়, যার সাবকমান্ড: <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> ও <code>license</code>।',
+		'<code>cargo install ucum-cli</code> চালালে <code>ucum</code> ইনস্টল হয়, যার সাবকমান্ড: <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (<code>ucum-fake</code> ক্রেটের নকল ডেটা) ও <code>license</code>।',
 	cliLabel: 'কমান্ড লাইনের উদাহরণ',
 	compareHeading: 'অন্যান্য UCUM ক্রেট',
 	compareLabel: 'UCUM ক্রেটের তুলনা',
@@ -1593,7 +1593,7 @@ const ID: Partial<Strings> = {
 		'Crate ini menyematkan <code>ucum-essence.xml</code> resmi (UCUM {version}, revisi {date}) byte demi byte, dan dapat memuat revisi lain mana pun saat runtime.',
 	cardConformanceHeading: 'Teruji kesesuaiannya',
 	cardConformanceHtml:
-		'Lulus setiap kasus dalam rangkaian uji fungsional UCUM: 558 kasus validasi, ditambah nama tampilan, konversi, perkalian, dan pembagian. Satu-satunya pengecualian, kasus konversi 3-124, mengharapkan nilai <code>[mu_0]</code> yang sudah usang.',
+		'Lulus setiap kasus dalam rangkaian uji fungsional UCUM: 570 kasus validasi, ditambah nama tampilan, konversi, perkalian, dan pembagian. Satu-satunya pengecualian, kasus konversi 3-124, mengharapkan nilai <code>[mu_0]</code> yang sudah usang.',
 	cardSpecialHeading: 'Satuan khusus',
 	cardSpecialHtml:
 		'Satuan pada skala nonrasio dikonversi melalui fungsinya: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> dan bel lainnya, dan banyak lagi. Penggunaan yang salah, seperti <code>Cel/s</code>, menghasilkan galat bertipe.',
@@ -1628,7 +1628,7 @@ const ID: Partial<Strings> = {
 	colError: 'Galat',
 	cliHeading: 'Baris perintah',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> memasang <code>ucum</code>, dengan subperintah <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code>, dan <code>license</code>.',
+		'<code>cargo install ucum-cli</code> memasang <code>ucum</code>, dengan subperintah <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (data palsu dari crate <code>ucum-fake</code>), dan <code>license</code>.',
 	cliLabel: 'Contoh baris perintah',
 	compareHeading: 'Crate UCUM lainnya',
 	compareLabel: 'Perbandingan crate UCUM',
@@ -1737,7 +1737,7 @@ const JA: Partial<Strings> = {
 		'このクレートは公式の <code>ucum-essence.xml</code>(UCUM {version}、改訂日 {date})をバイト単位でそのまま埋め込んでおり、ほかの改訂版も実行時に読み込めます。',
 	cardConformanceHeading: '適合性テスト済み',
 	cardConformanceHtml:
-		'UCUM 機能テストスイートの全ケースに合格します。558 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。唯一の例外は変換ケース 3-124 で、<code>[mu_0]</code> の古い値を期待しています。',
+		'UCUM 機能テストスイートの全ケースに合格します。570 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。唯一の例外は変換ケース 3-124 で、<code>[mu_0]</code> の古い値を期待しています。',
 	cardSpecialHeading: '特殊単位',
 	cardSpecialHtml:
 		'非比例尺度の単位は、それぞれの関数を通して変換されます。<code>Cel</code>、<code>[degF]</code>、<code>[pH]</code>、<code>Np</code>、<code>B[SPL]</code> などのベル系単位が該当します。<code>Cel/s</code> のような誤った使い方は、型付きのエラーになります。',
@@ -1772,7 +1772,7 @@ const JA: Partial<Strings> = {
 	colError: 'エラー',
 	cliHeading: 'コマンドライン',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> で <code>ucum</code> がインストールされます。サブコマンドは <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code>、<code>fake</code>、<code>license</code> です。',
+		'<code>cargo install ucum-cli</code> で <code>ucum</code> がインストールされます。サブコマンドは <code>validate</code>、<code>convert</code>、<code>canonical</code>、<code>commensurable</code>、<code>display</code>、<code>info</code>、<code>search</code>、<code>table</code>、<code>fake</code>(<code>ucum-fake</code> クレートのフェイクデータ)、<code>license</code> です。',
 	cliLabel: 'コマンドラインの例',
 	compareHeading: '他の UCUM クレート',
 	compareLabel: 'UCUM クレートの比較',
@@ -1881,7 +1881,7 @@ const KO: Partial<Strings> = {
 		'이 크레이트는 공식 <code>ucum-essence.xml</code>(UCUM {version}, 개정일 {date})을 바이트 단위까지 그대로 내장하며, 다른 개정판도 실행 중에 불러올 수 있습니다.',
 	cardConformanceHeading: '적합성 테스트 통과',
 	cardConformanceHtml:
-		'UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 558개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다. 유일한 예외인 변환 케이스 3-124는 <code>[mu_0]</code>의 오래된 값을 기대합니다.',
+		'UCUM 기능 테스트 스위트의 모든 케이스를 통과합니다. 검증 케이스 570개와 표시 이름, 변환, 곱셈, 나눗셈 케이스입니다. 유일한 예외인 변환 케이스 3-124는 <code>[mu_0]</code>의 오래된 값을 기대합니다.',
 	cardSpecialHeading: '특수 단위',
 	cardSpecialHtml:
 		'비비례 척도의 단위는 각자의 함수를 거쳐 변환됩니다. <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code>과 그 밖의 벨 단위 등이 해당합니다. <code>Cel/s</code>처럼 잘못 사용하면 타입이 있는 오류가 됩니다.',
@@ -1916,7 +1916,7 @@ const KO: Partial<Strings> = {
 	colError: '오류',
 	cliHeading: '명령줄',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code>를 실행하면 <code>ucum</code>이 설치되며, 하위 명령으로 <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code>, <code>license</code>가 있습니다.',
+		'<code>cargo install ucum-cli</code>를 실행하면 <code>ucum</code>이 설치되며, 하위 명령으로 <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (<code>ucum-fake</code> 크레이트의 가짜 데이터), <code>license</code>가 있습니다.',
 	cliLabel: '명령줄 예제',
 	compareHeading: '다른 UCUM 크레이트',
 	compareLabel: 'UCUM 크레이트 비교',
@@ -2025,7 +2025,7 @@ const SW: Partial<Strings> = {
 		'Crate hupachika <code>ucum-essence.xml</code> rasmi (UCUM {version}, marekebisho {date}) baiti kwa baiti, na inaweza kupakia marekebisho mengine yoyote wakati wa utekelezaji.',
 	cardConformanceHeading: 'Imejaribiwa kwa kufuata viwango',
 	cardConformanceHtml:
-		'Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 558 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji. Kisa pekee kisichopita ni kisa cha ubadilishaji 3-124, ambacho kinatarajia thamani ya zamani ya <code>[mu_0]</code>.',
+		'Inapita kila kisa cha seti ya majaribio ya kiutendaji ya UCUM: visa 570 vya uthibitishaji, pamoja na majina ya kuonyesha, ubadilishaji, ukuzaji, na ugawanyaji. Kisa pekee kisichopita ni kisa cha ubadilishaji 3-124, ambacho kinatarajia thamani ya zamani ya <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Vipimo maalum',
 	cardSpecialHtml:
 		'Vipimo vya viwango visivyo vya uwiano hubadilishwa kupitia kazi zake: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> na beli nyingine, na zaidi. Matumizi mabaya, kama <code>Cel/s</code>, ni kosa lenye aina.',
@@ -2060,7 +2060,7 @@ const SW: Partial<Strings> = {
 	colError: 'Kosa',
 	cliHeading: 'Mstari wa amri',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> husakinisha <code>ucum</code>, ikiwa na amri ndogo <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code>, na <code>license</code>.',
+		'<code>cargo install ucum-cli</code> husakinisha <code>ucum</code>, ikiwa na amri ndogo <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (data bandia kutoka crate ya <code>ucum-fake</code>), na <code>license</code>.',
 	cliLabel: 'Mifano ya mstari wa amri',
 	compareHeading: 'Crate nyingine za UCUM',
 	compareLabel: 'Ulinganisho wa crate za UCUM',
@@ -2169,7 +2169,7 @@ const SV: Partial<Strings> = {
 		'Cratet bäddar in den officiella <code>ucum-essence.xml</code> (UCUM {version}, revision {date}) byte för byte och kan läsa in vilken annan revision som helst vid körning.',
 	cardConformanceHeading: 'Testad för överensstämmelse',
 	cardConformanceHtml:
-		'Det klarar varje fall i UCUM:s funktionella testsvit: 558 valideringsfall, plus visningsnamn, konverteringar, multiplikation och division. Det enda undantaget, konverteringsfall 3-124, förväntar sig ett föråldrat värde på <code>[mu_0]</code>.',
+		'Det klarar varje fall i UCUM:s funktionella testsvit: 570 valideringsfall, plus visningsnamn, konverteringar, multiplikation och division. Det enda undantaget, konverteringsfall 3-124, förväntar sig ett föråldrat värde på <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Specialenheter',
 	cardSpecialHtml:
 		'Enheter på skalor utan kvotegenskap konverteras genom sina funktioner: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> och de andra belenheterna, med flera. Felaktig användning, som <code>Cel/s</code>, ger ett typat fel.',
@@ -2204,7 +2204,7 @@ const SV: Partial<Strings> = {
 	colError: 'Fel',
 	cliHeading: 'Kommandorad',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> installerar <code>ucum</code>, med underkommandona <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> och <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installerar <code>ucum</code>, med underkommandona <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (påhittade data från craten <code>ucum-fake</code>) och <code>license</code>.',
 	cliLabel: 'Exempel på kommandorad',
 	compareHeading: 'Andra UCUM-crates',
 	compareLabel: 'Jämförelse av UCUM-crates',
@@ -2313,7 +2313,7 @@ const NL: Partial<Strings> = {
 		'De crate bevat het officiële <code>ucum-essence.xml</code> (UCUM {version}, revisie {date}) byte voor byte en kan tijdens de uitvoering elke andere revisie laden.',
 	cardConformanceHeading: 'Getest op conformiteit',
 	cardConformanceHtml:
-		'Slaagt voor elk geval van de functionele testsuite van UCUM: 558 validatiegevallen, plus weergavenamen, conversies, vermenigvuldiging en deling. De enige uitzondering, conversiegeval 3-124, verwacht een verouderde waarde van <code>[mu_0]</code>.',
+		'Slaagt voor elk geval van de functionele testsuite van UCUM: 570 validatiegevallen, plus weergavenamen, conversies, vermenigvuldiging en deling. De enige uitzondering, conversiegeval 3-124, verwacht een verouderde waarde van <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Speciale eenheden',
 	cardSpecialHtml:
 		'Eenheden op niet-ratioschalen worden geconverteerd via hun functies: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> en de andere bels, en meer. Verkeerd gebruik, zoals <code>Cel/s</code>, levert een getypeerde fout op.',
@@ -2348,7 +2348,7 @@ const NL: Partial<Strings> = {
 	colError: 'Fout',
 	cliHeading: 'Opdrachtregel',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> installeert <code>ucum</code>, met de subopdrachten <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> en <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installeert <code>ucum</code>, met de subopdrachten <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (nepgegevens uit de crate <code>ucum-fake</code>) en <code>license</code>.',
 	cliLabel: 'Voorbeelden van opdrachtregelgebruik',
 	compareHeading: 'Andere UCUM-crates',
 	compareLabel: 'UCUM-crates vergeleken',
@@ -2457,7 +2457,7 @@ const VI: Partial<Strings> = {
 		'Crate nhúng sẵn tệp <code>ucum-essence.xml</code> chính thức (UCUM {version}, bản sửa đổi {date}) nguyên từng byte, và có thể nạp bất kỳ bản sửa đổi nào khác khi chạy.',
 	cardConformanceHeading: 'Đã kiểm thử tính tuân thủ',
 	cardConformanceHtml:
-		'Crate vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 558 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia. Ngoại lệ duy nhất là ca quy đổi 3-124, vốn mong đợi một giá trị đã lỗi thời của <code>[mu_0]</code>.',
+		'Crate vượt qua mọi ca của bộ kiểm thử chức năng UCUM: 570 ca xác thực, cùng với tên hiển thị, quy đổi, phép nhân và phép chia. Ngoại lệ duy nhất là ca quy đổi 3-124, vốn mong đợi một giá trị đã lỗi thời của <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Đơn vị đặc biệt',
 	cardSpecialHtml:
 		'Các đơn vị trên thang không theo tỉ lệ được quy đổi thông qua các hàm của chúng: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> cùng các đơn vị bel khác, và nhiều đơn vị nữa. Dùng sai, chẳng hạn <code>Cel/s</code>, sẽ gây ra lỗi có kiểu cụ thể.',
@@ -2492,7 +2492,7 @@ const VI: Partial<Strings> = {
 	colError: 'Lỗi',
 	cliHeading: 'Dòng lệnh',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> cài đặt <code>ucum</code>, với các lệnh con <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> và <code>license</code>.',
+		'<code>cargo install ucum-cli</code> cài đặt <code>ucum</code>, với các lệnh con <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (dữ liệu giả từ crate <code>ucum-fake</code>) và <code>license</code>.',
 	cliLabel: 'Ví dụ dòng lệnh',
 	compareHeading: 'Các crate UCUM khác',
 	compareLabel: 'So sánh các crate UCUM',
@@ -2601,7 +2601,7 @@ const DE: Partial<Strings> = {
 		'Das Crate bettet die offizielle <code>ucum-essence.xml</code> (UCUM {version}, Revision {date}) Byte für Byte ein und kann zur Laufzeit jede andere Revision laden.',
 	cardConformanceHeading: 'Auf Konformität getestet',
 	cardConformanceHtml:
-		'Es besteht jeden Fall der funktionalen UCUM-Testsuite: 558 Validierungsfälle sowie Anzeigenamen, Umrechnungen, Multiplikation und Division. Die einzige Ausnahme, der Umrechnungsfall 3-124, erwartet einen veralteten Wert von <code>[mu_0]</code>.',
+		'Es besteht jeden Fall der funktionalen UCUM-Testsuite: 570 Validierungsfälle sowie Anzeigenamen, Umrechnungen, Multiplikation und Division. Die einzige Ausnahme, der Umrechnungsfall 3-124, erwartet einen veralteten Wert von <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Spezielle Einheiten',
 	cardSpecialHtml:
 		'Einheiten auf Nicht-Verhältnisskalen werden über ihre Funktionen umgerechnet: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> und die übrigen Bel-Einheiten und mehr. Fehlgebrauch, etwa <code>Cel/s</code>, ergibt einen typisierten Fehler.',
@@ -2636,7 +2636,7 @@ const DE: Partial<Strings> = {
 	colError: 'Fehler',
 	cliHeading: 'Kommandozeile',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> installiert <code>ucum</code> mit den Unterbefehlen <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> und <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installiert <code>ucum</code> mit den Unterbefehlen <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (Fake-Daten aus dem Crate <code>ucum-fake</code>) und <code>license</code>.',
 	cliLabel: 'Beispiele für die Kommandozeile',
 	compareHeading: 'Andere UCUM-Crates',
 	compareLabel: 'Vergleich der UCUM-Crates',
@@ -2745,7 +2745,7 @@ const PT: Partial<Strings> = {
 		'O crate incorpora o <code>ucum-essence.xml</code> oficial (UCUM {version}, revisão {date}) byte a byte e pode carregar qualquer outra revisão em tempo de execução.',
 	cardConformanceHeading: 'Testado quanto à conformidade',
 	cardConformanceHtml:
-		'Passa em todos os casos da suíte funcional de testes da UCUM: 558 casos de validação, além de nomes de exibição, conversões, multiplicação e divisão. A única exceção, o caso de conversão 3-124, espera um valor desatualizado de <code>[mu_0]</code>.',
+		'Passa em todos os casos da suíte funcional de testes da UCUM: 570 casos de validação, além de nomes de exibição, conversões, multiplicação e divisão. A única exceção, o caso de conversão 3-124, espera um valor desatualizado de <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unidades especiais',
 	cardSpecialHtml:
 		'Unidades em escalas não proporcionais são convertidas por meio de suas funções: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> e os demais bels, entre outras. O uso indevido, como <code>Cel/s</code>, é um erro tipado.',
@@ -2780,7 +2780,7 @@ const PT: Partial<Strings> = {
 	colError: 'Erro',
 	cliHeading: 'Linha de comando',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> instala o <code>ucum</code>, com os subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> e <code>license</code>.',
+		'<code>cargo install ucum-cli</code> instala o <code>ucum</code>, com os subcomandos <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (dados fictícios do crate <code>ucum-fake</code>) e <code>license</code>.',
 	cliLabel: 'Exemplos de linha de comando',
 	compareHeading: 'Outros crates da UCUM',
 	compareLabel: 'Comparação dos crates da UCUM',
@@ -2937,7 +2937,7 @@ const UR: Partial<Strings> = {
 		'Crate سرکاری <code>ucum-essence.xml</code> (UCUM {version}، ترمیم {date}) کو بائٹ بہ بائٹ شامل کرتا ہے، اور رن ٹائم پر کوئی بھی دوسری ترمیم لوڈ کر سکتا ہے۔',
 	cardConformanceHeading: 'مطابقت کے لیے جانچا گیا',
 	cardConformanceHtml:
-		'یہ UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 558 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔ واحد استثنا کنورژن کیس 3-124 ہے، جو <code>[mu_0]</code> کی پرانی قدر کی توقع رکھتا ہے۔',
+		'یہ UCUM کے فنکشنل ٹیسٹ سویٹ کے تمام کیسز پاس کرتا ہے: 570 تصدیقی کیسز، نیز ڈسپلے نام، کنورژن، ضرب اور تقسیم۔ واحد استثنا کنورژن کیس 3-124 ہے، جو <code>[mu_0]</code> کی پرانی قدر کی توقع رکھتا ہے۔',
 	cardSpecialHeading: 'خصوصی اکائیاں',
 	cardSpecialHtml:
 		'غیر تناسبی پیمانوں کی اکائیاں اپنے فنکشنز کے ذریعے کنورٹ ہوتی ہیں: <code>Cel</code>، <code>[degF]</code>، <code>[pH]</code>، <code>Np</code>، <code>B[SPL]</code> اور دیگر بیل، وغیرہ۔ غلط استعمال، جیسے <code>Cel/s</code>، ٹائپ شدہ غلطی ہے۔',
@@ -2972,7 +2972,7 @@ const UR: Partial<Strings> = {
 	colError: 'غلطی',
 	cliHeading: 'کمانڈ لائن',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> <code>ucum</code> انسٹال کرتا ہے، جس کے ذیلی کمانڈز <code>validate</code>، <code>convert</code>، <code>canonical</code>، <code>commensurable</code>، <code>display</code>، <code>info</code>، <code>search</code>، <code>table</code>، <code>fake</code> اور <code>license</code> ہیں۔',
+		'<code>cargo install ucum-cli</code> <code>ucum</code> انسٹال کرتا ہے، جس کے ذیلی کمانڈز <code>validate</code>، <code>convert</code>، <code>canonical</code>، <code>commensurable</code>، <code>display</code>، <code>info</code>، <code>search</code>، <code>table</code>، <code>fake</code> (<code>ucum-fake</code> crate سے فرضی ڈیٹا) اور <code>license</code> ہیں۔',
 	cliLabel: 'کمانڈ لائن کی مثالیں',
 	compareHeading: 'دیگر UCUM crates',
 	compareLabel: 'UCUM crates کا موازنہ',
@@ -3083,7 +3083,7 @@ const DA: Partial<Strings> = {
 		'Crate\'n indlejrer den officielle <code>ucum-essence.xml</code> (UCUM {version}, revision {date}) byte for byte og kan indlæse enhver anden revision under kørsel.',
 	cardConformanceHeading: 'Konformitetstestet',
 	cardConformanceHtml:
-		'Den består alle tilfælde i UCUM\'s funktionelle testsuite: 558 valideringstilfælde samt visningsnavne, omregninger, multiplikation og division. Den eneste undtagelse, omregningstilfælde 3-124, forventer en forældet værdi af <code>[mu_0]</code>.',
+		'Den består alle tilfælde i UCUM\'s funktionelle testsuite: 570 valideringstilfælde samt visningsnavne, omregninger, multiplikation og division. Den eneste undtagelse, omregningstilfælde 3-124, forventer en forældet værdi af <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Særlige enheder',
 	cardSpecialHtml:
 		'Enheder på ikke-forholdsskalaer omregnes via deres funktioner: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> og de andre bel-enheder med flere. Forkert brug, som <code>Cel/s</code>, giver en typet fejl.',
@@ -3118,7 +3118,7 @@ const DA: Partial<Strings> = {
 	colError: 'Fejl',
 	cliHeading: 'Kommandolinje',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> installerer <code>ucum</code> med underkommandoerne <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> og <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installerer <code>ucum</code> med underkommandoerne <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (falske data fra crate\'n <code>ucum-fake</code>) og <code>license</code>.',
 	cliLabel: 'Eksempler på kommandolinjen',
 	compareHeading: 'Andre UCUM-crates',
 	compareLabel: 'Sammenligning af UCUM-crates',
@@ -3227,7 +3227,7 @@ const IT: Partial<Strings> = {
 		'Il crate incorpora il file ufficiale <code>ucum-essence.xml</code> (UCUM {version}, revisione {date}) byte per byte e può caricare qualsiasi altra revisione in fase di esecuzione.',
 	cardConformanceHeading: 'Testato per la conformità',
 	cardConformanceHtml:
-		'Supera ogni caso della suite di test funzionali di UCUM: 558 casi di convalida, più nomi visualizzati, conversioni, moltiplicazioni e divisioni. L\'unica eccezione, il caso di conversione 3-124, si aspetta un valore superato di <code>[mu_0]</code>.',
+		'Supera ogni caso della suite di test funzionali di UCUM: 570 casi di convalida, più nomi visualizzati, conversioni, moltiplicazioni e divisioni. L\'unica eccezione, il caso di conversione 3-124, si aspetta un valore superato di <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unità speciali',
 	cardSpecialHtml:
 		'Le unità su scale non proporzionali si convertono tramite le rispettive funzioni: <code>Cel</code>, <code>[degF]</code>, <code>[pH]</code>, <code>Np</code>, <code>B[SPL]</code> e gli altri bel, e altre ancora. Un uso scorretto, come <code>Cel/s</code>, è un errore tipizzato.',
@@ -3262,7 +3262,7 @@ const IT: Partial<Strings> = {
 	colError: 'Errore',
 	cliHeading: 'Riga di comando',
 	cliIntroHtml:
-		'<code>cargo install ucum-cli</code> installa <code>ucum</code>, con i sottocomandi <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> e <code>license</code>.',
+		'<code>cargo install ucum-cli</code> installa <code>ucum</code>, con i sottocomandi <code>validate</code>, <code>convert</code>, <code>canonical</code>, <code>commensurable</code>, <code>display</code>, <code>info</code>, <code>search</code>, <code>table</code>, <code>fake</code> (dati fittizi dal crate <code>ucum-fake</code>) e <code>license</code>.',
 	cliLabel: 'Esempi da riga di comando',
 	compareHeading: 'Altri crate UCUM',
 	compareLabel: 'Confronto tra i crate UCUM',
@@ -3333,10 +3333,10 @@ const tt = (text: string): string => `<code>${text}</code>`;
 const ESSENCE = tt('ucum-essence.xml');
 const specialList = (sep = ', '): string =>
 	['Cel', '[degF]', '[pH]', 'Np', 'B[SPL]'].map(tt).join(sep);
-const commands = (and: string, sep = ', '): string =>
-	`${['validate', 'convert', 'canonical', 'commensurable', 'display', 'info', 'search', 'table', 'fake']
+const commands = (and: string, fakeNote: string): string =>
+	`${['validate', 'convert', 'canonical', 'commensurable', 'display', 'info', 'search', 'table']
 		.map(tt)
-		.join(sep)} ${and} ${tt('license')}`;
+		.join(', ')}, ${tt('fake')} (${fakeNote}) ${and} ${tt('license')}`;
 const MOLE = '6.02214076 × 10<sup>23</sup>';
 const CM3 = '10<sup>−6</sup> m³';
 const unitExamples = (sep = ', '): string => [tt('mg'), tt('kPa'), tt('uL')].join(sep);
@@ -3390,7 +3390,7 @@ const BG: Partial<Strings> = {
 	cardTableHtml: `Крейтът вгражда официалния ${ESSENCE} (UCUM {version}, ревизия {date}) байт по байт и може да зареди всяка друга ревизия по време на изпълнение.`,
 	cardConformanceHeading: 'Тествана за съответствие',
 	cardConformanceHtml:
-		'Преминава всеки случай от функционалния тестов пакет на UCUM: 558 случая на валидиране, плюс имена за показване, преобразувания, умножение и деление. Единственото изключение, случаят за преобразуване 3-124, очаква остаряла стойност на <code>[mu_0]</code>.',
+		'Преминава всеки случай от функционалния тестов пакет на UCUM: 570 случая на валидиране, плюс имена за показване, преобразувания, умножение и деление. Единственото изключение, случаят за преобразуване 3-124, очаква остаряла стойност на <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Специални единици',
 	cardSpecialHtml: `Единиците с непропорционални скали се преобразуват чрез своите функции: ${specialList()}, другите бели и още. Неправилна употреба като ${tt('Cel/s')} е типизирана грешка.`,
 	cardArbitraryHeading: 'Произволни единици',
@@ -3419,7 +3419,7 @@ const BG: Partial<Strings> = {
 	errorsLabel: 'Примерни невалидни изрази',
 	colError: 'Грешка',
 	cliHeading: 'Команден ред',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} инсталира ${tt('ucum')} с подкомандите ${commands('и')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} инсталира ${tt('ucum')} с подкомандите ${commands('и', 'фиктивни данни от крейта <code>ucum-fake</code>')}.`,
 	cliLabel: 'Примери за команден ред',
 	compareHeading: 'Други крейтове за UCUM',
 	compareLabel: 'Сравнение на крейтове за UCUM',
@@ -3520,7 +3520,7 @@ const BH: Partial<Strings> = {
 	cardTableHtml: `क्रेट आधिकारिक ${ESSENCE} (UCUM {version}, संशोधन {date}) के बाइट-दर-बाइट समाहित करेला, आ रनटाइम पर कवनो दोसर संशोधन लोड कर सकेला।`,
 	cardConformanceHeading: 'अनुरूपता परीक्षित',
 	cardConformanceHtml:
-		'ई UCUM कार्यात्मक परीक्षण सूट के हर केस पास करेला: 558 सत्यापन केस, साथ में प्रदर्शन नाम, रूपांतरण, गुणा आ भाग। एकमात्र अपवाद रूपांतरण केस 3-124 बा, जवन <code>[mu_0]</code> के पुरान मान के उम्मीद करेला।',
+		'ई UCUM कार्यात्मक परीक्षण सूट के हर केस पास करेला: 570 सत्यापन केस, साथ में प्रदर्शन नाम, रूपांतरण, गुणा आ भाग। एकमात्र अपवाद रूपांतरण केस 3-124 बा, जवन <code>[mu_0]</code> के पुरान मान के उम्मीद करेला।',
 	cardSpecialHeading: 'विशेष इकाई',
 	cardSpecialHtml: `गैर-अनुपातिक पैमाना वाला इकाई आपन फ़ंक्शन से रूपांतरित होला: ${specialList()} आ दोसर बेल, आ अउरी। गलत उपयोग, जइसे ${tt('Cel/s')}, टाइप कइल त्रुटि ह।`,
 	cardArbitraryHeading: 'मनमानी इकाई',
@@ -3549,7 +3549,7 @@ const BH: Partial<Strings> = {
 	errorsLabel: 'अमान्य व्यंजक के उदाहरण',
 	colError: 'त्रुटि',
 	cliHeading: 'कमांड लाइन',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} ${tt('ucum')} इंस्टॉल करेला, जवना में ${commands('आ')} उप-कमांड बा।`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} ${tt('ucum')} इंस्टॉल करेला, जवना में ${commands('आ', '<code>ucum-fake</code> क्रेट से नकली डेटा')} उप-कमांड बा।`,
 	cliLabel: 'कमांड लाइन उदाहरण',
 	compareHeading: 'दोसर UCUM क्रेट',
 	compareLabel: 'UCUM क्रेट के तुलना',
@@ -3650,7 +3650,7 @@ const CS: Partial<Strings> = {
 	cardTableHtml: `Crate obsahuje oficiální ${ESSENCE} (UCUM {version}, revize {date}) bajt po bajtu a za běhu dokáže načíst jakoukoli jinou revizi.`,
 	cardConformanceHeading: 'Otestovaná shoda',
 	cardConformanceHtml:
-		'Prochází každým případem funkční testovací sady UCUM: 558 ověřovacích případů, plus zobrazované názvy, převody, násobení a dělení. Jediná výjimka, případ převodu 3-124, očekává zastaralou hodnotu <code>[mu_0]</code>.',
+		'Prochází každým případem funkční testovací sady UCUM: 570 ověřovacích případů, plus zobrazované názvy, převody, násobení a dělení. Jediná výjimka, případ převodu 3-124, očekává zastaralou hodnotu <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Speciální jednotky',
 	cardSpecialHtml: `Jednotky na nepoměrových škálách se převádějí pomocí svých funkcí: ${specialList()}, další bely a mnoho dalších. Nesprávné použití, například ${tt('Cel/s')}, je typovaná chyba.`,
 	cardArbitraryHeading: 'Libovolné jednotky',
@@ -3679,7 +3679,7 @@ const CS: Partial<Strings> = {
 	errorsLabel: 'Ukázkové neplatné výrazy',
 	colError: 'Chyba',
 	cliHeading: 'Příkazový řádek',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} nainstaluje ${tt('ucum')} s podpříkazy ${commands('a')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} nainstaluje ${tt('ucum')} s podpříkazy ${commands('a', 'falešná data z crate <code>ucum-fake</code>')}.`,
 	cliLabel: 'Příklady příkazového řádku',
 	compareHeading: 'Další crate pro UCUM',
 	compareLabel: 'Srovnání crate pro UCUM',
@@ -3780,7 +3780,7 @@ const EL: Partial<Strings> = {
 	cardTableHtml: `Το crate ενσωματώνει το επίσημο ${ESSENCE} (UCUM {version}, αναθεώρηση {date}) byte προς byte και μπορεί να φορτώσει οποιαδήποτε άλλη αναθεώρηση κατά την εκτέλεση.`,
 	cardConformanceHeading: 'Ελεγμένη συμμόρφωση',
 	cardConformanceHtml:
-		'Περνά κάθε περίπτωση της λειτουργικής σουίτας δοκιμών UCUM: 558 περιπτώσεις επικύρωσης, καθώς και ονόματα εμφάνισης, μετατροπές, πολλαπλασιασμό και διαίρεση. Η μόνη εξαίρεση, η περίπτωση μετατροπής 3-124, αναμένει μια παρωχημένη τιμή του <code>[mu_0]</code>.',
+		'Περνά κάθε περίπτωση της λειτουργικής σουίτας δοκιμών UCUM: 570 περιπτώσεις επικύρωσης, καθώς και ονόματα εμφάνισης, μετατροπές, πολλαπλασιασμό και διαίρεση. Η μόνη εξαίρεση, η περίπτωση μετατροπής 3-124, αναμένει μια παρωχημένη τιμή του <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Ειδικές μονάδες',
 	cardSpecialHtml: `Οι μονάδες σε μη αναλογικές κλίμακες μετατρέπονται μέσω των συναρτήσεών τους: ${specialList()}, τα άλλα bel και άλλες. Η κακή χρήση, όπως ${tt('Cel/s')}, είναι τυποποιημένο σφάλμα.`,
 	cardArbitraryHeading: 'Αυθαίρετες μονάδες',
@@ -3809,7 +3809,7 @@ const EL: Partial<Strings> = {
 	errorsLabel: 'Παραδείγματα μη έγκυρων εκφράσεων',
 	colError: 'Σφάλμα',
 	cliHeading: 'Γραμμή εντολών',
-	cliIntroHtml: `Η εντολή ${tt('cargo install ucum-cli')} εγκαθιστά το ${tt('ucum')}, με τις υποεντολές ${commands('και')}.`,
+	cliIntroHtml: `Η εντολή ${tt('cargo install ucum-cli')} εγκαθιστά το ${tt('ucum')}, με τις υποεντολές ${commands('και', 'ψεύτικα δεδομένα από το crate <code>ucum-fake</code>')}.`,
 	cliLabel: 'Παραδείγματα γραμμής εντολών',
 	compareHeading: 'Άλλα crates UCUM',
 	compareLabel: 'Σύγκριση crates UCUM',
@@ -3910,7 +3910,7 @@ const ET: Partial<Strings> = {
 	cardTableHtml: `Crate sisaldab ametlikku faili ${ESSENCE} (UCUM {version}, redaktsioon {date}) bait-baidilt ning suudab käitusajal laadida mis tahes muu redaktsiooni.`,
 	cardConformanceHeading: 'Vastavustestitud',
 	cardConformanceHtml:
-		'Läbib kõik UCUM-i funktsionaalse testikomplekti juhtumid: 558 valideerimisjuhtumit ning kuvatavad nimed, teisendused, korrutamise ja jagamise. Ainus erand, teisendusjuhtum 3-124, eeldab <code>[mu_0]</code> vananenud väärtust.',
+		'Läbib kõik UCUM-i funktsionaalse testikomplekti juhtumid: 570 valideerimisjuhtumit ning kuvatavad nimed, teisendused, korrutamise ja jagamise. Ainus erand, teisendusjuhtum 3-124, eeldab <code>[mu_0]</code> vananenud väärtust.',
 	cardSpecialHeading: 'Eriühikud',
 	cardSpecialHtml: `Mittesuhtelistel skaaladel ühikud teisendatakse nende funktsioonide kaudu: ${specialList()} ja teised bellid ning veelgi enam. Väärkasutus, nagu ${tt('Cel/s')}, on tüübiga viga.`,
 	cardArbitraryHeading: 'Meelevaldsed ühikud',
@@ -3939,7 +3939,7 @@ const ET: Partial<Strings> = {
 	errorsLabel: 'Vigaste avaldiste näited',
 	colError: 'Viga',
 	cliHeading: 'Käsurida',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} paigaldab tööriista ${tt('ucum')} alamkäskudega ${commands('ja')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} paigaldab tööriista ${tt('ucum')} alamkäskudega ${commands('ja', "võltsandmed crate'ist <code>ucum-fake</code>")}.`,
 	cliLabel: 'Käsurea näited',
 	compareHeading: 'Teised UCUM-i crate’id',
 	compareLabel: 'UCUM-i crate’ide võrdlus',
@@ -4040,7 +4040,7 @@ const EU: Partial<Strings> = {
 	cardTableHtml: `Crate-ak ${ESSENCE} ofiziala (UCUM {version}, {date} berrikuspena) bytez byte txertatzen du, eta exekuzio-denboran beste edozein berrikuspen karga dezake.`,
 	cardConformanceHeading: 'Konformitatez probatua',
 	cardConformanceHtml:
-		'UCUM proba funtzionalen multzoko kasu guztiak gainditzen ditu: 558 baliozkotze-kasu, gehi bistaratze-izenak, bihurketak, biderketa eta zatiketa. Salbuespen bakarra 3-124 bihurketa-kasua da, <code>[mu_0]</code> konstantearen balio zaharkitua espero baitu.',
+		'UCUM proba funtzionalen multzoko kasu guztiak gainditzen ditu: 570 baliozkotze-kasu, gehi bistaratze-izenak, bihurketak, biderketa eta zatiketa. Salbuespen bakarra 3-124 bihurketa-kasua da, <code>[mu_0]</code> konstantearen balio zaharkitua espero baitu.',
 	cardSpecialHeading: 'Unitate bereziak',
 	cardSpecialHtml: `Eskala ez-proportzionaletako unitateak beren funtzioen bidez bihurtzen dira: ${specialList()}, beste bel-ak eta gehiago. Erabilera okerra, adibidez ${tt('Cel/s')}, motadun errorea da.`,
 	cardArbitraryHeading: 'Unitate arbitrarioak',
@@ -4069,7 +4069,7 @@ const EU: Partial<Strings> = {
 	errorsLabel: 'Adierazpen baliogabeen adibideak',
 	colError: 'Errorea',
 	cliHeading: 'Komando-lerroa',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} komandoak ${tt('ucum')} instalatzen du, ${commands('eta')} azpikomandoekin.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} komandoak ${tt('ucum')} instalatzen du, ${commands('eta', 'datu faltsuak <code>ucum-fake</code> crate-tik')} azpikomandoekin.`,
 	cliLabel: 'Komando-lerroko adibideak',
 	compareHeading: 'Beste UCUM crate batzuk',
 	compareLabel: 'UCUM crate-en konparazioa',
@@ -4170,7 +4170,7 @@ const FA: Partial<Strings> = {
 	cardTableHtml: `این crate فایل رسمی ${ESSENCE} (UCUM {version}، بازنگری {date}) را بایت‌به‌بایت در خود جای داده است و می‌تواند هر بازنگری دیگری را در زمان اجرا بارگذاری کند.`,
 	cardConformanceHeading: 'آزموده‌شده برای انطباق',
 	cardConformanceHtml:
-		'تمام موارد مجموعه آزمون عملکردی UCUM را می‌گذراند: ۵۵۸ مورد اعتبارسنجی، به‌علاوه نام‌های نمایشی، تبدیل‌ها، ضرب و تقسیم. تنها استثنا مورد تبدیل 3-124 است که مقدار قدیمی <code>[mu_0]</code> را انتظار دارد.',
+		'تمام موارد مجموعه آزمون عملکردی UCUM را می‌گذراند: ۵۷۰ مورد اعتبارسنجی، به‌علاوه نام‌های نمایشی، تبدیل‌ها، ضرب و تقسیم. تنها استثنا مورد تبدیل 3-124 است که مقدار قدیمی <code>[mu_0]</code> را انتظار دارد.',
 	cardSpecialHeading: 'واحدهای ویژه',
 	cardSpecialHtml: `واحدهای روی مقیاس‌های غیرنسبی از طریق توابع خود تبدیل می‌شوند: ${specialList()} و دیگر بل‌ها و موارد بیشتر. استفاده نادرست مانند ${tt('Cel/s')} یک خطای تایپ‌شده است.`,
 	cardArbitraryHeading: 'واحدهای اختیاری',
@@ -4199,7 +4199,7 @@ const FA: Partial<Strings> = {
 	errorsLabel: 'نمونه عبارت‌های نامعتبر',
 	colError: 'خطا',
 	cliHeading: 'خط فرمان',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} ابزار ${tt('ucum')} را با زیرفرمان‌های ${commands('و')} نصب می‌کند.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} ابزار ${tt('ucum')} را با زیرفرمان‌های ${commands('و', 'داده‌های ساختگی از crate <code>ucum-fake</code>')} نصب می‌کند.`,
 	cliLabel: 'نمونه‌های خط فرمان',
 	compareHeading: 'سایر crateهای UCUM',
 	compareLabel: 'مقایسه crateهای UCUM',
@@ -4300,7 +4300,7 @@ const FI: Partial<Strings> = {
 	cardTableHtml: `Crate sisältää virallisen ${ESSENCE}-tiedoston (UCUM {version}, revisio {date}) tavu tavulta ja osaa ladata minkä tahansa muun revision ajonaikaisesti.`,
 	cardConformanceHeading: 'Vaatimustenmukaisuus testattu',
 	cardConformanceHtml:
-		'Läpäisee kaikki UCUM:n toiminnallisen testisarjan tapaukset: 558 validointitapausta sekä näyttönimet, muunnokset, kertolaskun ja jakolaskun. Ainoa poikkeus, muunnostapaus 3-124, odottaa vakion <code>[mu_0]</code> vanhentunutta arvoa.',
+		'Läpäisee kaikki UCUM:n toiminnallisen testisarjan tapaukset: 570 validointitapausta sekä näyttönimet, muunnokset, kertolaskun ja jakolaskun. Ainoa poikkeus, muunnostapaus 3-124, odottaa vakion <code>[mu_0]</code> vanhentunutta arvoa.',
 	cardSpecialHeading: 'Erikoisyksiköt',
 	cardSpecialHtml: `Epäsuhteellisilla asteikoilla olevat yksiköt muunnetaan omilla funktioillaan: ${specialList()}, muut belit ja muut. Virheellinen käyttö, kuten ${tt('Cel/s')}, on tyypitetty virhe.`,
 	cardArbitraryHeading: 'Mielivaltaiset yksiköt',
@@ -4329,7 +4329,7 @@ const FI: Partial<Strings> = {
 	errorsLabel: 'Esimerkkejä virheellisistä lausekkeista',
 	colError: 'Virhe',
 	cliHeading: 'Komentorivi',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} asentaa työkalun ${tt('ucum')}, jonka alikomennot ovat ${commands('ja')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} asentaa työkalun ${tt('ucum')}, jonka alikomennot ovat ${commands('ja', 'tekaistua dataa cratesta <code>ucum-fake</code>')}.`,
 	cliLabel: 'Komentoriviesimerkit',
 	compareHeading: 'Muut UCUM-cratet',
 	compareLabel: 'UCUM-cratejen vertailu',
@@ -4430,7 +4430,7 @@ const GA: Partial<Strings> = {
 	cardTableHtml: `Leabaíonn an crate an comhad oifigiúil ${ESSENCE} (UCUM {version}, athbhreithniú {date}) beart ar bheart, agus is féidir leis aon athbhreithniú eile a lódáil ag am rite.`,
 	cardConformanceHeading: 'Tástáilte le haghaidh comhlíonta',
 	cardConformanceHtml:
-		'Éiríonn leis i ngach cás de shraith tástálacha feidhmiúla UCUM: 558 cás bailíochtaithe, chomh maith le hainmneacha taispeána, tiontuithe, iolrú agus roinnt. Is é cás tiontaithe 3-124 an t-aon eisceacht: tá sé ag súil le luach <code>[mu_0]</code> atá as dáta.',
+		'Éiríonn leis i ngach cás de shraith tástálacha feidhmiúla UCUM: 570 cás bailíochtaithe, chomh maith le hainmneacha taispeána, tiontuithe, iolrú agus roinnt. Is é cás tiontaithe 3-124 an t-aon eisceacht: tá sé ag súil le luach <code>[mu_0]</code> atá as dáta.',
 	cardSpecialHeading: 'Aonaid speisialta',
 	cardSpecialHtml: `Tiontaítear aonaid ar scálaí neamh-chóimheasa trína bhfeidhmeanna: ${specialList()}, na beileanna eile, agus tuilleadh. Is earráid chlóscríofa mí-úsáid ar nós ${tt('Cel/s')}.`,
 	cardArbitraryHeading: 'Aonaid threallacha',
@@ -4459,7 +4459,7 @@ const GA: Partial<Strings> = {
 	errorsLabel: 'Nathanna neamhbhailí samplacha',
 	colError: 'Earráid',
 	cliHeading: 'Líne na n-orduithe',
-	cliIntroHtml: `Suiteálann ${tt('cargo install ucum-cli')} an uirlis ${tt('ucum')}, leis na fo-orduithe ${commands('agus')}.`,
+	cliIntroHtml: `Suiteálann ${tt('cargo install ucum-cli')} an uirlis ${tt('ucum')}, leis na fo-orduithe ${commands('agus', 'sonraí bréige ón crate <code>ucum-fake</code>')}.`,
 	cliLabel: 'Samplaí líne na n-orduithe',
 	compareHeading: 'Crates UCUM eile',
 	compareLabel: 'Comparáid idir crates UCUM',
@@ -4560,7 +4560,7 @@ const GU: Partial<Strings> = {
 	cardTableHtml: `Crate સત્તાવાર ${ESSENCE} (UCUM {version}, સુધારો {date}) ને બાઇટ-બાય-બાઇટ સમાવે છે અને રનટાઇમ પર કોઈપણ અન્ય સુધારો લોડ કરી શકે છે.`,
 	cardConformanceHeading: 'અનુરૂપતા-પરીક્ષિત',
 	cardConformanceHtml:
-		'UCUM ફંક્શનલ ટેસ્ટ સ્યુટના દરેક કેસને પાસ કરે છે: 558 માન્યતા કેસ, ઉપરાંત ડિસ્પ્લે નામો, રૂપાંતરણો, ગુણાકાર અને ભાગાકાર. એકમાત્ર અપવાદ રૂપાંતરણ કેસ 3-124 છે, જે <code>[mu_0]</code> ના જૂના મૂલ્યની અપેક્ષા રાખે છે.',
+		'UCUM ફંક્શનલ ટેસ્ટ સ્યુટના દરેક કેસને પાસ કરે છે: 570 માન્યતા કેસ, ઉપરાંત ડિસ્પ્લે નામો, રૂપાંતરણો, ગુણાકાર અને ભાગાકાર. એકમાત્ર અપવાદ રૂપાંતરણ કેસ 3-124 છે, જે <code>[mu_0]</code> ના જૂના મૂલ્યની અપેક્ષા રાખે છે.',
 	cardSpecialHeading: 'વિશિષ્ટ એકમો',
 	cardSpecialHtml: `બિન-પ્રમાણસર માપદંડો પરના એકમો તેમના કાર્યો દ્વારા રૂપાંતરિત થાય છે: ${specialList()}, અન્ય બેલ્સ અને વધુ. ખોટો ઉપયોગ, જેમ કે ${tt('Cel/s')}, ટાઇપ કરેલી ભૂલ છે.`,
 	cardArbitraryHeading: 'મનસ્વી એકમો',
@@ -4589,7 +4589,7 @@ const GU: Partial<Strings> = {
 	errorsLabel: 'અમાન્ય અભિવ્યક્તિઓના ઉદાહરણો',
 	colError: 'ભૂલ',
 	cliHeading: 'કમાન્ડ લાઇન',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} એ ${tt('ucum')} ને ${commands('અને')} ઉપ-આદેશો સાથે સ્થાપિત કરે છે.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} એ ${tt('ucum')} ને ${commands('અને', '<code>ucum-fake</code> crate માંથી નકલી ડેટા')} ઉપ-આદેશો સાથે સ્થાપિત કરે છે.`,
 	cliLabel: 'કમાન્ડ લાઇન ઉદાહરણો',
 	compareHeading: 'અન્ય UCUM crates',
 	compareLabel: 'UCUM crates ની સરખામણી',
@@ -4690,7 +4690,7 @@ const HA: Partial<Strings> = {
 	cardTableHtml: `Crate ɗin yana ƙunshe da ${ESSENCE} na hukuma (UCUM {version}, gyara {date}) byte bayan byte, kuma yana iya ɗora kowace sabuwar siga a lokacin aiki.`,
 	cardConformanceHeading: 'An gwada dacewa da ƙa’ida',
 	cardConformanceHtml:
-		'Yana cin nasarar dukkan gwaje-gwajen aiki na UCUM: gwaje-gwajen tantancewa 558, tare da sunayen nuni, juyarwa, ninkawa, da rabawa. Gwajin juyarwa 3-124 ne kaɗai bai yi nasara ba, domin yana tsammanin tsohuwar ƙimar <code>[mu_0]</code>.',
+		'Yana cin nasarar dukkan gwaje-gwajen aiki na UCUM: gwaje-gwajen tantancewa 570, tare da sunayen nuni, juyarwa, ninkawa, da rabawa. Gwajin juyarwa 3-124 ne kaɗai bai yi nasara ba, domin yana tsammanin tsohuwar ƙimar <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Raka’o’i na musamman',
 	cardSpecialHtml: `Raka’o’i kan ma’aunai marasa rabo suna juyawa ta ayyukansu: ${specialList()}, da sauran bel da makamantansu. Amfani ba bisa ƙa’ida ba, kamar ${tt('Cel/s')}, kuskure ne mai nau’i.`,
 	cardArbitraryHeading: 'Raka’o’i na bazuwa',
@@ -4719,7 +4719,7 @@ const HA: Partial<Strings> = {
 	errorsLabel: 'Misalan furuci marasa inganci',
 	colError: 'Kuskure',
 	cliHeading: 'Layin umarni',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} yana sanya ${tt('ucum')}, tare da ƙananan umarni ${commands('da')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} yana sanya ${tt('ucum')}, tare da ƙananan umarni ${commands('da', 'bayanan ƙarya daga crate ɗin <code>ucum-fake</code>')}.`,
 	cliLabel: 'Misalan layin umarni',
 	compareHeading: 'Sauran crates na UCUM',
 	compareLabel: 'Kwatanta crates na UCUM',
@@ -4820,7 +4820,7 @@ const HR: Partial<Strings> = {
 	cardTableHtml: `Crate ugrađuje službeni ${ESSENCE} (UCUM {version}, revizija {date}) bajt po bajt i može učitati bilo koju drugu reviziju u vremenu izvođenja.`,
 	cardConformanceHeading: 'Ispitana sukladnost',
 	cardConformanceHtml:
-		'Prolazi svaki slučaj funkcijskog skupa testova UCUM: 558 slučajeva provjere valjanosti, plus nazivi za prikaz, pretvorbe, množenje i dijeljenje. Jedina iznimka, slučaj pretvorbe 3-124, očekuje zastarjelu vrijednost <code>[mu_0]</code>.',
+		'Prolazi svaki slučaj funkcijskog skupa testova UCUM: 570 slučajeva provjere valjanosti, plus nazivi za prikaz, pretvorbe, množenje i dijeljenje. Jedina iznimka, slučaj pretvorbe 3-124, očekuje zastarjelu vrijednost <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Posebne jedinice',
 	cardSpecialHtml: `Jedinice na neproporcionalnim ljestvicama pretvaraju se putem svojih funkcija: ${specialList()}, ostali beli i više. Pogrešna uporaba, poput ${tt('Cel/s')}, tipizirana je pogreška.`,
 	cardArbitraryHeading: 'Proizvoljne jedinice',
@@ -4849,7 +4849,7 @@ const HR: Partial<Strings> = {
 	errorsLabel: 'Primjeri nevaljanih izraza',
 	colError: 'Pogreška',
 	cliHeading: 'Naredbeni redak',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} instalira ${tt('ucum')}, s podnaredbama ${commands('i')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} instalira ${tt('ucum')}, s podnaredbama ${commands('i', 'lažni podaci iz cratea <code>ucum-fake</code>')}.`,
 	cliLabel: 'Primjeri naredbenog retka',
 	compareHeading: 'Drugi UCUM crateovi',
 	compareLabel: 'Usporedba UCUM crateova',
@@ -4950,7 +4950,7 @@ const HU: Partial<Strings> = {
 	cardTableHtml: `A crate bájtról bájtra beágyazza a hivatalos ${ESSENCE} fájlt (UCUM {version}, {date} revízió), és futásidőben bármilyen más revíziót képes betölteni.`,
 	cardConformanceHeading: 'Szabványosság tesztelve',
 	cardConformanceHtml:
-		'A UCUM funkcionális tesztkészlet minden esetét teljesíti: 558 ellenőrzési esetet, valamint a megjelenítési neveket, átváltásokat, szorzást és osztást. Az egyetlen kivétel a 3-124 átváltási eset, amely a <code>[mu_0]</code> elavult értékét várja.',
+		'A UCUM funkcionális tesztkészlet minden esetét teljesíti: 570 ellenőrzési esetet, valamint a megjelenítési neveket, átváltásokat, szorzást és osztást. Az egyetlen kivétel a 3-124 átváltási eset, amely a <code>[mu_0]</code> elavult értékét várja.',
 	cardSpecialHeading: 'Speciális egységek',
 	cardSpecialHtml: `A nem arányossági skálájú egységek saját függvényeiken át váltódnak át: ${specialList()}, a többi bel és továbbiak. A helytelen használat, például a ${tt('Cel/s')}, típusos hiba.`,
 	cardArbitraryHeading: 'Tetszőleges egységek',
@@ -4979,7 +4979,7 @@ const HU: Partial<Strings> = {
 	errorsLabel: 'Példa érvénytelen kifejezések',
 	colError: 'Hiba',
 	cliHeading: 'Parancssor',
-	cliIntroHtml: `A ${tt('cargo install ucum-cli')} telepíti a ${tt('ucum')} eszközt, a ${commands('és')} alparancsokkal.`,
+	cliIntroHtml: `A ${tt('cargo install ucum-cli')} telepíti a ${tt('ucum')} eszközt, a ${commands('és', 'hamis adatok a <code>ucum-fake</code> crate-ből')} alparancsokkal.`,
 	cliLabel: 'Parancssori példák',
 	compareHeading: 'Más UCUM crate-ek',
 	compareLabel: 'UCUM crate-ek összehasonlítása',
@@ -5080,7 +5080,7 @@ const JV: Partial<Strings> = {
 	cardTableHtml: `Crate iki nanem berkas resmi ${ESSENCE} (UCUM {version}, révisi {date}) bita demi bita, lan bisa ngemot révisi liyané nalika runtime.`,
 	cardConformanceHeading: 'Kaujèn miturut standar',
 	cardConformanceHtml:
-		'Lulus kabèh kasus ing suite uji fungsional UCUM: 558 kasus validasi, ditambah jeneng tampilan, konversi, ping-pingan, lan paran-paran. Siji-sijiné pangecualian, kasus konversi 3-124, ngarepaké nilai <code>[mu_0]</code> sing wis lawas.',
+		'Lulus kabèh kasus ing suite uji fungsional UCUM: 570 kasus validasi, ditambah jeneng tampilan, konversi, ping-pingan, lan paran-paran. Siji-sijiné pangecualian, kasus konversi 3-124, ngarepaké nilai <code>[mu_0]</code> sing wis lawas.',
 	cardSpecialHeading: 'Ékan mirunggan',
 	cardSpecialHtml: `Ékan ing skala dudu rasio dikonversi lumantar fungsiné: ${specialList()}, lan bel liyané, lsp. Panganggo sing klèru, kaya ${tt('Cel/s')}, dadi kasalahan mawa jinis.`,
 	cardArbitraryHeading: 'Ékan arbiter',
@@ -5109,7 +5109,7 @@ const JV: Partial<Strings> = {
 	errorsLabel: 'Conto èksprèsi sing ora sah',
 	colError: 'Kasalahan',
 	cliHeading: 'Baris préntah',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} nginstal ${tt('ucum')}, nganggo subpréntah ${commands('lan')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} nginstal ${tt('ucum')}, nganggo subpréntah ${commands('lan', 'data palsu saka crate <code>ucum-fake</code>')}.`,
 	cliLabel: 'Conto baris préntah',
 	compareHeading: 'Crate UCUM liyané',
 	compareLabel: 'Perbandingan crate UCUM',
@@ -5210,7 +5210,7 @@ const LT: Partial<Strings> = {
 	cardTableHtml: `Crate įterpia oficialų ${ESSENCE} failą (UCUM {version}, {date} peržiūra) baitas po baito ir vykdymo metu gali įkelti bet kurią kitą peržiūrą.`,
 	cardConformanceHeading: 'Patikrinta atitiktis',
 	cardConformanceHtml:
-		'Išlaiko kiekvieną UCUM funkcinių testų rinkinio atvejį: 558 tikrinimo atvejus, taip pat rodomuosius pavadinimus, konvertavimą, daugybą ir dalybą. Vienintelė išimtis – konvertavimo atvejis 3-124, kuriame tikimasi pasenusios <code>[mu_0]</code> vertės.',
+		'Išlaiko kiekvieną UCUM funkcinių testų rinkinio atvejį: 570 tikrinimo atvejų, taip pat rodomuosius pavadinimus, konvertavimą, daugybą ir dalybą. Vienintelė išimtis – konvertavimo atvejis 3-124, kuriame tikimasi pasenusios <code>[mu_0]</code> vertės.',
 	cardSpecialHeading: 'Specialieji vienetai',
 	cardSpecialHtml: `Vienetai nesantykinėse skalėse konvertuojami per savo funkcijas: ${specialList()}, kiti belai ir kita. Netinkamas naudojimas, pavyzdžiui ${tt('Cel/s')}, yra tipizuota klaida.`,
 	cardArbitraryHeading: 'Laisvieji vienetai',
@@ -5239,7 +5239,7 @@ const LT: Partial<Strings> = {
 	errorsLabel: 'Neteisingų išraiškų pavyzdžiai',
 	colError: 'Klaida',
 	cliHeading: 'Komandinė eilutė',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} įdiegia ${tt('ucum')} su pakomandėmis ${commands('ir')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} įdiegia ${tt('ucum')} su pakomandėmis ${commands('ir', 'netikri duomenys iš crate <code>ucum-fake</code>')}.`,
 	cliLabel: 'Komandinės eilutės pavyzdžiai',
 	compareHeading: 'Kiti UCUM crates',
 	compareLabel: 'UCUM crates palyginimas',
@@ -5340,7 +5340,7 @@ const LV: Partial<Strings> = {
 	cardTableHtml: `Crate baitu pa baitam ietver oficiālo ${ESSENCE} (UCUM {version}, {date} revīzija) un izpildlaikā var ielādēt jebkuru citu revīziju.`,
 	cardConformanceHeading: 'Atbilstības pārbaude',
 	cardConformanceHtml:
-		'Iztur katru UCUM funkcionālo testu kopas gadījumu: 558 validācijas gadījumus, kā arī attēlošanas nosaukumus, konversijas, reizināšanu un dalīšanu. Vienīgais izņēmums, konversijas gadījums 3-124, sagaida novecojušu <code>[mu_0]</code> vērtību.',
+		'Iztur katru UCUM funkcionālo testu kopas gadījumu: 570 validācijas gadījumus, kā arī attēlošanas nosaukumus, konversijas, reizināšanu un dalīšanu. Vienīgais izņēmums, konversijas gadījums 3-124, sagaida novecojušu <code>[mu_0]</code> vērtību.',
 	cardSpecialHeading: 'Speciālās vienības',
 	cardSpecialHtml: `Vienības neproporcionālās skalās tiek pārveidotas ar to funkcijām: ${specialList()}, pārējie beli un citas. Nepareiza lietošana, piemēram, ${tt('Cel/s')}, ir tipizēta kļūda.`,
 	cardArbitraryHeading: 'Patvaļīgās vienības',
@@ -5369,7 +5369,7 @@ const LV: Partial<Strings> = {
 	errorsLabel: 'Nederīgu izteiksmju piemēri',
 	colError: 'Kļūda',
 	cliHeading: 'Komandrinda',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} instalē ${tt('ucum')} ar apakškomandām ${commands('un')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} instalē ${tt('ucum')} ar apakškomandām ${commands('un', 'viltus dati no crate <code>ucum-fake</code>')}.`,
 	cliLabel: 'Komandrindas piemēri',
 	compareHeading: 'Citi UCUM crate',
 	compareLabel: 'UCUM crate salīdzinājums',
@@ -5470,7 +5470,7 @@ const MR: Partial<Strings> = {
 	cardTableHtml: `हे क्रेट अधिकृत ${ESSENCE} (UCUM {version}, सुधारणा {date}) बाइट-दर-बाइट समाविष्ट करते आणि रनटाइमवर कोणतीही इतर सुधारणा लोड करू शकते.`,
 	cardConformanceHeading: 'नियमानुकूलता तपासलेली',
 	cardConformanceHtml:
-		'UCUM कार्यात्मक चाचणी संचातील प्रत्येक केस उत्तीर्ण होते: 558 वैधता चाचण्या, तसेच प्रदर्शन नावे, रूपांतरणे, गुणाकार आणि भागाकार. एकमेव अपवाद म्हणजे रूपांतरण केस 3-124, जी <code>[mu_0]</code> च्या जुन्या मूल्याची अपेक्षा करते.',
+		'UCUM कार्यात्मक चाचणी संचातील प्रत्येक केस उत्तीर्ण होते: 570 वैधता चाचण्या, तसेच प्रदर्शन नावे, रूपांतरणे, गुणाकार आणि भागाकार. एकमेव अपवाद म्हणजे रूपांतरण केस 3-124, जी <code>[mu_0]</code> च्या जुन्या मूल्याची अपेक्षा करते.',
 	cardSpecialHeading: 'विशेष एकके',
 	cardSpecialHtml: `प्रमाणबाह्य मापनांवरील एकके त्यांच्या फंक्शन्सद्वारे रूपांतरित होतात: ${specialList()}, इतर बेल्स आणि बरेच काही. ${tt('Cel/s')} सारखा चुकीचा वापर ही टाइप केलेली त्रुटी आहे.`,
 	cardArbitraryHeading: 'स्वैर एकके',
@@ -5499,7 +5499,7 @@ const MR: Partial<Strings> = {
 	errorsLabel: 'अवैध अभिव्यक्तींची उदाहरणे',
 	colError: 'त्रुटी',
 	cliHeading: 'कमांड लाइन',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} हे ${tt('ucum')} स्थापित करते, ज्यामध्ये ${commands('आणि')} उप-आदेश आहेत.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} हे ${tt('ucum')} स्थापित करते, ज्यामध्ये ${commands('आणि', '<code>ucum-fake</code> क्रेटमधील बनावट डेटा')} उप-आदेश आहेत.`,
 	cliLabel: 'कमांड लाइन उदाहरणे',
 	compareHeading: 'इतर UCUM क्रेट्स',
 	compareLabel: 'UCUM क्रेट्सची तुलना',
@@ -5600,7 +5600,7 @@ const MT: Partial<Strings> = {
 	cardTableHtml: `Il-crate jinkorpora l-${ESSENCE} uffiċjali (UCUM {version}, reviżjoni {date}) byte b’byte, u jista’ jgħabbi kwalunkwe reviżjoni oħra waqt l-eżekuzzjoni.`,
 	cardConformanceHeading: 'Ittestjat għall-konformità',
 	cardConformanceHtml:
-		'Jgħaddi minn kull każ fis-suite ta’ testijiet funzjonali tal-UCUM: 558 każ ta’ validazzjoni, flimkien ma’ ismijiet tal-wiri, konverżjonijiet, multiplikazzjoni u diviżjoni. L-unika eċċezzjoni, il-każ ta\' konverżjoni 3-124, jistenna valur antikwat ta\' <code>[mu_0]</code>.',
+		'Jgħaddi minn kull każ fis-suite ta’ testijiet funzjonali tal-UCUM: 570 każ ta’ validazzjoni, flimkien ma’ ismijiet tal-wiri, konverżjonijiet, multiplikazzjoni u diviżjoni. L-unika eċċezzjoni, il-każ ta\' konverżjoni 3-124, jistenna valur antikwat ta\' <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unitajiet speċjali',
 	cardSpecialHtml: `Unitajiet fuq skali mhux proporzjonali jiġu kkonvertiti permezz tal-funzjonijiet tagħhom: ${specialList()}, il-bels l-oħra, u aktar. Użu ħażin, bħal ${tt('Cel/s')}, huwa żball b’tip.`,
 	cardArbitraryHeading: 'Unitajiet arbitrarji',
@@ -5629,7 +5629,7 @@ const MT: Partial<Strings> = {
 	errorsLabel: 'Eżempji ta’ espressjonijiet invalidi',
 	colError: 'Żball',
 	cliHeading: 'Linja tal-kmand',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} jinstalla ${tt('ucum')}, bis-subkmandi ${commands('u')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} jinstalla ${tt('ucum')}, bis-subkmandi ${commands('u', 'data falza mill-crate <code>ucum-fake</code>')}.`,
 	cliLabel: 'Eżempji tal-linja tal-kmand',
 	compareHeading: 'Crates oħra tal-UCUM',
 	compareLabel: 'Tqabbil ta’ crates tal-UCUM',
@@ -5730,7 +5730,7 @@ const PA: Partial<Strings> = {
 	cardTableHtml: `ਕਰੇਟ ਅਧਿਕਾਰਤ ${ESSENCE} (UCUM {version}, ਸੁਧਾਈ {date}) ਨੂੰ ਬਾਈਟ-ਦਰ-ਬਾਈਟ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ ਅਤੇ ਰਨਟਾਈਮ ‘ਤੇ ਕੋਈ ਵੀ ਹੋਰ ਸੁਧਾਈ ਲੋਡ ਕਰ ਸਕਦਾ ਹੈ।`,
 	cardConformanceHeading: 'ਅਨੁਕੂਲਤਾ-ਪ੍ਰਮਾਣਿਤ',
 	cardConformanceHtml:
-		'UCUM ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦੇ ਹਰ ਕੇਸ ਨੂੰ ਪਾਸ ਕਰਦਾ ਹੈ: 558 ਪ੍ਰਮਾਣੀਕਰਣ ਕੇਸ, ਨਾਲ ਹੀ ਡਿਸਪਲੇ ਨਾਮ, ਰੂਪਾਂਤਰਣ, ਗੁਣਾ ਅਤੇ ਭਾਗ। ਇਕੋ-ਇਕ ਅਪਵਾਦ ਰੂਪਾਂਤਰਣ ਕੇਸ 3-124 ਹੈ, ਜੋ <code>[mu_0]</code> ਦੇ ਪੁਰਾਣੇ ਮੁੱਲ ਦੀ ਉਮੀਦ ਕਰਦਾ ਹੈ।',
+		'UCUM ਫੰਕਸ਼ਨਲ ਟੈਸਟ ਸੂਟ ਦੇ ਹਰ ਕੇਸ ਨੂੰ ਪਾਸ ਕਰਦਾ ਹੈ: 570 ਪ੍ਰਮਾਣੀਕਰਣ ਕੇਸ, ਨਾਲ ਹੀ ਡਿਸਪਲੇ ਨਾਮ, ਰੂਪਾਂਤਰਣ, ਗੁਣਾ ਅਤੇ ਭਾਗ। ਇਕੋ-ਇਕ ਅਪਵਾਦ ਰੂਪਾਂਤਰਣ ਕੇਸ 3-124 ਹੈ, ਜੋ <code>[mu_0]</code> ਦੇ ਪੁਰਾਣੇ ਮੁੱਲ ਦੀ ਉਮੀਦ ਕਰਦਾ ਹੈ।',
 	cardSpecialHeading: 'ਵਿਸ਼ੇਸ਼ ਇਕਾਈਆਂ',
 	cardSpecialHtml: `ਗੈਰ-ਅਨੁਪਾਤਕ ਪੈਮਾਨਿਆਂ ਵਾਲੀਆਂ ਇਕਾਈਆਂ ਆਪਣੇ ਫੰਕਸ਼ਨਾਂ ਰਾਹੀਂ ਬਦਲਦੀਆਂ ਹਨ: ${specialList()}, ਹੋਰ ਬੈਲ ਅਤੇ ਹੋਰ ਵੀ। ${tt('Cel/s')} ਵਰਗੀ ਗਲਤ ਵਰਤੋਂ ਇੱਕ ਟਾਈਪ ਕੀਤੀ ਗਲਤੀ ਹੈ।`,
 	cardArbitraryHeading: 'ਮਨਮਰਜ਼ੀ ਇਕਾਈਆਂ',
@@ -5759,7 +5759,7 @@ const PA: Partial<Strings> = {
 	errorsLabel: 'ਅਵੈਧ ਸਮੀਕਰਨਾਂ ਦੀਆਂ ਉਦਾਹਰਨਾਂ',
 	colError: 'ਗਲਤੀ',
 	cliHeading: 'ਕਮਾਂਡ ਲਾਈਨ',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} ਟੂਲ ${tt('ucum')} ਨੂੰ ${commands('ਅਤੇ')} ਉਪ-ਕਮਾਂਡਾਂ ਸਮੇਤ ਇੰਸਟਾਲ ਕਰਦਾ ਹੈ।`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} ਟੂਲ ${tt('ucum')} ਨੂੰ ${commands('ਅਤੇ', '<code>ucum-fake</code> ਕਰੇਟ ਤੋਂ ਨਕਲੀ ਡੇਟਾ')} ਉਪ-ਕਮਾਂਡਾਂ ਸਮੇਤ ਇੰਸਟਾਲ ਕਰਦਾ ਹੈ।`,
 	cliLabel: 'ਕਮਾਂਡ ਲਾਈਨ ਉਦਾਹਰਨਾਂ',
 	compareHeading: 'ਹੋਰ UCUM ਕਰੇਟ',
 	compareLabel: 'UCUM ਕਰੇਟਾਂ ਦੀ ਤੁਲਨਾ',
@@ -5860,7 +5860,7 @@ const PL: Partial<Strings> = {
 	cardTableHtml: `Crate osadza oficjalny plik ${ESSENCE} (UCUM {version}, rewizja {date}) bajt po bajcie i potrafi wczytać dowolną inną rewizję w czasie działania.`,
 	cardConformanceHeading: 'Przetestowana zgodność',
 	cardConformanceHtml:
-		'Zalicza każdy przypadek funkcjonalnego zestawu testów UCUM: 558 przypadków walidacji, plus nazwy wyświetlane, konwersje, mnożenie i dzielenie. Jedyny wyjątek, przypadek konwersji 3-124, oczekuje nieaktualnej wartości <code>[mu_0]</code>.',
+		'Zalicza każdy przypadek funkcjonalnego zestawu testów UCUM: 570 przypadków walidacji, plus nazwy wyświetlane, konwersje, mnożenie i dzielenie. Jedyny wyjątek, przypadek konwersji 3-124, oczekuje nieaktualnej wartości <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Jednostki specjalne',
 	cardSpecialHtml: `Jednostki o skalach nieproporcjonalnych przeliczają się przez swoje funkcje: ${specialList()}, pozostałe bele i inne. Błędne użycie, np. ${tt('Cel/s')}, daje typowany błąd.`,
 	cardArbitraryHeading: 'Jednostki arbitralne',
@@ -5889,7 +5889,7 @@ const PL: Partial<Strings> = {
 	errorsLabel: 'Przykładowe nieprawidłowe wyrażenia',
 	colError: 'Błąd',
 	cliHeading: 'Wiersz poleceń',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} instaluje ${tt('ucum')} z podpoleceniami ${commands('oraz')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} instaluje ${tt('ucum')} z podpoleceniami ${commands('oraz', 'fikcyjne dane z crate’a <code>ucum-fake</code>')}.`,
 	cliLabel: 'Przykłady z wiersza poleceń',
 	compareHeading: 'Inne crate’y UCUM',
 	compareLabel: 'Porównanie crate’ów UCUM',
@@ -5990,7 +5990,7 @@ const RO: Partial<Strings> = {
 	cardTableHtml: `Crate-ul încorporează fișierul oficial ${ESSENCE} (UCUM {version}, revizia {date}) octet cu octet și poate încărca orice altă revizie la rulare.`,
 	cardConformanceHeading: 'Testat pentru conformitate',
 	cardConformanceHtml:
-		'Trece fiecare caz din suita de teste funcționale UCUM: 558 de cazuri de validare, plus nume de afișare, conversii, înmulțire și împărțire. Singura excepție, cazul de conversie 3-124, așteaptă o valoare depășită a lui <code>[mu_0]</code>.',
+		'Trece fiecare caz din suita de teste funcționale UCUM: 570 de cazuri de validare, plus nume de afișare, conversii, înmulțire și împărțire. Singura excepție, cazul de conversie 3-124, așteaptă o valoare depășită a lui <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Unități speciale',
 	cardSpecialHtml: `Unitățile pe scări neproporționale se convertesc prin funcțiile lor: ${specialList()}, ceilalți beli și altele. Folosirea greșită, precum ${tt('Cel/s')}, este o eroare tipizată.`,
 	cardArbitraryHeading: 'Unități arbitrare',
@@ -6019,7 +6019,7 @@ const RO: Partial<Strings> = {
 	errorsLabel: 'Exemple de expresii invalide',
 	colError: 'Eroare',
 	cliHeading: 'Linie de comandă',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} instalează ${tt('ucum')}, cu subcomenzile ${commands('și')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} instalează ${tt('ucum')}, cu subcomenzile ${commands('și', 'date fictive din crate-ul <code>ucum-fake</code>')}.`,
 	cliLabel: 'Exemple din linia de comandă',
 	compareHeading: 'Alte crate-uri UCUM',
 	compareLabel: 'Comparație între crate-urile UCUM',
@@ -6120,7 +6120,7 @@ const SK: Partial<Strings> = {
 	cardTableHtml: `Crate obsahuje oficiálny súbor ${ESSENCE} (UCUM {version}, revízia {date}) bajt po bajte a za behu dokáže načítať akúkoľvek inú revíziu.`,
 	cardConformanceHeading: 'Overená zhoda',
 	cardConformanceHtml:
-		'Prechádza každým prípadom funkčnej testovacej sady UCUM: 558 overovacích prípadov, plus zobrazované názvy, prevody, násobenie a delenie. Jediná výnimka, prípad prevodu 3-124, očakáva zastaranú hodnotu <code>[mu_0]</code>.',
+		'Prechádza každým prípadom funkčnej testovacej sady UCUM: 570 overovacích prípadov, plus zobrazované názvy, prevody, násobenie a delenie. Jediná výnimka, prípad prevodu 3-124, očakáva zastaranú hodnotu <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Špeciálne jednotky',
 	cardSpecialHtml: `Jednotky na nepomerových škálach sa prevádzajú prostredníctvom svojich funkcií: ${specialList()}, ďalšie bely a ďalšie. Nesprávne použitie, napríklad ${tt('Cel/s')}, je typovaná chyba.`,
 	cardArbitraryHeading: 'Ľubovoľné jednotky',
@@ -6149,7 +6149,7 @@ const SK: Partial<Strings> = {
 	errorsLabel: 'Ukážkové neplatné výrazy',
 	colError: 'Chyba',
 	cliHeading: 'Príkazový riadok',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} nainštaluje ${tt('ucum')} s podpríkazmi ${commands('a')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} nainštaluje ${tt('ucum')} s podpríkazmi ${commands('a', 'falošné údaje z crate <code>ucum-fake</code>')}.`,
 	cliLabel: 'Príklady príkazového riadka',
 	compareHeading: 'Ďalšie crate pre UCUM',
 	compareLabel: 'Porovnanie crate pre UCUM',
@@ -6250,7 +6250,7 @@ const SL: Partial<Strings> = {
 	cardTableHtml: `Crate vključuje uradno datoteko ${ESSENCE} (UCUM {version}, revizija {date}) bajt za bajtom in lahko v času izvajanja naloži katero koli drugo revizijo.`,
 	cardConformanceHeading: 'Preizkušena skladnost',
 	cardConformanceHtml:
-		'Prestane vsak primer iz funkcionalnega nabora testov UCUM: 558 primerov preverjanja ter prikazna imena, pretvorbe, množenje in deljenje. Edina izjema, primer pretvorbe 3-124, pričakuje zastarelo vrednost <code>[mu_0]</code>.',
+		'Prestane vsak primer iz funkcionalnega nabora testov UCUM: 570 primerov preverjanja ter prikazna imena, pretvorbe, množenje in deljenje. Edina izjema, primer pretvorbe 3-124, pričakuje zastarelo vrednost <code>[mu_0]</code>.',
 	cardSpecialHeading: 'Posebne enote',
 	cardSpecialHtml: `Enote na nerazmernostnih lestvicah se pretvarjajo prek svojih funkcij: ${specialList()}, drugi beli in več. Napačna raba, kot je ${tt('Cel/s')}, je tipizirana napaka.`,
 	cardArbitraryHeading: 'Poljubne enote',
@@ -6279,7 +6279,7 @@ const SL: Partial<Strings> = {
 	errorsLabel: 'Primeri neveljavnih izrazov',
 	colError: 'Napaka',
 	cliHeading: 'Ukazna vrstica',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} namesti ${tt('ucum')} s podukazi ${commands('in')}.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} namesti ${tt('ucum')} s podukazi ${commands('in', 'lažni podatki iz cratea <code>ucum-fake</code>')}.`,
 	cliLabel: 'Primeri ukazne vrstice',
 	compareHeading: 'Drugi cratei UCUM',
 	compareLabel: 'Primerjava crateov UCUM',
@@ -6380,7 +6380,7 @@ const TA: Partial<Strings> = {
 	cardTableHtml: `Crate அதிகாரப்பூர்வ ${ESSENCE} (UCUM {version}, திருத்தம் {date}) கோப்பை பைட்-பை-பைட்டாக உள்ளடக்கியுள்ளது, மேலும் இயக்க நேரத்தில் வேறு எந்தத் திருத்தத்தையும் ஏற்ற முடியும்.`,
 	cardConformanceHeading: 'இணக்கச் சோதனை செய்யப்பட்டது',
 	cardConformanceHtml:
-		'UCUM செயல்பாட்டுச் சோதனைத் தொகுப்பின் அனைத்து நிகழ்வுகளிலும் தேர்ச்சி பெறுகிறது: 558 சரிபார்ப்பு நிகழ்வுகள், மற்றும் காட்சிப் பெயர்கள், மாற்றங்கள், பெருக்கல் மற்றும் வகுத்தல். ஒரே விதிவிலக்கு மாற்ற நிகழ்வு 3-124; அது <code>[mu_0]</code>-இன் பழைய மதிப்பை எதிர்பார்க்கிறது.',
+		'UCUM செயல்பாட்டுச் சோதனைத் தொகுப்பின் அனைத்து நிகழ்வுகளிலும் தேர்ச்சி பெறுகிறது: 570 சரிபார்ப்பு நிகழ்வுகள், மற்றும் காட்சிப் பெயர்கள், மாற்றங்கள், பெருக்கல் மற்றும் வகுத்தல். ஒரே விதிவிலக்கு மாற்ற நிகழ்வு 3-124; அது <code>[mu_0]</code>-இன் பழைய மதிப்பை எதிர்பார்க்கிறது.',
 	cardSpecialHeading: 'சிறப்பு அலகுகள்',
 	cardSpecialHtml: `விகிதமற்ற அளவுகோல்களில் உள்ள அலகுகள் தங்களின் சார்புகள் வழியாக மாற்றப்படுகின்றன: ${specialList()}, பிற பெல்கள் மற்றும் பல. ${tt('Cel/s')} போன்ற தவறான பயன்பாடு வகைப்படுத்தப்பட்ட பிழையாகும்.`,
 	cardArbitraryHeading: 'தன்னிச்சையான அலகுகள்',
@@ -6409,7 +6409,7 @@ const TA: Partial<Strings> = {
 	errorsLabel: 'தவறான வெளிப்பாடுகளின் எடுத்துக்காட்டுகள்',
 	colError: 'பிழை',
 	cliHeading: 'கட்டளை வரி',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} என்பது ${tt('ucum')}-ஐ ${commands('மற்றும்')} துணைக் கட்டளைகளுடன் நிறுவுகிறது.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} என்பது ${tt('ucum')}-ஐ ${commands('மற்றும்', '<code>ucum-fake</code> crate-இலிருந்து போலித் தரவு')} துணைக் கட்டளைகளுடன் நிறுவுகிறது.`,
 	cliLabel: 'கட்டளை வரி எடுத்துக்காட்டுகள்',
 	compareHeading: 'பிற UCUM crates',
 	compareLabel: 'UCUM crates ஒப்பீடு',
@@ -6510,7 +6510,7 @@ const TE: Partial<Strings> = {
 	cardTableHtml: `క్రేట్ అధికారిక ${ESSENCE} (UCUM {version}, సవరణ {date}) ను బైట్ వారీగా పొందుపరుస్తుంది మరియు రన్‌టైమ్‌లో ఏ ఇతర సవరణనైనా లోడ్ చేయగలదు.`,
 	cardConformanceHeading: 'అనుగుణ్యత-పరీక్షితం',
 	cardConformanceHtml:
-		'UCUM ఫంక్షనల్ టెస్ట్ సూట్‌లోని ప్రతి కేస్‌ను పాస్ అవుతుంది: 558 ధృవీకరణ కేసులు, అలాగే ప్రదర్శన పేర్లు, మార్పిడులు, గుణకారం మరియు భాగహారం. ఏకైక మినహాయింపు మార్పిడి కేసు 3-124; అది <code>[mu_0]</code> యొక్క పాత విలువను ఆశిస్తుంది.',
+		'UCUM ఫంక్షనల్ టెస్ట్ సూట్‌లోని ప్రతి కేస్‌ను పాస్ అవుతుంది: 570 ధృవీకరణ కేసులు, అలాగే ప్రదర్శన పేర్లు, మార్పిడులు, గుణకారం మరియు భాగహారం. ఏకైక మినహాయింపు మార్పిడి కేసు 3-124; అది <code>[mu_0]</code> యొక్క పాత విలువను ఆశిస్తుంది.',
 	cardSpecialHeading: 'ప్రత్యేక ప్రమాణాలు',
 	cardSpecialHtml: `నిష్పత్తి-రహిత స్కేళ్లపై ఉన్న ప్రమాణాలు తమ ఫంక్షన్ల ద్వారా మారుతాయి: ${specialList()}, ఇతర బెల్‌లు మరియు మరిన్ని. ${tt('Cel/s')} వంటి తప్పు ఉపయోగం టైప్ చేసిన లోపం.`,
 	cardArbitraryHeading: 'ఏకపక్ష ప్రమాణాలు',
@@ -6539,7 +6539,7 @@ const TE: Partial<Strings> = {
 	errorsLabel: 'చెల్లని వ్యక్తీకరణల ఉదాహరణలు',
 	colError: 'లోపం',
 	cliHeading: 'కమాండ్ లైన్',
-	cliIntroHtml: `${tt('cargo install ucum-cli')} అనేది ${tt('ucum')} ను ${commands('మరియు')} ఉప-ఆదేశాలతో ఇన్‌స్టాల్ చేస్తుంది.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')} అనేది ${tt('ucum')} ను ${commands('మరియు', '<code>ucum-fake</code> క్రేట్ నుండి నకిలీ డేటా')} ఉప-ఆదేశాలతో ఇన్‌స్టాల్ చేస్తుంది.`,
 	cliLabel: 'కమాండ్ లైన్ ఉదాహరణలు',
 	compareHeading: 'ఇతర UCUM క్రేట్‌లు',
 	compareLabel: 'UCUM క్రేట్‌ల పోలిక',
@@ -6640,7 +6640,7 @@ const TR: Partial<Strings> = {
 	cardTableHtml: `Crate resmî ${ESSENCE} dosyasını (UCUM {version}, revizyon {date}) bayt bayt gömer ve çalışma zamanında başka herhangi bir revizyonu yükleyebilir.`,
 	cardConformanceHeading: 'Uyumluluk testli',
 	cardConformanceHtml:
-		'UCUM işlevsel test paketindeki her durumu geçer: 558 doğrulama durumu, ayrıca görüntüleme adları, dönüşümler, çarpma ve bölme. Tek istisna olan 3-124 numaralı dönüşüm durumu, <code>[mu_0]</code> sabitinin eski değerini bekler.',
+		'UCUM işlevsel test paketindeki her durumu geçer: 570 doğrulama durumu, ayrıca görüntüleme adları, dönüşümler, çarpma ve bölme. Tek istisna olan 3-124 numaralı dönüşüm durumu, <code>[mu_0]</code> sabitinin eski değerini bekler.',
 	cardSpecialHeading: 'Özel birimler',
 	cardSpecialHtml: `Oransal olmayan ölçeklerdeki birimler kendi fonksiyonlarıyla dönüştürülür: ${specialList()}, diğer bel birimleri ve fazlası. ${tt('Cel/s')} gibi hatalı kullanım türlendirilmiş bir hatadır.`,
 	cardArbitraryHeading: 'Keyfî birimler',
@@ -6669,7 +6669,7 @@ const TR: Partial<Strings> = {
 	errorsLabel: 'Geçersiz ifade örnekleri',
 	colError: 'Hata',
 	cliHeading: 'Komut satırı',
-	cliIntroHtml: `${tt('cargo install ucum-cli')}, ${commands('ve')} alt komutlarıyla ${tt('ucum')} aracını kurar.`,
+	cliIntroHtml: `${tt('cargo install ucum-cli')}, ${commands('ve', '<code>ucum-fake</code> crate’inden sahte veriler')} alt komutlarıyla ${tt('ucum')} aracını kurar.`,
 	cliLabel: 'Komut satırı örnekleri',
 	compareHeading: 'Diğer UCUM crate’leri',
 	compareLabel: 'UCUM crate karşılaştırması',

@@ -120,6 +120,68 @@ assert_contains "$list_full" "site-check" "full --list site-check"
 list_fallback="$(CARGO_NEXTEST=0 sh "$root/bin/ci-local" --smoke --list)"
 assert_contains "$list_fallback" "cargo test --all-features --lib" "CARGO_NEXTEST=0 fallback"
 
+# Changed-file mode must run the suites that read the changed files.
+listed() { printf '%s\n' "$2" | sh "$root/bin/ci-local" "$1" --changed - --list; }
+for path in .github/workflows/choco.yml bin/make-choco Makefile; do
+    out="$(listed --fast "$path")"
+    assert_contains "$out" "repo-tests" "$path selects the repository suites"
+    assert_contains "$out" "script-tests" "$path selects the script suites"
+done
+for path in README.md spec/02-syntax.md locales/fr/index.md; do
+    assert_contains "$(listed --fast "$path")" "repo-tests" "$path selects the repository suites"
+done
+for path in ucum-core/src/lib.rs ucum-core/data/ucum-essence.xml; do
+    assert_contains "$(listed --full "$path")" "site-check" "$path selects the website parity check"
+done
+# The repository suites read website files too.
+for path in ucum-rust.github.io/src/lib/i18n.ts ucum-rust.github.io/.github/workflows/deploy.yml; do
+    assert_contains "$(listed --fast "$path")" "repo-tests" "$path selects the repository suites"
+done
+# make check must use the pinned toolchain for every Cargo command.
+unpinned=$(make -n check | grep 'cargo ' | grep -v 'ci-rust-env' || true)
+assert_eq "$unpinned" "" "make check Cargo commands without the pinned toolchain"
+
+case "$(listed --smoke README.md)" in
+    *repo-tests*) fail "smoke mode must not run Cargo for docs" ;;
+esac
+
+# The MSRV script must compile with each toolchain it names, even when another
+# rustc comes first on PATH.
+msrv_repo="$tmp/msrv-repo"
+mkdir -p "$msrv_repo/bin" "$msrv_repo/path"
+cp "$root/bin/make-ci-minimum-supported-rust-version" "$root/bin/ci-rust-env.sh" "$msrv_repo/bin/"
+cp "$root/Cargo.toml" "$root/rust-toolchain.toml" "$msrv_repo/"
+pinned=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+pinned_minor=$(echo "$pinned" | cut -d. -f2)
+for t in "${pinned%.*}" "1.$((pinned_minor - 1))" "1.$((pinned_minor - 2))"; do
+    mkdir -p "$msrv_repo/tc/$t"
+    printf '#!/bin/sh\necho "rustc %s.0 (fake)"\n' "$t" >"$msrv_repo/tc/$t/rustc"
+    printf '#!/bin/sh\necho "%s $(${RUSTC:-rustc} -V)" >>"$MSRV_LOG"\n' "$t" >"$msrv_repo/tc/$t/cargo"
+    printf '#!/bin/sh\n' >"$msrv_repo/tc/$t/rustdoc"
+    chmod +x "$msrv_repo/tc/$t/"*
+done
+printf '#!/bin/sh\necho "rustc 9.9.0 (first on PATH)"\n' >"$msrv_repo/path/rustc"
+cat >"$msrv_repo/path/rustup" <<'EOF'
+#!/bin/sh
+case "$1" in
+    which)
+        if [ "$2" = --toolchain ]; then echo "$TC/$3/$4"; else echo "$TC/$PINNED/$2"; fi ;;
+    run) t=$2; shift 3; exec "$TC/$t/cargo" "$@" ;;
+    *) exit 0 ;;
+esac
+EOF
+chmod +x "$msrv_repo/path/"*
+(
+    export TC="$msrv_repo/tc" PINNED="${pinned%.*}" MSRV_LOG="$msrv_repo/log"
+    export PATH="$msrv_repo/path:$PATH"
+    unset RUSTC
+    sh "$msrv_repo/bin/make-ci-minimum-supported-rust-version" >/dev/null
+)
+while read -r toolchain _ compiler _; do
+    assert_eq "${compiler%.*}" "$toolchain" "MSRV compiler for $toolchain"
+done <"$msrv_repo/log"
+assert_eq "$(wc -l <"$msrv_repo/log" | tr -d ' ')" 4 "MSRV runs check and test twice"
+
 # 3. Docs-only zero-Cargo skip + --base/worktree detection in isolated temp repo
 doc_repo="$tmp/doc-repo"
 fake_bin="$tmp/fake-bin"
@@ -204,11 +266,14 @@ echo "$2" >>"$SITE_LOG"
 EOF
     chmod +x "$fake_bin/pnpm"
     export SITE_LOG="$tmp/site.log"
+    cp "$fake_bin/cargo" "$tmp/failing-cargo"
+    printf '#!/bin/sh\nexit 0\n' >"$fake_bin/cargo"
     check_site() { printf 'ucum-rust.github.io/page\n' | bin/ci-local --full --changed -; }
-    assert_contains "$(check_site)" "1 passed, 0 failed, 1 skipped" "absent site dependencies"
+    assert_contains "$(check_site)" "2 passed, 0 failed, 1 skipped" "absent site dependencies"
     mkdir -p ucum-rust.github.io/node_modules
     if check_site >"$tmp/check.log" 2>&1; then fail "site failure ignored"; fi
     assert_eq "$(cat "$SITE_LOG")" "check" "build must not run after check fails"
+    cp "$tmp/failing-cargo" "$fake_bin/cargo"
 )
 
 # 4. Isolated temp-repo 4-mirror .githooks/pre-push stamp deduplication
@@ -358,6 +423,31 @@ done
         fail "rename out of src skipped the Rust failure"
     fi
     [ -s "$FAKE_CARGO_LOG" ] || fail "rename never ran Cargo"
+)
+
+# Unpushed commits stay selected when the tree is also dirty, and a checkout
+# below a directory named build still has its links checked.
+(
+    nested="$tmp/build/dirty-repo"
+    mkdir -p "$nested/bin" "$nested/src"
+    cp "$root/bin/ci-local" "$root/bin/ci-changes" "$root/bin/ci-rust-env.sh" "$nested/bin/"
+    cd "$nested"
+    git init -q -b main
+    git config user.name "Test"
+    git config user.email "test@example.com"
+    printf '# T\n' >README.md
+    git add .
+    git commit -qm init
+    git update-ref refs/remotes/origin/main HEAD
+    echo '// rust' >src/lib.rs
+    git add src/lib.rs
+    git commit -qm rust
+    echo dirty >>README.md
+    assert_contains "$(sh bin/ci-local --changed --list)" "rust-fmt" "unpushed commit in a dirty tree"
+    printf '[broken](missing.md)\n' >>README.md
+    if printf 'README.md\n' | CI_LOCAL_SKIP_SELF_TEST=1 sh bin/ci-local --changed - >/dev/null 2>&1; then
+        fail "links not checked under a directory named build"
+    fi
 )
 
 echo "test-ci-local: all assertions passed"

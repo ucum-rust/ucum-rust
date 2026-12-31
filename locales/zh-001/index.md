@@ -5,12 +5,14 @@
 **ucum-rust** 实现了[统一计量单位代码](https://ucum.org/)（Unified Code for Units of Measure，UCUM）。HL7 FHIR、LOINC 和实验室系统都使用这套代码系统来交换 `mg/dL`、`10*3/uL`、`mm[Hg]`、`Cel` 等单位。它可以解析和验证单位表达式，将其化简为规范形式，判断可通约性，并换算数值，包括非比例标度上的特殊单位和任意单位。
 
 - **完整。** 包含 UCUM 2.3 的全部 320 个单位原子和 24 个前缀，读取自嵌入在 crate 中、未经修改的官方 `ucum-essence.xml`。
-- **符合标准。** 通过 UCUM 功能测试套件的每一个用例：558 个验证用例，以及显示名称、换算、乘法和除法用例。唯一的例外是换算用例 3-124，它期望的是 `[mu_0]` 的过时数值。
-- **零依赖。** 没有运行时依赖（唯一的开发依赖是用于基准测试的 `criterion`），没有 `unsafe` 代码，任何输入都不会导致 panic（由 clippy 强制检查）。
+- **符合标准。** 通过 UCUM 功能测试套件的每一个用例：570 个验证用例，以及显示名称、换算、乘法和除法用例。唯一的例外是换算用例 3-124，它期望的是 `[mu_0]` 的过时数值。
+- **零依赖。** 没有运行时依赖（唯一的开发依赖是用于基准测试的 `criterion`），没有 `unsafe` 代码，任何输入都不会导致 panic（由 clippy 强制检查）。命令行工具和假数据生成器是独立的 crate，因此不会给你的构建增加任何东西。
 - **精确。** 十进制因子精确组合，因此 `1 [in_i]` 正好等于 `2.54 cm`，`1 [ft_i]` 正好等于 `12 [in_i]`。
 - **有用的错误信息。** 类型化的错误带有字节位置，例如 `missing '.' or '/' operator at position 3`。
 
 网站: <https://ucum-rust.github.io/zh-001/> · [译本](../../README.md#translations)
+
+`ucum` crate 就是库本身，带有可选功能 `fake` 和 `cli`；它封装了 `ucum-core`（核心逻辑）、`ucum-fake`（测试用假数据）和 `ucum-cli`（`ucum` 命令）。
 
 ## 安装
 
@@ -19,8 +21,9 @@ cargo add ucum            # 库
 cargo install ucum-cli         # ucum 命令行工具
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # 用于测试的随机、有效的 UCUM 假数据
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-另外还有：`ucum commensurable A B`、`ucum search TEXT`、`ucum table [--json]` 和 `ucum license`。成功时退出状态为 0，单位无效或换算失败时为 1，用法错误时为 2。
+另外还有：`ucum commensurable A B`、`ucum search TEXT`、`ucum table [--json]`、`ucum fake [KIND]`（来自 `ucum-fake` crate 的随机、有效的假数据）和 `ucum license`。成功时退出状态为 0，单位无效或换算失败时为 1，用法错误时为 2。
 
 ## UCUM 规则在这里的含义
 

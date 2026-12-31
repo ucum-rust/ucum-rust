@@ -193,7 +193,7 @@ PY
     # so static checks run without host Cargo or ~/.cargo/registry).
     for _triple in x86_64-unknown-linux-musl aarch64-unknown-linux-musl; do
         MAKE_CONTAINER_SBOM_LOCKFILE_ONLY=1 CARGO_NET_OFFLINE=true sh "$root/bin/make-container-sbom" "$_triple" | python3 -c '
-import json, sys
+import json, re, sys
 from xml.etree import ElementTree
 triple = sys.argv[1]
 sbom = json.load(sys.stdin)
@@ -204,6 +204,9 @@ for req in ("clap", "ucum-core", "ucum-fake", "rustc", "musl", "ucum-essence.xml
     assert req in names, f"missing {req} in SBOM components for {triple}"
 for forbidden in ("criterion", "windows-sys"):
     assert forbidden not in names, f"unexpected {forbidden} in SBOM components for {triple}"
+pinned, = re.findall(r"^MUSL_VERSION=\"(\d+\.\d+\.\d+)\"$", open("container/pins.env").read(), re.M)
+musl, = [c for c in sbom["components"] if c["name"] == "musl"]
+assert musl["version"] == pinned and musl["bom-ref"] == musl["purl"] == f"pkg:generic/musl@{pinned}", musl
 version = ElementTree.parse("ucum-core/data/ucum-essence.xml").getroot().attrib["version"]
 identifier = f"pkg:generic/ucum-org/ucum-essence@{version}"
 table, = [c for c in sbom["components"] if c["name"] == "ucum-essence.xml"]

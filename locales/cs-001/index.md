@@ -5,12 +5,14 @@ Parsujte, ověřujte, převádějte do kanonického tvaru a přepočítávejte m
 **ucum-rust** implementuje [Unified Code for Units of Measure](https://ucum.org/) (UCUM), kódový systém, který HL7 FHIR, LOINC a laboratorní systémy používají pro výměnu jednotek jako `mg/dL`, `10*3/uL`, `mm[Hg]` a `Cel`. Parsuje a ověřuje výrazy jednotek, převádí je do kanonického tvaru, testuje souměřitelnost a přepočítává hodnoty, včetně speciálních jednotek na nepoměrových škálách a libovolných jednotek.
 
 - **Úplná.** Všech 320 atomů jednotek a 24 předpon UCUM 2.3 načtených z oficiálního, neupraveného souboru `ucum-essence.xml` vloženého přímo v crate.
-- **Konformní.** Prochází každým případem funkční testovací sady UCUM: 558 ověřovacích případů, plus zobrazované názvy, převody, násobení a dělení. Jediná výjimka, případ převodu 3-124, očekává zastaralou hodnotu `[mu_0]`.
-- **Nula závislostí.** Žádné běhové závislosti (jedinou dev-závislostí je `criterion` pro benchmarky), žádný `unsafe` kód a žádné paniky na žádném vstupu (vynuceno nástrojem clippy).
+- **Konformní.** Prochází každým případem funkční testovací sady UCUM: 570 ověřovacích případů, plus zobrazované názvy, převody, násobení a dělení. Jediná výjimka, případ převodu 3-124, očekává zastaralou hodnotu `[mu_0]`.
+- **Nula závislostí.** Žádné běhové závislosti (jedinou dev-závislostí je `criterion` pro benchmarky), žádný `unsafe` kód a žádné paniky na žádném vstupu (vynuceno nástrojem clippy). Nástroj pro příkazový řádek a generátor falešných dat jsou samostatné crates, takže do vašeho sestavení nic nepřidávají.
 - **Přesná.** Desítkové koeficienty se kombinují přesně, takže `1 [in_i]` je přesně `2.54 cm` a `1 [ft_i]` je přesně `12 [in_i]`.
 - **Nápomocné chyby.** Typované chyby nesou bajtové pozice, například `missing '.' or '/' operator at position 3`.
 
 Web: <https://ucum-rust.github.io/cs-001/> · [Překlady](../../README.md#translations)
+
+Crate `ucum` je knihovna s volitelnými funkcemi `fake` a `cli`; zastřešuje `ucum-core` (logiku), `ucum-fake` (falešná data pro testy) a `ucum-cli` (příkaz `ucum`).
 
 ## Instalace
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Také: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` a `ucum license`. Návratový kód je 0 při úspěchu, 1 při neplatné jednotce nebo neúspěšném převodu a 2 při chybě použití.
+Také: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (náhodná, platná falešná data z crate `ucum-fake`) a `ucum license`. Návratový kód je 0 při úspěchu, 1 při neplatné jednotce nebo neúspěšném převodu a 2 při chybě použití.
 
 ## Co zde znamenají pravidla UCUM
 

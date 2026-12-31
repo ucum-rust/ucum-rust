@@ -24,16 +24,29 @@ case "$1" in
     --version) echo "cargo-dist $DIST_VERSION" ;;
     build)
         mkdir -p target/distrib
+        # As cargo-dist does, take archive digests from a local dist manifest.
+        checksums=$(python3 -c '
+import glob, json
+for path in glob.glob("target/distrib/*-dist-manifest.json"):
+    for name, artifact in json.load(open(path))["artifacts"].items():
+        print(name, artifact["checksums"]["sha256"])
+')
         url="https://github.com/ucum-rust/ucum-rust/releases/download/v$version"
         cat >target/distrib/ucum-cli-installer.sh <<SCRIPT
 APP_NAME="ucum-cli"
 APP_VERSION="$version"
 ARTIFACT_DOWNLOAD_URLS="$url"
 SCRIPT
+        printf '%s\n' "$checksums" | while read -r name digest; do
+            case "$name" in *.tar.gz)
+                echo "_checksum_value=\"$digest\"" >>target/distrib/ucum-cli-installer.sh ;;
+            esac
+        done
         cat >target/distrib/ucum-cli-installer.ps1 <<SCRIPT
 \$app_name = 'ucum-cli'
 \$app_version = '$version'
 \$ArtifactDownloadUrls = @("$url")
+  Invoke-DownloadFile -client \$wc -url \$url -path \$dir_path
 SCRIPT
         ;;
     manifest) cat fixture.json ;;
@@ -155,11 +168,33 @@ mv original "$zip"
 test ! -e target/distrib
 bin/make-cargo-dist . "$dir"
 test "$(cat "$dir/unrelated")" = keep
+# Each installer checks the digest of every archive it can download.
+for archive in "$dir"/ucum-cli-*.tar.gz; do
+    digest=$(cut -d' ' -f1 "$archive.sha256")
+    grep -Fq "_checksum_value=\"$digest\"" "$dir/ucum-cli-installer.sh"
+done
+for archive in "$dir"/ucum-cli-*.zip; do
+    digest=$(cut -d' ' -f1 "$archive.sha256")
+    grep -Fq "\"${archive##*/}\" = \"$digest\"" "$dir/ucum-cli-installer.ps1"
+done
+grep -Fq '[System.Security.Cryptography.SHA256]::Create()' "$dir/ucum-cli-installer.ps1"
 mkdir remote
 bin/publish-cargo-dist
 test "$(wc -l < uploads)" -eq 20
 bin/publish-cargo-dist
 test "$(wc -l < uploads)" -eq 20
+
+# A release with SHA256SUMS was built by the release workflow: replacing one of
+# its files would make that list wrong.
+touch remote/SHA256SUMS
+cp remote/ucum-cli-installer.sh saved-installer
+echo stale >remote/ucum-cli-installer.sh
+if bin/publish-cargo-dist 2>error; then exit 1; fi
+grep -Fq SHA256SUMS error
+test "$(wc -l < uploads)" -eq 20
+cp saved-installer remote/ucum-cli-installer.sh
+bin/publish-cargo-dist
+rm remote/SHA256SUMS
 
 sidecar=ucum-cli-x86_64-unknown-linux-musl.tar.gz.sha256
 echo stale >remote/ucum-cli-installer.sh
@@ -208,6 +243,16 @@ test "$(wc -l < uploads)" -eq 21
 
 mv "$dir" local
 bin/publish-cargo-dist --check
+# Releases up to 0.4.6 were published with installers that check no digests.
+cp remote/ucum-cli-installer.sh saved-installer
+grep -v '_checksum_value=' saved-installer >remote/ucum-cli-installer.sh
+case "$version" in
+    0.[0-3].* | 0.4.[0-6]) bin/publish-cargo-dist --check ;;
+    *) if bin/publish-cargo-dist --check; then exit 1; fi ;;
+esac
+# A new build never gets that exception.
+if python3 bin/check-cargo-dist.py remote "$version"; then exit 1; fi
+cp saved-installer remote/ucum-cli-installer.sh
 # A freshly hashed ZIP must still ship all the license texts.
 python3 - <<'PY'
 import hashlib

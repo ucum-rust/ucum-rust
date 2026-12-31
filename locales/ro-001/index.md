@@ -5,12 +5,14 @@ Analizați, validați, aduceți la forma canonică și convertiți unități de 
 **ucum-rust** implementează [Unified Code for Units of Measure](https://ucum.org/) (UCUM), sistemul de coduri pe care HL7 FHIR, LOINC și sistemele de laborator îl folosesc pentru schimbul de unități precum `mg/dL`, `10*3/uL`, `mm[Hg]` și `Cel`. Analizează și validează expresii de unități, le reduce la forma canonică, testează comensurabilitatea și convertește valori, inclusiv unități speciale pe scări neproporționale și unități arbitrare.
 
 - **Complet.** Toți cei 320 atomi de unități și cele 24 de prefixe din UCUM 2.3, citite din fișierul oficial nemodificat `ucum-essence.xml`, inclus în crate.
-- **Conform.** Trece fiecare caz din suita de teste funcționale UCUM: 558 de cazuri de validare, plus nume de afișare, conversii, înmulțire și împărțire. Singura excepție, cazul de conversie 3-124, așteaptă o valoare depășită a lui `[mu_0]`.
-- **Zero dependențe.** Fără dependențe la rulare (singura dependență de dezvoltare este `criterion` pentru benchmarkuri), fără cod `unsafe` și fără panică la nicio intrare (impus prin clippy).
+- **Conform.** Trece fiecare caz din suita de teste funcționale UCUM: 570 de cazuri de validare, plus nume de afișare, conversii, înmulțire și împărțire. Singura excepție, cazul de conversie 3-124, așteaptă o valoare depășită a lui `[mu_0]`.
+- **Zero dependențe.** Fără dependențe la rulare (singura dependență de dezvoltare este `criterion` pentru benchmarkuri), fără cod `unsafe` și fără panică la nicio intrare (impus prin clippy). Instrumentul din linia de comandă și generatorul de date fictive sunt crate-uri separate, așa că nu adaugă nimic la build-ul dumneavoastră.
 - **Precis.** Factorii zecimali sunt combinați exact, astfel încât `1 [in_i]` este exact `2.54 cm`, iar `1 [ft_i]` este exact `12 [in_i]`.
 - **Erori utile.** Erorile tipizate indică poziția în octeți, de exemplu `missing '.' or '/' operator at position 3`.
 
 Site web: <https://ucum-rust.github.io/ro-001/> · [Traduceri](../../README.md#translations)
+
+Crate-ul `ucum` este biblioteca, cu funcționalitățile opționale `fake` și `cli`; acesta reunește `ucum-core` (logica), `ucum-fake` (date fictive pentru teste) și `ucum-cli` (comanda `ucum`).
 
 ## Instalare
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-De asemenea: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` și `ucum license`. Codul de ieșire este 0 la succes, 1 pentru o unitate invalidă sau o conversie eșuată și 2 pentru o eroare de utilizare.
+De asemenea: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (date fictive aleatorii și valide din crate-ul `ucum-fake`) și `ucum license`. Codul de ieșire este 0 la succes, 1 pentru o unitate invalidă sau o conversie eșuată și 2 pentru o eroare de utilizare.
 
 ## Ce înseamnă aici regulile UCUM
 

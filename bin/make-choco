@@ -68,7 +68,8 @@ arm64_name=ucum-$version-aarch64-pc-windows-msvc
 x64_sum=$(read_release_sha256 "$dir/$x64_name.zip.sha256")
 arm64_sum=$(read_release_sha256 "$dir/$arm64_name.zip.sha256")
 
-rm -rf "$out"
+# A package packed from older files must not be published.
+rm -rf "$out" "target/choco/ucum.$version.nupkg"
 mkdir -p "$out/tools"
 
 cat <<EOF > "$out/ucum.nuspec"

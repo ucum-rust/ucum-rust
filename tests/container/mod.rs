@@ -220,3 +220,41 @@ fn container_configs_and_workflow_are_independent() {
     }
     assert!(uses_count > 0, "expected pinned actions in container.yml");
 }
+
+#[test]
+fn container_docs_state_only_what_is_true() {
+    let docs = read("docs/container.md");
+    assert!(
+        !docs.split("sha256:").skip(1).any(|rest| {
+            rest.len() >= 64 && rest.bytes().take(64).all(|b| b.is_ascii_hexdigit())
+        }),
+        "docs/container.md must refer to container/pins.env, not copy a digest that goes stale"
+    );
+    assert!(
+        !docs.contains("--include-builder") && docs.contains("builder image is not scanned"),
+        "docs/container.md must say the builder image is not scanned"
+    );
+    assert!(
+        docs.contains("gh attestation verify FILE --repo ucum-rust/ucum-rust"),
+        "docs/container.md must document the supported check for released files"
+    );
+
+    let pins = parse_pins(&read("container/pins.env"));
+    let musl = pins.get("MUSL_VERSION").expect("missing MUSL_VERSION");
+    assert_eq!(
+        musl.split('.')
+            .filter(|part| part.parse::<u32>().is_ok())
+            .count(),
+        3,
+        "MUSL_VERSION must be an exact release"
+    );
+    let cf = read("Containerfile");
+    assert!(
+        cf.contains(&format!("MUSL_VERSION={musl}")) && cf.contains("version.lo"),
+        "Containerfile must check MUSL_VERSION against the linked libc.a"
+    );
+    assert!(
+        docs.contains(&format!("musl {musl}")),
+        "docs/container.md must name the musl release"
+    );
+}

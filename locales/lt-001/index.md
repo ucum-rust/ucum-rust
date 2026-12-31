@@ -5,12 +5,14 @@ Analizuokite, tikrinkite, kanonizuokite ir konvertuokite matavimo vienetus Rust 
 **ucum-rust** įgyvendina [Unified Code for Units of Measure](https://ucum.org/) (UCUM) — kodų sistemą, kurią HL7 FHIR, LOINC ir laboratorinės sistemos naudoja keičiantis tokiais vienetais kaip `mg/dL`, `10*3/uL`, `mm[Hg]` ir `Cel`. Biblioteka analizuoja ir tikrina vienetų išraiškas, redukuoja jas į kanoninę formą, tikrina bendramatiškumą ir konvertuoja reikšmes, įskaitant specialiuosius vienetus nesantykinėse skalėse bei laisvuosius vienetus.
 
 - **Visapusiška.** Visi 320 UCUM 2.3 vienetų atomų ir 24 priešdėliai, nuskaityti iš oficialaus nepakeisto `ucum-essence.xml`, įterpto į crate.
-- **Atitinkanti standartą.** Išlaiko kiekvieną UCUM funkcinių testų rinkinio atvejį: 558 tikrinimo atvejus, taip pat rodomuosius pavadinimus, konvertavimą, daugybą ir dalybą. Vienintelė išimtis – konvertavimo atvejis 3-124, kuriame tikimasi pasenusios `[mu_0]` vertės.
-- **Be priklausomybių.** Jokių vykdymo laiko priklausomybių (vienintelė kūrimo priklausomybė yra `criterion` našumo testams), jokio `unsafe` kodo ir jokių panikų dėl bet kokios įvesties (užtikrinama clippy).
+- **Atitinkanti standartą.** Išlaiko kiekvieną UCUM funkcinių testų rinkinio atvejį: 570 tikrinimo atvejų, taip pat rodomuosius pavadinimus, konvertavimą, daugybą ir dalybą. Vienintelė išimtis – konvertavimo atvejis 3-124, kuriame tikimasi pasenusios `[mu_0]` vertės.
+- **Be priklausomybių.** Jokių vykdymo laiko priklausomybių (vienintelė kūrimo priklausomybė yra `criterion` našumo testams), jokio `unsafe` kodo ir jokių panikų dėl bet kokios įvesties (užtikrinama clippy). Komandinės eilutės įrankis ir netikrų duomenų generatorius yra atskiri crate paketai, todėl jie nieko neprideda prie jūsų kompiliavimo.
 - **Tiksli.** Dešimtainiai daugikliai derinami tiksliai, todėl `1 [in_i]` yra lygiai `2.54 cm`, o `1 [ft_i]` — lygiai `12 [in_i]`.
 - **Aiškios klaidos.** Tipizuotos klaidos nurodo baitų pozicijas, pavyzdžiui, `missing '.' or '/' operator at position 3`.
 
 Svetainė: <https://ucum-rust.github.io/lt-001/> · [Vertimai](../../README.md#translations)
+
+Crate `ucum` yra biblioteka su pasirenkamomis funkcijomis `fake` ir `cli`; ji apgaubia `ucum-core` (logiką), `ucum-fake` (netikrus duomenis testams) ir `ucum-cli` (komandą `ucum`).
 
 ## Diegimas
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Taip pat: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` ir `ucum license`. Išėjimo kodas yra 0 sėkmės atveju, 1 esant neteisingam vienetui ar nepavykusiam konvertavimui ir 2 esant naudojimo klaidai.
+Taip pat: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (atsitiktiniai galiojantys netikri duomenys iš crate `ucum-fake`) ir `ucum license`. Išėjimo kodas yra 0 sėkmės atveju, 1 esant neteisingam vienetui ar nepavykusiam konvertavimui ir 2 esant naudojimo klaidai.
 
 ## Ką čia reiškia UCUM taisyklės
 

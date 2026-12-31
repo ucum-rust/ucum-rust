@@ -5,12 +5,14 @@ Analizuj, waliduj, sprowadzaj do postaci kanonicznej i przeliczaj jednostki miar
 **ucum-rust** implementuje standard [Unified Code for Units of Measure](https://ucum.org/) (UCUM) — system kodów używany przez HL7 FHIR, LOINC oraz systemy laboratoryjne do wymiany jednostek takich jak `mg/dL`, `10*3/uL`, `mm[Hg]` i `Cel`. Biblioteka analizuje i sprawdza wyrażenia jednostek, redukuje je do postaci kanonicznej, bada współmierność i przelicza wartości, w tym jednostki specjalne o skalach nieproporcjonalnych oraz jednostki arbitralne.
 
 - **Kompletna.** Wszystkie 320 atomów jednostek i 24 przedrostki z UCUM 2.3, odczytywane z oficjalnego, niezmodyfikowanego pliku `ucum-essence.xml` osadzonego w crate.
-- **Zgodna ze standardem.** Zalicza każdy przypadek z funkcjonalnego zestawu testów UCUM: 558 przypadków walidacji, a także nazwy wyświetlane, konwersje, mnożenie i dzielenie. Jedyny wyjątek, przypadek konwersji 3-124, oczekuje nieaktualnej wartości `[mu_0]`.
-- **Zero zależności.** Brak zależności uruchomieniowych (jedyną zależnością deweloperską jest `criterion` do benchmarków), brak kodu `unsafe` i brak paniki dla dowolnego wejścia (egzekwowane przez clippy).
+- **Zgodna ze standardem.** Zalicza każdy przypadek z funkcjonalnego zestawu testów UCUM: 570 przypadków walidacji, a także nazwy wyświetlane, konwersje, mnożenie i dzielenie. Jedyny wyjątek, przypadek konwersji 3-124, oczekuje nieaktualnej wartości `[mu_0]`.
+- **Zero zależności.** Brak zależności uruchomieniowych (jedyną zależnością deweloperską jest `criterion` do benchmarków), brak kodu `unsafe` i brak paniki dla dowolnego wejścia (egzekwowane przez clippy). Narzędzie wiersza poleceń i generator fikcyjnych danych to osobne crate’y, więc niczego nie dodają do Twojego builda.
 - **Precyzyjna.** Współczynniki dziesiętne łączone są dokładnie, więc `1 [in_i]` wynosi dokładnie `2.54 cm`, a `1 [ft_i]` dokładnie `12 [in_i]`.
 - **Pomocne błędy.** Typowane błędy wskazują pozycję bajtową, na przykład `missing '.' or '/' operator at position 3`.
 
 Strona internetowa: <https://ucum-rust.github.io/pl-001/> · [Tłumaczenia](../../README.md#translations)
+
+Crate `ucum` to biblioteka z opcjonalnymi funkcjami `fake` i `cli`; obejmuje `ucum-core` (logikę), `ucum-fake` (fikcyjne dane do testów) oraz `ucum-cli` (polecenie `ucum`).
 
 ## Instalacja
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Ponadto: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` oraz `ucum license`. Kod wyjścia wynosi 0 w przypadku powodzenia, 1 przy nieprawidłowej jednostce lub nieudanej konwersji oraz 2 przy błędzie użycia.
+Ponadto: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (losowe, poprawne fikcyjne dane z crate’a `ucum-fake`) oraz `ucum license`. Kod wyjścia wynosi 0 w przypadku powodzenia, 1 przy nieprawidłowej jednostce lub nieudanej konwersji oraz 2 przy błędzie użycia.
 
 ## Co oznaczają tutaj reguły UCUM
 

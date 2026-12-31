@@ -60,9 +60,37 @@ class UcumEvalError extends Error {
 	}
 }
 
+// Rust's `{:?}` of a string or a character, which the crate's error messages
+// (`ucum-core/src/error.rs`) use to quote input.
+function rustQuote(text: string, quote: '"' | "'" = '"'): string {
+	const named: Record<string, string> = { '\0': '\\0', '\t': '\\t', '\n': '\\n', '\r': '\\r' };
+	let out = '';
+	// By code point, so that an emoji stays one character.
+	for (const c of text) {
+		if (c === quote || c === '\\') out += `\\${c}`;
+		else if (Object.hasOwn(named, c)) out += named[c];
+		else if (c !== ' ' && /[\p{C}\p{Z}\p{Grapheme_Extend}]/u.test(c)) out += `\\u{${c.codePointAt(0)!.toString(16)}}`;
+		else out += c;
+	}
+	return `${quote}${out}${quote}`;
+}
+
+// Rust's `{}` of an `f64`: the shortest digits, never in exponent notation.
+function rustNumber(x: number): string {
+	if (Object.is(x, -0)) return '-0';
+	const match = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(String(x));
+	if (!match) return String(x);
+	const [, sign, first, rest = '', exponent] = match;
+	const digits = first + rest;
+	const point = 1 + Number(exponent);
+	return point <= 0
+		? `${sign}0.${'0'.repeat(-point)}${digits}`
+		: sign + digits + '0'.repeat(point - digits.length);
+}
+
 function checkedI32(n: number): number {
 	if (!Number.isSafeInteger(n) || n < I32_MIN || n > I32_MAX) {
-		throw new UcumEvalError('overflow', 'exponent overflow');
+		throw new UcumEvalError('overflow', 'an exponent is out of range');
 	}
 	return n;
 }
@@ -103,7 +131,7 @@ function normalizeMagnitude(mantissa: number, exponent: number): Magnitude {
 		return { mantissa, exponent };
 	}
 	const split = splitScientific(mantissa);
-	if (!split) throw new UcumEvalError('overflow', 'exponent overflow');
+	if (!split) throw new UcumEvalError('overflow', 'an exponent is out of range');
 	return { mantissa: split[0], exponent: checkedI32(exponent + split[1]) };
 }
 
@@ -664,26 +692,40 @@ export function createEvaluator(table: Table) {
 		if (nonMetric) {
 			throw new UcumEvalError(
 				'parse',
-				`prefix ${JSON.stringify(nonMetric[0])} at position ${pos} cannot apply to ${JSON.stringify(nonMetric[1])}, which is not a metric unit`
+				`prefix ${rustQuote(nonMetric[0])} at position ${pos} cannot apply to ${rustQuote(nonMetric[1])}, which is not a metric unit`
 			);
 		}
-		throw new UcumEvalError('parse', `unknown unit ${JSON.stringify(text)} at position ${pos}`);
+		throw new UcumEvalError('parse', `unknown unit ${rustQuote(text)} at position ${pos}`);
 	}
 
+	// Every parse failure names the whole expression, as `Error::Parse` does.
 	function parseExpression(input: string, mode: CaseMode, allowZeroFactor = false): ExpressionNode {
+		try {
+			return parseSyntax(input, mode, allowZeroFactor);
+		} catch (err) {
+			if (!(err instanceof UcumEvalError)) throw err;
+			throw new UcumEvalError(err.kind, `invalid unit ${rustQuote(input)}: ${err.message}`);
+		}
+	}
+
+	// Positions are byte offsets in the crate. Everything before an error is
+	// ASCII, so string indices are the same numbers.
+	function parseSyntax(input: string, mode: CaseMode, allowZeroFactor: boolean): ExpressionNode {
 		if (input.length === 0) {
 			throw new UcumEvalError('parse', 'the unit expression is empty');
 		}
 		let pos = 0;
 		const peek = (): number | undefined => (pos < input.length ? input.charCodeAt(pos) : undefined);
-		const charAt = (idx: number): string => input[idx] ?? '\u{fffd}';
+		const charAt = (idx: number): string => String.fromCodePoint(input.codePointAt(idx) ?? 0xfffd);
+		const invalidCharacter = (at: number): UcumEvalError =>
+			new UcumEvalError(
+				'parse',
+				`invalid character ${rustQuote(charAt(at), "'")} at position ${at}: UCUM uses printable ASCII only, with no spaces`
+			);
 		const unexpected = (): UcumEvalError => {
 			const b = peek();
 			if (b !== undefined && (!isPrintableByte(b) || b === 125 || b === 93)) {
-				return new UcumEvalError(
-					'parse',
-					`invalid character ${JSON.stringify(charAt(pos))} at position ${pos}: UCUM uses printable ASCII only, with no spaces`
-				);
+				return invalidCharacter(pos);
 			}
 			return new UcumEvalError('parse', `missing '.' or '/' operator at position ${pos}`);
 		};
@@ -705,10 +747,7 @@ export function createEvaluator(table: Table) {
 					);
 				}
 				if (!isPrintableByte(b)) {
-					throw new UcumEvalError(
-						'parse',
-						`invalid character ${JSON.stringify(charAt(pos))} at position ${pos}: UCUM uses printable ASCII only, with no spaces`
-					);
+					throw invalidCharacter(pos);
 				}
 				pos += 1;
 			}
@@ -736,26 +775,17 @@ export function createEvaluator(table: Table) {
 					for (let at = open; at < close; at += 1) {
 						const c = input.charCodeAt(at);
 						if (at > open && c === 91) {
-							throw new UcumEvalError(
-								'parse',
-								`invalid character "[" at position ${at}: UCUM uses printable ASCII only, with no spaces`
-							);
+							throw invalidCharacter(at);
 						}
 						if (!isPrintableByte(c)) {
-							throw new UcumEvalError(
-								'parse',
-								`invalid character ${JSON.stringify(charAt(at))} at position ${at}: UCUM uses printable ASCII only, with no spaces`
-							);
+							throw invalidCharacter(at);
 						}
 					}
 					pos = close + 1;
 				} else if (isPrintableByte(b)) {
 					pos += 1;
 				} else {
-					throw new UcumEvalError(
-						'parse',
-						`invalid character ${JSON.stringify(charAt(pos))} at position ${pos}: UCUM uses printable ASCII only, with no spaces`
-					);
+					throw invalidCharacter(pos);
 				}
 			}
 			if (pos === start) throw unexpected();
@@ -780,14 +810,14 @@ export function createEvaluator(table: Table) {
 				if (atomText.length === 0) {
 					throw new UcumEvalError(
 						'parse',
-						`${JSON.stringify(symbol)} at position ${position}: a number in a unit expression has no sign`
+						`${rustQuote(symbol)} at position ${position}: a number in a unit expression has no sign`
 					);
 				}
 				const parsed = Number(match[0]);
 				if (!Number.isSafeInteger(parsed) || parsed < I32_MIN || parsed > I32_MAX) {
 					throw new UcumEvalError(
 						'parse',
-						`${JSON.stringify(symbol)} at position ${position}: the exponent is out of range`
+						`${rustQuote(symbol)} at position ${position}: the exponent is out of range`
 					);
 				}
 				exponent = parsed;
@@ -808,7 +838,7 @@ export function createEvaluator(table: Table) {
 			if (b === 46 || b === 47) {
 				throw new UcumEvalError(
 					'parse',
-					`unexpected operator ${JSON.stringify(charAt(start))} at position ${start}: an operator must sit between two terms`
+					`unexpected operator ${rustQuote(charAt(start), "'")} at position ${start}: an operator must sit between two terms (only a leading '/' may start the whole expression)`
 				);
 			}
 			if (b === 40) {
@@ -1037,16 +1067,28 @@ export function createEvaluator(table: Table) {
 		return acc;
 	}
 
+	// Evaluates an expression, naming it in a failure as the crate does.
+	function evaluate(text: string, tree: ExpressionNode): EvalValue {
+		try {
+			return evaluateTree(tree);
+		} catch (err) {
+			if (!(err instanceof UcumEvalError) || (err.kind !== 'special' && err.kind !== 'overflow')) throw err;
+			throw new UcumEvalError(err.kind, `${rustQuote(text)}: ${err.message}`);
+		}
+	}
+
+	const notFinite = (text: string): string => `${rustQuote(text)}: the result is not a finite number`;
+
+	const notCommensurable = (from: string, to: string, source: Dims, target: Dims): string =>
+		`cannot convert ${rustQuote(from)} to ${rustQuote(to)}: dimensions differ (${dimsToString(source)} vs ${dimsToString(target)})`;
+
 	function inspectExpression(expression: string, caseInsensitive = false): InspectResult {
 		const mode: CaseMode = caseInsensitive ? 'insensitive' : 'sensitive';
-		if (expression === '') {
-			return { ok: false, error: 'the unit expression is empty' };
-		}
 		try {
 			const tree = parseExpression(expression, mode);
 			const normalized = formatExpression(tree);
 			const displayName = formatDisplayName(tree);
-			const val = evaluateTree(tree);
+			const val = evaluate(expression, tree);
 			if (val.special) {
 				return {
 					ok: true,
@@ -1055,8 +1097,7 @@ export function createEvaluator(table: Table) {
 					canonical: null,
 					canonicalUnit: dimsToString(val.dims),
 					isDimensionless: val.dims.size === 0,
-					error:
-						'a special unit is not on a ratio scale, so it has no canonical multiple; convert values instead'
+					error: `${rustQuote(expression)}: a special unit is not on a ratio scale, so it has no canonical multiple; convert values instead`
 				};
 			}
 			const mag = magnitudeToF64(val.magnitude);
@@ -1068,7 +1109,7 @@ export function createEvaluator(table: Table) {
 					canonical: null,
 					canonicalUnit: dimsToString(val.dims),
 					isDimensionless: val.dims.size === 0,
-					error: `${JSON.stringify(expression)}: the result is not a finite number`
+					error: notFinite(expression)
 				};
 			}
 			const canonicalUnit = dimsToString(val.dims);
@@ -1115,30 +1156,31 @@ export function createEvaluator(table: Table) {
 					? Number(valueInput.trim())
 					: NaN;
 		if (!Number.isFinite(value)) {
-			return { ok: false, error: `invalid number ${JSON.stringify(String(valueInput))}` };
+			return { ok: false, error: `invalid number ${rustQuote(String(valueInput))}` };
 		}
+		const conversion = () => `${rustNumber(value)} ${from} -> ${to}`;
 		try {
 			const fromTree = parseExpression(from, mode);
-			const source = evaluateTree(fromTree);
+			const source = evaluate(from, fromTree);
 			const fromDisplay = formatDisplayName(fromTree);
 
 			let toTree: ExpressionNode;
 			let target: EvalValue;
 			try {
 				toTree = parseExpression(to, mode);
-				target = evaluateTree(toTree);
+				target = evaluate(to, toTree);
 			} catch (err) {
 				if (err instanceof UcumEvalError && err.kind === 'zero-factor') {
 					const candidateTree = parseExpression(to, mode, true);
-					const candidate = evaluateTree(candidateTree);
+					const candidate = evaluate(to, candidateTree);
 					if (!dimsEqual(source.dims, candidate.dims)) {
 						throw new UcumEvalError(
 							'not-commensurable',
-							`cannot convert ${JSON.stringify(from)} to ${JSON.stringify(to)}: dimensions differ (${dimsToString(source.dims)} vs ${dimsToString(candidate.dims)})`
+							notCommensurable(from, to, source.dims, candidate.dims)
 						);
 					}
 					if (isZeroFloat(candidate.magnitude.mantissa)) {
-						throw new UcumEvalError('non-finite', 'the result is not a finite number');
+						throw new UcumEvalError('non-finite', notFinite(conversion()));
 					}
 				}
 				throw err;
@@ -1150,18 +1192,25 @@ export function createEvaluator(table: Table) {
 					ok: false,
 					fromDisplay,
 					toDisplay,
-					error: `cannot convert ${JSON.stringify(from)} to ${JSON.stringify(to)}: dimensions differ (${dimsToString(source.dims)} vs ${dimsToString(target.dims)})`
+					error: notCommensurable(from, to, source.dims, target.dims)
 				};
 			}
 
-			const result = convertScales(value, source, target);
+			let result: number;
+			try {
+				result = convertScales(value, source, target);
+			} catch (err) {
+				if (!(err instanceof UcumEvalError) || err.kind !== 'overflow') throw err;
+				// The crate names the pair here, without the value.
+				throw new UcumEvalError('overflow', `${rustQuote(`${from} -> ${to}`)}: ${err.message}`);
+			}
 
 			if (!Number.isFinite(result)) {
 				return {
 					ok: false,
 					fromDisplay,
 					toDisplay,
-					error: `${value} ${from} -> ${to}: the result is not a finite number`
+					error: notFinite(conversion())
 				};
 			}
 			return {

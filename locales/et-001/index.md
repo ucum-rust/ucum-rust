@@ -5,12 +5,14 @@ Parsige, valideerige, kanoniseerige ja teisendage mõõtühikuid Rustis täielik
 **ucum-rust** rakendab standardit [Unified Code for Units of Measure](https://ucum.org/) (UCUM) — koodisüsteemi, mida HL7 FHIR, LOINC ja laboratooriumisüsteemid kasutavad ühikute, nagu `mg/dL`, `10*3/uL`, `mm[Hg]` ja `Cel`, vahetamiseks. See parsib ja valideerib ühikuavaldisi, viib need kanoonilisele kujule, kontrollib ühismõõtsust ning teisendab väärtusi, sealhulgas mittesuhtelistel skaaladel eriühikuid ja meelevaldseid ühikuid.
 
 - **Täielik.** Kõik 320 UCUM 2.3 ühikuaatomit ja 24 eesliidet, loetud ametlikust muutmata failist `ucum-essence.xml`, mis on crate'i sisse manustatud.
-- **Nõuetele vastav.** Läbib kõik UCUM-i funktsionaalse testikomplekti juhtumid: 558 valideerimisjuhtumit ning kuvatavad nimed, teisendused, korrutamise ja jagamise. Ainus erand, teisendusjuhtum 3-124, eeldab `[mu_0]` vananenud väärtust.
-- **Null sõltuvust.** Käitusaegseid sõltuvusi pole (ainus arendussõltuvus on `criterion` jõudlustestide jaoks), pole `unsafe`-koodi ega paanikat ühelgi sisendil (tagatud clippy abil).
+- **Nõuetele vastav.** Läbib kõik UCUM-i funktsionaalse testikomplekti juhtumid: 570 valideerimisjuhtumit ning kuvatavad nimed, teisendused, korrutamise ja jagamise. Ainus erand, teisendusjuhtum 3-124, eeldab `[mu_0]` vananenud väärtust.
+- **Null sõltuvust.** Käitusaegseid sõltuvusi pole (ainus arendussõltuvus on `criterion` jõudlustestide jaoks), pole `unsafe`-koodi ega paanikat ühelgi sisendil (tagatud clippy abil). Käsurea tööriist ja võltsandmete generaator on eraldi crate'id, seega ei lisa need teie ehitusele midagi.
 - **Täpne.** Kümnendtegurid ühendatakse täpselt, nii et `1 [in_i]` on täpselt `2.54 cm` ja `1 [ft_i]` täpselt `12 [in_i]`.
 - **Abivalmid vead.** Tüübiga vead sisaldavad baidipositsioone, näiteks `missing '.' or '/' operator at position 3`.
 
 Veebisait: <https://ucum-rust.github.io/et-001/> · [Tõlked](../../README.md#translations)
+
+Crate `ucum` on teek, millel on valikulised omadused `fake` ja `cli`; see koondab endas `ucum-core` (loogika), `ucum-fake` (võltsandmed testideks) ja `ucum-cli` (käsu `ucum`).
 
 ## Paigaldamine
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Samuti: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` ja `ucum license`. Väljumiskood on 0 õnnestumisel, 1 vigase ühiku või ebaõnnestunud teisenduse korral ning 2 kasutusvea korral.
+Samuti: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (juhuslikud kehtivad võltsandmed crate'ist `ucum-fake`) ja `ucum license`. Väljumiskood on 0 õnnestumisel, 1 vigase ühiku või ebaõnnestunud teisenduse korral ning 2 kasutusvea korral.
 
 ## Mida UCUM-i reeglid siin tähendavad
 

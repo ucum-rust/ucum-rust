@@ -5,12 +5,14 @@ Parseer, valideer, canonicaliseer en converteer meeteenheden in Rust, met de vol
 **ucum-rust** implementeert de [Unified Code for Units of Measure](https://ucum.org/) (UCUM), het codesysteem dat HL7 FHIR, LOINC en laboratoriumsystemen gebruiken om eenheden uit te wisselen, zoals `mg/dL`, `10*3/uL`, `mm[Hg]` en `Cel`. Het parseert en valideert eenheidsuitdrukkingen, herleidt ze tot de canonieke vorm, toetst commensurabiliteit en converteert waarden, ook voor speciale eenheden op niet-ratioschalen en voor arbitraire eenheden.
 
 - **Compleet.** Alle 320 eenheidsatomen en 24 voorvoegsels van UCUM 2.3, ingelezen uit het officiële, ongewijzigde `ucum-essence.xml`, dat in de crate is ingebed.
-- **Conform.** Slaagt voor elk geval van de functionele testsuite van UCUM: 558 validatiegevallen, plus weergavenamen, conversie, vermenigvuldiging en deling. De enige uitzondering, conversiegeval 3-124, verwacht een verouderde waarde van `[mu_0]`.
-- **Geen afhankelijkheden.** Geen runtime-afhankelijkheden (de enige dev-afhankelijkheid is `criterion`, voor benchmarks), geen `unsafe`-code en geen paniek (panic) bij welke invoer dan ook (afgedwongen door clippy).
+- **Conform.** Slaagt voor elk geval van de functionele testsuite van UCUM: 570 validatiegevallen, plus weergavenamen, conversie, vermenigvuldiging en deling. De enige uitzondering, conversiegeval 3-124, verwacht een verouderde waarde van `[mu_0]`.
+- **Geen afhankelijkheden.** Geen runtime-afhankelijkheden (de enige dev-afhankelijkheid is `criterion`, voor benchmarks), geen `unsafe`-code en geen paniek (panic) bij welke invoer dan ook (afgedwongen door clippy). De opdrachtregeltool en de generator voor nepgegevens zijn aparte crates, dus ze voegen niets toe aan je build.
 - **Nauwkeurig.** Decimale factoren worden exact gecombineerd, dus `1 [in_i]` is exact `2.54 cm` en `1 [ft_i]` is exact `12 [in_i]`.
 - **Behulpzame foutmeldingen.** Getypeerde fouten bevatten byteposities, zoals `missing '.' or '/' operator at position 3`.
 
 Website: <https://ucum-rust.github.io/nl-001/> · [Vertalingen](../../README.md#translations)
+
+De crate `ucum` is de bibliotheek, met de optionele features `fake` en `cli`; ze bundelt `ucum-core` (de logica), `ucum-fake` (nepgegevens voor tests) en `ucum-cli` (de opdracht `ucum`).
 
 ## Installeren
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Ook beschikbaar: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` en `ucum license`. De afsluitcode is 0 bij succes, 1 bij een ongeldige eenheid of mislukte conversie en 2 bij een gebruiksfout.
+Ook beschikbaar: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (willekeurige, geldige nepgegevens uit de crate `ucum-fake`) en `ucum license`. De afsluitcode is 0 bij succes, 1 bij een ongeldige eenheid of mislukte conversie en 2 bij een gebruiksfout.
 
 ## Wat de UCUM-regels hier betekenen
 

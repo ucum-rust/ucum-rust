@@ -10,7 +10,13 @@ import textwrap
 
 workflow = Path(".github/workflows/release.yml").read_text()
 build, release = workflow.split("\n  release:\n", 1)
-assert "    needs: build\n" in release
+assert "    needs: [build, containers]\n" in release
+# Each architecture's image runs on its own kind of machine before publishing.
+containers = build.split("\n  containers:\n", 1)[-1]
+assert containers != build
+for arch, runner in (("amd64", "ubuntu-latest"), ("arm64", "ubuntu-26.04-arm")):
+    assert f"- arch: {arch}\n            os: {runner}\n" in containers
+assert "continue-on-error" not in containers
 before_upload, _ = build.split("uses: actions/upload-artifact@", 1)
 before_publish, _ = release.split("uses: actions/attest-build-provenance@", 1)
 assert "gh release create" not in before_publish
@@ -29,6 +35,8 @@ gate = step(before_upload, "Verify and scan release containers")
 sign = step(before_upload, "Sign the scanned release bundles when a key is configured")
 assert before_upload.index("bin/scan-container") < before_upload.index("CONTAINER_SIGNING_KEY_PEM")
 check = step(before_publish, "Check scanned container files")
+smoke = step(containers, "Run the image this release publishes")
+assert "verify-container --load-and-test" in smoke
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     dist = root / "target/dist"
@@ -48,11 +56,11 @@ done
 """)
         command.chmod(0o755)
 
-    def run(script, fail="", key=""):
+    def run(script, fail="", key="", arch="amd64"):
         result = subprocess.run(
             ["bash", "-eo", "pipefail", "-c", script], cwd=root,
             env=dict(os.environ, GITHUB_REF_NAME="v1.2.3", FAIL=fail,
-                     CONTAINER_SIGNING_KEY_PEM=key, TMPDIR=tmp),
+                     CONTAINER_SIGNING_KEY_PEM=key, TMPDIR=tmp, ARCH=arch),
             capture_output=True, text=True,
         )
         return result.returncode
@@ -75,6 +83,13 @@ done
         for archive in archives:
             assert f"bin/{command} {archive}" in calls
             assert run(gate, f"bin/{command}:{archive}") != 0
+    for archive, arch in zip(archives, ("amd64", "arm64")):
+        # The fake verifier fails on anything that is not a file, so this also
+        # checks the options come first and the archive name is right.
+        (root / "bin/verify-container").write_text(f"""#!/bin/sh
+[ "$1 $2" = "--load-and-test {archive}" ] || exit 2
+""")
+        assert run(smoke, arch=arch) == 0
     assert run(sign) == 0
     assert not list(dist.glob("*.sig"))
     if shutil.which("ssh-keygen"):

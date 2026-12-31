@@ -5,12 +5,14 @@ Parsējiet, validējiet, kanonizējiet un pārveidojiet mērvienības Rust valod
 **ucum-rust** īsteno [Unified Code for Units of Measure](https://ucum.org/) (UCUM) — kodu sistēmu, ko HL7 FHIR, LOINC un laboratoriju sistēmas izmanto, lai apmainītos ar tādām mērvienībām kā `mg/dL`, `10*3/uL`, `mm[Hg]` un `Cel`. Tā parsē un validē vienību izteiksmes, reducē tās uz kanonisku formu, pārbauda samērojamību un konvertē vērtības, ieskaitot speciālās vienības neproporcionālās skalās un patvaļīgās vienības.
 
 - **Pilnīga.** Visi 320 UCUM 2.3 vienību atomi un 24 priedēkļi, nolasīti no oficiālā, nemainītā `ucum-essence.xml`, kas ir iebūvēts crate.
-- **Atbilstoša standartam.** Iztur katru UCUM funkcionālo testu kopas gadījumu: 558 validācijas gadījumus, kā arī attēlošanas nosaukumus, konversijas, reizināšanu un dalīšanu. Vienīgais izņēmums, konversijas gadījums 3-124, sagaida novecojušu `[mu_0]` vērtību.
-- **Nulle atkarību.** Nav izpildlaika atkarību (vienīgā izstrādes atkarība ir `criterion` veiktspējas testiem), nav `unsafe` koda un nav panikas ne pie vienas ievades (nodrošina clippy).
+- **Atbilstoša standartam.** Iztur katru UCUM funkcionālo testu kopas gadījumu: 570 validācijas gadījumus, kā arī attēlošanas nosaukumus, konversijas, reizināšanu un dalīšanu. Vienīgais izņēmums, konversijas gadījums 3-124, sagaida novecojušu `[mu_0]` vērtību.
+- **Nulle atkarību.** Nav izpildlaika atkarību (vienīgā izstrādes atkarība ir `criterion` veiktspējas testiem), nav `unsafe` koda un nav panikas ne pie vienas ievades (nodrošina clippy). Komandrindas rīks un viltus datu ģenerators ir atsevišķi crate, tāpēc tie neko nepievieno jūsu būvējumam.
 - **Precīza.** Decimālie reizinātāji tiek apvienoti precīzi, tāpēc `1 [in_i]` ir precīzi `2.54 cm` un `1 [ft_i]` ir precīzi `12 [in_i]`.
 - **Noderīgas kļūdas.** Tipizētās kļūdas norāda baitu pozīcijas, piemēram, `missing '.' or '/' operator at position 3`.
 
 Tīmekļa vietne: <https://ucum-rust.github.io/lv-001/> · [Tulkojumi](../../README.md#translations)
+
+Crate `ucum` ir bibliotēka ar izvēles iespējām `fake` un `cli`; tā apvij `ucum-core` (loģiku), `ucum-fake` (viltus datus testiem) un `ucum-cli` (komandu `ucum`).
 
 ## Uzstādīšana
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Arī: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` un `ucum license`. Izejas kods ir 0 veiksmes gadījumā, 1 nederīgas vienības vai neveiksmīgas konversijas gadījumā un 2 lietošanas kļūdas gadījumā.
+Arī: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (nejauši, derīgi viltus dati no crate `ucum-fake`) un `ucum license`. Izejas kods ir 0 veiksmes gadījumā, 1 nederīgas vienības vai neveiksmīgas konversijas gadījumā un 2 lietošanas kļūdas gadījumā.
 
 ## Ko šeit nozīmē UCUM noteikumi
 

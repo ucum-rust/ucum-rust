@@ -28,7 +28,8 @@ ENV RUST_VERSION=1.101.0 \
     RUST_STD_AARCH64_GNU_SHA256=dab6c2ead08407a4c2ab2b28939811caa30d52d5119ef514f38cbef621748926 \
     RUST_STD_X86_64_GNU_SHA256=6114df92459b012144a6cdefd7779549344a115cb145d55541a51cba7719b3b4 \
     RUST_STD_AARCH64_MUSL_SHA256=3202ef1435128e17bfea24abbd542467c1028b9769682b9868f0142b37c85b74 \
-    RUST_STD_X86_64_MUSL_SHA256=51845309afbdfe1f5b4139f82c9843ad848ad3f909a54feb7ed5f5d28f60d368
+    RUST_STD_X86_64_MUSL_SHA256=51845309afbdfe1f5b4139f82c9843ad848ad3f909a54feb7ed5f5d28f60d368 \
+    MUSL_VERSION=1.2.5
 
 COPY --from=cache / /cache/
 
@@ -132,6 +133,11 @@ RUN set -eu; \
     env "$linker_var=rust-lld" CARGO_PROFILE_RELEASE_STRIP=true \
         cargo build --release --locked -p ucum-cli --target "$target_triple"; \
     bin="target/${target_triple}/release/ucum"; \
+    libc="$(rustc --print sysroot)/lib/rustlib/${target_triple}/lib/self-contained/libc.a"; \
+    if ! ar p "$libc" version.lo | strings | grep -Fxq "$MUSL_VERSION"; then \
+        echo "error: $libc is not musl $MUSL_VERSION; update MUSL_VERSION in container/pins.env and Containerfile" >&2; \
+        exit 1; \
+    fi; \
     case "$target_arch" in \
         arm64|aarch64) expected_machine="AArch64" ;; \
         amd64|x86_64)  expected_machine="Advanced Micro Devices X86-64" ;; \
@@ -169,7 +175,7 @@ RUN set -eu; \
     cp ucum-core/data/UCUM-LICENSE.md /out/usr/share/doc/ucum/UCUM-LICENSE.md; \
     chmod +x bin/make-third-party-notices bin/make-container-sbom bin/workspace-version; \
     bin/make-third-party-notices "$target_triple" > /out/usr/share/doc/ucum/THIRD-PARTY-NOTICES.md; \
-    RUST_VERSION="$RUST_VERSION" bin/make-container-sbom "$target_triple" > /out/usr/share/doc/ucum/sbom.cdx.json
+    RUST_VERSION="$RUST_VERSION" MUSL_VERSION="$MUSL_VERSION" bin/make-container-sbom "$target_triple" > /out/usr/share/doc/ucum/sbom.cdx.json
 
 # Runtime stage: static executable only; no shell, package manager, or compiler.
 # ucum performs no network or timezone operations, so CA certificates and tzdata

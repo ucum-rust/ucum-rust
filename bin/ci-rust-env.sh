@@ -3,6 +3,14 @@
 unset RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER 2>/dev/null || true
 export CARGO_BUILD_RUSTC_WRAPPER=""
 export CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER=""
+# Use the toolchain rust-toolchain.toml pins, even when another rustc (from
+# Homebrew, or a cache shim) comes first on PATH.
+if [ -f rust-toolchain.toml ] && command -v rustup >/dev/null 2>&1; then
+    if _rustc=$(rustup which rustc 2>/dev/null); then
+        PATH="$(dirname "$_rustc"):$PATH"
+        export PATH
+    fi
+fi
 if sys_rustdoc=$(command -v rustdoc 2>/dev/null); then
     export CARGO_BUILD_RUSTDOC="$sys_rustdoc"
     export RUSTDOC="$sys_rustdoc"

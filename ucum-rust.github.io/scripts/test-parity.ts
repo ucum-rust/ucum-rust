@@ -192,4 +192,98 @@ for (const { expression } of fake<{ expression: string }>('invalid')) {
 	assert.equal(ucum.validate(expression).ok, false, `${expression} should be invalid`);
 }
 
-console.log(`ucum-eval agrees with the crate on ${COUNT} conversions, valid, and invalid expressions`);
+// Error text is crate output (spec/locale/index.md): it must be exactly what
+// the binary prints, and so must display names and canonical forms.
+const differences: Array<{ input: string; site: unknown; crate: unknown }> = [];
+function same(input: string, site: unknown, crate: unknown) {
+	if (site !== crate) differences.push({ input, site, crate });
+}
+
+function binary(...args: string[]) {
+	const result = spawnSync(executable, args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+	if (result.error) throw result.error;
+	assert.ok(result.status === 0 || result.status === 1, `${args.join(' ')}: ${result.stderr}`);
+	return {
+		ok: result.status === 0,
+		out: result.stdout.replace(/\n$/, ''),
+		error: result.stderr.replace(/^error: /, '').replace(/\n$/, '')
+	};
+}
+
+const malformed = [
+	'', 'm m', ' m', 'm\t', 'm\n', 'm\r', 'm\x01', 'm\x7f', '"', "'", '\\', 'm"\\ ',
+	'😀', 'm.😀', 'm/😀', '(m😀', '{😀}', 'm{a😀}', '[😀]', 'B[10😀]', '[m', '[[x]]', 'm]', 'm}', 'µg', '漢',
+	'e\u{301}', '\u{301}', '\u{a0}', '\u{ad}', '\u{200b}', '\u{2028}', '\u{feff}', '\u{e000}', '\u{10ffff}', '\u{1f600}\u{1f600}',
+	'.m', 'm.', 'm..s', 'm./s', '//m', '(/m)', '()', '(m', 'm)', '(m)(s)', '{a', '{a{b}}', '{a}{b}', '{a}rad',
+	'0', '00.m', '+5', '-1', 'm.+2', 'm99999999999', 'm-99999999999', '"m"2147483648', 'k[in_i]', 'mcg', 'xyz',
+	'mg/12h', 'mg//dL', `${'('.repeat(65)}m${')'.repeat(65)}`
+];
+// One character UCUM does not allow, somewhere in an otherwise valid expression.
+const strays = [' ', '\t', '"', '\\', '}', ']', '[', '{', '(', ')', '.', '/', 'é', '\u{301}', '\u{3000}', '😀'];
+fake<{ expression: string }>('expression', '--special', '0.1').forEach(({ expression }, i) => {
+	const at = (i * 7) % (expression.length + 1);
+	malformed.push(expression.slice(0, at) + strays[i % strays.length] + expression.slice(at));
+});
+malformed.push(...fake<{ expression: string }>('invalid').map((c) => c.expression));
+for (const insensitive of [false, true]) {
+	const flags = insensitive ? ['-i'] : [];
+	const lines = binary('validate', ...flags, '--', ...malformed).out.split('\n');
+	assert.equal(lines.length, malformed.length);
+	lines.forEach((line, i) => {
+		const [verdict, , ...rest] = line.split('\t');
+		same(
+			`validate ${flags.join('')} ${JSON.stringify(malformed[i])}`,
+			ucum.validate(malformed[i], insensitive).error,
+			verdict === 'invalid' ? rest.join('\t') : undefined
+		);
+	});
+}
+
+// Canonical forms: the unit and the error exactly, the magnitude to rounding.
+function compareExpression(expression: string) {
+	const site = ucum.inspect(expression);
+	const label = JSON.stringify(expression);
+	const display = binary('display', '--', expression);
+	if (display.ok) {
+		same(`display ${label}`, ucum.displayName(expression), display.out);
+		if (site.ok) same(`inspect display ${label}`, site.displayName ?? '(unity)', display.out);
+	}
+	const canonical = binary('canonical', '--', expression);
+	if (!canonical.ok) {
+		same(`canonical ${label}`, site.error, canonical.error);
+		return;
+	}
+	const [magnitude, unit] = canonical.out.split(' ');
+	const [siteMagnitude, siteUnit] = (site.canonical ?? '').split(' ');
+	const close = Math.abs(Number(siteMagnitude) - Number(magnitude)) <= 1e-11 * Math.abs(Number(magnitude));
+	if (!close || siteUnit !== unit) same(`canonical ${label}`, site.canonical ?? site.error, canonical.out);
+}
+[
+	'', 'N', 'J', '[in_i]', 'mg/dL', '/min', 'kg.m/s2', '{a}', 'm{"\\}', '4.[pi].10*-7.N/A2',
+	'Cel', '[degF]', '[pH]', 'B[SPL]', 'Cel2', '/Cel', 'Cel.Cel', 'Cel.m', 'm/Cel', 'Cel/{a}',
+	'10*400', '10*-400', 'm.10*400', '10*2147483647.10*2147483647', 'm2147483647.m', '(m2147483647)2', '😀', 'mg/12h'
+].forEach(compareExpression);
+fake<{ expression: string }>('expression', '--special', '0.1').slice(0, 300).forEach((c) => compareExpression(c.expression));
+
+for (const [value, from, to] of [
+	['abc', 'm', 'm'], ['', 'm', 'm'], ['😀', 'm', 'm'], ['1"\\', 'm', 'm'], ['nan', 'm', 'm'], ['inf', 'm', 'm'], ['1e999', 'm', 'm'],
+	['1', 'm', 's'], ['1', '{"}.m', '{\\}.s'], ['1', '😀', 'm'], ['1', 'm', '😀'], ['1', '', 'm'], ['1', 'm', ''], ['1', 'mg/12h', 'g'],
+	['1', 'Cel2', 'K'], ['1', 'K', '/Cel'], ['1', 'Cel.m', 'K'], ['1', 'Cel', 's'],
+	['1', 'm', '0'], ['1', 'm', '0.m'], ['1', 'm', '0.s'], ['1', 'm', '0.Cel2'], ['1', 'm', '0.😀'], ['1', '0.m', 'm'],
+	['-1', 'mol/l', '[pH]'], ['-0', 'mol/l', '[pH]'], ['0', 'mol/l', '[pH]'], ['-2.5e-7', 'mol/l', '[pH]'],
+	['1e308', 'km', 'm'], ['-1e308', 'km', 'm'], ['1.6e308', 'K', '[degF]'], ['1.5e21', '10*400', '1'], ['1e-7', '1', '10*-400'],
+	['5e-324', '1', '10*-400'], ['+90', 'deg', '%[slope]'], ['-1', '[m/s2/Hz^(1/2)]', 'm2/s3'],
+	['1', '10*2147483647.10*2147483647', '1'], ['1', '1', 'm2147483647.m'], ['1', '10*2147483647', '10*-2147483647'],
+	['1', '10*2147483647.Cel', '10*-2147483647.[degF]']
+]) {
+	const rust = binary('convert', '--', value, from, to);
+	same(`convert ${JSON.stringify([value, from, to])}`, ucum.convert(value, from, to).error, rust.ok ? undefined : rust.error);
+}
+
+assert.equal(
+	differences.length,
+	0,
+	`${differences.length} differences from the binary, first ones:\n${JSON.stringify(differences.slice(0, 40), null, 1)}`
+);
+
+console.log(`ucum-eval agrees with the crate on ${COUNT} conversions, valid, and invalid expressions, and on error text`);

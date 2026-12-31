@@ -100,9 +100,54 @@ jobs:
           path: target/dist/
           if-no-files-found: error
 
+  # The image build runs only the architecture of its own machine: run each
+  # image on a machine of its kind before anything is published.
+  containers:
+    name: run the release container (${{ matrix.arch }})
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            os: ubuntu-latest
+          - arch: arm64
+            os: ubuntu-26.04-arm
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-ubuntu-latest
+          path: target/dist
+
+      - name: Set up rootless Podman
+        run: |
+          if ! command -v podman >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends podman uidmap slirp4netns fuse-overlayfs
+          fi
+          sudo loginctl enable-linger "$USER" 2>/dev/null || true
+          sudo systemctl start "user@$(id -u).service" 2>/dev/null || true
+          if [ -S "/run/user/$(id -u)/bus" ]; then
+            echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+            echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run the image this release publishes
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          # The build job handles signatures; this job only runs the image.
+          rm -f target/dist/*.sig
+          bin/verify-container --load-and-test target/dist/ucum-"${GITHUB_REF_NAME#v}"-linux-"$ARCH".oci.tar
+
   release:
     name: publish the GitHub release
-    needs: build
+    needs: [build, containers]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -132,6 +177,13 @@ jobs:
         run: |
           bin/install-cargo-dist "$RUNNER_TEMP/cargo-dist-bin"
           PATH="$RUNNER_TEMP/cargo-dist-bin:$PATH" bin/make-cargo-dist target/dist target/dist
+
+      - name: Write checksums of every release file
+        shell: bash
+        run: |
+          cd target/dist
+          sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
 
       # Verify a download with `gh attestation verify FILE --repo ucum-rust/ucum-rust`.
       - name: Attest where the files were built

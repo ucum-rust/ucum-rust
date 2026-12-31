@@ -123,7 +123,7 @@ fn matches(actual: f64, expected: &str) -> bool {
 fn validation() {
     let ucum = ucum().unwrap();
     let cases = cases("validation");
-    assert_eq!(cases.len(), 558, "validation case count changed");
+    assert_eq!(cases.len(), 570, "validation case count changed");
     let mut failures = Vec::new();
     for case in &cases {
         let unit = case.get("unit");

@@ -5,12 +5,14 @@
 تُنفّذ **ucum-rust** [الرمز الموحّد لوحدات القياس](https://ucum.org/) (Unified Code for Units of Measure، UCUM)، وهو نظام الرموز الذي تستخدمه HL7 FHIR وLOINC وأنظمة المختبرات لتبادل وحدات مثل `mg/dL` و`10*3/uL` و`mm[Hg]` و`Cel`. وهي تحلّل تعابير الوحدات وتتحقّق من صحتها، وتختزلها إلى صيغتها القانونية، وتختبر قابلية المقارنة بينها، وتحوّل القيم، بما في ذلك الوحدات الخاصة ذات المقاييس غير النسبية والوحدات الاعتباطية.
 
 - **كاملة.** جميع ذرات الوحدات البالغ عددها 320 والبادئات الـ24 في UCUM 2.3، مقروءة من الملف الرسمي `ucum-essence.xml` غير المعدَّل والمضمَّن في الحزمة.
-- **مطابقة للمعيار.** تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 558 حالة تحقّق، إضافة إلى أسماء العرض والتحويل والضرب والقسمة. الاستثناء الوحيد هو حالة التحويل 3-124، التي تتوقع قيمة قديمة للثابت `[mu_0]`.
-- **بلا اعتماديات.** لا اعتماديات تشغيل (اعتمادية التطوير الوحيدة هي `criterion` لقياس الأداء)، ولا شيفرة `unsafe`، ولا انهيار (panic) مع أي مُدخَل (يفرض ذلك clippy).
+- **مطابقة للمعيار.** تجتاز كل حالة في مجموعة اختبارات UCUM الوظيفية: 570 حالة تحقّق، إضافة إلى أسماء العرض والتحويل والضرب والقسمة. الاستثناء الوحيد هو حالة التحويل 3-124، التي تتوقع قيمة قديمة للثابت `[mu_0]`.
+- **بلا اعتماديات.** لا اعتماديات تشغيل (اعتمادية التطوير الوحيدة هي `criterion` لقياس الأداء)، ولا شيفرة `unsafe`، ولا انهيار (panic) مع أي مُدخَل (يفرض ذلك clippy). أداة سطر الأوامر ومولّد البيانات المزيّفة حزمتان منفصلتان، لذا لا يضيفان شيئًا إلى عملية البناء لديك.
 - **دقيقة.** تُجمع العوامل العشرية بدقة تامة، فتساوي `1 [in_i]` تمامًا `2.54 cm`، وتساوي `1 [ft_i]` تمامًا `12 [in_i]`.
 - **أخطاء مفيدة.** تحمل الأخطاء محدَّدة النوع مواضع البايت، مثل `missing '.' or '/' operator at position 3`.
 
 الموقع: <https://ucum-rust.github.io/ar-001/> · [الترجمات](../../README.md#translations)
+
+الحزمة `ucum` هي المكتبة، مع ميزتين اختياريتين هما `fake` و`cli`؛ وهي تغلّف `ucum-core` (المنطق) و`ucum-fake` (بيانات مزيّفة للاختبارات) و`ucum-cli` (الأمر `ucum`).
 
 ## التثبيت
 
@@ -19,8 +21,9 @@ cargo add ucum            # المكتبة
 cargo install ucum-cli         # أداة سطر الأوامر ucum
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # بيانات UCUM مزيّفة عشوائية وصالحة للاختبارات
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-وأيضًا: `ucum commensurable A B` و`ucum search TEXT` و`ucum table [--json]` و`ucum license`. حالة الخروج 0 عند النجاح، و1 عند وحدة غير صالحة أو تحويل فاشل، و2 عند خطأ في الاستخدام.
+وأيضًا: `ucum commensurable A B` و`ucum search TEXT` و`ucum table [--json]` و`ucum fake [KIND]` (بيانات مزيّفة عشوائية وصالحة من الحزمة `ucum-fake`) و`ucum license`. حالة الخروج 0 عند النجاح، و1 عند وحدة غير صالحة أو تحويل فاشل، و2 عند خطأ في الاستخدام.
 
 ## معنى قواعد UCUM هنا
 

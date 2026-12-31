@@ -5,12 +5,14 @@ Parsáil, bailíochtaigh, canónaigh agus tiontaigh aonaid tomhais i Rust, leis 
 Cuireann **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) i bhfeidhm — an córas cód a úsáideann HL7 FHIR, LOINC agus córais saotharlainne chun aonaid ar nós `mg/dL`, `10*3/uL`, `mm[Hg]` agus `Cel` a mhalartú. Déanann sé nathanna aonad a pharsáil agus a bhailíochtú, iad a laghdú go foirm chanónach, comhthomhaisíocht a thástáil, agus luachanna a thiontú, lena n-áirítear aonaid speisialta ar scálaí neamh-chóimheasa agus aonaid threallacha.
 
 - **Iomlán.** Gach 320 adamh aonaid agus 24 réimír de UCUM 2.3, léite ón gcomhad oifigiúil neamhathraithe `ucum-essence.xml`, atá leabaithe sa crate.
-- **Comhlíontach.** Éiríonn le gach cás i sraith tástálacha feidhmiúla UCUM: 558 cás bailíochtaithe, chomh maith le hainmneacha taispeána, tiontuithe, iolrú agus roinnt. Is é cás tiontaithe 3-124 an t-aon eisceacht: tá sé ag súil le luach `[mu_0]` atá as dáta.
-- **Gan spleáchais.** Gan spleáchais am rite (is é `criterion` an t-aon spleáchas forbartha le haghaidh tagarmharcanna), gan cód `unsafe`, agus gan aon panic ar aon ionchur (curtha i bhfeidhm ag clippy).
+- **Comhlíontach.** Éiríonn le gach cás i sraith tástálacha feidhmiúla UCUM: 570 cás bailíochtaithe, chomh maith le hainmneacha taispeána, tiontuithe, iolrú agus roinnt. Is é cás tiontaithe 3-124 an t-aon eisceacht: tá sé ag súil le luach `[mu_0]` atá as dáta.
+- **Gan spleáchais.** Gan spleáchais am rite (is é `criterion` an t-aon spleáchas forbartha le haghaidh tagarmharcanna), gan cód `unsafe`, agus gan aon panic ar aon ionchur (curtha i bhfeidhm ag clippy). Is crates ar leith iad an uirlis líne na n-orduithe agus gineadóir na sonraí bréige, mar sin ní chuireann siad aon rud le do thógáil.
 - **Beacht.** Déantar fachtóirí deachúlacha a chomhcheangal go beacht, ionas gur `2.54 cm` go díreach é `1 [in_i]` agus gur `12 [in_i]` go díreach é `1 [ft_i]`.
 - **Earráidí cabhracha.** Tá suíomhanna beart ag earráidí clóscríofa, mar shampla `missing '.' or '/' operator at position 3`.
 
 Suíomh gréasáin: <https://ucum-rust.github.io/ga-001/> · [Aistriúcháin](../../README.md#translations)
+
+Is é an crate `ucum` an leabharlann, leis na gnéithe roghnacha `fake` agus `cli`; cuimsíonn sé `ucum-core` (an loighic), `ucum-fake` (sonraí bréige do thástálacha) agus `ucum-cli` (an t-ordú `ucum`).
 
 ## Suiteáil
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-Chomh maith leis sin: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]` agus `ucum license`. Is é 0 an cód scoir ar rath, 1 ar aonad neamhbhailí nó tiontú teipthe, agus 2 ar earráid úsáide.
+Chomh maith leis sin: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (sonraí bréige randamacha, bailí ón crate `ucum-fake`) agus `ucum license`. Is é 0 an cód scoir ar rath, 1 ar aonad neamhbhailí nó tiontú teipthe, agus 2 ar earráid úsáide.
 
 ## Cad a chiallaíonn rialacha UCUM anseo
 

@@ -21,6 +21,17 @@ fi
 for t in "$n2" "$n1"; do
     echo "== Rust $t"
     rustup which --toolchain "$t" cargo >/dev/null 2>&1 || rustup toolchain install "$t" --profile minimal
-    rustup run "$t" cargo check --all-targets --all-features
-    rustup run "$t" cargo test --all-features
+    # `rustup run` picks the toolchain's cargo, but that cargo finds rustc on
+    # PATH, where another installation may come first.
+    bin=$(dirname "$(rustup which --toolchain "$t" cargo)")
+    (
+        PATH="$bin:$PATH"
+        RUSTC="$bin/rustc"
+        RUSTDOC="$bin/rustdoc"
+        CARGO_BUILD_RUSTDOC="$bin/rustdoc"
+        export PATH RUSTC RUSTDOC CARGO_BUILD_RUSTDOC
+        "$bin/rustc" -V
+        "$bin/cargo" check --all-targets --all-features
+        "$bin/cargo" test --all-features
+    )
 done

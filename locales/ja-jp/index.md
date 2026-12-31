@@ -5,12 +5,14 @@ Rust で計量単位の構文解析、検証、正準化、変換を行います
 **ucum-rust** は、[Unified Code for Units of Measure](https://ucum.org/)(UCUM、計量単位統一コード)を実装したものです。UCUM は、HL7 FHIR、LOINC、検査システムが `mg/dL`、`10*3/uL`、`mm[Hg]`、`Cel` などの単位をやり取りするために使うコード体系です。単位式の構文解析と検証、正準形への簡約、可換性(commensurability)の判定、値の変換を行います。非比例尺度の特殊単位や任意単位にも対応しています。
 
 - **網羅的。** UCUM 2.3 の 320 個の単位アトムと 24 個の接頭辞をすべて収録しています。公式の無修正の `ucum-essence.xml` を読み込んでおり、このファイルはクレートに埋め込まれています。
-- **準拠。** UCUM 機能テストスイートの全ケースに合格します。558 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。唯一の例外は変換ケース 3-124 で、`[mu_0]` の古い値を期待しています。
-- **依存ゼロ。** 実行時依存はなく(開発時依存はベンチマーク用の `criterion` のみ)、`unsafe` コードも使わず、どんな入力でもパニックしません(clippy で強制)。
+- **準拠。** UCUM 機能テストスイートの全ケースに合格します。570 件の検証ケースに加え、表示名、変換、乗算、除算のケースも通ります。唯一の例外は変換ケース 3-124 で、`[mu_0]` の古い値を期待しています。
+- **依存ゼロ。** 実行時依存はなく(開発時依存はベンチマーク用の `criterion` のみ)、`unsafe` コードも使わず、どんな入力でもパニックしません(clippy で強制)。コマンドラインツールとフェイクデータ生成器は別クレートなので、ビルドには何も追加されません。
 - **高精度。** 10 進数の係数を厳密に組み合わせるため、`1 [in_i]` はちょうど `2.54 cm`、`1 [ft_i]` はちょうど `12 [in_i]` になります。
 - **わかりやすいエラー。** 型付きのエラーにはバイト位置が含まれます(例: `missing '.' or '/' operator at position 3`)。
 
 Website: <https://ucum-rust.github.io/ja-jp/> · [翻訳](../../README.md#translations)
+
+`ucum` クレートがライブラリ本体で、オプションのフィーチャー `fake` と `cli` があります。`ucum-core`(ロジック)、`ucum-fake`(テスト用のフェイクデータ)、`ucum-cli`(`ucum` コマンド)をまとめたラッパーです。
 
 ## インストール
 
@@ -19,8 +21,9 @@ cargo add ucum            # ライブラリ
 cargo install ucum-cli         # ucum コマンドラインツール
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # テスト用の、ランダムで有効な UCUM フェイクデータ
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-このほか、`ucum commensurable A B`、`ucum search TEXT`、`ucum table [--json]`、`ucum license` があります。終了ステータスは、成功なら 0、無効な単位または変換の失敗なら 1、使い方の誤りなら 2 です。
+このほか、`ucum commensurable A B`、`ucum search TEXT`、`ucum table [--json]`、`ucum fake [KIND]`(`ucum-fake` クレートによる、ランダムで有効なフェイクデータ)、`ucum license` があります。終了ステータスは、成功なら 0、無効な単位または変換の失敗なら 1、使い方の誤りなら 2 です。
 
 ## UCUM の規則とその扱い
 

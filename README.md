@@ -8,7 +8,7 @@ and arbitrary units (`[iU]`, `[CFU]`, …).
 
 - **Complete.** All 320 unit atoms and 24 prefixes of UCUM 2.3, read from
   the official, unmodified `ucum-essence.xml`, which is embedded in the crate.
-- **Conformant.** Passes every case of the UCUM functional test suite: 558
+- **Conformant.** Passes every case of the UCUM functional test suite: 570
   validation cases, plus display names, conversion, multiplication, and
   division. The one exception, conversion case 3-124, expects an outdated value
   of `[mu_0]`.
@@ -71,7 +71,7 @@ To install the `ucum` command without Rust, use [Homebrew](https://brew.sh),
 ```sh
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
 
 # Shell installer (macOS, Linux; cargo-dist)

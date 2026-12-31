@@ -45,7 +45,7 @@
 cargo install ucum-cli       # ${t.installCli}
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
 
 # Shell installer (macOS, Linux; cargo-dist)
@@ -318,6 +318,7 @@ canonical:     0.0254 m`;
 													convValue = c.value;
 													convFrom = c.from;
 													convTo = c.to;
+													convCi = false;
 												}}><bdi dir="ltr">{c.value} <code>{c.from}</code></bdi></button
 											></DataTableTD
 										>

@@ -8,7 +8,8 @@
 #   bin/verify-container [options] <oci-tar-or-provenance>...
 #
 # Options:
-#   --trusted-signers FILE  ssh-keygen allowed_signers file (or $CONTAINER_ALLOWED_SIGNERS).
+#   --trusted-signers FILE  ssh-keygen allowed_signers file (or $CONTAINER_ALLOWED_SIGNERS);
+#                           naming one requires signatures.
 #   --signer-id ID          Expected signer identity (default: release@ucum-rust.github.io).
 #   --require-signature     Fail if provenance or checksum signatures are missing.
 #   --load-and-test         Load the verified OCI archive and run restricted smoke tests.
@@ -21,7 +22,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 . "$root/container/pins.env"
 
 usage() {
-    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 trusted_signers="${CONTAINER_ALLOWED_SIGNERS:-}"
@@ -57,6 +58,10 @@ while [ $# -gt 0 ]; do
     shift
 done
 
+# Whoever names trusted signers expects signed files. Accepting unsigned ones
+# would let removing the .sig files skip the check.
+[ -z "$trusted_signers" ] || require_sig=1
+
 [ "$#" -gt 0 ] || { echo "error: specify at least one .oci.tar or .provenance.intoto.json file" >&2; usage >&2; exit 2; }
 
 verify_file_sig() {
@@ -67,7 +72,7 @@ verify_file_sig() {
             echo "error: missing signature file: $sig" >&2
             exit 1
         fi
-        echo "warn: unsigned (no $sig); pass --require-signature to enforce" >&2
+        echo "warn: unsigned (no $sig); pass --trusted-signers or --require-signature to enforce" >&2
         return 0
     fi
     if [ -z "$trusted_signers" ] || [ ! -f "$trusted_signers" ]; then

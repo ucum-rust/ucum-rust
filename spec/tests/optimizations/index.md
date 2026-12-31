@@ -6,7 +6,7 @@ This document specifies the local testing, change-classification, and pre-push d
 
 1. **Cheap-first fail-fast feedback (`--smoke`).** Run shell syntax checks, JSON validation, relative Markdown link checks, locale reachability checks, self-tests, `cargo fmt`, `cargo clippy`, and library unit tests before heavier suites.
 2. **Change-aware local execution (`--changed`).** Classify touched paths so documentation-only and website-only edits run zero Cargo invocations during smoke checks, while `data/` and `ucum-core/tests/data/` edits still trigger full Rust checks because `src/essence.rs` and `ucum-core/tests/functional/mod.rs` embed them via `include_str!`.
-3. **Clean-room reproducibility.** Strip ambient compiler cache wrappers (`kache`, `RUSTC_WRAPPER`, `CARGO_BUILD_RUSTC_WRAPPER`, `rustdoc` shims, and `kache` test-runners) by default so local passes match clean builds (`CI_KEEP_CACHE=1` opts back in).
+3. **Clean-room reproducibility.** Strip ambient compiler cache wrappers (`kache`, `RUSTC_WRAPPER`, `CARGO_BUILD_RUSTC_WRAPPER`, `rustdoc` shims, and `kache` test-runners) and put the toolchain that `rust-toolchain.toml` pins first on `PATH` by default, so local passes match clean builds (`CI_KEEP_CACHE=1` opts back in).
 4. **Multi-mirror push deduplication.** The `origin` remote pushes to three mirrors (`github.com`, `gitlab.com`, `codefloe.com`). `.githooks/pre-push` fingerprints the push mode, `HEAD`, index, working tree, and untracked files into `$(git rev-parse --git-dir)/ci-local-pre-push.stamp` so the later mirrors reuse the passing result from the first.
 
 ## Configuration and Scripts
@@ -44,9 +44,9 @@ preserve its directory and extension for classification.
 POSIX `sh` orchestrator supporting:
 
 - `--smoke` (default): `docs-links` -> `bin/test-ci-local` -> `cargo fmt --all -- --check` -> `cargo clippy --all-targets --all-features -- -D warnings` -> `cargo nextest run --profile smoke --all-features --lib` (fallback `cargo test --all-features --lib`). Fail-fast by default.
-- `--changed [BASE]`: filters gates via `bin/ci-changes`. Docs-only and site-only changes perform zero Cargo invocations.
-- `--fast`: adds `cargo nextest run --profile ci --all-features` (unit + integration suites), `cargo test --all-features --doc`, `cargo test --bench ucum`, and `RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps`.
-- `--full`: adds `ucum-rust.github.io` `pnpm run check` and `pnpm run build` when `pnpm` and `node_modules` are installed.
+- `--changed [BASE]`: filters gates via `bin/ci-changes`. Without `BASE`, the changes are everything since the branch left `origin/main`, committed or not. Docs-only and site-only changes perform zero Cargo invocations in smoke mode.
+- `--fast`: adds `cargo nextest run --profile ci --all-features` (unit + integration suites), `cargo test --all-features --doc`, `cargo test --bench ucum`, and `RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps`. Also `tests/*/scripts.sh` when `scripts` or `ci` changed. When only `docs`, `site`, `scripts`, or `ci` changed, it runs the suites that read those files: `tests/main.rs`, the documented CLI output test, and doctests.
+- `--full`: adds `ucum-rust.github.io` `pnpm run check` and `pnpm run build` when the site or Rust changed (the site's parity check compares it with the crate) and `pnpm` and `node_modules` are installed.
 - `--list`, `--keep-going`, `--fail-fast`, `CARGO_NEXTEST=0`, `CI_KEEP_CACHE=1`.
 
 ### `bin/test-ci-local`

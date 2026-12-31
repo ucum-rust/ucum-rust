@@ -5,12 +5,14 @@ Rust में पूरा आधिकारिक UCUM तालिका आ
 **ucum-rust** [Unified Code for Units of Measure](https://ucum.org/) (UCUM) लागू करेला, ऊ कोड प्रणाली जेकरा HL7 FHIR, LOINC आ प्रयोगशाला प्रणाली `mg/dL`, `10*3/uL`, `mm[Hg]` आ `Cel` जइसन इकाई के आदान-प्रदान खातिर उपयोग करेलीं। ई इकाई व्यंजक के पार्स आ सत्यापित करेला, कैनोनिकल रूप में बदलेला, सममापनीयता (commensurability) जाँचेला आ मान के रूपांतरित करेला, जवना में गैर-अनुपातिक पैमाना वाला विशेष इकाई आ मनमानी इकाई (arbitrary units) भी शामिल बा।
 
 - **पूरा।** UCUM 2.3 के सगरी 320 इकाई परमाणु आ 24 उपसर्ग, क्रेट में समाहित आधिकारिक, अपरिवर्तित `ucum-essence.xml` से पढ़ल गइल।
-- **अनुरूप।** UCUM कार्यात्मक परीक्षण सूट के हर केस पास करेला: 558 सत्यापन केस, आ साथ ही प्रदर्शन नाम, रूपांतरण, गुणा आ भाग। एकमात्र अपवाद रूपांतरण केस 3-124 बा, जवन `[mu_0]` के पुरान मान के उम्मीद करेला।
-- **शून्य निर्भरता।** कोनो रनटाइम निर्भरता नइखे (बेंचमार्क खातिर खाली `criterion` dev-dependency बा), कोनो `unsafe` कोड नइखे आ कवनो इनपुट पर panic नइखे (clippy से लागू)।
+- **अनुरूप।** UCUM कार्यात्मक परीक्षण सूट के हर केस पास करेला: 570 सत्यापन केस, आ साथ ही प्रदर्शन नाम, रूपांतरण, गुणा आ भाग। एकमात्र अपवाद रूपांतरण केस 3-124 बा, जवन `[mu_0]` के पुरान मान के उम्मीद करेला।
+- **शून्य निर्भरता।** कोनो रनटाइम निर्भरता नइखे (बेंचमार्क खातिर खाली `criterion` dev-dependency बा), कोनो `unsafe` कोड नइखे आ कवनो इनपुट पर panic नइखे (clippy से लागू)। कमांड-लाइन टूल आ नकली डेटा जनरेटर अलग-अलग क्रेट हवें, एहसे ई रउआ बिल्ड में कुछ ना जोड़ेलें।
 - **सटीक।** दशमलव गुणक ठीक-ठीक मिलेला, एह से `1 [in_i]` ठीक `2.54 cm` आ `1 [ft_i]` ठीक `12 [in_i]` बा।
 - **मददगार त्रुटि।** टाइप कइल त्रुटि में बाइट स्थिति रहेला, जइसे `missing '.' or '/' operator at position 3`।
 
 वेबसाइट: <https://ucum-rust.github.io/bh-001/> · [अनुवाद](../../README.md#translations)
+
+`ucum` क्रेट लाइब्रेरी ह, जवना में वैकल्पिक `fake` आ `cli` फीचर बा; ई `ucum-core` (तर्क), `ucum-fake` (टेस्ट खातिर नकली डेटा) आ `ucum-cli` (`ucum` कमांड) के लपेटेला।
 
 ## इंस्टालेशन
 
@@ -19,8 +21,9 @@ cargo add ucum            # the library
 cargo install ucum-cli         # the ucum command-line tool
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
-choco install ucum                # Windows (coming soon)
+choco install ucum                # Windows
 scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+cargo add --dev ucum-fake    # random, valid fake UCUM data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh
@@ -105,7 +108,7 @@ definition:    254e-2 cm
 canonical:     0.0254 m
 ```
 
-साथ ही: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, आ `ucum license`। सफलता पर निकास स्थिति 0, अमान्य इकाई भा विफल रूपांतरण पर 1, आ उपयोग त्रुटि पर 2 रहेला।
+साथ ही: `ucum commensurable A B`, `ucum search TEXT`, `ucum table [--json]`, `ucum fake [KIND]` (`ucum-fake` क्रेट से बेतरतीब आ वैध नकली डेटा), आ `ucum license`। सफलता पर निकास स्थिति 0, अमान्य इकाई भा विफल रूपांतरण पर 1, आ उपयोग त्रुटि पर 2 रहेला।
 
 ## एहिजा UCUM नियम के मतलब
 

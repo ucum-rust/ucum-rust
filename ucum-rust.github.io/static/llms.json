@@ -23,7 +23,7 @@
     "cli_cargo_dist_sh": "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.sh | sh",
     "cli_cargo_dist_powershell": "powershell -ExecutionPolicy Bypass -c \"irm https://github.com/ucum-rust/ucum-rust/releases/latest/download/ucum-cli-installer.ps1 | iex\"",
     "cli_winget": "winget install ucum (coming soon)",
-    "cli_choco": "choco install ucum (coming soon)",
+    "cli_choco": "choco install ucum",
     "cli_scoop": "scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum (coming soon)",
     "cli_downloads": "https://github.com/ucum-rust/ucum-rust/releases",
     "fake": "cargo add --dev ucum-fake"

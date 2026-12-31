@@ -38,7 +38,7 @@ jobs:
       - name: Install Scoop
         shell: pwsh
         run: |
-          irm https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\install-scoop.ps1"
+          irm https://raw.githubusercontent.com/ScoopInstaller/Install/e983215f03f87e63e341337fe106fb5fc9c35bd1/install.ps1 -OutFile "$env:RUNNER_TEMP\install-scoop.ps1"
           & "$env:RUNNER_TEMP\install-scoop.ps1" -RunAsAdmin
           "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
@@ -64,7 +64,7 @@ jobs:
       - name: Install Scoop
         shell: pwsh
         run: |
-          irm https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\install-scoop.ps1"
+          irm https://raw.githubusercontent.com/ScoopInstaller/Install/e983215f03f87e63e341337fe106fb5fc9c35bd1/install.ps1 -OutFile "$env:RUNNER_TEMP\install-scoop.ps1"
           & "$env:RUNNER_TEMP\install-scoop.ps1" -RunAsAdmin
           "$env:USERPROFILE\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 

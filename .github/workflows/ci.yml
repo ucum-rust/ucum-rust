@@ -151,7 +151,7 @@ jobs:
       - name: Install cargo-llvm-cov
         run: |
           rustup component add llvm-tools
-          cargo install cargo-llvm-cov --locked
+          cargo install cargo-llvm-cov@0.9.4 --locked
 
       - name: Measure coverage
         run: make test-coverage
