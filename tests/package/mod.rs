@@ -21,7 +21,8 @@ fn the_crate_contains_only_expected_files() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let list = String::from_utf8(output.stdout).unwrap();
+    // Cargo lists paths with the platform's separator.
+    let list = String::from_utf8(output.stdout).unwrap().replace('\\', "/");
     let unexpected: Vec<&str> = list
         .lines()
         .filter(|path| {

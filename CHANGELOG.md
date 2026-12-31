@@ -7,6 +7,8 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+## [0.4.7] — 2026-12-31
+
 ### Added
 - Releases attach `SHA256SUMS`, which lists every release file.
 - The release workflow runs each container image on a machine of its own
