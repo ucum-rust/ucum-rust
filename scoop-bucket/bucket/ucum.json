@@ -1,21 +1,21 @@
 {
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "Validate and convert UCUM (Unified Code for Units of Measure) units",
   "homepage": "https://ucum-rust.github.io",
   "license": {
     "identifier": "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only",
-    "url": "https://github.com/ucum-rust/ucum-rust/blob/v0.4.7/LICENSE.md"
+    "url": "https://github.com/ucum-rust/ucum-rust/blob/v0.4.8/LICENSE.md"
   },
   "architecture": {
     "64bit": {
-      "url": "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.7/ucum-0.4.7-x86_64-pc-windows-msvc.zip",
-      "hash": "84eab785bc2b3f6281ab1398476eaacb409962683c7f46f099a0cdcfff87d8e8",
-      "extract_dir": "ucum-0.4.7-x86_64-pc-windows-msvc"
+      "url": "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.8/ucum-0.4.8-x86_64-pc-windows-msvc.zip",
+      "hash": "383f4421c5e6a5e665d0e1febb7e336f2792b197bca6b90b088106612ead13fc",
+      "extract_dir": "ucum-0.4.8-x86_64-pc-windows-msvc"
     },
     "arm64": {
-      "url": "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.7/ucum-0.4.7-aarch64-pc-windows-msvc.zip",
-      "hash": "42dcd4cfeb3133a074923caf267fcad9b18a95cb8ed1e84ef2a80e2733e0b2e8",
-      "extract_dir": "ucum-0.4.7-aarch64-pc-windows-msvc"
+      "url": "https://github.com/ucum-rust/ucum-rust/releases/download/v0.4.8/ucum-0.4.8-aarch64-pc-windows-msvc.zip",
+      "hash": "149c75704ef8a7b5531108f9df6149fcc4e2e4334365684bc85a5a13debd2840",
+      "extract_dir": "ucum-0.4.8-aarch64-pc-windows-msvc"
     }
   },
   "bin": "ucum.exe",

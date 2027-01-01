@@ -2,6 +2,14 @@
 
 The letters match the [26 December audit](docs/audits/2026-12-26.md). The history review also found a comparison regression, two CLI regressions and duplicated release logic.
 
+## Release 0.4.8 — 1 January 2027
+
+Release `0.4.8` is published to the same channels as `0.4.7`. It is not
+submitted to WinGet: the `0.4.7` pull request is left to finish first.
+
+- [ ] After Microsoft merges [`0.4.7`](https://github.com/microsoft/winget-pkgs/pull/524223), submit the latest version (`make winget`).
+- [ ] After Chocolatey approves `0.4.8`, run `gh workflow run choco.yml -f tag=v0.4.8 -f catalog=true`.
+
 ## Handoff — 1 January 2027
 
 Release `0.4.7` is published: the four crates on crates.io, the website, the
