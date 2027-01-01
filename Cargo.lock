@@ -644,7 +644,7 @@ dependencies = [
 
 [[package]]
 name = "ucum"
-version = "0.4.7"
+version = "0.4.8"
 dependencies = [
  "ucum-cli",
  "ucum-core",
@@ -653,7 +653,7 @@ dependencies = [
 
 [[package]]
 name = "ucum-cli"
-version = "0.4.7"
+version = "0.4.8"
 dependencies = [
  "clap",
  "ucum-core",
@@ -662,14 +662,14 @@ dependencies = [
 
 [[package]]
 name = "ucum-core"
-version = "0.4.7"
+version = "0.4.8"
 dependencies = [
  "criterion",
 ]
 
 [[package]]
 name = "ucum-fake"
-version = "0.4.7"
+version = "0.4.8"
 dependencies = [
  "ucum-core",
 ]

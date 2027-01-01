@@ -21,6 +21,15 @@ fn stdout(output: &Output) -> String {
     String::from_utf8(output.stdout.clone()).unwrap()
 }
 
+// spec/09 rule 1
+#[test]
+fn a_bare_command_prints_help_and_succeeds() {
+    let bare = ucum(&[]);
+    assert!(bare.status.success());
+    assert!(bare.stderr.is_empty());
+    assert_eq!(stdout(&bare), stdout(&ucum(&["--help"])));
+}
+
 #[test]
 fn validate_reports_each_expression_and_sets_the_exit_code() {
     let ok = ucum(&["validate", "mg/dL", "kg.m/s2"]);

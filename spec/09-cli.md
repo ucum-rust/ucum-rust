@@ -12,7 +12,8 @@ is coming soon). It is a thin layer over `ucum-core` and `ucum-fake`; its logic 
 **Rule 1.** The `ucum` binary exposes the library: `validate`,
 `convert`, `canonical`, `commensurable`, `display`, `info`, `search`,
 `table`, `fake`, `license`, `version` (also `-V`/`--version`), and
-`help` (also `-h`/`--help`).
+`help` (also `-h`/`--help`). With no arguments, `ucum` prints the same help
+as `--help` to stdout and exits 0.
 
 **Rule 2.** Exit status is 0 on success, 1 when an expression is invalid, a
 conversion fails, a search finds nothing, or two units are not

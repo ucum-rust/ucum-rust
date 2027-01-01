@@ -14,7 +14,7 @@ and [`0.4.7` is submitted](https://github.com/microsoft/winget-pkgs/pull/524223)
 This replaces the open WinGet `0.4.5` and `0.4.6` items below.
 
 - [ ] After Microsoft accepts `0.4.7`, run `gh workflow run winget.yml -f tag=v0.4.7 -f catalog=true`, then remove "coming soon" for WinGet.
-- [ ] Close the superseded [`0.4.1` submission](https://github.com/microsoft/winget-pkgs/pull/515198).
+- [x] Close the superseded [`0.4.1` submission](https://github.com/microsoft/winget-pkgs/pull/515198).
 - [ ] After Chocolatey approves `0.4.7`, run `gh workflow run choco.yml -f tag=v0.4.7 -f catalog=true`.
 
 ## Handoff — 30 December 2026
