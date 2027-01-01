@@ -2,28 +2,31 @@
 
 The letters match the [26 December audit](docs/audits/2026-12-26.md). The history review also found a comparison regression, two CLI regressions and duplicated release logic.
 
-## Release 0.4.8 — 1 January 2027
+## Remaining work
 
-Release `0.4.8` is published to the same channels as `0.4.7`. It is not
-submitted to WinGet: the `0.4.7` pull request is left to finish first.
+Releases `0.4.7` and `0.4.8` (1 January 2027) are published: the four crates,
+the website, the GitHub releases with their `cargo-dist` installers, APT,
+Homebrew, the new Scoop bucket `ucum-rust/scoop-bucket`, and Chocolatey.
+Microsoft merged the [`0.4.4` WinGet package](https://github.com/microsoft/winget-pkgs/pull/517272).
+`0.4.8` was not submitted to WinGet, so that `0.4.7` can finish first.
 
-- [ ] After Microsoft merges [`0.4.7`](https://github.com/microsoft/winget-pkgs/pull/524223), submit the latest version (`make winget`).
-- [ ] After Chocolatey approves `0.4.8`, run `gh workflow run choco.yml -f tag=v0.4.8 -f catalog=true`.
+### WinGet
 
-## Handoff — 1 January 2027
+- [ ] Wait for Microsoft to merge [`0.4.7`](https://github.com/microsoft/winget-pkgs/pull/524223) (in validation on 1 January).
+- [ ] Then test the public catalog: `gh workflow run winget.yml --ref v0.4.7 -f tag=v0.4.7 -f catalog=true`.
+- [ ] If it passes, remove "coming soon" for WinGet from the READMEs (including every locale), `skills/`, `llms.txt`, `llms.json`, `spec/09-cli.md` and the website, and extend the test in `tests/choco/mod.rs`.
+- [ ] Submit the latest version: check out its tag, run `make winget`, and open one pull request.
 
-Release `0.4.7` is published: the four crates on crates.io, the website, the
-GitHub release `v0.4.7` with its `cargo-dist` installers, APT, Homebrew, the
-new Scoop bucket `ucum-rust/scoop-bucket`, and Chocolatey (pushed; awaiting
-moderation, with `0.4.6` still the approved version).
+### Chocolatey
 
-Microsoft merged the [`0.4.4` WinGet package](https://github.com/microsoft/winget-pkgs/pull/517272),
-and [`0.4.7` is submitted](https://github.com/microsoft/winget-pkgs/pull/524223).
-This replaces the open WinGet `0.4.5` and `0.4.6` items below.
+- [ ] Test the approved `0.4.7`, or skip to `0.4.8`: `gh workflow run choco.yml --ref v0.4.7 -f tag=v0.4.7 -f catalog=true`.
+- [ ] After approval of `0.4.8` (submitted on 1 January): `gh workflow run choco.yml --ref v0.4.8 -f tag=v0.4.8 -f catalog=true`.
 
-- [ ] After Microsoft accepts `0.4.7`, run `gh workflow run winget.yml -f tag=v0.4.7 -f catalog=true`, then remove "coming soon" for WinGet.
-- [x] Close the superseded [`0.4.1` submission](https://github.com/microsoft/winget-pkgs/pull/515198).
-- [ ] After Chocolatey approves `0.4.7`, run `gh workflow run choco.yml -f tag=v0.4.7 -f catalog=true`.
+### Other
+
+- [ ] Configure a container signing key (audit of 31 December, finding H). The repository has no `CONTAINER_SIGNING_KEY_PEM` secret, so release bundles are unsigned.
+- [ ] Have fluent speakers review the translated READMEs.
+- [ ] Locally, `bin/make-container` fails because `target/container-cache/vendor/` is stale against `Cargo.lock`; remove that cache and rebuild.
 
 ## Handoff — 30 December 2026
 
@@ -81,15 +84,19 @@ on `joelparkerhenderson/winget-pkgs` for browser submission).
 
 ## WinGet 0.4.6
 
+Superseded by the `0.4.7` submission.
+
 - [x] Generate the three `0.4.6` manifests from `v0.4.6`, verify byte-for-byte match with the `winget-manifest` artifact from [Release 0.4.6](https://github.com/ucum-rust/ucum-rust/actions/runs/52605707326) and both Windows ZIP SHA-256 digests, and push commit `ee0569c` to `joelparkerhenderson/winget-pkgs` branch `ucum-rust.ucum-0.4.6`.
-- [ ] Submit the prepared `0.4.6` branch via [GitHub compare](https://github.com/microsoft/winget-pkgs/compare/master...joelparkerhenderson:ucum-rust.ucum-0.4.6?expand=1) (blocked from CLI by GitHub's `CreatePullRequest` permission error on `microsoft/winget-pkgs`).
-- [ ] After Microsoft accepts `0.4.6` and updates the catalog, run `gh workflow run winget.yml -f tag=v0.4.6 -f catalog=true` to verify installation and conversion on a clean Windows runner.
+- Not needed: Submit the prepared `0.4.6` branch via [GitHub compare](https://github.com/microsoft/winget-pkgs/compare/master...joelparkerhenderson:ucum-rust.ucum-0.4.6?expand=1) (blocked from CLI by GitHub's `CreatePullRequest` permission error on `microsoft/winget-pkgs`).
+- Not needed: After Microsoft accepts `0.4.6` and updates the catalog, run `gh workflow run winget.yml -f tag=v0.4.6 -f catalog=true` to verify installation and conversion on a clean Windows runner.
 
 ## WinGet 0.4.5
 
+Superseded by the `0.4.7` submission.
+
 - [x] Regenerate the three manifests from the published release and verify that they match the prepared branch byte for byte. Exercise the catalog, manifest and Arm checks offline, including stale installations and incorrect versions.
-- [ ] Resolve GitHub's `CreatePullRequest` permission error and [submit the prepared branch](https://github.com/microsoft/winget-pkgs/compare/master...joelparkerhenderson:ucum-rust.ucum-0.4.5?expand=1) to Microsoft. No pull request was created for 0.4.5. Commit `6021eb5` contains only the three manifests from the [passing Windows release checks](https://github.com/ucum-rust/ucum-rust/actions/runs/52037194689). Both ZIP checksums matched. The separate [0.4.4 submission](https://github.com/microsoft/winget-pkgs/pull/517272) passed validation and awaits review.
-- [ ] After Microsoft accepts the submission and updates the catalog, run `winget install --exact --id ucum-rust.ucum --version 0.4.5 --source winget` on a clean Windows machine and check `ucum --version`. Once the workflow change reaches main, `gh workflow run winget.yml -f tag=v0.4.5 -f catalog=true` runs this check and verifies a conversion.
+- Not needed: Resolve GitHub's `CreatePullRequest` permission error and [submit the prepared branch](https://github.com/microsoft/winget-pkgs/compare/master...joelparkerhenderson:ucum-rust.ucum-0.4.5?expand=1) to Microsoft. No pull request was created for 0.4.5. Commit `6021eb5` contains only the three manifests from the [passing Windows release checks](https://github.com/ucum-rust/ucum-rust/actions/runs/52037194689). Both ZIP checksums matched. The separate [0.4.4 submission](https://github.com/microsoft/winget-pkgs/pull/517272) passed validation and awaits review.
+- Not needed: After Microsoft accepts the submission and updates the catalog, run `winget install --exact --id ucum-rust.ucum --version 0.4.5 --source winget` on a clean Windows machine and check `ucum --version`. Once the workflow change reaches main, `gh workflow run winget.yml -f tag=v0.4.5 -f catalog=true` runs this check and verifies a conversion.
 
 ## cargo-dist and APT 0.4.5
 
