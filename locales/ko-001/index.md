@@ -22,7 +22,7 @@ cargo install ucum-cli         # ucum 명령줄 도구
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
 choco install ucum                # Windows
-scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows
 cargo add --dev ucum-fake    # 테스트용 무작위의 유효한 가짜 UCUM 데이터
 
 # Shell installer (macOS, Linux; cargo-dist)

@@ -83,10 +83,11 @@ fn choco_workflows_are_pinned_and_wired() {
     assert!(ci.contains("bin/make-choco --pack"));
 }
 
-// The Community Repository approved the package, so no install instructions may
-// still call Chocolatey "coming soon". winget and Scoop may.
+// The Community Repository approved the Chocolatey package and the Scoop bucket
+// is published, so no install instructions may still call either "coming soon".
+// winget may.
 #[test]
-fn choco_install_is_not_announced_as_coming_soon() {
+fn published_installs_are_not_announced_as_coming_soon() {
     let mut files = vec![
         "README.md".to_string(),
         "ucum-cli/README.md".to_string(),
@@ -107,22 +108,19 @@ fn choco_install_is_not_announced_as_coming_soon() {
     }
     for file in files {
         let text = read_text(&file);
-        for after in text.split("choco install ucum").skip(1) {
-            // What is said about this command ends where the next one starts.
-            let about = after.split("scoop").next().unwrap_or(after);
-            let about = about.lines().next().unwrap_or(about);
-            assert!(
-                !about.contains("coming soon"),
-                "{file}: choco install ucum{about}"
-            );
-        }
-        // Nor may it be listed after a "coming soon" that covers several commands.
-        for after in text.split("coming soon").skip(1) {
-            let listed = after.split(')').next().unwrap_or(after);
-            assert!(
-                !listed.contains("choco install ucum"),
-                "{file}: coming soon{listed}"
-            );
+        for command in ["choco install ucum", "scoop install ucum-rust/ucum"] {
+            for after in text.split(command).skip(1) {
+                // What is said about this command ends where the next one starts.
+                let about = after.split("scoop").next().unwrap_or(after);
+                let about = about.split("winget").next().unwrap_or(about);
+                let about = about.lines().next().unwrap_or(about);
+                assert!(!about.contains("coming soon"), "{file}: {command}{about}");
+            }
+            // Nor may it be listed after a "coming soon" that covers several commands.
+            for after in text.split("coming soon").skip(1) {
+                let listed = after.split(')').next().unwrap_or(after);
+                assert!(!listed.contains(command), "{file}: coming soon{listed}");
+            }
         }
     }
 }

@@ -22,7 +22,7 @@ cargo install ucum-cli         # lo strumento da riga di comando ucum
 brew install ucum-rust/tap/ucum   # macOS, Linux
 winget install ucum               # Windows (coming soon)
 choco install ucum                # Windows
-scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows (coming soon)
+scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # Windows
 cargo add --dev ucum-fake    # dati UCUM fittizi, casuali e validi, per i test
 
 # Shell installer (macOS, Linux; cargo-dist)

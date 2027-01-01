@@ -17,7 +17,7 @@ cargo install ucum-cli     # CLI
 brew install ucum-rust/tap/ucum  # CLI without Rust, on macOS or Linux
 winget install ucum              # CLI without Rust, on Windows (coming soon)
 choco install ucum               # CLI without Rust, on Windows
-scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # CLI without Rust, on Windows (coming soon)
+scoop bucket add ucum-rust https://github.com/ucum-rust/scoop-bucket && scoop install ucum-rust/ucum  # CLI without Rust, on Windows
 cargo add --dev ucum-fake  # fake data for tests
 
 # Shell installer (macOS, Linux; cargo-dist)

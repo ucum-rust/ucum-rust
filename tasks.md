@@ -2,6 +2,21 @@
 
 The letters match the [26 December audit](docs/audits/2026-12-26.md). The history review also found a comparison regression, two CLI regressions and duplicated release logic.
 
+## Handoff — 1 January 2027
+
+Release `0.4.7` is published: the four crates on crates.io, the website, the
+GitHub release `v0.4.7` with its `cargo-dist` installers, APT, Homebrew, the
+new Scoop bucket `ucum-rust/scoop-bucket`, and Chocolatey (pushed; awaiting
+moderation, with `0.4.6` still the approved version).
+
+Microsoft merged the [`0.4.4` WinGet package](https://github.com/microsoft/winget-pkgs/pull/517272),
+and [`0.4.7` is submitted](https://github.com/microsoft/winget-pkgs/pull/524223).
+This replaces the open WinGet `0.4.5` and `0.4.6` items below.
+
+- [ ] After Microsoft accepts `0.4.7`, run `gh workflow run winget.yml -f tag=v0.4.7 -f catalog=true`, then remove "coming soon" for WinGet.
+- [ ] Close the superseded [`0.4.1` submission](https://github.com/microsoft/winget-pkgs/pull/515198).
+- [ ] After Chocolatey approves `0.4.7`, run `gh workflow run choco.yml -f tag=v0.4.7 -f catalog=true`.
+
 ## Handoff — 30 December 2026
 
 All P0–P2 items and the `0.4.6` release are complete and published across

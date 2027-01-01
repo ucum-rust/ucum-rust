@@ -7,6 +7,10 @@ that a minor bump may break the API.
 
 ## [Unreleased]
 
+### Changed
+- The Scoop instructions no longer say "coming soon": the bucket
+  `ucum-rust/scoop-bucket` is published.
+
 ## [0.4.7] — 2026-12-31
 
 ### Added
