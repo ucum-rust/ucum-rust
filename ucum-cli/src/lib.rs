@@ -309,6 +309,22 @@ mod tests {
         assert!(err.contains("between 0 and 1"));
     }
 
+    // spec/09 rule 1: Windows names the program `ucum.exe`.
+    #[test]
+    fn help_names_the_command_the_same_whatever_the_program_is_called() {
+        for flag in ["-h", "--help", "help"] {
+            let mut out = Vec::new();
+            let mut err = Vec::new();
+            let code = run_from(["ucum.exe", flag], &mut out, &mut err);
+            assert_eq!(code, ExitCode::SUCCESS, "{flag}");
+            assert_eq!(
+                String::from_utf8(out).unwrap(),
+                run_args(&[flag]).1,
+                "{flag}"
+            );
+        }
+    }
+
     #[test]
     fn help_wins_until_the_option_delimiter() {
         for flag in ["-h", "--help"] {

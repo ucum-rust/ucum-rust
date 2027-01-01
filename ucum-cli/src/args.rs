@@ -32,6 +32,8 @@ Exit status:
 #[derive(Debug, Clone, Parser)]
 #[command(
     name = "ucum",
+    // Not argv[0], which is `ucum.exe` on Windows (spec/09 rule 1).
+    bin_name = "ucum",
     about = "Unified Code for Units of Measure (UCUM): validate, convert, and explore unit expressions",
     // Without this, `--help` prints the doc comment, Rust example and all.
     long_about = None,
